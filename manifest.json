@@ -1,0 +1,16 @@
+{
+  "name": "TONAJ: Gerçek Zamanlı Lojistik",
+  "short_name": "TONAJ",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#e05a17",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
