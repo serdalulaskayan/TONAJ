@@ -210,7 +210,7 @@
     canvas { display: block; }
   </style>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#e05a17" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
@@ -220,6 +220,24 @@
   <style>
     html, body { touch-action: manipulation; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     input, textarea, select { font-size: 16px !important; }
+        /* iOS / Apple PWA Safe Area & Full-Height Fix */
+    html { height: 100%; height: -webkit-fill-available; background: #0f172a; }
+    body { height: 100dvh; min-height: -webkit-fill-available; margin: 0; padding: 0; overflow: hidden; }
+    #appShell {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-sizing: border-box;
+    }
+    #subScreen, #tripScreen, #authScreen, #chatDrawer {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #bottomNav {
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+    }
+
     /* POLISHED ANIMATIONS: POP-UP, PAGE TRANSITIONS, LOADER & MICRO-INTERACTIONS */
     @keyframes tonajPopIn {
       0% { opacity: 0; transform: scale(0.92) translateY(14px); }
@@ -540,6 +558,7 @@
       <section id="view-jobs" class="main-view view-anim space-y-3">
         <!-- ACTIVE TRIPS (ONLY VISIBLE ON SEFERLER TAB) -->
         <div id="activeTripsBox" class="hidden space-y-2"></div>
+        <div id="jobsBrowseWrap" class="space-y-3">
         <div class="card-light rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <div>
@@ -586,6 +605,7 @@
           <div id="poolMatcherBox" class="space-y-2"></div>
           <!-- İŞ SEÇME PANEL -->
           <div id="contractsContainer" class="hidden space-y-2"></div>
+        </div>
         </div>
       </section>
 
@@ -1332,10 +1352,7 @@
           company: null, // { name, tag, tier:1, drivers:[] }
           bank: { score: 540, debt: 0, selectedBank: 'anadolu' },
           coop: null, // { id, name, tag, level, xp, points, donatedToday, lastDay, membersList:[] }
-          availableCoops: [
-            { id: 'c_anadolu', name: 'Anadolu Taşıyıcılar', tag: 'AND', level: 2, xp: 140, members: 16, score: 842000 },
-            { id: 'c_avrupa',  name: 'Avrupa Lojistik Ağı', tag: 'EUR', level: 3, xp: 290, members: 24, score: 1290000 }
-          ],
+          availableCoops: [],
           activeTrips: [],
           selectedBuff: 'none',
           selectedGarageUid: null,
@@ -1344,11 +1361,7 @@
           contracts: [],
           usedMarket: [],
           supplyUsage: { day: new Date().toDateString(), counts: {} },
-          jobBoardAds: [
-            { id: 'ja1', posterId: 'p1', poster: 'DemirTrans', tag: 'DMR', type: 'company_hiring', payMode: 'share', payVal: 70, vehMode: 'company', minLvl: 3, licClass: 'truck', desc: 'İstanbul–Avrupa hattına düzenli şoför aranıyor.', applied: false },
-            { id: 'ja2', posterId: 'p2', poster: 'SelinKargo', tag: 'SLN', type: 'company_hiring', payMode: 'daily', payVal: 3200, vehMode: 'company', minLvl: 5, licClass: 'semi', desc: 'Frigorifik taşımacılık için deneyimli kaptan.', applied: false },
-            { id: 'ja3', posterId: 'p3', poster: 'MertKaptan', tag: null,  type: 'driver_seeking', payMode: 'share', payVal: 72, vehMode: 'own', minLvl: 1, licClass: 'van', desc: 'Kendi aracımla hasarsız sürüş, aktif şirket arıyorum.', applied: false }
-          ],
+          jobBoardAds: [],
           // Expanded Multi-stage Quests + 5 Badge Types
           quests: [
             { id: 'q_trips',   title: 'Yolların Hakimi (Sefer)',     stages: [1, 10, 50, 100, 1000], rewards: [5, 12, 25, 50, 150], stageIdx: 0, progress: 0, badgeKey: 'badge_bronze' },
@@ -1360,18 +1373,7 @@
             { id: 'q_sleep',   title: 'Dinç Kaptan (Dinlenme)',      stages: [1, 5, 15],             rewards: [3, 8, 18],           stageIdx: 0, progress: 0, badgeKey: 'badge_platinum' }
           ],
           badges: [], // earned badge keys
-          chats: {
-            general: [
-              { senderId: 'p1', sender: 'DemirTrans', tag: 'DMR', avatarIdx: 1, text: 'Münih galerisinde Merseles indirimi var beyler!', time: 'Az önce' },
-              { senderId: 'p2', sender: 'SelinKargo', tag: 'SLN', avatarIdx: 0, text: 'Oslo hattı 8 saat sürüyor ama getirisi çok iyi.', time: 'Az önce' }
-            ],
-            coop: [
-              { senderId: 'p1', sender: 'DemirTrans', tag: 'DMR', avatarIdx: 1, text: 'Birlik bağışlarını unutmayın, Sv.3 yakında açılıyor!', time: 'Az önce' }
-            ],
-            company: [
-              { senderId: 'p3', sender: 'MertKaptan', tag: null, avatarIdx: 3, text: 'Şirket telsizi aktif. Yeni talimatları bekliyorum.', time: 'Az önce' }
-            ]
-          },
+          chats: { general: [], coop: [], company: [] },
           support: { adminOnline: true, messages: [{ from: 'admin', text: 'Merhaba! TONAJ Canlı Destek hattına hoş geldin.' }] }
         };
       }
@@ -1502,7 +1504,8 @@
         if (state.diamonds < dCost) return toast(`${dCost} Elmas gerekli!`, 'bad');
         confirmBuy(`${u.label} — Anında Bitir`, `${dCost} Elmas`, () => {
           state.diamonds -= dCost; u.endsAt = Date.now() - 1000;
-          saveAccounts(); renderActiveTimersAndTrips(); AudioSys.play('good');
+          saveAccounts(); renderActiveTimersAndTrips();
+        if ($('btnSearchJobs') && state && state.jobSearchCooldownUntil) { const rj = Math.max(0, Math.ceil((state.jobSearchCooldownUntil - Date.now()) / 1000)); const ot = state.activeTrips.length > 0 || (state.relocateTrip && state.relocateTrip.endsAt > Date.now()); $('btnSearchJobs').textContent = ot ? 'Seferdesin' : (rj > 0 ? fmtSec(rj) : 'Sefer Ara'); } AudioSys.play('good');
         });
       }
       function ensureStateFields(s) {
@@ -1544,10 +1547,15 @@
           ];
           if (typeof s.company.weeklyProfit !== 'number') s.company.weeklyProfit = 14500;
           if (!s.company.workers) s.company.workers = [
-            { name: 'MertKaptan', trips: 6 }, { name: 'AyseYol', trips: 4 }
+            
           ];
         }
         if (!Array.isArray(s.incomingFriendReqs)) s.incomingFriendReqs = [];
+        const DEMO_COOPS = ['c_anadolu', 'c_avrupa', 'Anadolu Taşıyıcılar', 'Avrupa Lojistik Ağı'];
+        if (s.coop && (DEMO_COOPS.includes(s.coop.id) || DEMO_COOPS.includes(s.coop.name))) s.coop = null;
+        if (s.pendingCoopReq && DEMO_COOPS.includes(s.pendingCoopReq)) s.pendingCoopReq = null;
+        if (Array.isArray(s.availableCoops)) s.availableCoops = s.availableCoops.filter(c => c && !DEMO_COOPS.includes(c.id) && !DEMO_COOPS.includes(c.name));
+        if (s.company && Array.isArray(s.company.workers)) s.company.workers = s.company.workers.filter(w => w.name !== 'MertKaptan' && w.name !== 'AyseYol');
         if (!Array.isArray(s.outgoingFriendReqs)) s.outgoingFriendReqs = [];
         const extraQ = [
           { id: 'q_lic',     title: 'Ehliyet Koleksiyoncusu',       stages: [1, 2, 3],     rewards: [4, 12, 35], stageIdx: 0, progress: s.licenses ? s.licenses.length : 0, badgeKey: 'badge_platinum' },
@@ -1771,10 +1779,65 @@
           await this.heartbeat();
           await Promise.all([
             this.loadChat(), this.loadPoolAds(), this.loadSupport(),
-            this.loadRankings(true), this.loadFriends(), this.loadUsedMarket()
+            this.loadRankings(true), this.loadFriends(), this.loadUsedMarket(), this.loadCoops()
           ]);
           this.subscribeRealtime();
           renderAll();
+        },
+
+        async loadCoops() {
+          if (!this.online || !state) return;
+          try {
+            const { data } = await this.client.from('tonaj_coops').select('*').order('score', { ascending: false }).limit(50);
+            if (!data) return;
+            state.availableCoops = data.map(r => ({
+              id: r.id, name: r.name, tag: r.tag, leader: r.leader,
+              level: r.level || 1, xp: r.xp || 0, score: Number(r.score) || 0,
+              membersList: Array.isArray(r.members) ? r.members : [],
+              pendingReqs: Array.isArray(r.pending_reqs) ? r.pending_reqs : [],
+              members: Array.isArray(r.members) ? r.members.length : 1
+            }));
+            // Sync my own coop if I'm in one (or if I was just approved!)
+            const myC = state.availableCoops.find(c => c.membersList.some(m => m.name === state.username));
+            if (myC) {
+              const prevPts = (state.coop && state.coop.points) || 50;
+              const prevDon = (state.coop && state.coop.donatedToday) || 0;
+              const prevDay = (state.coop && state.coop.lastDay) || new Date().toDateString();
+              state.coop = { ...myC, points: prevPts, donatedToday: prevDon, lastDay: prevDay };
+              state.pendingCoopReq = null;
+            }
+          } catch (e) {}
+        },
+
+        async createCoop(coopObj) {
+          if (!this.online) return;
+          await this.client.from('tonaj_coops').insert({
+            id: coopObj.id, name: coopObj.name, tag: coopObj.tag, leader: state.username,
+            level: coopObj.level || 1, xp: coopObj.xp || 0, score: 0,
+            members: coopObj.membersList, pending_reqs: []
+          });
+          await this.loadCoops();
+        },
+
+        async updateCoopRow(coopObj) {
+          if (!this.online || !coopObj) return;
+          await this.client.from('tonaj_coops').update({
+            level: coopObj.level || 1, xp: coopObj.xp || 0,
+            score: coopObj.score || 0,
+            members: coopObj.membersList || [],
+            pending_reqs: coopObj.pendingReqs || []
+          }).eq('id', coopObj.id);
+        },
+
+        async requestJoinCoop(coopId) {
+          if (!this.online || !state) return;
+          const { data } = await this.client.from('tonaj_coops').select('pending_reqs').eq('id', coopId).maybeSingle();
+          const reqs = Array.isArray(data && data.pending_reqs) ? data.pending_reqs : [];
+          if (!reqs.some(r => r.name === state.username)) {
+            reqs.push({ name: state.username, avatarIdx: state.avatarIdx || 0, level: state.level || 1 });
+            await this.client.from('tonaj_coops').update({ pending_reqs: reqs }).eq('id', coopId);
+          }
+          await this.loadCoops();
         },
 
         async loadChat() {
@@ -1820,8 +1883,9 @@
 
         async loadPoolAds() {
           try {
+            const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
             const { data } = await this.client
-              .from('tonaj_pool_ads').select('*').eq('taken', false).order('created_at', { ascending: false }).limit(50);
+              .from('tonaj_pool_ads').select('*').eq('taken', false).gte('created_at', fifteenMinAgo).order('created_at', { ascending: false }).limit(50);
             if (!state) return;
             state.poolAds = (data || []).filter(r => CITIES[r.from_id] && CITIES[r.to_id]).map(r => ({
               id: r.id, posterRole: r.poster_role, posterName: r.poster_name,
@@ -1846,7 +1910,7 @@
           if (!this.online) return true;
           const { data } = await this.client.from('tonaj_players').select('last_seen').eq('username_key', username.toLowerCase()).maybeSingle();
           if (!data || !data.last_seen) return false;
-          return (Date.now() - new Date(data.last_seen).getTime()) < 90000;
+          return (Date.now() - new Date(data.last_seen).getTime()) < 120000;
         },
 
         async postPoolAd(ad) {
@@ -2007,6 +2071,10 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_pool_ads' }, async () => {
               await this.loadPoolAds();
               if (state && !$('view-jobs').classList.contains('hidden')) renderJobsView();
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_coops' }, async () => {
+              await this.loadCoops();
+              if (state && !$('view-coop').classList.contains('hidden')) renderCoopView();
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_friends' }, async () => {
               await this.loadFriends();
@@ -2680,7 +2748,9 @@
         if (ownV) ownV.busy = true;
 
         const useHp = ownV ? ownV.hp : c.npcModel.hp;
-        const mins = calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0);
+        const vModel = ownV ? VEHICLE_MODELS.find(m => m.id === ownV.modelId) : null;
+        const spBuff = vModel && vModel.specialBuff ? vModel.specialBuff : null;
+        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1)));
         const selTr = $('selDispatchTrailer').value;
         const ownTr = selTr !== 'npc' ? state.trailers.find(t => t.uid === selTr) : null;
         const trBonus = (ownTr && ownTr.type === c.cargo.reqTrailer ? 1.15 : 1.0) * (spBuff ? spBuff.payMult : 1.0);
@@ -3311,10 +3381,67 @@
           });
         }
 
-        // Active Long Trips (rendered inside #view-jobs ONLY, with moving truck bar + passive micro-events!)
+        // Active Long Trips (Driver Focus Dashboard when on trip!)
         const box = $('activeTripsBox');
+        const browseWrap = $('jobsBrowseWrap');
+        const driverOnTrip = state.role === 'driver' && state.activeTrips.length > 0;
+        if (browseWrap) browseWrap.classList.toggle('hidden', driverOnTrip);
         if (state.activeTrips.length === 0) { box.classList.add('hidden'); return; }
         box.classList.remove('hidden'); box.innerHTML = '';
+        if (driverOnTrip) {
+          const t0 = state.activeTrips[0];
+          const fC = CITIES[t0.fromId] || CITIES.ist, tC = CITIES[t0.toId] || CITIES.ank;
+          const vObj = t0.vehUid ? state.vehicles.find(v => v.uid === t0.vehUid) : null;
+          const pct = Math.min(100, Math.max(0, Math.round(((t0.totalSec - Math.max(0, (t0.endsAt - Date.now()) / 1000)) / Math.max(1, t0.totalSec)) * 100)));
+          const dash = document.createElement('div');
+          dash.className = 'card-solid rounded-2xl overflow-hidden border-2 border-[#e05a17] shadow-md';
+          dash.innerHTML = `
+            <div class="px-3 py-2 bg-orange-50 border-b border-orange-200 flex items-center justify-between">
+              <div class="text-xs font-black text-slate-900">Aktif Sefer: ${fC.name} → ${tC.name}</div>
+              <span class="text-xs font-black text-[#e05a17]">%${pct}</span>
+            </div>
+            <canvas id="activeTripMapCanvas" class="w-full h-40 bg-sky-100 border-b border-slate-200"></canvas>
+            <div class="p-3 grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                <div class="text-[9px] font-bold text-slate-500">Kalan Yakıt</div>
+                <div class="text-xs font-black ${vObj && vObj.fuel < 30 ? 'text-rose-600' : 'text-emerald-700'}">%${vObj ? Math.round(vObj.fuel) : 100}</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                <div class="text-[9px] font-bold text-slate-500">Yorgunluk</div>
+                <div class="text-xs font-black ${state.fatigue > 70 ? 'text-rose-600' : 'text-amber-700'}">%${Math.round(state.fatigue)}</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                <div class="text-[9px] font-bold text-slate-500">Kondisyon</div>
+                <div class="text-xs font-black text-sky-700">%${vObj ? Math.round(vObj.cond) : 100}</div>
+              </div>
+            </div>`;
+          box.appendChild(dash);
+          setTimeout(() => {
+            const cv = $('activeTripMapCanvas');
+            if (cv && typeof drawEuropeTurkeyMap === 'function') {
+              const orig = $('routeMapCanvas');
+              const ctx = cv.getContext('2d');
+              cv.width = cv.clientWidth || 340; cv.height = cv.clientHeight || 160;
+              if (ASSETS.mapBg) {
+                const mi = new Image();
+                mi.onload = () => {
+                  ctx.drawImage(mi, 0, 0, cv.width, cv.height);
+                  const px = (lon) => ((lon - (-6)) / (44 - (-6))) * cv.width;
+                  const py = (lat) => ((61 - lat) / (61 - 35)) * cv.height;
+                  const x1 = px(fC.lon), y1 = py(fC.lat), x2 = px(tC.lon), y2 = py(tC.lat);
+                  ctx.strokeStyle = '#e05a17'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+                  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+                  const cx = x1 + (x2 - x1) * (pct / 100), cy = y1 + (y2 - y1) * (pct / 100);
+                  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = '#e05a17'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+                  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+                };
+                mi.src = ASSETS.mapBg;
+              }
+            }
+          }, 10);
+        }
         const today = new Date().toDateString();
         if (state.lastProDay !== today) { state.lastProDay = today; state.proInstantLeft = 3; }
 
@@ -3594,6 +3721,21 @@
         }));
 
         const list = $('contractsContainer'); list.innerHTML = '';
+        const remSearch = Math.max(0, Math.ceil(((state.jobSearchCooldownUntil || 0) - Date.now()) / 1000));
+        const onTripNow = state.activeTrips.length > 0 || (state.relocateTrip && state.relocateTrip.endsAt > Date.now());
+        const searchBar = document.createElement('div');
+        searchBar.className = 'card-solid rounded-2xl p-2.5 flex items-center justify-between gap-2 border-orange-200';
+        searchBar.innerHTML = `<div><div class="text-xs font-black text-slate-900">Sefer Ara</div><div class="text-[10px] text-slate-500 font-semibold">5 dakikada bir yeni rastgele seferler bul</div></div>
+          <button id="btnSearchJobs" class="${remSearch > 0 || onTripNow ? 'btn-soft opacity-60' : 'btn-brand'} text-[11px] font-extrabold px-3 py-2 rounded-xl shrink-0">${onTripNow ? 'Seferdesin' : (remSearch > 0 ? fmtSec(remSearch) : 'Sefer Ara')}</button>`;
+        list.appendChild(searchBar);
+        $('btnSearchJobs').addEventListener('click', () => {
+          if (state.activeTrips.length > 0 || (state.relocateTrip && state.relocateTrip.endsAt > Date.now())) return toast('Seferdeyken yeni sefer arayamazsın!', 'bad');
+          const rem = Math.max(0, Math.ceil(((state.jobSearchCooldownUntil || 0) - Date.now()) / 1000));
+          if (rem > 0) return toast(`Yeni sefer aramak için ${fmtSec(rem)} beklemelisin!`, 'warn');
+          state.jobSearchCooldownUntil = Date.now() + 5 * 60 * 1000;
+          generateContracts(); saveAccounts(); renderJobsView(); AudioSys.play('radio');
+          toast('Yeni rastgele seferler bulundu!', 'good');
+        });
         // If driver belongs to a company, show Company-Only Internal Jobs at top of İş Seçme!
         if (state.role === 'driver' && state.joinedCompany) {
           const compJobs = [
@@ -3885,9 +4027,11 @@
             </div>`;
           ul.appendChild(card);
         });
-        ul.querySelectorAll('[data-insp]').forEach(b => b.addEventListener('click', () => inspectPlayer(b.dataset.insp)));
+        ul.querySelectorAll('[data-insp]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.insp)));
         ul.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => {
           const it = state.usedMarket.find(x => x.id === b.dataset.exp); if (!it) return;
+          if (!it.isTrailer && state.role === 'driver' && !state.licenses.includes(it.classId)) return toast('Ehliyetin olmayan araca ekspertiz yaptıramazsın!', 'bad');
+          if (!it.isTrailer && state.role === 'owner' && state.company && !(state.company.licenses || ['van']).includes(it.classId)) return toast('Filo lisansın olmayan araca ekspertiz yaptıramazsın!', 'bad');
           const cost = Math.round(it.inspectCost * expDisc);
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= cost; it.inspected = true; saveAccounts(); renderMarketView(); renderHUD(); AudioSys.play('click');
@@ -4112,65 +4256,44 @@
               <button id="btnMakeCoop" class="btn-brand w-full py-2.5 rounded-xl text-xs font-extrabold">25 ${ico('icon_gem')} ile Birlik Aç</button>
             </div>
             <div class="text-xs font-black text-slate-700 pt-1">Mevcut Birliklere Katıl</div>
-            ${state.availableCoops.map(c => `
+            ${state.availableCoops.length === 0 ? '<div class="card-light rounded-xl p-4 text-center text-xs text-slate-500">Henüz kurulmuş birlik yok. İlk birliği sen kur!</div>' : state.availableCoops.map(c => `
               <div class="card-light rounded-xl p-3 flex items-center justify-between">
                 <div><div class="text-xs font-black text-slate-900">${c.name} [${c.tag}]</div><div class="text-[10px] text-slate-500">Sv.${c.level} • %${c.level * 2} Buff • ${c.members} Üye</div></div>
                 <button data-jc="${c.id}" class="btn-soft text-[11px] font-extrabold px-3 py-1.5 rounded-lg text-[#e05a17]">${state.pendingCoopReq === c.id ? 'Onay Bekliyor...' : 'Başvur'}</button>
               </div>`).join('')}`;
-          $('btnMakeCoop').addEventListener('click', () => {
+          $('btnMakeCoop').addEventListener('click', async () => {
             if (state.diamonds < 25) return toast('25 Elmas gerekli!', 'bad');
-            const nm = $('newCName').value.trim() || `${state.username} Birliği`;
-            const tg = ($('newCTag').value.trim() || 'TRN').toUpperCase().slice(0, 4);
+            const nm = $('newCName').value.trim();
+            if (nm.length < 3) return toast('Birlik adı en az 3 karakter olmalı!', 'bad');
+            const tg = ($('newCTag').value.trim() || nm.slice(0, 3)).toUpperCase().slice(0, 4);
             state.diamonds -= 25;
             state.coop = {
-              id: 'c_' + Date.now(), name: nm, tag: tg, level: 1, xp: 0, points: 50, donatedToday: 0, lastDay: today,
-              membersList: [
-                { id: 'me', name: state.username, role: 'Kurucu', donated: 0, avatarIdx: state.avatarIdx },
-                { id: 'p3', name: 'MertKaptan', role: 'Yardımcı Lider', donated: 1250, avatarIdx: 3 },
-                { id: 'p4', name: 'AyseYol', role: 'Üye', donated: 750, avatarIdx: 2 },
-                { id: 'p5', name: 'BurakTIR', role: 'Üye', donated: 500, avatarIdx: 4 }
-              ]
+              id: 'c_' + Date.now(), name: nm, tag: tg, leader: state.username,
+              level: 1, xp: 0, points: 50, donatedToday: 0, lastDay: today,
+              membersList: [{ id: state.username, name: state.username, role: 'Kurucu', donated: 0, avatarIdx: state.avatarIdx }],
+              pendingReqs: []
             };
-            saveAccounts(); renderAll(); AudioSys.play('good'); toast(`${nm} kuruldu!`, 'good');
+            await Cloud.createCoop(state.coop);
+            saveAccounts(); renderAll(); AudioSys.play('good'); toast(`${nm} birliği kuruldu!`, 'good');
           });
-          box.querySelectorAll('[data-jc]').forEach(b => b.addEventListener('click', () => {
+          box.querySelectorAll('[data-jc]').forEach(b => b.addEventListener('click', async () => {
             const c = state.availableCoops.find(x => x.id === b.dataset.jc); if (!c) return;
             if (state.pendingCoopReq === c.id) return toast('Yönetici onayı bekleniyor...', 'info');
-            withLoader(() => {
-              state.pendingCoopReq = c.id; saveAccounts(); renderCoopView();
-              toast(`${c.name} birliğine katılım isteği gönderildi! Yönetici onayı bekleniyor...`, 'info');
-              // Simulated Coop Admin review & approval after 5 seconds
-              setTimeout(() => {
-                if (!state || state.coop || state.pendingCoopReq !== c.id) return;
-                state.pendingCoopReq = null;
-                state.coop = {
-                  ...c, points: 40, donatedToday: 0, lastDay: new Date().toDateString(),
-                  membersList: [
-                    { id: 'p1', name: 'DemirTrans', role: 'Kurucu', donated: 3500, avatarIdx: 1 },
-                    { id: 'me', name: state.username, role: 'Üye', donated: 0, avatarIdx: state.avatarIdx },
-                    { id: 'p2', name: 'SelinKargo', role: 'Yardımcı Lider', donated: 1750, avatarIdx: 0 },
-                    { id: 'p4', name: 'AyseYol', role: 'Üye', donated: 900, avatarIdx: 2 }
-                  ]
-                };
-                saveAccounts(); renderAll(); AudioSys.play('good');
-                toast(`${c.name} yöneticisi başvurunu onayladı! Birliğe katıldın.`, 'good');
-              }, 5000);
-            }, 240);
+            state.pendingCoopReq = c.id;
+            await Cloud.requestJoinCoop(c.id);
+            saveAccounts(); renderCoopView();
+            toast(`${c.name} birliğine başvurun gönderildi! Kurucu onayı bekleniyor.`, 'good');
           }));
         } else {
           if (state.coop.lastDay !== today) { state.coop.donatedToday = 0; state.coop.lastDay = today; }
           if (!state.coop.membersList) {
-            state.coop.membersList = [
-              { id: 'me', name: state.username, role: 'Kurucu', donated: 0, avatarIdx: state.avatarIdx },
-              { id: 'p3', name: 'MertKaptan', role: 'Yardımcı Lider', donated: 1250, avatarIdx: 3 },
-              { id: 'p4', name: 'AyseYol', role: 'Üye', donated: 750, avatarIdx: 2 }
-            ];
+            state.coop.membersList = [{ id: state.username, name: state.username, role: 'Kurucu', donated: 0, avatarIdx: state.avatarIdx }];
           }
           const needXp = state.coop.level * 150;
           const donSteps = [{ tl: 250, xp: 10 }, { tl: 500, xp: 20 }, { tl: 1000, xp: 40 }];
           const donDone = state.coop.donatedToday >= 3;
           const curStep = donSteps[Math.min(state.coop.donatedToday, 2)];
-          const meMem = state.coop.membersList.find(m => m.id === 'me') || { role: 'Üye' };
+          const meMem = state.coop.membersList.find(m => m.name === state.username || m.id === 'me') || { role: 'Üye' };
           const canManage = meMem.role === 'Kurucu' || meMem.role === 'Yardımcı Lider';
 
           box.innerHTML = `
@@ -4639,7 +4762,7 @@
                   name: nm, tag: tg, logoIdx: pickLogo, level: 1, xp: 0, licenses: ['van'],
                   weeklyProfit: 12000, internalJobs: [],
                   taxes: [{ id: 'tx_init', source: 'Şirket Kuruluş & Filo MTV', baseAmt: 12000, rate: 8, taxAmt: 960, date: 'Bu Dönem' }],
-                  workers: [{ name: 'MertKaptan', trips: 5 }, { name: 'AyseYol', trips: 3 }]
+                  workers: []
                 };
                 state.role = 'owner';
                 state.bank.score = Math.min(1000, state.bank.score + 45);
