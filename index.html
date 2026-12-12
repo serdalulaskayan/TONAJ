@@ -586,6 +586,7 @@
       <!-- VIEW 2 (CENTER): SEFERLER -->
       <section id="view-jobs" class="main-view view-anim space-y-3">
         <!-- ACTIVE TRIPS (ONLY VISIBLE ON SEFERLER TAB) -->
+        <div id="patronCooldownBox" class="hidden"></div>
         <div id="dispatchNotifBox" class="hidden space-y-2"></div>
         <div id="driverFocusMapCard" class="hidden card-solid rounded-2xl overflow-hidden border-2 border-[#e05a17] shadow-md">
           <div class="px-3 py-2 bg-orange-50 border-b border-orange-200 flex items-center justify-between">
@@ -2937,11 +2938,21 @@
       // ==========================================
       // 9. CONTRACT DETAIL, MATCH & 60s FLOW
       // ==========================================
-      function getTripBlockReason() {
+      function calcMarketAvgPrice(fromId, toId, cargoId) {
+        const fc = CITIES[fromId], tc = CITIES[toId];
+        if (!fc || !tc || fromId === toId) return 3000;
+        const km = calcKm(fc, tc);
+        const cargo = CARGO_TYPES.find(x => x.id === cargoId) || CARGO_TYPES[0];
+        const hz = (state && state.hotZones || []).find(h => h.toId === toId);
+        const hotBonus = hz ? hz.bonus : 0;
+        return Math.round((1250 + km * 5.8) * cargo.payMult * (1 + hotBonus / 100) * 0.85);
+      }
+
+      function getTripBlockReason(ignorePatronCd = false) {
         const now = Date.now();
         if (state.sleepUntil > now) return 'Uyuyorsun (Sefer Kapalı)';
         if (state.activeTrips.length > 0) return 'Aktif Sefer Bitmeden Yeni Sefer Alınamaz';
-        if (state.role === 'owner' && state.patronCooldownUntil > now) {
+        if (!ignorePatronCd && state.role === 'owner' && state.patronCooldownUntil > now) {
           const rs = Math.ceil((state.patronCooldownUntil - now) / 1000);
           return `Patron Bekleme (${Math.floor(rs/60)}:${String(rs%60).padStart(2,'0')})`;
         }
@@ -2970,13 +2981,67 @@
         });
         if ([...vsEl.options].some(o => o.value === prevVal)) vsEl.value = prevVal;
         else if (matchedVehs.length > 0) vsEl.value = matchedVehs[0].uid;
+        // Patron sürücü seçiciyi modal açılışında canlı doldur (Havuz şirket ilanlarında sadece çalışan/NPC!)
+        const pdSel = $('selPatronDriver');
+        if (state.role === 'owner' && pdSel) {
+          pdSel.classList.remove('hidden');
+          const prevD = pdSel.value;
+          pdSel.innerHTML = '';
+          if (!c.poolCompanyAdForPatron) {
+            const selfOpt = document.createElement('option');
+            selfOpt.value = 'self';
+            selfOpt.textContent = 'Seferi Yapacak: Kendin (Patron • Tam Kâr)';
+            pdSel.appendChild(selfOpt);
+          }
+          if (state.company) {
+            const wList = state.company.workers || [];
+            const wMap = window._workerAvailMap || {};
+            wList.forEach(w => {
+              const stInfo = wMap[w.name];
+              const isAvail = stInfo ? stInfo.available : false;
+              const reason = stInfo ? stInfo.reason : 'Kontrol ediliyor...';
+              const o = document.createElement('option');
+              o.value = 'w:' + w.name;
+              o.disabled = !isAvail;
+              o.style.color = isAvail ? '#0f172a' : '#94a3b8';
+              o.textContent = `Çalışan Şoför: ${w.name} [${isAvail ? 'Müsait • Onay Gider' : reason}]`;
+              pdSel.appendChild(o);
+            });
+            (state.company.npcDrivers || []).forEach(nd => {
+              const o = document.createElement('option');
+              o.value = 'npc:' + nd.id;
+              o.textContent = `NPC Şoför: ${nd.name} (%${Math.round(nd.profitShare * 100)} Kâr • Müsait)`;
+              pdSel.appendChild(o);
+            });
+            if (wList.length > 0 && (!window._lastWorkerPoll || Date.now() - window._lastWorkerPoll > 10000)) {
+              window._lastWorkerPoll = Date.now();
+              Cloud.fetchWorkersStatus(wList.map(x => x.name)).then(res => { window._workerAvailMap = res; if (!$('contractModal').classList.contains('hidden') && pendingContract === c) openContractDetail(c); });
+            }
+          }
+          if (c.poolCompanyAdForPatron && pdSel.options.length === 0) {
+            const noOpt = document.createElement('option');
+            noOpt.value = '';
+            noOpt.textContent = 'Gönderilecek müsait şoförün yok (NPC veya çalışan al)';
+            pdSel.appendChild(noOpt);
+          } else if ([...pdSel.options].some(o => o.value === prevD && !o.disabled)) {
+            pdSel.value = prevD;
+          } else {
+            const firstEnabled = [...pdSel.options].find(o => !o.disabled);
+            if (firstEnabled) pdSel.value = firstEnabled.value;
+          }
+          pdSel.onchange = () => { if (pendingContract === c) openContractDetail(c); };
+        } else if (pdSel) {
+          pdSel.classList.add('hidden');
+        }
+
         const selV = vsEl.value;
         const ownV = selV !== 'npc' ? state.vehicles.find(v => v.uid === selV) : null;
         const useHp = ownV ? ownV.hp : c.npcModel.hp;
-        const baseMins = calcDurationMins(c.km, c.classId, useHp, 0);
+        const poolTimeMult = c.isPoolAd ? 0.75 : 1.0;
+        const baseMins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, 0) * poolTimeMult));
         const vModel = ownV ? VEHICLE_MODELS.find(m => m.id === ownV.modelId) : null;
         const spBuff = vModel && vModel.specialBuff ? vModel.specialBuff : null;
-        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1)));
+        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1) * poolTimeMult));
         const savedMins = Math.max(0, baseMins - mins);
         const aeroPct = ownV ? MOD_CATS[1].vals[ownV.mods.aero] : 0;
         const modBusy = ownV && isVehicleModifying(ownV.uid);
@@ -2986,9 +3051,12 @@
         const hasLic = state.role === 'owner' || state.licenses.includes(c.classId);
         const needCargoLic = state.role === 'driver' && c.cargo && c.cargo.id !== 'std' && !(state.cargoLicenses || ['std']).includes(c.cargo.id);
         const isExtCut = state.role === 'driver' && !!state.joinedCompany && !c.isCompanyInternal;
-        const blockReason = getTripBlockReason();
+        const selectedDriverVal = (state.role === 'owner' && pdSel) ? pdSel.value : 'self';
+        const isPatronDispatchingStaff = state.role === 'owner' && (selectedDriverVal.startsWith('w:') || selectedDriverVal.startsWith('npc:'));
+        const noStaffForPool = state.role === 'owner' && c.poolCompanyAdForPatron && !isPatronDispatchingStaff;
+        const blockReason = noStaffForPool ? 'Gönderilecek Şoför Yok' : getTripBlockReason(isPatronDispatchingStaff);
 
-        $('cdTitle').textContent = `${fromC.name} → ${toC.name} (${fmt(c.km)} km)`;
+        $('cdTitle').textContent = `${fromC.name} → ${toC.name} (${fmt(c.km)} km)${c.isPoolAd ? ' • Havuz -%25' : ''}`;
         $('cdBody').innerHTML = `
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
             <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
@@ -2999,10 +3067,14 @@
               </div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
-              <div class="text-[9px] text-slate-500 font-bold">Süre, Ödeme & XP</div>
+              <div class="text-[9px] text-slate-500 font-bold">Süre${c.isPoolAd ? ' (-%25 Havuz)' : ''}, Ödeme & XP</div>
               <div class="font-extrabold text-[#e05a17] mt-0.5">${fmtDur(mins)} • ₺${fmt(c.basePay)} <span class="text-sky-700">+${calcTripXp(mins, c.km)} XP</span></div>
             </div>
           </div>
+          ${c.isPoolAd && c.poolEmployerShare ? `
+            <div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">
+              Havuz Kazanç Paylaşımı: Şoför Taban <b>₺${fmt(c.basePay)}</b> • İşveren (${c.poolEmployerName || c.partner.name}) Kârı <b>₺${fmt(c.poolEmployerShare)}</b> • Süre <b>-%25 Daha Hızlı</b>
+            </div>` : ''}
           ${ownV && (savedMins > 0 || aeroPct > 0) ? `
             <div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 font-bold">
               ${ico('icon_bolt')} Modifiye Kazancı: ${savedMins > 0 ? `<b>-${savedMins} dk</b> daha hızlı` : 'Standart hız'}${aeroPct > 0 ? ` • <b>-%${aeroPct}</b> yakıt tasarrufu` : ''}
@@ -3010,19 +3082,24 @@
           ${isExtCut ? `<div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 font-bold">Şirket Dışı İş: Bağlı olduğun ${state.joinedCompany.name} şirketine kazancından %5 komisyon kesilir.</div>` : ''}
           ${needCargoLic ? `<div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 font-bold">Bu yük için Ehliyetler bölümünden <b>${c.cargo.label} Lisansı</b> almalısın!</div>` : ''}
           ${state.role === 'owner'
-            ? `<div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 font-bold">Patron Modu: Yorgunluk eklenmez • Sefer sonrası 10 dk bekleme.</div>`
+            ? `<div class="text-[11px] px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 font-bold">${c.poolCompanyAdForPatron ? 'Şirket Havuzu: Patron kendi başına havuzdan yola çıkamaz; sadece şirketindeki çalışan veya NPC şoförü gönderebilirsin.' : (isPatronDispatchingStaff ? 'Şirket Sevkiyatı: Seçtiğin şoför yola çıkar, patron bekleme süren etkilenmez.' : 'Patron Sürüşü: Yorgunluk eklenmez • Kendi seferin sonrası 10 dk bekleme (sadece Seferler ekranında görünür).')}</div>`
             : `<div class="text-[11px] px-2.5 py-1.5 rounded-lg border ${fatOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}">Gerekli Yorgunluk Sınırı: <b>&lt; %${reqFat}</b> (Mevcut: %${state.fatigue})</div>`
           }`;
         const blocked = !fatOk || !hasLic || needCargoLic || !!blockReason || modBusy;
         $('btnConfirmCD').disabled = blocked;
-        $('btnConfirmCD').textContent = blockReason || (modBusy ? 'Araç Modifiyede!' : (!hasLic ? 'Ehliyet Gerekli' : (needCargoLic ? 'Yük Lisansı Gerekli' : (!fatOk ? 'Çok Yorgunsun (Dinlen)' : (c.isNpcJob ? 'Seferi Başlat' : 'Eşleş & Başla')))));
+        $('btnConfirmCD').textContent = blockReason || (modBusy ? 'Araç Modifiyede!' : (!hasLic ? 'Ehliyet Gerekli' : (needCargoLic ? 'Yük Lisansı Gerekli' : (!fatOk ? 'Çok Yorgunsun (Dinlen)' : (selectedDriverVal.startsWith('w:') ? 'Şoföre Onay Gönder' : (selectedDriverVal.startsWith('npc:') ? 'NPC Şoförü Gönder' : (c.isNpcJob ? 'Seferi Başlat' : 'Eşleş & Başla')))))));
         $('contractModal').classList.remove('hidden');
         setTimeout(() => drawEuropeTurkeyMap(fromC, toC), 25);
       }
 
       function startTripFromDetail() {
         const c = pendingContract; if (!c) return;
-        const blk = getTripBlockReason();
+        const pdVal = (state.role === 'owner' && $('selPatronDriver')) ? $('selPatronDriver').value : 'self';
+        const isStaffDispatch = state.role === 'owner' && (pdVal.startsWith('w:') || pdVal.startsWith('npc:'));
+        if (state.role === 'owner' && c.poolCompanyAdForPatron && !isStaffDispatch) {
+          return toast('Patron olarak havuz ilanında kendin yola çıkamazsın! Şirketindeki bir çalışan veya NPC şoför seç.', 'bad');
+        }
+        const blk = getTripBlockReason(isStaffDispatch);
         if (blk) return toast(blk, 'bad');
         if (state.tutorialStep > 0) { state.tutorialStep = 0; syncTutorial(); }
         $('contractModal').classList.add('hidden');
@@ -3047,13 +3124,15 @@
             return toast(`${targetDriver} şu an müsait değil (${wSt ? wSt.reason : 'Çevrimdışı'}), seçilemez!`, 'bad');
           }
           const useHpR = ownV ? ownV.hp : c.npcModel.hp;
-          const minsR = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHpR, ownV ? ownV.mods.motor : 0)));
+          const minsR = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHpR, ownV ? ownV.mods.motor : 0) * (c.isPoolAd ? 0.75 : 1)));
           const vehLblR = ownV ? `${ownV.brand} ${ownV.name}` : c.npcModel.model;
-          const estPayR = Math.max(400, Math.round(c.basePay * 0.85));
-          Cloud.sendDispatchRequest(targetDriver, c, vehLblR, estPayR, minsR).then(ok => {
+          const estPayR = c.isPoolAd ? c.basePay : Math.max(400, Math.round(c.basePay * 0.90));
+          const dispContract = { ...c, poolEmployerName: c.poolEmployerName || state.username, poolEmployerShare: c.poolEmployerShare || Math.round(c.basePay * 0.35) };
+          Cloud.sendDispatchRequest(targetDriver, dispContract, vehLblR, estPayR, minsR).then(ok => {
             if (ok) {
+              if (c.isPoolAd) { state.poolAds = (state.poolAds || []).filter(x => x.id !== c.id); Cloud.deletePoolAd(c.id); renderJobsView(); }
               AudioSys.play('radio');
-              toast(`${targetDriver} adlı şoföre sefer onay bildirimi gönderildi! Onayladığında sefer başlayacak.`, 'good');
+              toast(`${targetDriver} adlı şoföre sefer onay bildirimi gönderildi! Onayladığında yola çıkacak.`, 'good');
             } else {
               toast('Onay bildirimi gönderilemedi, bağlantını kontrol et.', 'bad');
             }
@@ -3066,7 +3145,7 @@
         const useHp = ownV ? ownV.hp : c.npcModel.hp;
         const vModel = ownV ? VEHICLE_MODELS.find(m => m.id === ownV.modelId) : null;
         const spBuff = vModel && vModel.specialBuff ? vModel.specialBuff : null;
-        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1)));
+        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1) * (c.isPoolAd ? 0.75 : 1)));
         const selTr = $('selDispatchTrailer').value;
         const ownTr = selTr !== 'npc' ? state.trailers.find(t => t.uid === selTr) : null;
         const trBonus = (ownTr && ownTr.type === c.cargo.reqTrailer ? 1.15 : 1.0) * (spBuff ? spBuff.payMult : 1.0);
@@ -3236,7 +3315,7 @@
 
         if (evDecisionTimerId) { clearInterval(evDecisionTimerId); evDecisionTimerId = null; }
         const fatGain = p.role === 'owner' ? 0 : Math.max(8, Math.min(40, Math.round(p.durationMins / 12) + p.fatDelta));
-        if (p.role === 'owner') state.patronCooldownUntil = Date.now() + 10 * 60 * 1000;
+        if (p.role === 'owner' && !assignedDriver) state.patronCooldownUntil = Date.now() + 10 * 60 * 1000;
         state.rep = Math.max(0, state.rep + p.repDelta + 3);
         state.activeTrips.push({
           id: 'tr_' + Date.now(), fromId: p.contract.fromId, toId: p.contract.toId,
@@ -3246,7 +3325,10 @@
           startedAt: Date.now(), durationMins: p.durationMins, endsAt: Date.now() + p.durationMins * 60 * 1000,
           payout: netPay, xp: calcTripXp(p.durationMins, p.contract.km), role: p.role,
           fatigueGain: fatGain, vehicleUid: isOwn ? p.ownV.uid : null,
-          nextMicroAt: Date.now() + 18000, lastMicro: null, compCut: compCut, assignedDriver: assignedDriver, adSkipUsed: false
+          nextMicroAt: Date.now() + 18000, lastMicro: null, compCut: compCut, assignedDriver: assignedDriver, adSkipUsed: false,
+          isPoolAd: !!p.contract.isPoolAd,
+          poolEmployerName: p.contract.poolEmployerName || null,
+          poolEmployerShare: Number(p.contract.poolEmployerShare || 0)
         });
         state.contracts = state.contracts.filter(x => x.id !== p.contract.id);
         saveAccounts(); renderAll(); AudioSys.play('cash');
@@ -3327,6 +3409,12 @@
           const txAmt = Math.max(120, Math.round(t.payout * 0.12));
           const drvLabel = t.assignedDriver ? `Çalışan: ${t.assignedDriver}` : 'Patron Seferi';
           state.company.taxes.push({ id: 'tx_' + Date.now(), source: `${drvLabel} (${t.routeName})`, baseAmt: t.payout, rate: 12, taxAmt: txAmt, date: 'Yeni' });
+          const needC = (state.company.level || 1) * 120;
+          if (state.company.xp >= needC) {
+            state.company.xp -= needC;
+            state.company.level = (state.company.level || 1) + 1;
+            toast(`Şirketin Seviye ${state.company.level} oldu! Yeni filo lisansları açıldı.`, 'good');
+          }
           Cloud.upsertCompany(state.company).catch(() => {});
         } else if (t.role === 'driver' && state.joinedCompany && Cloud.isOnline()) {
           // Şirket çalışanının yaptığı sefer için bağlı şirketin vergi listesine de ekle!
@@ -3341,12 +3429,29 @@
               }
             } catch (e) {}
           })();
-          const needC = (state.company.level || 1) * 120;
-          if (state.company.xp >= needC) {
-            state.company.xp -= needC;
-            state.company.level = (state.company.level || 1) + 1;
-            toast(`Şirketin Seviye ${state.company.level} oldu! Yeni filo lisansları açıldı.`, 'good');
-          }
+        }
+        // Havuz eşleşmesinde işverene (Patrona) kâr payını otomatik yatır!
+        if (t.isPoolAd && t.poolEmployerName && t.poolEmployerShare > 0 && t.poolEmployerName !== state.username && Cloud.isOnline()) {
+          (async () => {
+            try {
+              const empKey = t.poolEmployerName.toLowerCase();
+              const { data: empRow } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', empKey).maybeSingle();
+              if (empRow && empRow.state) {
+                const es = empRow.state;
+                es.cash = Number(es.cash || 0) + t.poolEmployerShare;
+                if (es.company) es.company.weeklyProfit = Number(es.company.weeklyProfit || 0) + t.poolEmployerShare;
+                if (!Array.isArray(es.notifications)) es.notifications = [];
+                es.notifications.unshift({
+                  id: 'nt_' + Date.now(),
+                  title: 'Havuz İşveren Kârı',
+                  body: `${state.username} (${t.routeName}) havuz seferini tamamladı: +₺${fmt(t.poolEmployerShare)} hesabına yattı!`,
+                  kind: 'good', read: false, at: Date.now()
+                });
+                if (es.notifications.length > 40) es.notifications = es.notifications.slice(0, 40);
+                await Cloud.client.from('tonaj_players').update({ state: es, updated_at: new Date().toISOString() }).eq('username_key', empKey);
+              }
+            } catch (e) {}
+          })();
         }
         state.tripsDone += 1; state.fatigue = Math.min(100, state.fatigue + t.fatigueGain);
         if (!Array.isArray(state.tripHistory)) state.tripHistory = [];
@@ -3722,9 +3827,27 @@
           const rs = Math.ceil((state.sleepUntil - now) / 1000);
           items.push({ kind: 'sleep', label: `Uyku Modu (-%${state.sleepCut})`, time: fmtSec(rs) });
         }
-        if (state.role === 'owner' && state.patronCooldownUntil > now) {
-          const rs = Math.ceil((state.patronCooldownUntil - now) / 1000);
-          items.push({ kind: 'cd', label: 'Patron Sefer Bekleme', time: fmtSec(rs) });
+        // Patron sefer bekleme süresi SADECE Seferler sekmesinde (#patronCooldownBox) gösterilir
+        const pcdBox = $('patronCooldownBox');
+        if (pcdBox) {
+          if (state.role === 'owner' && state.patronCooldownUntil > now) {
+            const rsCd = Math.ceil((state.patronCooldownUntil - now) / 1000);
+            pcdBox.classList.remove('hidden');
+            pcdBox.innerHTML = `<div class="rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] border bg-blue-50 border-blue-200 text-blue-900 shadow-sm">
+              <span class="font-bold truncate">Patron Sefer Bekleme <b class="font-mono text-blue-700">${fmtSec(rsCd)}</b></span>
+              <button id="btnSkipPatronCd" class="btn-brand text-[10px] font-extrabold px-2.5 py-1 rounded-lg shrink-0 flex items-center gap-1">${ico('icon_gem', 'w-3 h-3')} 10 Sıfırla</button>
+            </div>`;
+            $('btnSkipPatronCd').addEventListener('click', () => {
+              if (state.diamonds < 10) return toast('10 Elmas gerekli!', 'bad');
+              confirmBuy('Patron Bekleme Süresini Sıfırla', '10 Elmas', () => {
+                state.diamonds -= 10; state.patronCooldownUntil = 0;
+                saveAccounts(); renderAll(); AudioSys.play('good'); toast('Patron bekleme süresi sıfırlandı!', 'good');
+              });
+            });
+          } else {
+            pcdBox.classList.add('hidden');
+            pcdBox.innerHTML = '';
+          }
         }
         state.activeUpgrades.forEach(u => {
           const rem = Math.max(0, (u.endsAt - now) / 1000);
@@ -3881,6 +4004,8 @@
             </div>
             <div class="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-slate-500 font-semibold">
               <span>${t.vehLabel || 'Şirket Aracı'}</span>
+              ${t.assignedDriver ? `<span class="text-blue-700 font-extrabold">• Sürücü: ${t.assignedDriver}</span>` : ''}
+              ${t.isPoolAd ? `<span class="text-emerald-700 font-extrabold">• Havuz -%25</span>` : ''}
               ${t.km ? `<span>• ${fmt(t.km)} km</span>` : ''}
               ${t.cargoLabel ? `<span>• ${t.cargoLabel}</span>` : ''}
               <span class="text-emerald-700 font-extrabold">• ₺${fmt(t.payout)}</span>
@@ -4115,46 +4240,71 @@
           hz.appendChild(el);
         });
 
-        // Render Havuz (Bidirectional Pool Ads + Pop-up Ad Posting + Share to General Chat!)
+        // Render Havuz v16: Strict Patron/Driver Roles + Company Ads in Patron Pool + Dual Profit (Driver > Employer) + -25% Speed + Live Market Avg Price
         const pm = $('poolMatcherBox');
         const isOwnMode = state.role === 'owner';
-        const blockNow = getTripBlockReason();
-        const targetRole = isOwnMode ? 'driver' : 'owner';
-        const visibleAds = (state.poolAds || []).filter(ad => ad && CITIES[ad.fromId] && CITIES[ad.toId] && ad.fromId === state.cityId && (ad.posterRole === targetRole || ad.mine));
+        const poolBlockNow = isOwnMode ? null : getTripBlockReason();
+        // Patron hem Şoför ilanlarını hem de diğer Şirket/Patron ilanlarını görür; Şoför ise Patron/Şirket ilanlarını görür!
+        const visibleAds = (state.poolAds || []).filter(ad => {
+          if (!ad || !CITIES[ad.fromId] || !CITIES[ad.toId] || ad.fromId !== state.cityId) return false;
+          if (ad.mine) return true;
+          return isOwnMode ? (ad.posterRole === 'driver' || ad.posterRole === 'owner') : (ad.posterRole === 'owner');
+        });
 
         pm.innerHTML = `
           <div class="card-solid rounded-2xl p-3 space-y-2 border-orange-200">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="text-xs font-black text-slate-900">${isOwnMode ? 'Şoför İlanları Havuzu' : 'Patron İlanları Havuzu'}</div>
-                <div class="text-[10px] text-slate-500 font-semibold">${isOwnMode ? 'İlan aç veya şoförlerin fiyat tekliflerini seç' : 'İlan aç veya patronların iş ilanlarına tıkla'}</div>
+                <div class="text-xs font-black text-slate-900">${isOwnMode ? 'Şoför & Şirket İlanları Havuzu' : 'Patron & Şirket İlanları Havuzu'}</div>
+                <div class="text-[10px] text-slate-500 font-semibold">${isOwnMode ? 'Şoförleri görevlendir veya şirket ilanına kendi şoförünü gönder (Süre -%25)' : 'İlan aç veya patron ilanını alıp yola çık (Süre -%25 daha hızlı!)'}</div>
               </div>
-              <button id="btnOpenPostAd" class="${blockNow ? 'btn-soft opacity-50' : 'btn-brand'} text-[11px] font-extrabold px-3 py-2 rounded-xl shrink-0">+ İlan Ver</button>
+              <button id="btnOpenPostAd" class="${poolBlockNow ? 'btn-soft opacity-50' : 'btn-brand'} text-[11px] font-extrabold px-3 py-2 rounded-xl shrink-0">+ İlan Ver</button>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-emerald-900">
+              Havuz Avantajı: Süreler <b>-%25 daha kısa</b> • Hem Şoför (<b>%115</b>) hem İşveren (<b>%45</b>) kazanır!
             </div>
             ${!isOwnMode && state.joinedCompany ? `<div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-amber-900">${state.joinedCompany.name} şoförüsün: Havuzdaki dış işlerden %5 şirket komisyonu kesilir.</div>` : ''}
           </div>
           <div id="poolAdsList" class="space-y-2">
-            ${visibleAds.length === 0 ? '<div class="card-light rounded-xl p-4 text-center text-xs text-slate-500">Şu an aktif havuz ilanı yok.</div>' : visibleAds.map(ad => {
+            ${visibleAds.length === 0 ? '<div class="card-light rounded-xl p-4 text-center text-xs text-slate-500">Şu an bu şehirde aktif havuz ilanı yok.</div>' : visibleAds.map(ad => {
               const cg = CARGO_TYPES.find(x => x.id === ad.cargoId) || CARGO_TYPES[0];
               const vc = VEHICLE_CLASSES[ad.classId] || VEHICLE_CLASSES.van;
               const km = calcKm(CITIES[ad.fromId], CITIES[ad.toId]);
-              return `<div class="card-light rounded-2xl p-3 space-y-2 ${ad.mine ? 'border-sky-400 bg-sky-50/40' : ''}">
-                <div class="flex items-center justify-between text-[10px]">
-                  <span class="font-extrabold px-2 py-0.5 rounded-md ${ad.mine ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'}">${ad.mine ? 'Senin İlanın' : `<button type="button" data-viewp="${ad.posterName}" class="underline text-[#e05a17]">${ad.posterName}</button>`} • ${vc.name} • ${cg.label}</span>
-                  <span class="font-mono font-bold text-slate-600">${fmt(km)} km</span>
+              const poolDur = Math.max(2, Math.round(calcDurationMins(km, ad.classId, 280, 0) * 0.75));
+              const drvPay = Math.round(ad.price * 1.15);
+              const empPay = Math.round(ad.price * 0.45);
+              const isCompanyAd = ad.posterRole === 'owner';
+              const roleBadge = ad.mine
+                ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">SENİN İLANIN</span>'
+                : (isCompanyAd
+                    ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-black">ŞİRKET İLANI</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-orange-100 text-[#e05a17] font-black">ŞOFÖR İLANI</span>');
+              const actionLabel = isOwnMode
+                ? (isCompanyAd ? 'Şoförünü Gönder' : 'Şoförü Görevlendir')
+                : (poolBlockNow || 'İşi Al & Yola Çık');
+              return `<div class="card-light rounded-2xl p-3 space-y-2 ${ad.mine ? 'border-sky-400 bg-sky-50/40' : (isCompanyAd && isOwnMode ? 'border-blue-300 bg-blue-50/20' : '')}">
+                <div class="flex items-center justify-between gap-1 text-[10px]">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    ${roleBadge}
+                    <span class="font-extrabold text-slate-700">${ad.mine ? '' : `<button type="button" data-viewp="${ad.posterName}" class="underline text-[#e05a17]">${ad.posterName}</button> • `}${vc.name} • ${cg.label}</span>
+                  </div>
+                  <span class="font-mono font-bold text-slate-600 shrink-0">${fmt(km)} km</span>
                 </div>
                 <div class="flex items-center justify-between">
-                  <div class="text-sm font-black text-slate-900">${CITIES[ad.fromId].name} → ${CITIES[ad.toId].name}</div>
+                  <div>
+                    <div class="text-sm font-black text-slate-900">${CITIES[ad.fromId].name} → ${CITIES[ad.toId].name}</div>
+                    <div class="text-[10px] font-bold text-emerald-700">⚡ ${fmtDur(poolDur)} (-%25 Hızlı) • +${calcTripXp(poolDur, km)} XP</div>
+                  </div>
                   <div class="text-right">
-                    <div class="text-sm font-black text-emerald-600">₺${fmt(ad.price)}</div>
-                    <div class="text-[10px] font-extrabold text-sky-700">+${calcTripXp(calcDurationMins(km, ad.classId, 280, 0), km)} XP</div>
+                    <div class="text-xs font-black text-emerald-600">Şoför: ₺${fmt(drvPay)}</div>
+                    <div class="text-[10px] font-extrabold text-blue-700">İşveren: +₺${fmt(empPay)}</div>
                   </div>
                 </div>
                 <div class="flex gap-1.5">
                   ${ad.mine
                     ? `<button data-sharead="${ad.id}" class="btn-brand flex-1 py-1.5 rounded-xl text-[11px] font-extrabold">Genel Sohbette Paylaş</button>
                        <button data-delad="${ad.id}" class="btn-soft px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-rose-600">Sil</button>`
-                    : `<button data-takead="${ad.id}" class="${blockNow ? 'btn-soft opacity-50' : 'btn-brand'} flex-1 py-1.5 rounded-xl text-[11px] font-extrabold">${blockNow || (isOwnMode ? 'Şoförü Seç & Eşleş' : 'İşi Al & Eşleş')}</button>
+                    : `<button data-takead="${ad.id}" class="${poolBlockNow ? 'btn-soft opacity-50' : 'btn-brand'} flex-1 py-1.5 rounded-xl text-[11px] font-extrabold">${actionLabel}</button>
                        <button data-sharead="${ad.id}" class="btn-soft px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-sky-700">Paylaş</button>`
                   }
                 </div>
@@ -4164,15 +4314,17 @@
 
         pm.querySelectorAll('[data-viewp]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.viewp)));
         $('btnOpenPostAd').addEventListener('click', () => {
-          if (state.activeTrips.length > 0) return toast('Aktif sefer yaparken yeni ilan veremezsin!', 'bad');
-          if (blockNow) return toast(blockNow, 'bad');
+          if (!isOwnMode && state.activeTrips.length > 0) return toast('Aktif sefer yaparken yeni ilan veremezsin!', 'bad');
+          if (!isOwnMode && poolBlockNow) return toast(poolBlockNow, 'bad');
           if ((state.poolAds || []).some(a => a.mine)) return toast('Zaten aktif bir havuz ilanın var! Mevcut işin bitmeden yeni ilan açamazsın.', 'bad');
           const allowedClasses = isOwnMode
             ? (state.company ? (state.company.licenses || ['van']) : ['van'])
             : (state.licenses || []);
           if (allowedClasses.length === 0) return toast('İlan verebilmek için önce Ehliyetler bölümünden ehliyet almalısın!', 'bad');
           const destCities = Object.values(CITIES).filter(ct => ct.id !== state.cityId);
-          showModal(isOwnMode ? 'Patron İş İlanı Ver' : 'Şoför Sefer İlanı Ver', `
+          const initTo = destCities[0] ? destCities[0].id : 'ank';
+          const initAvg = calcMarketAvgPrice(state.cityId, initTo, CARGO_TYPES[0].id);
+          showModal(isOwnMode ? 'Şirket / Patron İş İlanı Ver' : 'Şoför Sefer İlanı Ver', `
             <div class="space-y-2.5 text-xs">
               <div><label class="block text-[10px] font-black text-slate-600 mb-0.5">Kalkış Şehri:</label>
                 <select id="paFrom" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold"><option value="${state.cityId}" selected>${CITIES[state.cityId].name} (${CITIES[state.cityId].country})</option></select>
@@ -4188,12 +4340,31 @@
               <div><label class="block text-[10px] font-black text-slate-600 mb-0.5">Yük Türü:</label>
                 <select id="paCargo" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold">${CARGO_TYPES.map(cg => `<option value="${cg.id}">${cg.label}</option>`).join('')}</select>
               </div>
-              <div><label class="block text-[10px] font-black text-slate-600 mb-0.5">${isOwnMode ? 'Teklif Edilen Ücret (₺):' : 'İstenilen Ücret (₺):'}</label>
-                <input id="paPrice" type="number" min="1000" max="80000" step="250" value="5500" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
+              <div>
+                <label class="block text-[10px] font-black text-slate-600 mb-0.5">${isOwnMode ? 'İlan Taban Ücreti (₺):' : 'İstenilen Taban Ücret (₺):'}</label>
+                <input id="paPrice" type="number" min="1000" max="80000" step="100" value="${Math.round(initAvg / 50) * 50}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
+                <div id="paAvgBox" class="mt-1.5 flex items-center justify-between gap-2 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 text-[10px]">
+                  <span id="paAvgTxt" class="font-bold text-sky-900">Piyasa Rehberi: Bu rota ortalama ₺${fmt(initAvg)} civarında</span>
+                  <button type="button" id="btnApplyAvg" class="bg-white border border-sky-300 text-sky-800 font-extrabold px-2 py-0.5 rounded-lg shrink-0">Uygula</button>
+                </div>
+                <div id="paSplitPreview" class="mt-1 text-[10px] font-bold text-slate-600 px-1">
+                  Şoför Payı: <b class="text-emerald-700">₺${fmt(Math.round(initAvg * 1.15))}</b> • İşveren Kârı: <b class="text-blue-700">+₺${fmt(Math.round(initAvg * 0.45))}</b>
+                </div>
               </div>
             </div>`,
             `<button id="btnCancelPA" class="btn-soft text-xs font-bold px-3 py-2 rounded-xl">Vazgeç</button>
              <button id="btnSubmitPA" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">İlanı Yayınla</button>`);
+          const refreshAvgHint = (syncInput = false) => {
+            const avg = calcMarketAvgPrice($('paFrom').value, $('paTo').value, $('paCargo').value);
+            if ($('paAvgTxt')) $('paAvgTxt').textContent = `Piyasa Rehberi: Bu rota ortalama ₺${fmt(avg)} civarında`;
+            if (syncInput && $('paPrice')) $('paPrice').value = Math.round(avg / 50) * 50;
+            const curPr = Math.max(1000, Number($('paPrice').value) || avg);
+            if ($('paSplitPreview')) $('paSplitPreview').innerHTML = `Şoför Payı: <b class="text-emerald-700">₺${fmt(Math.round(curPr * 1.15))}</b> • İşveren Kârı: <b class="text-blue-700">+₺${fmt(Math.round(curPr * 0.45))}</b>`;
+          };
+          $('paTo').addEventListener('change', () => refreshAvgHint(true));
+          $('paCargo').addEventListener('change', () => refreshAvgHint(true));
+          $('paPrice').addEventListener('input', () => refreshAvgHint(false));
+          $('btnApplyAvg').addEventListener('click', () => refreshAvgHint(true));
           $('btnCancelPA').addEventListener('click', hideModal);
           $('btnSubmitPA').addEventListener('click', () => {
             const fId = $('paFrom').value, tId = $('paTo').value;
@@ -4233,21 +4404,93 @@
         }));
 
         pm.querySelectorAll('[data-takead]').forEach(b => b.addEventListener('click', async () => {
-          const blk = getTripBlockReason(); if (blk) return toast(blk, 'bad');
           const ad = state.poolAds.find(x => x.id === b.dataset.takead); if (!ad) return;
+          const cg = CARGO_TYPES.find(x => x.id === ad.cargoId) || CARGO_TYPES[0];
+          const npcM = VEHICLE_MODELS.find(m => m.classId === ad.classId) || VEHICLE_MODELS[0];
+          const km = calcKm(CITIES[ad.fromId], CITIES[ad.toId]);
+          const drvPay = Math.round(ad.price * 1.15);
+          const empPay = Math.round(ad.price * 0.45);
+          const poolDur = Math.max(2, Math.round(calcDurationMins(km, ad.classId, npcM.hp, 0) * 0.75));
+
+          // 1) PATRON, bir ŞOFÖRÜN açtığı ilanı seçiyorsa -> Patron yola çıkmaz, o şoföre onay gönderilir!
+          if (state.role === 'owner' && ad.posterRole === 'driver') {
+            if (Cloud.online) {
+              const okOn = await Cloud.isUserOnline(ad.posterName);
+              if (!okOn) return toast(`${ad.posterName} şu an çevrimdışı! Şoförü görevlendirmek için çevrimiçi olması gerekir.`, 'warn');
+            }
+            showModal('Şoförü Havuzdan Görevlendir', `
+              <div class="space-y-2.5 text-xs">
+                <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 space-y-1">
+                  <div class="text-[10px] font-black text-[#e05a17]">ŞOFÖR: ${ad.posterName} • ${VEHICLE_CLASSES[ad.classId].name} • ${cg.label}</div>
+                  <div class="text-base font-black text-slate-900">${CITIES[ad.fromId].name} → ${CITIES[ad.toId].name} (${fmt(km)} km)</div>
+                  <div class="text-[11px] font-bold text-emerald-700">⚡ Süre: ${fmtDur(poolDur)} (-%25 Havuz Hızı)</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-center">
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                    <div class="text-[9px] font-bold text-slate-500">Şoför Kazancı</div>
+                    <div class="text-sm font-black text-emerald-700">₺${fmt(drvPay)}</div>
+                  </div>
+                  <div class="bg-blue-50 border border-blue-200 rounded-xl p-2">
+                    <div class="text-[9px] font-bold text-slate-500">Senin İşveren Kârın</div>
+                    <div class="text-sm font-black text-blue-700">+₺${fmt(empPay)}</div>
+                  </div>
+                </div>
+                <div class="text-[11px] text-slate-600 font-semibold">Bu şoförü görevlendirdiğinde <b>sen yola çıkmazsın</b>; şoföre onay bildirimi gider ve teslimatı tamamlayınca işveren kârın hesabına yatar.</div>
+              </div>`,
+              `<button id="btnCancelHirePool" class="btn-soft text-xs font-bold px-3 py-2 rounded-xl">Vazgeç</button>
+               <button id="btnConfirmHirePool" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Şoförü Görevlendir</button>`);
+            $('btnCancelHirePool').addEventListener('click', hideModal);
+            $('btnConfirmHirePool').addEventListener('click', async () => {
+              const hireContract = {
+                id: ad.id, isPoolAd: true, fromId: ad.fromId, toId: ad.toId, km, classId: ad.classId,
+                npcModel: npcM, cargo: cg, weather: 'Açık', hotBonus: 0,
+                basePay: drvPay, poolEmployerName: state.username, poolEmployerShare: empPay,
+                partner: { name: state.username, company: state.company ? state.company.name : state.username }
+              };
+              const ok = await Cloud.sendDispatchRequest(ad.posterName, hireContract, npcM.model, drvPay, poolDur);
+              hideModal();
+              if (ok) {
+                state.poolAds = (state.poolAds || []).filter(x => x.id !== ad.id);
+                Cloud.deletePoolAd(ad.id);
+                saveAccounts(); renderJobsView(); AudioSys.play('radio');
+                pushNotification('Havuz Şoförü Görevlendirildi', `${ad.posterName} onayladığında yola çıkacak. Teslimatta +₺${fmt(empPay)} kâr kazanacaksın.`, 'info');
+                toast(`${ad.posterName} adlı şoföre görev onayı gönderildi!`, 'good');
+              } else {
+                toast('Görev onayı gönderilemedi, bağlantını kontrol et.', 'bad');
+              }
+            });
+            return;
+          }
+
+          // 2) PATRON, başka bir ŞİRKETİN / PATRONUN ilanını seçiyorsa -> Sadece kendi şirket çalışanı/NPC şoförü gönderebilir!
+          if (state.role === 'owner' && ad.posterRole === 'owner') {
+            const hasStaff = state.company && (((state.company.workers || []).length > 0) || ((state.company.npcDrivers || []).length > 0));
+            if (!hasStaff) {
+              return toast('Şirket ilanlarına sadece şirketindeki çalışan veya NPC şoförleri gönderebilirsin! Kendin sefer yapmak için İş Seçme sekmesini kullan.', 'warn');
+            }
+            const compPoolContract = {
+              id: ad.id, isPoolAd: true, poolCompanyAdForPatron: true, fromId: ad.fromId, toId: ad.toId, km, classId: ad.classId,
+              npcModel: npcM, cargo: cg, weather: 'Açık', hotBonus: 0,
+              basePay: drvPay, poolEmployerName: ad.posterName, poolEmployerShare: empPay,
+              partner: { name: ad.posterName, company: ad.posterName }
+            };
+            openContractDetail(compPoolContract);
+            return;
+          }
+
+          // 3) ŞOFÖR, bir PATRON / ŞİRKET ilanını seçiyorsa -> Şoför kendisi yola çıkar!
+          const blk = getTripBlockReason(); if (blk) return toast(blk, 'bad');
           if (Cloud.online) {
             const okOn = await Cloud.isUserOnline(ad.posterName);
             if (!okOn) return toast(`${ad.posterName} şu an çevrimdışı! Eşleşme için iki tarafın da çevrimiçi olması gerekir.`, 'warn');
           }
-          const cg = CARGO_TYPES.find(x => x.id === ad.cargoId) || CARGO_TYPES[0];
-          const npcM = VEHICLE_MODELS.find(m => m.classId === ad.classId) || VEHICLE_MODELS[0];
-          const km = calcKm(CITIES[ad.fromId], CITIES[ad.toId]);
-          const customContract = {
+          const driverPoolContract = {
             id: ad.id, isPoolAd: true, fromId: ad.fromId, toId: ad.toId, km, classId: ad.classId,
             npcModel: npcM, cargo: cg, weather: 'Açık', hotBonus: 0,
-            basePay: ad.price, partner: { name: ad.posterName, company: ad.posterName }
+            basePay: drvPay, poolEmployerName: ad.posterName, poolEmployerShare: empPay,
+            partner: { name: ad.posterName, company: ad.posterName }
           };
-          openContractDetail(customContract);
+          openContractDetail(driverPoolContract);
         }));
 
         const list = $('contractsContainer'); list.innerHTML = '';
