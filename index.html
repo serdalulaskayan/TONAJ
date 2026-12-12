@@ -457,6 +457,17 @@
           <span id="hudDiamonds" class="text-slate-900">20</span>
         </button>
       </div>
+      <!-- Live Turkey Clock + 12h Reward Wheel Quick Access -->
+      <div class="flex items-center justify-between gap-2 max-w-[360px] mx-auto pt-0.5 text-[10px] font-extrabold">
+        <div class="flex items-center gap-1 text-slate-600 bg-slate-100/80 border border-slate-200 rounded-lg px-2 py-0.5">
+          <span class="text-[#e05a17]">TR</span>
+          <span id="hudTrClock" class="font-mono text-slate-800">--.--.---- • --:--</span>
+        </div>
+        <button id="btnOpenWheelHud" type="button" class="relative flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-300 text-amber-900 hover:border-[#e05a17] transition-transform active:scale-95">
+          <span>🎡 Çark</span>
+          <span id="wheelReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </button>
+      </div>
     </header>
 
     <!-- =================================================== -->
@@ -464,6 +475,8 @@
     <!-- =================================================== -->
     <main id="swipeArea" class="z-app inner-depth flex-1 overflow-y-auto scroll-clean px-3 py-3 space-y-3 pb-6">
 
+      <!-- PULL TO REFRESH INDICATOR -->
+      <div id="ptrIndicator" class="hidden text-center text-[11px] font-black text-[#e05a17] bg-orange-50/95 border border-orange-200 rounded-xl py-1.5 shadow-sm transition-all">↓ Yenilemek için aşağı çek...</div>
       <!-- ACTIVE TIMED UPGRADES -->
       <div id="activeTimersBox" class="hidden space-y-1.5"></div>
 
@@ -706,10 +719,18 @@
           </button>
         </div>
 
+        <button data-sub="fun" class="sub-btn card-light hover:border-amber-400 w-full rounded-xl p-3 flex items-center justify-between text-left bg-gradient-to-r from-amber-50/80 via-white to-orange-50/80 border-amber-200">
+          <div>
+            <div class="text-xs font-black text-slate-900">🎰 Eğlence & Şans Oyunları</div>
+            <div class="text-[10px] text-slate-600 font-semibold">Ödüllü Çark • Kazı Kazan • Sayısal Loto • Blackjack</div>
+          </div>
+          <span class="text-xs font-extrabold text-[#e05a17]">Oyna ›</span>
+        </button>
+
         <button data-sub="support" class="sub-btn card-light hover:border-sky-400 w-full rounded-xl p-3 flex items-center justify-between text-left">
           <div>
             <div class="text-xs font-black text-slate-900">Canlı Destek</div>
-            <div class="text-[10px] text-slate-500">Admin aktifse canlı sohbet, değilse e-posta</div>
+            <div class="text-[10px] text-slate-500">7/24 Destek Talebi • İstek Kutusu & Geçmiş Taleplerim</div>
           </div>
           <span class="text-xs font-extrabold text-sky-600">Aç ›</span>
         </button>
@@ -1693,7 +1714,15 @@
         if (!s.cargoLicenses) s.cargoLicenses = ['std'];
         if (Array.isArray(s.vehicles)) s.vehicles.forEach(v => { if (!v.ownerRole) v.ownerRole = 'driver'; });
         generateDailyNews(s);
-        if (s.company && !Array.isArray(s.company.npcDrivers)) s.company.npcDrivers = [];
+        if (typeof s.wheelNextAt !== 'number') s.wheelNextAt = 0;
+        if (!Array.isArray(s.lottoTickets)) s.lottoTickets = [];
+        if (s.company) {
+          if (!Array.isArray(s.company.npcDrivers)) s.company.npcDrivers = [];
+          if (!s.company.staff) s.company.staff = { accountant: false, mechanicLv: 0 };
+          if (typeof s.company.taxStrikes !== 'number') s.company.taxStrikes = 0;
+          if (!s.company.lastPayrollDate) s.company.lastPayrollDate = '';
+          if (!s.company.lastMondayChecked) s.company.lastMondayChecked = '';
+        }
         if (typeof s.joinedCompany === 'undefined') s.joinedCompany = null;
         const defaultPoolAds = [
           ,
@@ -1956,12 +1985,30 @@
         async syncOnEnter() {
           if (!this.online || !state) return;
           await this.heartbeat();
+          // Mevcut yerel birlik/şirket verilerini DB'ye otomatik eşitle!
+          if (state.coop) { try { await this.upsertCoop(state.coop); } catch (e) {} }
+          if (state.company) { try { await this.upsertCompany(state.company); } catch (e) {} }
           await Promise.all([
             this.loadChat(), this.loadPoolAds(), this.loadSupport(),
-            this.loadRankings(true), this.loadFriends(), this.loadUsedMarket(), this.loadCoops()
+            this.loadRankings(true), this.loadFriends(), this.loadUsedMarket(), this.loadCoops(), this.loadCompanies()
           ]);
-          this.subscribeRealtime(); this.loadPendingDispatches(); this.loadCompanies();
+          this.subscribeRealtime(); this.loadPendingDispatches();
+          if (typeof checkMondayTaxRules === 'function') checkMondayTaxRules();
+          if (typeof checkDailyLottoDraw === 'function') checkDailyLottoDraw();
           renderAll();
+        },
+
+        async upsertCoop(coopObj) {
+          if (!this.online || !coopObj || !state) return;
+          const id = coopObj.id || ('c_' + (coopObj.name || state.username).toLowerCase().replace(/[^a-z0-9]/g, ''));
+          coopObj.id = id;
+          await this.client.from('tonaj_coops').upsert({
+            id, name: coopObj.name, tag: coopObj.tag || 'BRL', leader: coopObj.leader || state.username,
+            level: coopObj.level || 1, xp: coopObj.xp || 0, score: Number(coopObj.score || 0),
+            members: Array.isArray(coopObj.membersList) ? coopObj.membersList : [{ id: state.username, name: state.username, role: 'Kurucu', donated: 0, avatarIdx: state.avatarIdx || 0 }],
+            pending_reqs: Array.isArray(coopObj.pendingReqs) ? coopObj.pendingReqs : [],
+            updated_at: new Date().toISOString()
+          });
         },
 
         async loadCoops() {
@@ -2183,9 +2230,13 @@
           if (!this.online || !state) return;
           try {
             const { data } = await this.client.from('tonaj_used_market').select('*').order('created_at', { ascending: false }).limit(20);
-            const playerListings = (data || []).map(r => r.item_json);
-            const rareNpc = (state.usedMarket || []).filter(x => x.isRareNpc).slice(0, 1);
+            const playerListings = (data || []).map(r => r.item_json).filter(Boolean);
+            let rareNpc = (state.usedMarket || []).filter(x => x && x.isRareNpc).slice(0, 4);
+            if (rareNpc.length === 0) {
+              rareNpc = Array.from({ length: 3 }, () => makeUsedItem());
+            }
             state.usedMarket = [...playerListings, ...rareNpc];
+            if (typeof renderMarketView === 'function') renderMarketView();
           } catch (e) {}
         },
 
@@ -2220,13 +2271,27 @@
           } catch (e) {}
         },
 
-        async sendSupport(playerUsername, message) {
+        async sendSupport(playerUsername, message, ticketId = null) {
           if (!this.online || !state) return;
           const role = state.isAdmin ? 'admin' : 'user';
+          const tid = ticketId || ('tk_' + playerUsername.toLowerCase() + '_' + Date.now());
           const { error } = await this.client.from('tonaj_support').insert({
-            player_username: playerUsername, sender_role: role, sender_name: state.username, message
+            player_username: playerUsername, sender_role: role, sender_name: state.username,
+            message, ticket_id: tid, status: 'open'
           });
           if (error) toast('Destek mesajı gönderilemedi: ' + error.message, 'bad');
+          return tid;
+        },
+
+        async closeSupportTicket(playerUsername, ticketId) {
+          if (!this.online || !state || !state.isAdmin) return false;
+          const { error } = await this.client.from('tonaj_support')
+            .update({ status: 'closed' })
+            .eq('player_username', playerUsername)
+            .eq('ticket_id', ticketId);
+          if (error) { toast('Talep kapatılamadı: ' + error.message, 'bad'); return false; }
+          await this.loadSupport();
+          return true;
         },
 
         liveCompanies: [],
@@ -2243,12 +2308,36 @@
           const fleetCnt = (state.vehicles || []).filter(v => v.ownerRole === 'owner').length;
           const members = [{ username: state.username, role: 'Patron' }].concat((comp.workers || []).map(w => ({ username: w.name, role: 'Şoför', trips: w.trips || 0 })));
           const score = Math.round((comp.level || 1) * 20000 + (comp.weeklyProfit || 0) + fleetCnt * 10000);
+          const staffObj = comp.staff || { accountant: false, mechanicLv: 0 };
+          const payrollPaidToday = comp.lastPayrollDate === (typeof getTRNow === 'function' ? getTRNow().isoDate : '');
           await this.client.from('tonaj_companies').upsert({
             id, name: comp.name, tag: comp.tag, owner_username: state.username,
             level: comp.level || 1, xp: comp.xp || 0, weekly_profit: comp.weeklyProfit || 0,
             fleet_count: fleetCnt, members, licenses: comp.licenses || ['van'],
-            taxes: (comp.taxes || []).slice(-40), score, updated_at: new Date().toISOString()
+            taxes: (comp.taxes || []).slice(-40),
+            pending_reqs: Array.isArray(comp.pendingReqs) ? comp.pendingReqs : [],
+            staff_json: { accountant: !!staffObj.accountant, mechanicLv: Number(staffObj.mechanicLv || 0), payrollPaidToday },
+            score, updated_at: new Date().toISOString()
           });
+        },
+
+        async requestJoinCompany(compId) {
+          if (!this.isOnline() || !state) return false;
+          const { data } = await this.client.from('tonaj_companies').select('id, name, pending_reqs').eq('id', compId).maybeSingle();
+          if (!data) return false;
+          const reqs = Array.isArray(data.pending_reqs) ? data.pending_reqs : [];
+          if (!reqs.some(r => r.name === state.username)) {
+            reqs.push({ name: state.username, level: getPlayerLevel(), xp: state.xp || 0, at: Date.now() });
+            await this.client.from('tonaj_companies').update({ pending_reqs: reqs }).eq('id', compId);
+          }
+          await this.loadCompanies();
+          return true;
+        },
+
+        async deleteCompanyRow(compId) {
+          if (!this.isOnline() || !compId) return;
+          try { await this.client.from('tonaj_companies').delete().eq('id', compId); } catch (e) {}
+          await this.loadCompanies();
         },
         async fetchWorkersStatus(usernames) {
           if (!this.isOnline() || !usernames || usernames.length === 0) return {};
@@ -2615,18 +2704,19 @@
           const cond = Math.floor(45 + Math.random() * 50);
           const price = Math.round((tr.price * (0.52 + (cond / 100) * 0.22)) / 100) * 100;
           return {
-            id: 'ut_' + Date.now() + '_' + Math.floor(Math.random() * 9999), createdAt: Date.now(),
+            id: 'ut_' + Date.now() + '_' + Math.floor(Math.random() * 9999), createdAt: Date.now(), isRareNpc: true,
             isTrailer: true, trailerId: tr.id, trailerType: tr.type, classId: 'trailer', brand: tr.brand,
             name: tr.name, hp: 0, seller: isPlayer ? sellerObj.name : 'Galeri [NPC]', sellerId: isPlayer ? sellerObj.id : null,
             km: (40 + Math.floor(Math.random() * 300)) * 1000, price, origPrice: price,
             inspectCost: 1100, inspected: false, bargained: false, realCond: cond, tramer: cond < 60 ? 'Şasi Onarımlı' : 'Temiz'
           };
         }
-        const m = VEHICLE_MODELS[Math.floor(Math.random() * VEHICLE_MODELS.length)];
+        const validModels = VEHICLE_MODELS.filter(x => !x.realMoneyTL && x.price > 0);
+        const m = validModels[Math.floor(Math.random() * validModels.length)] || validModels[0];
         const cond = Math.floor(32 + Math.random() * 62);
-        const price = Math.round((m.price * (0.48 + (cond / 100) * 0.25)) / 100) * 100;
+        const price = Math.max(2500, Math.round((m.price * (0.48 + (cond / 100) * 0.25)) / 100) * 100);
         return {
-          id: 'uv_' + Date.now() + '_' + Math.floor(Math.random() * 9999), createdAt: Date.now(),
+          id: 'uv_' + Date.now() + '_' + Math.floor(Math.random() * 9999), createdAt: Date.now(), isRareNpc: true,
           isTrailer: false, modelId: m.id, classId: m.classId, brand: m.brand,
           name: `${m.brand} ${m.model}`, hp: m.hp, seller: isPlayer ? sellerObj.name : 'Galeri [NPC]', sellerId: isPlayer ? sellerObj.id : null,
           km: (65 + Math.floor(Math.random() * 480)) * 1000, price, origPrice: price,
@@ -4261,7 +4351,7 @@
               <button id="btnOpenPostAd" class="${poolBlockNow ? 'btn-soft opacity-50' : 'btn-brand'} text-[11px] font-extrabold px-3 py-2 rounded-xl shrink-0">+ İlan Ver</button>
             </div>
             <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-emerald-900">
-              Havuz Avantajı: Süreler <b>-%25 daha kısa</b> • Hem Şoför (<b>%115</b>) hem İşveren (<b>%45</b>) kazanır!
+              Havuz Avantajı: Süreler <b>-%25 daha kısa</b> • İlan tutarından %15 komisyon kesilir; kalan tutar <b>hem Şoföre hem İşverene aynı şekilde</b> yatar!
             </div>
             ${!isOwnMode && state.joinedCompany ? `<div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-amber-900">${state.joinedCompany.name} şoförüsün: Havuzdaki dış işlerden %5 şirket komisyonu kesilir.</div>` : ''}
           </div>
@@ -4271,8 +4361,9 @@
               const vc = VEHICLE_CLASSES[ad.classId] || VEHICLE_CLASSES.van;
               const km = calcKm(CITIES[ad.fromId], CITIES[ad.toId]);
               const poolDur = Math.max(2, Math.round(calcDurationMins(km, ad.classId, 280, 0) * 0.75));
-              const drvPay = Math.round(ad.price * 1.15);
-              const empPay = Math.round(ad.price * 0.45);
+              const netPool = Math.round(ad.price * 0.85);
+              const drvPay = netPool;
+              const empPay = netPool;
               const isCompanyAd = ad.posterRole === 'owner';
               const roleBadge = ad.mine
                 ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">SENİN İLANIN</span>'
@@ -4348,7 +4439,7 @@
                   <button type="button" id="btnApplyAvg" class="bg-white border border-sky-300 text-sky-800 font-extrabold px-2 py-0.5 rounded-lg shrink-0">Uygula</button>
                 </div>
                 <div id="paSplitPreview" class="mt-1 text-[10px] font-bold text-slate-600 px-1">
-                  Şoför Payı: <b class="text-emerald-700">₺${fmt(Math.round(initAvg * 1.15))}</b> • İşveren Kârı: <b class="text-blue-700">+₺${fmt(Math.round(initAvg * 0.45))}</b>
+                  %15 Komisyon Sonrası → Şoför: <b class="text-emerald-700">₺${fmt(Math.round(initAvg * 0.85))}</b> • İşveren: <b class="text-blue-700">₺${fmt(Math.round(initAvg * 0.85))}</b>
                 </div>
               </div>
             </div>`,
@@ -4359,7 +4450,7 @@
             if ($('paAvgTxt')) $('paAvgTxt').textContent = `Piyasa Rehberi: Bu rota ortalama ₺${fmt(avg)} civarında`;
             if (syncInput && $('paPrice')) $('paPrice').value = Math.round(avg / 50) * 50;
             const curPr = Math.max(1000, Number($('paPrice').value) || avg);
-            if ($('paSplitPreview')) $('paSplitPreview').innerHTML = `Şoför Payı: <b class="text-emerald-700">₺${fmt(Math.round(curPr * 1.15))}</b> • İşveren Kârı: <b class="text-blue-700">+₺${fmt(Math.round(curPr * 0.45))}</b>`;
+            if ($('paSplitPreview')) $('paSplitPreview').innerHTML = `%15 Komisyon Sonrası → Şoför: <b class="text-emerald-700">₺${fmt(Math.round(curPr * 0.85))}</b> • İşveren: <b class="text-blue-700">₺${fmt(Math.round(curPr * 0.85))}</b>`;
           };
           $('paTo').addEventListener('change', () => refreshAvgHint(true));
           $('paCargo').addEventListener('change', () => refreshAvgHint(true));
@@ -4408,8 +4499,9 @@
           const cg = CARGO_TYPES.find(x => x.id === ad.cargoId) || CARGO_TYPES[0];
           const npcM = VEHICLE_MODELS.find(m => m.classId === ad.classId) || VEHICLE_MODELS[0];
           const km = calcKm(CITIES[ad.fromId], CITIES[ad.toId]);
-          const drvPay = Math.round(ad.price * 1.15);
-          const empPay = Math.round(ad.price * 0.45);
+          const netPool = Math.round(ad.price * 0.85);
+          const drvPay = netPool;
+          const empPay = netPool;
           const poolDur = Math.max(2, Math.round(calcDurationMins(km, ad.classId, npcM.hp, 0) * 0.75));
 
           // 1) PATRON, bir ŞOFÖRÜN açtığı ilanı seçiyorsa -> Patron yola çıkmaz, o şoföre onay gönderilir!
@@ -4612,8 +4704,10 @@
           const fc = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * coopCut);
           $('btnRefuel').textContent = fc > 0 ? `Doldur (₺${fmt(fc)})` : 'Dolu';
           $('gCondPct').textContent = v.cond + '%'; $('gCondBar').style.width = v.cond + '%';
-          const rc = Math.round((100 - v.cond) * 32 * coopCut);
-          $('btnRepair').textContent = rc > 0 ? `Bakım (₺${fmt(rc)})` : 'Tam';
+          const mechCut = 1 - getCompanyMechanicDiscountPct() / 100;
+          const rc = Math.round((100 - v.cond) * 32 * coopCut * mechCut);
+          const mechTag = getCompanyMechanicDiscountPct() > 0 ? ` (-%${getCompanyMechanicDiscountPct()})` : '';
+          $('btnRepair').textContent = rc > 0 ? `Bakım (₺${fmt(rc)})${mechTag}` : 'Tam';
         }
 
         const pr = $('paintRow'); pr.innerHTML = '';
@@ -4664,7 +4758,7 @@
         MOD_CATS.forEach(mc => {
           const lvl = v ? (v.mods[mc.id] || 0) : 0;
           const progObj = v && state.activeUpgrades.find(u => u.applyType === 'mod' && u.targetUid === v.uid && u.key === mc.id);
-          const cost = Math.round(mc.baseCost * Math.pow(1.65, lvl));
+          const cost = Math.round(mc.baseCost * Math.pow(1.65, lvl) * (1 - getCompanyMechanicDiscountPct() / 100));
           const waitSec = [20, 45, 90, 180, 300][lvl] || 20;
           const remTxt = progObj ? fmtSec((progObj.endsAt - now) / 1000) : (lvl >= 5 ? 'MAKS' : '₺' + fmt(cost));
           const row = document.createElement('div');
@@ -4682,7 +4776,7 @@
           if (hasAnyActiveUpgrade()) return toast('Aynı anda sadece 1 yükseltme yapılabilir! Mevcut geliştirmenin bitmesini bekle.', 'bad');
           const mc = MOD_CATS.find(x => x.id === b.dataset.upm);
           const lvl = v.mods[mc.id] || 0; if (lvl >= 5) return;
-          const cost = Math.round(mc.baseCost * Math.pow(1.65, lvl));
+          const cost = Math.round(mc.baseCost * Math.pow(1.65, lvl) * (1 - getCompanyMechanicDiscountPct() / 100));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           const waitSec = [20, 45, 90, 180, 300][lvl] || 20;
           confirmBuy(`${v.name} — ${mc.name} Sv.${lvl + 1}`, `₺${fmt(cost)} (${waitSec}sn)`, () => {
@@ -4847,6 +4941,7 @@
             const nv = { uid: 'v_' + Date.now(), ownerRole: state.role, modelId: it.modelId, classId: it.classId, brand: it.brand, name: it.name.replace(it.brand + ' ', ''), hp: it.hp, color: it.color, mods: { motor: 0, aero: 0, bullbar: 0, lights: 0, wheels: 0 }, fuel: 70, cond: it.realCond, busy: false };
             state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
           }
+          if (!it.isRareNpc) Cloud.deleteUsedListing(it.id);
           saveAccounts(); renderAll(); AudioSys.play('cash'); toast(`${it.name} satın alındı!`, 'good');
         }));
 
@@ -5426,11 +5521,13 @@
           PERSONAL_SKILLS.forEach(sk => {
             const lv = state.skills[sk.id] || 1;
             const progObj = state.activeUpgrades.find(u => u.applyType === 'skill' && u.key === sk.id);
-            const cost = lv * 3800, waitSec = lv * 25;
+            const SKILL_WAITS = { 1: 180, 2: 480, 3: 1200, 4: 3600 };
+            const cost = lv * 3800, waitSec = SKILL_WAITS[lv] || 3600;
+            const waitLabel = waitSec >= 3600 ? '1sa 0dk' : `${Math.round(waitSec / 60)} dk`;
             const btnTxt = progObj ? fmtSec((progObj.endsAt - now) / 1000) : (lv >= 5 ? 'MAKS' : '₺' + fmt(cost));
             const row = document.createElement('div');
             row.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2';
-            row.innerHTML = `<div><div class="text-xs font-extrabold text-slate-900">${sk.name} <span class="text-[#e05a17]">Sv.${lv}/5</span></div><div class="text-[10px] text-slate-500">${sk.desc} ${lv < 5 ? `(${waitSec}sn)` : ''}</div></div>
+            row.innerHTML = `<div><div class="text-xs font-extrabold text-slate-900">${sk.name} <span class="text-[#e05a17]">Sv.${lv}/5</span></div><div class="text-[10px] text-slate-500">${sk.desc} ${lv < 5 ? `(${waitLabel})` : ''}</div></div>
               <button data-sk="${sk.id}" ${progObj ? `data-up-ends="${progObj.endsAt}"` : ''} class="${lv >= 5 || progObj ? 'btn-soft font-mono text-sky-700' : 'btn-brand'} text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">${btnTxt}</button>`;
             sl.appendChild(row);
           });
@@ -5440,12 +5537,14 @@
             if (hasAnyActiveUpgrade()) return toast('Aynı anda sadece 1 yükseltme yapılabilir! Mevcut geliştirmenin bitmesini bekle.', 'bad');
             const sk = PERSONAL_SKILLS.find(x => x.id === b.dataset.sk);
             const lv = state.skills[sk.id] || 1; if (lv >= 5) return;
-            const cost = lv * 3800, waitSec = lv * 25;
+            const SKILL_WAITS = { 1: 180, 2: 480, 3: 1200, 4: 3600 };
+            const cost = lv * 3800, waitSec = SKILL_WAITS[lv] || 3600;
+            const waitLabel = waitSec >= 3600 ? '1 saat' : `${Math.round(waitSec / 60)} dk`;
             if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
-            confirmBuy(`${sk.name} Sv.${lv + 1}`, `₺${fmt(cost)} (${waitSec}sn)`, () => {
+            confirmBuy(`${sk.name} Sv.${lv + 1}`, `₺${fmt(cost)} (${waitLabel})`, () => {
               state.cash -= cost;
               state.activeUpgrades.push({ id: 'sk_' + Date.now(), label: `${sk.name} Sv.${lv + 1}`, endsAt: Date.now() + waitSec * 1000, applyType: 'skill', key: sk.id, newLvl: lv + 1 });
-              saveAccounts(); renderAll(); openSub('profile'); AudioSys.play('cash'); toast(`${sk.name} eğitimi başladı (${waitSec}sn)!`, 'info');
+              saveAccounts(); renderAll(); openSub('profile'); AudioSys.play('cash'); toast(`${sk.name} eğitimi başladı (${waitLabel})!`, 'info');
             });
           }));
 
@@ -5625,39 +5724,46 @@
                   taxes: [{ id: 'tx_init', source: 'Şirket Kuruluş & Filo MTV', baseAmt: 12000, rate: 8, taxAmt: 960, date: 'Bu Dönem' }],
                   workers: []
                 };
+                state.company.staff = { accountant: false, mechanicLv: 0 };
+                state.company.taxStrikes = 0;
+                state.company.lastPayrollDate = getTRNow().isoDate;
+                state.company.lastMondayChecked = '';
+                state.company.pendingReqs = [];
                 state.role = 'owner';
                 state.bank.score = Math.min(1000, state.bank.score + 45);
+                Cloud.upsertCompany(state.company).catch(() => {});
                 saveAccounts(); renderAll(); openSub('company'); AudioSys.play('cash');
               });
             });
 
-            // Companies Directory ONLY shown when player does NOT own a company!
+            // Real Companies Directory from Supabase (tonaj_companies)
             const dir = document.createElement('div'); dir.className = 'card-solid rounded-2xl p-3 space-y-2';
-            dir.innerHTML = `<div class="text-xs font-black text-slate-900">Aktif Lojistik Şirketleri (Katıl & Haftalık Kâr Payı Al)</div>
+            const realComps = Cloud.liveCompanies || [];
+            dir.innerHTML = `<div class="text-xs font-black text-slate-900">Kurulu Gerçek Şirketler (Başvur & Katıl)</div>
               ${state.joinedCompany ? `<div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2 flex items-center justify-between text-[11px] font-bold text-emerald-900"><span>Bağlı Şirketin: <b>${state.joinedCompany.name}</b></span><button id="btnLeaveJoinedC" class="text-rose-600 underline font-extrabold">Ayrıl</button></div>` : ''}
-              ${NPC_COMPANIES.map((nc, idx) => {
-                const isMine = state.joinedCompany && state.joinedCompany.id === nc.id;
+              ${realComps.length === 0 ? '<div class="text-[11px] text-slate-500 text-center py-3">Henüz kurulmuş şirket yok. İlk şirketi sen kurabilirsin!</div>' : realComps.map((nc, idx) => {
+                const isMine = state.joinedCompany && (state.joinedCompany.id === nc.id || state.joinedCompany.name === nc.name);
+                const pendingMe = Array.isArray(nc.pending_reqs) && nc.pending_reqs.some(r => r.name === state.username);
+                const mechLv = (nc.staff_json && nc.staff_json.mechanicLv) || 0;
                 return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5 text-[11px]">
                   <div class="flex justify-between items-center">
                     <div class="flex items-center gap-2"><img src="${ASSETS.companyLogos[idx % ASSETS.companyLogos.length]}" class="w-7 h-7 object-contain" /><div><b class="text-slate-900">${nc.name}</b> <span class="text-[9px] bg-orange-100 text-[#e05a17] px-1 rounded font-black">${nc.tag}</span></div></div>
-                    <span class="text-[10px] font-extrabold text-sky-700">Sv.${nc.level} • ${nc.fleet} Araç</span>
+                    <span class="text-[10px] font-extrabold text-sky-700">Sv.${nc.level || 1} • ${nc.fleet_count || 0} Araç</span>
                   </div>
-                  <div class="text-slate-600">${nc.desc}</div>
-                  <div class="text-[10px] font-bold text-emerald-700">Haftalık Kâr Payı: %${nc.sharePct} • Şirket İçi İlanlar %0 Kesinti</div>
-                  <button data-capp="${nc.id}" data-lidx="${idx % ASSETS.companyLogos.length}" class="${isMine ? 'btn-soft text-emerald-700' : 'btn-brand'} w-full py-1.5 rounded-lg text-[10px] font-extrabold">${isMine ? 'Bu Şirkette Çalışıyorsun' : 'Şirkete Başvur & Katıl'}</button>
+                  <div class="text-[10px] text-slate-600 font-semibold">Patron: <b>${nc.owner_username}</b>${mechLv > 0 ? ` • Tamirci Sv.${mechLv} (-%${mechLv + 1} İndirim)` : ''}</div>
+                  <button data-capp="${nc.id}" class="${isMine ? 'btn-soft text-emerald-700' : (pendingMe ? 'btn-soft text-amber-700' : 'btn-brand')} w-full py-1.5 rounded-lg text-[10px] font-extrabold">${isMine ? 'Bu Şirkette Çalışıyorsun' : (pendingMe ? 'Başvuru Onay Bekliyor...' : 'Şirkete Başvuru Gönder')}</button>
                 </div>`;
               }).join('')}`;
             body.appendChild(dir);
             if ($('btnLeaveJoinedC')) $('btnLeaveJoinedC').addEventListener('click', () => {
               state.joinedCompany = null; saveAccounts(); renderAll(); openSub('company'); toast('Şirketten ayrıldın.', 'info');
             });
-            dir.querySelectorAll('[data-capp]').forEach(b => b.addEventListener('click', () => {
-              const nc = NPC_COMPANIES.find(x => x.id === b.dataset.capp); if (!nc) return;
-              withLoader(() => {
-                state.joinedCompany = { id: nc.id, name: nc.name, tag: nc.tag, logoIdx: Number(b.dataset.lidx) };
-                saveAccounts(); renderAll(); openSub('company'); AudioSys.play('good');
-                toast(`${nc.name} şirketine katıldın! İş Seçme sekmesinde şirket içi ilanları görebilirsin.`, 'good');
-              }, 220);
+            dir.querySelectorAll('[data-capp]').forEach(b => b.addEventListener('click', async () => {
+              const nc = (Cloud.liveCompanies || []).find(x => x.id === b.dataset.capp); if (!nc) return;
+              if (state.joinedCompany && state.joinedCompany.name === nc.name) return;
+              const ok = await Cloud.requestJoinCompany(nc.id);
+              if (ok) { toast(`${nc.name} şirketine katılma talebi gönderildi! Patron onayı bekleniyor.`, 'good'); openSub('company'); }
+              else toast('Başvuru gönderilemedi.', 'bad');
             }));
 
           } else {
@@ -5743,6 +5849,78 @@
                 <button id="btnDistProfit" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Haftalık Kâr Payını Dağıt</button>
               </div>
 
+              <!-- ŞİRKET MESLEK NPC'LERİ (MUHASEBECİ & TAMİRCİ Sv.1-10) + GÜNLÜK MAAŞ + PAZARTESİ VERGİ -->
+              ${(() => {
+                const stf = c.staff || { accountant: false, mechanicLv: 0 };
+                const trNow = getTRNow();
+                const payrollPaid = c.lastPayrollDate === trNow.isoDate;
+                const npcDrvDaily = (c.npcDrivers || []).length * 600;
+                const accDaily = stf.accountant ? 1200 : 0;
+                const mechDaily = stf.mechanicLv > 0 ? (700 + stf.mechanicLv * 150) : 0;
+                const totalDaily = npcDrvDaily + accDaily + mechDaily;
+                const mechDisc = stf.mechanicLv > 0 ? (stf.mechanicLv + 1) : 0;
+                const mechNextCost = stf.mechanicLv === 0 ? 6500 : (stf.mechanicLv + 1) * 4500;
+                const unpaidTaxes = (c.taxes || []).reduce((a, x) => a + Number(x.taxAmt || 0), 0);
+                const strikes = Number(c.taxStrikes || 0);
+                const liveCompRow = (Cloud.liveCompanies || []).find(x => x.id === c.id || x.name === c.name);
+                const pendReqs = (liveCompRow && Array.isArray(liveCompRow.pending_reqs)) ? liveCompRow.pending_reqs : [];
+                return `
+                <div class="card-solid rounded-2xl p-3 space-y-2 border-indigo-200 bg-indigo-50/30">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-black text-slate-900">Meslek NPC'leri & Günlük Maaş</div>
+                      <div class="text-[10px] text-slate-500">Muhasebeci vergi cezasını önler • Tamirci bakım & modifiye indirimi sağlar</div>
+                    </div>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${payrollPaid || totalDaily === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${totalDaily === 0 ? 'Personel Yok' : (payrollPaid ? 'Bugün Ödendi' : 'Maaş Bekliyor')}</span>
+                  </div>
+                  <div class="bg-white border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-extrabold text-slate-900">Muhasebeci ${stf.accountant ? '<span class="text-emerald-600">(Aktif)</span>' : '<span class="text-rose-600">(Yok!)</span>'}</div>
+                      <div class="text-[10px] text-slate-500">Pazartesi vergi hesaplaması yapar, ceza/kapanmayı önler • Maaş: ₺1.200/gün</div>
+                    </div>
+                    <button id="btnHireAcc" class="${stf.accountant ? 'btn-soft text-rose-600' : 'btn-brand'} text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">${stf.accountant ? 'İşten Çıkar' : '₺8.000 Al'}</button>
+                  </div>
+                  <div class="bg-white border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-extrabold text-slate-900">Tamirci <span class="text-[#e05a17]">Sv.${stf.mechanicLv}/10</span></div>
+                      <div class="text-[10px] text-slate-500">${stf.mechanicLv > 0 ? `Patron & Şoförlere -%${mechDisc} bakım/modifiye indirimi • Maaş: ₺${fmt(mechDaily)}/gün` : 'Patron & Şoförlere bakım/modifiye indirimi (Sv.1-10) • Maaş: ₺850/gün'}</div>
+                    </div>
+                    <button id="btnUpMech" ${stf.mechanicLv >= 10 ? 'disabled' : ''} class="${stf.mechanicLv >= 10 ? 'btn-soft opacity-60' : 'btn-brand'} text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">${stf.mechanicLv >= 10 ? 'MAKS' : (stf.mechanicLv === 0 ? '₺6.500 Al' : `Sv.${stf.mechanicLv + 1} (₺${fmt(mechNextCost)})`)}</button>
+                  </div>
+                  ${totalDaily > 0 ? `
+                    <button id="btnPayPayroll" ${payrollPaid ? 'disabled' : ''} class="${payrollPaid ? 'btn-soft opacity-60' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">
+                      ${payrollPaid ? `Bugünkü Personel Maaşları Ödendi (₺${fmt(totalDaily)})` : `Günlük Maaşları Öde (₺${fmt(totalDaily)})`}
+                    </button>` : ''}
+                </div>
+
+                <div class="card-solid rounded-2xl p-3 space-y-2 border-amber-200 bg-amber-50/40">
+                  <div class="flex items-center justify-between">
+                    <div class="text-xs font-black text-slate-900">Vergi Dairesi (Her Pazartesi TR)</div>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${strikes === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">İhlal: ${strikes}/3</span>
+                  </div>
+                  <div class="text-[10px] text-slate-600 font-semibold">Her Pazartesi vergi kontrolü yapılır. Muhasebecisi olmayan şirketlere ceza yazılır; 3. tekrarda yüklü ceza ve şirket kapanması uygulanır!</div>
+                  <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                    <span>Biriken Vergi (${(c.taxes || []).length} kayıt)</span>
+                    <span class="text-rose-700 font-black">₺${fmt(unpaidTaxes)}</span>
+                  </div>
+                  <button id="btnPayCompTax" ${unpaidTaxes <= 0 ? 'disabled' : ''} class="${unpaidTaxes <= 0 ? 'btn-soft opacity-50' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">${unpaidTaxes <= 0 ? 'Vergi Borcu Yok' : `Vergileri Öde (₺${fmt(unpaidTaxes)})`}</button>
+                </div>
+
+                ${pendReqs.length > 0 ? `
+                <div class="card-solid rounded-2xl p-3 space-y-2 border-sky-200">
+                  <div class="text-xs font-black text-slate-900">Gelen Şoför Başvuruları (${pendReqs.length})</div>
+                  ${pendReqs.map(r => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                      <div><b>${r.name}</b> <span class="text-[10px] text-slate-500">Sv.${r.level || 1}</span></div>
+                      <div class="flex gap-1">
+                        <button data-cappok="${r.name}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Kabul</button>
+                        <button data-cappno="${r.name}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Red</button>
+                      </div>
+                    </div>`).join('')}
+                </div>` : ''}
+                `;
+              })()}
+
               <button id="btnCloseCompany" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black hover:bg-rose-100">Şirketi Kapat</button>`;
 
             $('btnSvTag').addEventListener('click', () => {
@@ -5803,10 +5981,89 @@
               if (sharePool <= 0) return toast('Dağıtılacak haftalık kâr birikmedi.', 'info');
               withLoader(() => {
                 state.company.weeklyProfit = 0; state.rep += 8;
+                Cloud.upsertCompany(state.company).catch(() => {});
                 saveAccounts(); openSub('company'); AudioSys.play('cash');
                 toast(`₺${fmt(sharePool)} haftalık kâr payı çalışanlara dağıtıldı!`, 'good');
               }, 240);
             });
+            if ($('btnHireAcc')) $('btnHireAcc').addEventListener('click', () => {
+              if (!state.company.staff) state.company.staff = { accountant: false, mechanicLv: 0 };
+              if (state.company.staff.accountant) {
+                state.company.staff.accountant = false;
+                Cloud.upsertCompany(state.company).catch(() => {});
+                saveAccounts(); openSub('company'); toast('Muhasebeci işten çıkarıldı.', 'info');
+              } else {
+                if (state.cash < 8000) return toast('₺8.000 gerekli!', 'bad');
+                confirmBuy('Muhasebeci İşe Alımı', '₺8.000 (+₺1.200/gün maaş)', () => {
+                  state.cash -= 8000; state.company.staff.accountant = true;
+                  Cloud.upsertCompany(state.company).catch(() => {});
+                  saveAccounts(); renderHUD(); openSub('company'); AudioSys.play('cash');
+                  toast('Muhasebeci işe alındı! Pazartesi vergi cezalarına karşı koruma aktif.', 'good');
+                });
+              }
+            });
+            if ($('btnUpMech')) $('btnUpMech').addEventListener('click', () => {
+              if (!state.company.staff) state.company.staff = { accountant: false, mechanicLv: 0 };
+              const curLv = Number(state.company.staff.mechanicLv || 0);
+              if (curLv >= 10) return;
+              const cost = curLv === 0 ? 6500 : (curLv + 1) * 4500;
+              if (state.cash < cost) return toast(`₺${fmt(cost)} gerekli!`, 'bad');
+              confirmBuy(`Tamirci Sv.${curLv + 1} (-%${curLv + 2} İndirim)`, `₺${fmt(cost)}`, () => {
+                state.cash -= cost; state.company.staff.mechanicLv = curLv + 1;
+                Cloud.upsertCompany(state.company).catch(() => {});
+                saveAccounts(); renderHUD(); openSub('company'); AudioSys.play('cash');
+                toast(`Tamirci Sv.${curLv + 1} oldu! Şirket bakım & modifiye indirimi: -%${curLv + 2}`, 'good');
+              });
+            });
+            if ($('btnPayPayroll')) $('btnPayPayroll').addEventListener('click', () => {
+              const stf = state.company.staff || { accountant: false, mechanicLv: 0 };
+              const tot = (state.company.npcDrivers || []).length * 600 + (stf.accountant ? 1200 : 0) + (stf.mechanicLv > 0 ? (700 + stf.mechanicLv * 150) : 0);
+              if (state.cash < tot) return toast(`Günlük maaşlar için ₺${fmt(tot)} gerekli!`, 'bad');
+              state.cash -= tot; state.company.lastPayrollDate = getTRNow().isoDate;
+              Cloud.upsertCompany(state.company).catch(() => {});
+              saveAccounts(); renderHUD(); openSub('company'); AudioSys.play('cash');
+              toast(`Bugünkü personel maaşları ödendi (-₺${fmt(tot)})!`, 'good');
+            });
+            if ($('btnPayCompTax')) $('btnPayCompTax').addEventListener('click', () => {
+              const tot = (state.company.taxes || []).reduce((a, x) => a + Number(x.taxAmt || 0), 0);
+              if (tot <= 0) return;
+              if (state.cash < tot) return toast(`₺${fmt(tot)} gerekli!`, 'bad');
+              confirmBuy('Şirket Vergi Ödemesi', `₺${fmt(tot)}`, () => {
+                state.cash -= tot; state.company.taxes = [];
+                Cloud.upsertCompany(state.company).catch(() => {});
+                saveAccounts(); renderHUD(); openSub('company'); AudioSys.play('cash');
+                toast(`₺${fmt(tot)} şirket vergisi ödendi!`, 'good');
+              });
+            });
+            body.querySelectorAll('[data-cappok]').forEach(b => b.addEventListener('click', async () => {
+              const uname = b.dataset.cappok;
+              if (!Array.isArray(state.company.workers)) state.company.workers = [];
+              if (!state.company.workers.some(w => w.name === uname)) state.company.workers.push({ name: uname, trips: 0 });
+              const liveRow = (Cloud.liveCompanies || []).find(x => x.id === state.company.id || x.name === state.company.name);
+              state.company.pendingReqs = ((liveRow && liveRow.pending_reqs) || []).filter(r => r.name !== uname);
+              await Cloud.upsertCompany(state.company);
+              // Update applicant's joinedCompany in tonaj_players
+              if (Cloud.isOnline()) {
+                try {
+                  const { data: pr } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', uname.toLowerCase()).maybeSingle();
+                  if (pr && pr.state) {
+                    const ps = pr.state;
+                    ps.joinedCompany = { id: state.company.id, name: state.company.name, tag: state.company.tag, logoIdx: state.company.logoIdx || 0 };
+                    if (!Array.isArray(ps.notifications)) ps.notifications = [];
+                    ps.notifications.unshift({ id: 'nt_' + Date.now(), title: 'Şirket Başvurun Onaylandı!', body: `${state.company.name} şirketine kabul edildin!`, kind: 'good', read: false, at: Date.now() });
+                    await Cloud.client.from('tonaj_players').update({ company_name: state.company.name, state: ps }).eq('username_key', uname.toLowerCase());
+                  }
+                } catch (e) {}
+              }
+              await Cloud.loadCompanies(); saveAccounts(); openSub('company'); toast(`${uname} şirkete kabul edildi!`, 'good');
+            }));
+            body.querySelectorAll('[data-cappno]').forEach(b => b.addEventListener('click', async () => {
+              const uname = b.dataset.cappno;
+              const liveRow = (Cloud.liveCompanies || []).find(x => x.id === state.company.id || x.name === state.company.name);
+              state.company.pendingReqs = ((liveRow && liveRow.pending_reqs) || []).filter(r => r.name !== uname);
+              await Cloud.upsertCompany(state.company);
+              await Cloud.loadCompanies(); saveAccounts(); openSub('company'); toast(`${uname} başvurusu reddedildi.`, 'info');
+            }));
             $('btnCloseCompany').addEventListener('click', () => {
               showModal('Şirketi Kapat', `<div class="text-xs text-slate-700"><b>${c.name}</b> şirketini kalıcı olarak kapatmak istediğine emin misin? Şirket seviyesi ve filo lisansları silinecektir.</div>`,
                 `<button id="ccNo" class="btn-soft text-xs font-bold px-3 py-2 rounded-xl">Vazgeç</button>
@@ -5929,11 +6186,13 @@
             <div id="rankListBox" class="space-y-1.5"></div>`;
 
           const openGroupDetailModal = (kind, grpName, membersArr, metaTxt) => {
+            const canJoinCoop = kind === 'coop' && !state.coop;
+            const canJoinComp = kind === 'company' && !state.company && (!state.joinedCompany || state.joinedCompany.name !== grpName);
             showModal(kind === 'coop' ? `Birlik: ${grpName}` : `Şirket: ${grpName}`, `
               <div class="space-y-2.5 text-xs">
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-slate-700">${metaTxt}</div>
                 <div class="text-[10px] font-black uppercase text-slate-500">Üyeler (${membersArr.length}) — Profil için tıkla</div>
-                <div class="space-y-1.5 max-h-60 overflow-y-auto scroll-clean">
+                <div class="space-y-1.5 max-h-56 overflow-y-auto scroll-clean">
                   ${membersArr.length === 0 ? '<div class="text-center text-slate-400 py-3">Üye kaydı bulunamadı.</div>' : membersArr.map(m => `
                     <button type="button" data-gmem="${m.username}" class="w-full text-left bg-white border border-slate-200 hover:border-[#e05a17] rounded-xl p-2 flex items-center justify-between gap-2">
                       <div class="min-w-0">
@@ -5946,8 +6205,28 @@
                       </div>
                     </button>`).join('')}
                 </div>
-              </div>`, `<button id="btnGrpCls" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Kapat</button>`);
+              </div>`,
+              `${canJoinCoop ? `<button id="btnReqJoinGrp" class="btn-brand text-xs font-extrabold px-3.5 py-2 rounded-xl">Birliğe Katılma Talebi</button>` : (canJoinComp ? `<button id="btnReqJoinGrp" class="btn-brand text-xs font-extrabold px-3.5 py-2 rounded-xl">Şirkete Başvur</button>` : '')}
+               <button id="btnGrpCls" class="btn-soft text-xs font-extrabold px-4 py-2 rounded-xl">Kapat</button>`);
             $('btnGrpCls').addEventListener('click', hideModal);
+            if ($('btnReqJoinGrp')) $('btnReqJoinGrp').addEventListener('click', async () => {
+              if (kind === 'coop') {
+                await Cloud.loadCoops();
+                const target = (state.availableCoops || []).find(x => x.name === grpName);
+                if (!target) return toast('Bu birlik henüz bulut listesinde bulunamadı.', 'warn');
+                state.pendingCoopReq = target.id;
+                await Cloud.requestJoinCoop(target.id);
+                saveAccounts(); hideModal();
+                toast(`${grpName} birliğine katılma talebi gönderildi!`, 'good');
+              } else {
+                await Cloud.loadCompanies();
+                const target = (Cloud.liveCompanies || []).find(x => x.name === grpName);
+                if (!target) return toast('Bu şirket henüz bulut listesinde bulunamadı.', 'warn');
+                await Cloud.requestJoinCompany(target.id);
+                hideModal();
+                toast(`${grpName} şirketine katılma talebi gönderildi!`, 'good');
+              }
+            });
             document.querySelectorAll('[data-gmem]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.gmem)));
           };
 
@@ -6019,6 +6298,9 @@
                 if (!coopMap[p.coop_name]) coopMap[p.coop_name] = { name: p.coop_name, members: [], score: 0 };
                 coopMap[p.coop_name].members.push({ username: p.name, level: p.level, xp: p.xp, cash: p.cash, pro: p.pro });
                 coopMap[p.coop_name].score += p.score;
+              });
+              (state.availableCoops || []).forEach(ac => {
+                if (!coopMap[ac.name]) coopMap[ac.name] = { name: ac.name, members: [], score: Number(ac.score || 0) };
               });
               const coopBoard = Object.values(coopMap).sort((a, b) => b.score - a.score);
               if (coopBoard.length === 0) box.innerHTML = '<div class="card-solid rounded-xl p-4 text-center text-xs text-slate-500">Henüz aktif birlik sıralaması oluşmadı.</div>';
@@ -6133,62 +6415,100 @@
             });
           }));
 
+        } else if (type === 'fun') {
+          $('subTitle').textContent = 'Eğlence & Şans Oyunları';
+          renderFunSubscreen(body);
+
         } else if (type === 'support') {
           if (Cloud.online && state.isAdmin) {
-            $('subTitle').textContent = 'Admin Canlı Destek Paneli';
-            const threads = {};
+            $('subTitle').textContent = 'Admin Destek İstek Kutusu';
+            const openTickets = {};
+            const closedCount = new Set();
             Cloud.supportMsgs.forEach(m => {
-              if (!threads[m.player_username]) threads[m.player_username] = [];
-              threads[m.player_username].push(m);
+              const tid = m.ticket_id || ('legacy_' + m.player_username);
+              const key = m.player_username + '::' + tid;
+              if (m.status === 'closed') { closedCount.add(key); return; }
+              if (!openTickets[key]) openTickets[key] = { key, user: m.player_username, ticketId: tid, msgs: [] };
+              openTickets[key].msgs.push(m);
             });
-            const users = Object.keys(threads);
-            if (!Cloud.adminSelectedUser || !threads[Cloud.adminSelectedUser]) Cloud.adminSelectedUser = users[0] || null;
-            const selU = Cloud.adminSelectedUser;
-            const curMsgs = selU ? threads[selU] : [];
+            const tList = Object.values(openTickets).sort((a, b) => new Date(b.msgs[b.msgs.length - 1].created_at || 0) - new Date(a.msgs[a.msgs.length - 1].created_at || 0));
+            if (!Cloud.adminSelectedTicket || !openTickets[Cloud.adminSelectedTicket]) Cloud.adminSelectedTicket = tList[0] ? tList[0].key : null;
+            const curT = Cloud.adminSelectedTicket ? openTickets[Cloud.adminSelectedTicket] : null;
             body.innerHTML = `
               <div class="card-solid rounded-xl p-2.5 flex items-center justify-between text-[11px] border-emerald-200 bg-emerald-50/70">
-                <span class="font-extrabold text-emerald-800 flex items-center gap-1">${adminBadgeHtml(true)} Admin Modu Aktif (${state.username})</span>
-                <span class="text-[10px] font-bold text-emerald-700">● Canlı Akış</span>
+                <span class="font-extrabold text-emerald-800 flex items-center gap-1">${adminBadgeHtml(true)} İstek Kutusu (${tList.length} Açık)</span>
+                <span class="text-[10px] font-bold text-slate-500">Kapatılan: ${closedCount.size}</span>
               </div>
-              ${users.length === 0
-                ? `<div class="card-solid rounded-xl p-4 text-center text-xs text-slate-500">Henüz oyunculardan gelen destek talebi yok.</div>`
-                : `<div class="flex gap-1.5 overflow-x-auto pb-1">${users.map(u => `<button data-supu="${u}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 ${u === selU ? 'bg-[#e05a17] text-white' : 'bg-white border border-slate-200 text-slate-700'}">${u} (${threads[u].length})</button>`).join('')}</div>
+              ${tList.length === 0
+                ? `<div class="card-solid rounded-xl p-5 text-center text-xs text-slate-500">İstek kutusu tertemiz! Şu an bekleyen destek talebi yok.</div>`
+                : `<div class="flex gap-1.5 overflow-x-auto pb-1">${tList.map(t => `<button data-suptk="${t.key}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 ${t.key === curT.key ? 'bg-[#e05a17] text-white' : 'bg-white border border-slate-200 text-slate-700'}">${t.user} (${t.msgs.length})</button>`).join('')}</div>
                    <div class="card-solid rounded-xl p-2.5 space-y-1.5 max-h-64 overflow-y-auto">
-                     <div class="text-[10px] font-black text-slate-500 border-b border-slate-200 pb-1">Oyuncu: <span class="text-slate-900">${selU}</span></div>
-                     ${curMsgs.map(m => `<div class="p-2 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-emerald-100 ml-6 border border-emerald-200 text-slate-900' : 'bg-slate-100 mr-6 border border-slate-200 text-slate-900'}"><div class="text-[9px] font-extrabold text-slate-500 mb-0.5">${m.sender_role === 'admin' ? 'Admin: ' + m.sender_name : m.sender_name}</div><div>${m.message}</div></div>`).join('')}
+                     <div class="flex items-center justify-between text-[10px] font-black text-slate-500 border-b border-slate-200 pb-1.5">
+                       <span>Oyuncu: <span class="text-slate-900">${curT.user}</span></span>
+                       <button id="btnAdminCloseTk" class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 font-extrabold">Konuşmayı Bitir</button>
+                     </div>
+                     ${curT.msgs.map(m => `<div class="p-2 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-emerald-100 ml-6 border border-emerald-200 text-slate-900' : 'bg-slate-100 mr-6 border border-slate-200 text-slate-900'}"><div class="text-[9px] font-extrabold text-slate-500 mb-0.5">${m.sender_role === 'admin' ? 'Admin: ' + m.sender_name : m.sender_name}</div><div>${m.message}</div></div>`).join('')}
                    </div>
-                   <form id="admSupF" class="flex gap-1.5"><input id="admSupIn" required placeholder="${selU} oyuncusuna yanıt yaz..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2" /><button class="btn-brand px-3 rounded-xl text-xs font-bold">Yanıtla</button></form>`
+                   <form id="admSupF" class="flex gap-1.5"><input id="admSupIn" required placeholder="${curT.user} oyuncusuna yanıt yaz..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs" /><button class="btn-brand px-3 rounded-xl text-xs font-bold">Yanıtla</button></form>`
               }`;
-            body.querySelectorAll('[data-supu]').forEach(b => b.addEventListener('click', () => { Cloud.adminSelectedUser = b.dataset.supu; openSub('support'); }));
+            body.querySelectorAll('[data-suptk]').forEach(b => b.addEventListener('click', () => { Cloud.adminSelectedTicket = b.dataset.suptk; openSub('support'); }));
+            if ($('btnAdminCloseTk')) $('btnAdminCloseTk').addEventListener('click', async () => {
+              const ok = await Cloud.closeSupportTicket(curT.user, curT.ticketId);
+              if (ok) { toast(`${curT.user} talebi kapatıldı ve oyuncunun geçmiş taleplerine taşındı.`, 'good'); openSub('support'); }
+            });
             if ($('admSupF')) $('admSupF').addEventListener('submit', async (e) => {
               e.preventDefault();
-              const txt = $('admSupIn').value.trim(); if (!txt || !selU) return;
+              const txt = $('admSupIn').value.trim(); if (!txt || !curT) return;
               $('admSupIn').value = '';
-              await Cloud.sendSupport(selU, txt);
+              await Cloud.sendSupport(curT.user, txt, curT.ticketId);
               await Cloud.loadSupport();
               openSub('support');
             });
           } else {
-            $('subTitle').textContent = 'Canlı Destek';
-            const myMsgs = Cloud.supportMsgs.filter(m => m.player_username === state.username);
+            $('subTitle').textContent = 'Canlı Destek (7/24)';
+            const myAll = Cloud.supportMsgs.filter(m => m.player_username === state.username);
+            const openMsgs = myAll.filter(m => m.status !== 'closed');
+            const activeTid = openMsgs.length > 0 ? (openMsgs[openMsgs.length - 1].ticket_id || ('tk_' + state.username.toLowerCase())) : null;
+            const pastMap = {};
+            myAll.filter(m => m.status === 'closed').forEach(m => {
+              const tid = m.ticket_id || 'legacy';
+              if (!pastMap[tid]) pastMap[tid] = [];
+              pastMap[tid].push(m);
+            });
+            const pastTickets = Object.entries(pastMap).reverse();
             body.innerHTML = `
-              <div class="card-solid rounded-xl p-2.5 flex items-center justify-between text-[11px]">
-                <span class="font-bold text-emerald-700">● Canlı Destek Aktif</span>
+              <div class="card-solid rounded-xl p-2.5 flex items-center justify-between text-[11px] bg-sky-50/70 border-sky-200">
+                <span class="font-bold text-sky-900">● 7/24 Destek Hattı — Admin çevrimdışı olsa da yazabilirsin</span>
               </div>
-              <div class="space-y-1.5 max-h-72 overflow-y-auto">
-                ${myMsgs.length === 0
-                  ? `<div class="p-3 rounded-xl text-xs bg-white border border-slate-200 text-slate-600">Merhaba Kaptan! Sorun veya önerini aşağıya yaz, yetkililerimiz canlı olarak yanıtlasın.</div>`
-                  : myMsgs.map(m => `<div class="p-2.5 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-emerald-50 border border-emerald-200 mr-6 text-slate-900' : 'bg-orange-100 ml-6 text-slate-900'}"><div class="text-[9px] font-extrabold text-slate-500 mb-0.5">${m.sender_role === 'admin' ? 'Destek Ekibi' : 'Sen'}</div><div>${m.message}</div></div>`).join('')
+              <div class="space-y-1.5 max-h-60 overflow-y-auto">
+                ${openMsgs.length === 0
+                  ? `<div class="p-3 rounded-xl text-xs bg-white border border-slate-200 text-slate-600">Merhaba Kaptan! Sorun veya önerini aşağıya yaz, mesajın admin istek kutusuna düşer ve en kısa sürede yanıtlanır.</div>`
+                  : openMsgs.map(m => `<div class="p-2.5 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-emerald-50 border border-emerald-200 mr-6 text-slate-900' : 'bg-orange-100 ml-6 text-slate-900'}"><div class="text-[9px] font-extrabold text-slate-500 mb-0.5">${m.sender_role === 'admin' ? 'Destek Ekibi' : 'Sen'}</div><div>${m.message}</div></div>`).join('')
                 }
               </div>
-              <form id="supLiveF" class="flex gap-1.5"><input id="supLiveIn" required placeholder="Destek ekibine yaz..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2" /><button class="btn-brand px-3 rounded-xl text-xs font-bold">Gönder</button></form>`;
+              <form id="supLiveF" class="flex gap-1.5"><input id="supLiveIn" required placeholder="Destek ekibine yaz (yeni veya aktif talep)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs" /><button class="btn-brand px-3 rounded-xl text-xs font-bold">Gönder</button></form>
+              ${pastTickets.length > 0 ? `
+                <div class="pt-2 space-y-1.5">
+                  <div class="text-[11px] font-black text-slate-700">Geçmiş Taleplerim (${pastTickets.length})</div>
+                  ${pastTickets.map(([tid, msgs], idx) => `
+                    <details class="card-solid rounded-xl p-2.5 text-xs">
+                      <summary class="cursor-pointer font-extrabold text-slate-800 flex items-center justify-between">
+                        <span>Talep #${pastTickets.length - idx} (${msgs.length} mesaj)</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Tamamlandı</span>
+                      </summary>
+                      <div class="mt-2 space-y-1 border-t border-slate-200 pt-2">
+                        ${msgs.map(m => `<div class="p-1.5 rounded-lg text-[11px] ${m.sender_role === 'admin' ? 'bg-emerald-50 text-slate-800' : 'bg-slate-100 text-slate-800'}"><b>${m.sender_role === 'admin' ? 'Destek' : 'Sen'}:</b> ${m.message}</div>`).join('')}
+                      </div>
+                    </details>`).join('')}
+                </div>` : ''}`;
             $('supLiveF').addEventListener('submit', async (e) => {
               e.preventDefault();
               const txt = $('supLiveIn').value.trim(); if (!txt) return;
               $('supLiveIn').value = '';
-              await Cloud.sendSupport(state.username, txt);
+              await Cloud.sendSupport(state.username, txt, activeTid);
               await Cloud.loadSupport();
               openSub('support');
+              toast('Mesajın destek istek kutusuna iletildi!', 'good');
             });
           }
         }
@@ -6547,9 +6867,21 @@
           b.className = 'ch-btn py-1.5 rounded-lg bg-white text-slate-900 shadow-sm';
           renderChat();
         }));
+        window._chatModState = { lastAt: 0, lastTxt: '' };
         $('chatForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          const txt = $('chatInput').value.trim(); if (!txt) return;
+          let txt = $('chatInput').value.trim(); if (!txt) return;
+          if (!state.isAdmin) {
+            const nowM = Date.now();
+            const remMs = 5000 - (nowM - window._chatModState.lastAt);
+            if (remMs > 0) return toast(`Sohbette yavaş ol! ${Math.ceil(remMs / 1000)} sn beklemelisin.`, 'warn');
+            const norm = txt.toLowerCase().replace(/\s+/g, ' ');
+            if (norm === window._chatModState.lastTxt && (nowM - window._chatModState.lastAt) < 30000) {
+              return toast('Spam engeli: Aynı mesajı art arda gönderemezsin!', 'bad');
+            }
+            txt = censorProfanity(txt);
+            window._chatModState = { lastAt: nowM, lastTxt: norm };
+          }
           state.chats[activeChatCh].push({ senderId: state.username, sender: state.username, tag: getActiveChatTag(), avatarIdx: state.avatarIdx, isPro: !!state.pro, isAdmin: !!state.isAdmin, text: txt, time: 'Şimdi' });
           Cloud.sendChat(activeChatCh, txt);
           addQuestProg('q_chat', 1);
@@ -6607,7 +6939,7 @@
         });
         $('btnRepair').addEventListener('click', () => {
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v || v.cond >= 100) return;
-          const cost = Math.round((100 - v.cond) * 32 * (1 - getCoopBuffPct() / 100));
+          const cost = Math.round((100 - v.cond) * 32 * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= cost; v.cond = 100; saveAccounts(); renderAll(); AudioSys.play('cash');
         });
@@ -6688,8 +7020,537 @@
         }
       }, 20000);
 
+      // ==========================================
+      // v17 ENGINES: TR CLOCK, PROFANITY, MECHANIC, MONDAY TAX, PTR, WHEEL & FUN GAMES
+      // ==========================================
+      function getTRNow() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hour12: false
+        }).formatToParts(now);
+        const p = {}; parts.forEach(x => p[x.type] = x.value);
+        const wdMap = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 };
+        const wdTr = { Mon: 'Pzt', Tue: 'Sal', Wed: 'Çar', Thu: 'Per', Fri: 'Cum', Sat: 'Cmt', Sun: 'Paz' };
+        return {
+          isoDate: `${p.year}-${p.month}-${p.day}`,
+          display: `${p.day}.${p.month}.${p.year} ${wdTr[p.weekday] || ''} • ${p.hour}:${p.minute}`,
+          weekdayNum: wdMap[p.weekday] !== undefined ? wdMap[p.weekday] : now.getDay(),
+          hour: Number(p.hour), minute: Number(p.minute)
+        };
+      }
+
+      function censorProfanity(text) {
+        const badWords = [
+          'amk', 'aq', 'a\.q', 'oç', 'oc', 'orospu', 'piç', 'pic', 'sikerim', 'siktir', 'sikim', 'sikeyim',
+          'yarrak', 'yarak', 'göt', 'gotveren', 'ananı', 'anani', 'pezevenk', 'kahpe', 'ibne', 'puşt', 'pust',
+          'gerizekalı', 'gerizekali', 'salak', 'aptal', 'serefsiz', 'şerefsiz', 'fuck', 'shit', 'bitch', 'asshole'
+        ];
+        const rx = new RegExp(`(?<![a-zA-ZçğıöşüÇĞİÖŞÜ])(${badWords.join('|')})[a-zA-ZçğıöşüÇĞİÖŞÜ]*`, 'gi');
+        return String(text || '').replace(rx, '***');
+      }
+
+      function getCompanyMechanicDiscountPct() {
+        if (!state) return 0;
+        const todayIso = getTRNow().isoDate;
+        if (state.company && state.company.staff && state.company.staff.mechanicLv > 0) {
+          const paid = state.company.lastPayrollDate === todayIso;
+          return paid ? (Number(state.company.staff.mechanicLv) + 1) : 0; // Sv.1=%2 ... Sv.10=%11
+        }
+        if (state.joinedCompany && Array.isArray(Cloud.liveCompanies)) {
+          const row = Cloud.liveCompanies.find(x => x.name === state.joinedCompany.name || x.id === state.joinedCompany.id);
+          if (row && row.staff_json && row.staff_json.mechanicLv > 0 && row.staff_json.payrollPaidToday) {
+            return Number(row.staff_json.mechanicLv) + 1;
+          }
+        }
+        return 0;
+      }
+
+      function checkMondayTaxRules() {
+        if (!state || !state.company) return;
+        const tr = getTRNow();
+        if (tr.weekdayNum !== 1) return; // Sadece Pazartesi günleri!
+        if (state.company.lastMondayChecked === tr.isoDate) return;
+        state.company.lastMondayChecked = tr.isoDate;
+        const stf = state.company.staff || { accountant: false, mechanicLv: 0 };
+        const payrollPaid = state.company.lastPayrollDate === tr.isoDate;
+        if (stf.accountant && payrollPaid) {
+          pushNotification('Pazartesi Vergi Günü', 'Muhasebecin haftalık vergi beyannameni sorunsuz hazırladı! Vergi cezası kesilmedi.', 'good');
+        } else {
+          state.company.taxStrikes = Number(state.company.taxStrikes || 0) + 1;
+          const st = state.company.taxStrikes;
+          if (st === 1) {
+            state.cash = Math.max(0, state.cash - 6000);
+            pushNotification('Vergi Cezası (1/3)', 'Pazartesi vergi gününde aktif muhasebecin yoktu! ₺6.000 ceza kesildi.', 'bad');
+            toast('Muhasebeci yok! Pazartesi vergi cezası: -₺6.000 (1/3)', 'bad');
+          } else if (st === 2) {
+            state.cash = Math.max(0, state.cash - 15000);
+            pushNotification('Ağır Vergi Cezası (2/3)', '2. kez muhasebecisiz yakalandın! ₺15.000 ceza kesildi. 3. tekrarda şirketin kapanacak!', 'bad');
+            toast('Ağır vergi cezası: -₺15.000 (2/3 - Son Uyarı!)', 'bad');
+          } else {
+            const oldId = state.company.id;
+            const oldName = state.company.name;
+            state.cash = Math.max(0, state.cash - 35000);
+            state.company = null;
+            state.role = 'driver';
+            if (oldId) Cloud.deleteCompanyRow(oldId);
+            pushNotification('ŞİRKET KAPATILDI (3/3)', `${oldName} 3 kez vergi ihlali yaptığı için ₺35.000 ceza kesildi ve şirket kapatıldı!`, 'bad');
+            toast(`${oldName} 3. vergi ihlali nedeniyle kapatıldı (-₺35.000)!`, 'bad');
+          }
+        }
+        saveAccounts();
+      }
+
+      // 12-Hour Reward Wheel Pop-up (with 0.05% Atlas İmparator!)
+      const WHEEL_REWARDS = [
+        { id: 'atlas',  label: 'Atlas İmparator V12 (780 BG Tır)', prob: 0.05,  color: '#f59e0b', type: 'atlas' },
+        { id: 'dia15',  label: '+15 Elmas',                         prob: 4.95,  color: '#06b6d4', type: 'dia',  val: 15 },
+        { id: 'cash12', label: '+₺12.000 Nakit',                    prob: 10.00, color: '#10b981', type: 'cash', val: 12000 },
+        { id: 'dia6',   label: '+6 Elmas',                          prob: 15.00, color: '#0ea5e9', type: 'dia',  val: 6 },
+        { id: 'cash5',  label: '+₺5.500 Nakit',                     prob: 20.00, color: '#22c55e', type: 'cash', val: 5500 },
+        { id: 'xp250',  label: '+250 XP Paketi',                    prob: 20.00, color: '#6366f1', type: 'xp',   val: 250 },
+        { id: 'coffee', label: '2x Soğuk Kahve (Envanter)',         prob: 15.00, color: '#d97706', type: 'inv',  val: 2 },
+        { id: 'cash2',  label: '+₺2.500 Nakit',                     prob: 15.00, color: '#64748b', type: 'cash', val: 2500 }
+      ];
+
+      function openRewardWheelModal() {
+        if (!state) return;
+        const now = Date.now();
+        const remSec = Math.max(0, Math.ceil(((state.wheelNextAt || 0) - now) / 1000));
+        const ready = remSec <= 0;
+        showModal('🎡 Ödüllü Şans Çarkı (12 Saatte Bir)', `
+          <div class="space-y-3 text-xs">
+            <div class="flex flex-col items-center justify-center py-2">
+              <div id="wheelDisc" class="w-36 h-36 rounded-full border-4 border-[#e05a17] shadow-lg flex items-center justify-center bg-gradient-to-br from-amber-100 via-orange-50 to-sky-100 transition-transform duration-[2200ms] ease-out relative">
+                <div class="text-center px-2">
+                  <div class="text-2xl">🎡</div>
+                  <div id="wheelCenterTxt" class="text-[10px] font-black text-slate-800 mt-0.5">${ready ? 'ÇEVİRMEYE HAZIR' : fmtDur(Math.ceil(remSec / 60))}</div>
+                </div>
+              </div>
+              <div id="wheelResBanner" class="hidden mt-2.5 w-full text-center p-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-black"></div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="text-[10px] font-black uppercase text-slate-500 mb-1">Ödüller & İhtimaller</div>
+              ${WHEEL_REWARDS.map(r => `
+                <div class="flex items-center justify-between text-[11px] ${r.type === 'atlas' ? 'text-amber-700 font-black bg-amber-50 px-1.5 py-0.5 rounded-lg border border-amber-200' : 'text-slate-700 font-semibold'}">
+                  <span>${r.type === 'atlas' ? '👑 ' : '• '}${r.label}</span>
+                  <span class="font-mono font-bold">%${r.prob.toFixed(2).replace('.', ',')}</span>
+                </div>`).join('')}
+            </div>
+          </div>`,
+          `<button id="btnWheelClose" class="btn-soft text-xs font-bold px-3.5 py-2 rounded-xl">Kapat</button>
+           <button id="btnSpinWheel" ${ready ? '' : 'disabled'} class="${ready ? 'btn-brand' : 'btn-soft opacity-50'} text-xs font-extrabold px-4 py-2 rounded-xl">${ready ? 'Çarkı Çevir!' : 'Süre Dolmadı'}</button>`);
+        $('btnWheelClose').addEventListener('click', hideModal);
+        $('btnSpinWheel').addEventListener('click', () => {
+          if (Date.now() < (state.wheelNextAt || 0)) return;
+          $('btnSpinWheel').disabled = true;
+          $('btnSpinWheel').textContent = 'Dönüyor...';
+          // Weighted random draw (exact 0.05% for Atlas İmparator)
+          const roll = Math.random() * 100;
+          let acc = 0, prize = WHEEL_REWARDS[WHEEL_REWARDS.length - 1];
+          for (const r of WHEEL_REWARDS) { acc += r.prob; if (roll < acc) { prize = r; break; } }
+          state.wheelNextAt = Date.now() + 12 * 3600 * 1000;
+          const deg = 1440 + Math.floor(Math.random() * 360);
+          if ($('wheelDisc')) $('wheelDisc').style.transform = `rotate(${deg}deg)`;
+          AudioSys.play('click');
+          setTimeout(() => {
+            if (prize.type === 'atlas') {
+              const am = VEHICLE_MODELS.find(m => m.id === 'atlas_imp');
+              if (am) {
+                const nv = { uid: 'v_' + Date.now(), ownerRole: state.role, modelId: am.id, classId: am.classId, brand: am.brand, name: am.model, hp: am.hp, color: '#eab308', mods: { motor: 0, aero: 0, bullbar: 0, lights: 0, wheels: 0 }, fuel: 100, cond: 100, busy: false };
+                state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
+              }
+            } else if (prize.type === 'dia') state.diamonds += prize.val;
+            else if (prize.type === 'cash') state.cash += prize.val;
+            else if (prize.type === 'xp') grantXp(prize.val);
+            else if (prize.type === 'inv') addInvItem('inv_coffee', prize.val);
+            saveAccounts(); renderHUD(); AudioSys.play('cash');
+            pushNotification('Ödüllü Çark', `Çarktan kazandın: ${prize.label}!`, 'good');
+            if ($('wheelResBanner')) { $('wheelResBanner').textContent = `🎉 Tebrikler! Kazandın: ${prize.label}`; $('wheelResBanner').classList.remove('hidden'); }
+            if ($('wheelCenterTxt')) $('wheelCenterTxt').textContent = '12 saat sonra';
+            if ($('btnSpinWheel')) $('btnSpinWheel').textContent = 'Çevrildi!';
+          }, 2250);
+        });
+      }
+
+      // Daily Auto Sayısal Loto Draw & Rollover Engine
+      function getDeterministicLottoNums(dateStr) {
+        let seed = 0;
+        for (let i = 0; i < dateStr.length; i++) seed = (seed * 31 + dateStr.charCodeAt(i)) % 2147483647;
+        const nums = [];
+        while (nums.length < 6) {
+          seed = (seed * 48271) % 2147483647;
+          const n = (seed % 49) + 1;
+          if (!nums.includes(n)) nums.push(n);
+        }
+        return nums.sort((a, b) => a - b);
+      }
+
+      window._lottoState = { todayDate: '', jackpot: 50000, lastNums: null, lastDate: '' };
+      async function checkDailyLottoDraw() {
+        if (!state) return;
+        const tr = getTRNow();
+        const today = tr.isoDate;
+        const yestObj = new Date(Date.now() - 24 * 3600 * 1000);
+        const yParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(yestObj);
+        const yp = {}; yParts.forEach(x => yp[x.type] = x.value);
+        const yesterday = `${yp.year}-${yp.month}-${yp.day}`;
+        const yNums = getDeterministicLottoNums(yesterday);
+
+        // Settle player's past tickets automatically!
+        let changed = false;
+        if (!Array.isArray(state.lottoTickets)) state.lottoTickets = [];
+        let rolloverJackpot = 50000;
+        if (Cloud.isOnline()) {
+          try {
+            const { data: prevRow } = await Cloud.client.from('tonaj_lotto').select('*').eq('draw_date', yesterday).maybeSingle();
+            if (prevRow && !prevRow.settled) {
+              const tks = Array.isArray(prevRow.tickets) ? prevRow.tickets : [];
+              const sixWinners = tks.filter(t => (t.nums || []).filter(n => yNums.includes(n)).length === 6);
+              await Cloud.client.from('tonaj_lotto').update({ winning_nums: yNums, winners: sixWinners.map(w => w.user), settled: true }).eq('draw_date', yesterday);
+              rolloverJackpot = sixWinners.length > 0 ? 50000 : Number(prevRow.jackpot || 50000) + 15000;
+            } else if (prevRow) {
+              const hasW = Array.isArray(prevRow.winners) && prevRow.winners.length > 0;
+              rolloverJackpot = hasW ? 50000 : Number(prevRow.jackpot || 50000) + 15000;
+            }
+            const { data: todayRow } = await Cloud.client.from('tonaj_lotto').select('*').eq('draw_date', today).maybeSingle();
+            if (!todayRow) {
+              await Cloud.client.from('tonaj_lotto').upsert({ draw_date: today, jackpot: rolloverJackpot, tickets: [], winners: [], settled: false });
+            } else {
+              rolloverJackpot = Number(todayRow.jackpot || rolloverJackpot);
+            }
+          } catch (e) {}
+        }
+        window._lottoState = { todayDate: today, jackpot: rolloverJackpot, lastNums: yNums, lastDate: yesterday };
+
+        state.lottoTickets.forEach(tk => {
+          if (tk.settled || tk.drawDate >= today) return;
+          const drawNums = getDeterministicLottoNums(tk.drawDate);
+          const hits = (tk.nums || []).filter(n => drawNums.includes(n)).length;
+          tk.settled = true; tk.hits = hits; tk.drawNums = drawNums;
+          const prizeMap = { 3: 1500, 4: 6000, 5: 20000, 6: rolloverJackpot };
+          const win = prizeMap[hits] || 0;
+          tk.won = win;
+          if (win > 0) {
+            state.cash += win;
+            pushNotification('Sayısal Loto Kazancı!', `${tk.drawDate} çekilişinde ${hits} bildin! +₺${fmt(win)} hesabına yattı!`, 'good');
+            toast(`Sayısal Loto'da ${hits} bildin! +₺${fmt(win)}`, 'good');
+          }
+          changed = true;
+        });
+        if (state.lottoTickets.length > 25) state.lottoTickets = state.lottoTickets.slice(-25);
+        if (changed) { saveAccounts(); renderHUD(); }
+      }
+
+      // Fun Subscreen: Kazı Kazan | Sayısal Loto | Singleplayer Blackjack
+      let activeFunTab = 'scratch';
+      let bjGame = null;
+      function renderFunSubscreen(body) {
+        body.innerHTML = `
+          <div class="card-solid rounded-2xl p-3 bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-slate-900">🎡 12 Saatlik Ödüllü Çark</div>
+              <div class="text-[10px] text-slate-600 font-semibold">Ücretsiz çevir • %0,05 ihtimalle Atlas İmparator!</div>
+            </div>
+            <button id="btnFunWheel" class="btn-brand text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0">Çarkı Aç</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-slate-200/80 p-1 rounded-xl text-[11px] font-extrabold">
+            <button data-ftab="scratch" class="ftab-btn py-1.5 rounded-lg ${activeFunTab === 'scratch' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">Kazı Kazan</button>
+            <button data-ftab="lotto" class="ftab-btn py-1.5 rounded-lg ${activeFunTab === 'lotto' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">Sayısal Loto</button>
+            <button data-ftab="bj" class="ftab-btn py-1.5 rounded-lg ${activeFunTab === 'bj' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">Blackjack</button>
+          </div>
+          <div id="funTabBody" class="space-y-2.5"></div>`;
+        $('btnFunWheel').addEventListener('click', openRewardWheelModal);
+        body.querySelectorAll('.ftab-btn').forEach(b => b.addEventListener('click', () => { activeFunTab = b.dataset.ftab; renderFunSubscreen(body); }));
+        const fb = $('funTabBody');
+
+        if (activeFunTab === 'scratch') {
+          const curCard = window._scratchCard || null;
+          fb.innerHTML = `
+            <div class="card-solid rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-black text-slate-900">🎟️ Kazı Kazan Kartı</div>
+                  <div class="text-[10px] text-slate-500">3 aynı ödülü bul, anında kazan! (Bilet: ₺1.000)</div>
+                </div>
+                <button id="btnBuyScratch" class="btn-brand text-[11px] font-extrabold px-3 py-1.5 rounded-xl">${curCard && !curCard.done ? 'Yeni Kart (₺1.000)' : 'Kart Al (₺1.000)'}</button>
+              </div>
+              ${!curCard ? `<div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-500 font-semibold">Oynamak için yukarıdan ₺1.000 karşılığında Kazı Kazan kartı al!</div>` : `
+                <div class="grid grid-cols-3 gap-2">
+                  ${curCard.cells.map((c, idx) => `
+                    <button data-sc="${idx}" class="h-16 rounded-xl border-2 font-black text-xs flex flex-col items-center justify-center transition-all ${c.open ? 'bg-amber-50 border-amber-300 text-slate-900' : 'bg-gradient-to-br from-slate-300 to-slate-400 border-slate-400 text-slate-700 hover:scale-[1.02]'}">
+                      ${c.open ? `<span class="text-sm">${c.icon}</span><span class="text-[10px]">${c.label}</span>` : '<span>?</span><span class="text-[9px]">KAZI</span>'}
+                    </button>`).join('')}
+                </div>
+                ${!curCard.done ? `<button id="btnScratchAll" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Hepsini Kazı</button>` : `<div class="p-2.5 rounded-xl text-center text-xs font-black ${curCard.winTxt ? 'bg-emerald-50 border border-emerald-300 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${curCard.winTxt || 'Bu kartta 3 eşleşme çıkmadı, tekrar dene!'}</div>`}
+              `}
+            </div>`;
+          $('btnBuyScratch').addEventListener('click', () => {
+            if (state.cash < 1000) return toast('₺1.000 gerekli!', 'bad');
+            state.cash -= 1000;
+            const syms = [
+              { id: 'c1500', icon: '💵', label: '₺1.500', type: 'cash', val: 1500 },
+              { id: 'c3500', icon: '💰', label: '₺3.500', type: 'cash', val: 3500 },
+              { id: 'c8000', icon: '🏆', label: '₺8.000', type: 'cash', val: 8000 },
+              { id: 'd5',    icon: '💎', label: '5 Elmas', type: 'dia',  val: 5 },
+              { id: 'c25k',  icon: '👑', label: '₺25.000', type: 'cash', val: 25000 }
+            ];
+            const roll = Math.random();
+            let winSym = null;
+            if (roll < 0.02) winSym = syms[4];
+            else if (roll < 0.08) winSym = syms[3];
+            else if (roll < 0.16) winSym = syms[2];
+            else if (roll < 0.30) winSym = syms[1];
+            else if (roll < 0.50) winSym = syms[0];
+            let cells = [];
+            if (winSym) {
+              cells.push({ ...winSym, open: false }, { ...winSym, open: false }, { ...winSym, open: false });
+              const others = syms.filter(x => x.id !== winSym.id);
+              while (cells.length < 6) cells.push({ ...others[Math.floor(Math.random() * others.length)], open: false });
+            } else {
+              // Ensure max 2 of any symbol
+              const counts = {};
+              while (cells.length < 6) {
+                const s = syms[Math.floor(Math.random() * syms.length)];
+                if ((counts[s.id] || 0) < 2) { counts[s.id] = (counts[s.id] || 0) + 1; cells.push({ ...s, open: false }); }
+              }
+            }
+            cells.sort(() => Math.random() - 0.5);
+            window._scratchCard = { cells, winSym, done: false, winTxt: '' };
+            saveAccounts(); renderHUD(); renderFunSubscreen(body); AudioSys.play('click');
+          });
+          const finishScratch = () => {
+            const sc = window._scratchCard; if (!sc || sc.done) return;
+            sc.done = true;
+            if (sc.winSym) {
+              if (sc.winSym.type === 'dia') state.diamonds += sc.winSym.val;
+              else state.cash += sc.winSym.val;
+              sc.winTxt = `🎉 Tebrikler! 3x ${sc.winSym.label} kazandın!`;
+              AudioSys.play('cash'); toast(sc.winTxt, 'good');
+            }
+            saveAccounts(); renderHUD(); renderFunSubscreen(body);
+          };
+          fb.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => {
+            const sc = window._scratchCard; if (!sc || sc.done) return;
+            const c = sc.cells[Number(b.dataset.sc)]; if (c.open) return;
+            c.open = true; AudioSys.play('click');
+            if (sc.cells.every(x => x.open)) finishScratch();
+            else renderFunSubscreen(body);
+          }));
+          if ($('btnScratchAll')) $('btnScratchAll').addEventListener('click', () => {
+            const sc = window._scratchCard; if (!sc) return;
+            sc.cells.forEach(x => x.open = true); finishScratch();
+          });
+
+        } else if (activeFunTab === 'lotto') {
+          const tr = getTRNow();
+          const ls = window._lottoState || { todayDate: tr.isoDate, jackpot: 50000, lastNums: getDeterministicLottoNums('2026-12-12'), lastDate: '' };
+          if (!window._lottoPick) window._lottoPick = [];
+          const todayTks = (state.lottoTickets || []).filter(t => t.drawDate === tr.isoDate);
+          const pastTks = (state.lottoTickets || []).filter(t => t.settled).slice(-5).reverse();
+          fb.innerHTML = `
+            <div class="card-solid rounded-2xl p-3 space-y-2.5">
+              <div class="bg-gradient-to-r from-indigo-600 to-sky-600 text-white rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold uppercase opacity-80">Günlük Devreden Büyük İkramiye</div>
+                  <div class="text-lg font-black">₺${fmt(ls.jackpot)}</div>
+                </div>
+                <div class="text-right text-[10px] font-bold">
+                  <div>Her Gün 00:00 TR</div>
+                  <div class="opacity-80">Bilen yoksa devreder!</div>
+                </div>
+              </div>
+              ${ls.lastNums ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between text-[10px]"><span class="font-bold text-slate-600">Son Çekiliş (${ls.lastDate}):</span><span class="font-mono font-black text-[#e05a17]">${ls.lastNums.join(' - ')}</span></div>` : ''}
+              <div class="flex items-center justify-between text-[11px] font-black text-slate-800">
+                <span>6 Sayı Seç (${window._lottoPick.length}/6)</span>
+                <button id="btnLottoRnd" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-sky-700">Rastgele Doldur</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${Array.from({ length: 49 }, (_, i) => i + 1).map(n => {
+                  const sel = window._lottoPick.includes(n);
+                  return `<button data-lnum="${n}" class="py-1.5 rounded-lg text-[11px] font-black border ${sel ? 'bg-[#e05a17] text-white border-[#e05a17]' : 'bg-white text-slate-700 border-slate-200'}">${n}</button>`;
+                }).join('')}
+              </div>
+              <button id="btnBuyLotto" ${window._lottoPick.length !== 6 || todayTks.length >= 5 ? 'disabled' : ''} class="${window._lottoPick.length === 6 && todayTks.length < 5 ? 'btn-brand' : 'btn-soft opacity-50'} w-full py-2 rounded-xl text-xs font-extrabold">
+                ${todayTks.length >= 5 ? 'Bugünkü Bilet Limitin Doldu (5/5)' : `Bilet Al (₺500 • Bugün ${todayTks.length}/5)`}
+              </button>
+              <div class="text-[10px] text-slate-500 font-semibold text-center">3 Bilen: ₺1.500 • 4 Bilen: ₺6.000 • 5 Bilen: ₺20.000 • 6 Bilen: Büyük İkramiye!</div>
+            </div>
+            ${todayTks.length > 0 ? `<div class="card-solid rounded-xl p-2.5 space-y-1"><div class="text-[10px] font-black text-slate-600">Bugünkü Biletlerin (${tr.isoDate})</div>${todayTks.map(t => `<div class="bg-orange-50 border border-orange-200 rounded-lg px-2 py-1 text-[11px] font-mono font-black text-slate-800">${t.nums.join(' - ')}</div>`).join('')}</div>` : ''}
+            ${pastTks.length > 0 ? `<div class="card-solid rounded-xl p-2.5 space-y-1"><div class="text-[10px] font-black text-slate-600">Sonuçlanan Biletlerin</div>${pastTks.map(t => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 flex justify-between text-[10px] font-bold"><span>${t.drawDate}: ${t.nums.join('-')}</span><span class="${t.won > 0 ? 'text-emerald-700' : 'text-slate-400'}">${t.hits} bildi ${t.won > 0 ? '(+₺' + fmt(t.won) + ')' : ''}</span></div>`).join('')}</div>` : ''}`;
+          fb.querySelectorAll('[data-lnum]').forEach(b => b.addEventListener('click', () => {
+            const n = Number(b.dataset.lnum);
+            if (window._lottoPick.includes(n)) window._lottoPick = window._lottoPick.filter(x => x !== n);
+            else if (window._lottoPick.length < 6) window._lottoPick.push(n);
+            window._lottoPick.sort((a, b) => a - b);
+            renderFunSubscreen(body);
+          }));
+          $('btnLottoRnd').addEventListener('click', () => {
+            const arr = [];
+            while (arr.length < 6) { const r = Math.floor(Math.random() * 49) + 1; if (!arr.includes(r)) arr.push(r); }
+            window._lottoPick = arr.sort((a, b) => a - b);
+            renderFunSubscreen(body);
+          });
+          $('btnBuyLotto').addEventListener('click', async () => {
+            if (window._lottoPick.length !== 6) return;
+            if (state.cash < 500) return toast('₺500 gerekli!', 'bad');
+            state.cash -= 500;
+            const tk = { drawDate: tr.isoDate, nums: [...window._lottoPick], settled: false };
+            state.lottoTickets.push(tk);
+            window._lottoPick = [];
+            if (Cloud.isOnline()) {
+              try {
+                const { data: row } = await Cloud.client.from('tonaj_lotto').select('tickets, jackpot').eq('draw_date', tr.isoDate).maybeSingle();
+                const tks = Array.isArray(row && row.tickets) ? row.tickets : [];
+                tks.push({ user: state.username, nums: tk.nums });
+                await Cloud.client.from('tonaj_lotto').upsert({ draw_date: tr.isoDate, jackpot: (row && row.jackpot) || ls.jackpot, tickets: tks, settled: false });
+              } catch (e) {}
+            }
+            saveAccounts(); renderHUD(); renderFunSubscreen(body); AudioSys.play('cash');
+            toast('Sayısal Loto biletin kaydedildi! Bol şans!', 'good');
+          });
+
+        } else {
+          // Singleplayer Blackjack
+          const bjVal = (hand) => {
+            let s = 0, aces = 0;
+            hand.forEach(c => { if (c.r === 'A') { s += 11; aces++; } else if (['K','Q','J'].includes(c.r)) s += 10; else s += Number(c.r); });
+            while (s > 21 && aces > 0) { s -= 10; aces--; }
+            return s;
+          };
+          const drawCard = () => {
+            const suits = ['♠','♥','♦','♣'];
+            const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+            const s = suits[Math.floor(Math.random() * 4)], r = ranks[Math.floor(Math.random() * 13)];
+            return { s, r, red: s === '♥' || s === '♦' };
+          };
+          const cardHtml = (c, hide = false) => hide
+            ? `<div class="w-11 h-16 rounded-lg bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-white font-black text-sm shadow">?</div>`
+            : `<div class="w-11 h-16 rounded-lg bg-white border-2 border-slate-300 flex flex-col items-center justify-center font-black shadow-sm ${c.red ? 'text-rose-600' : 'text-slate-900'}"><span class="text-xs leading-none">${c.r}</span><span class="text-base leading-none">${c.s}</span></div>`;
+          const pTot = bjGame ? bjVal(bjGame.player) : 0;
+          const dTot = bjGame ? (bjGame.done ? bjVal(bjGame.dealer) : bjVal([bjGame.dealer[0]])) : 0;
+          fb.innerHTML = `
+            <div class="card-solid rounded-2xl p-3.5 space-y-3 bg-emerald-950/95 text-white border-emerald-700">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-black text-amber-300">🃏 Blackjack (21)</span>
+                <span class="text-[10px] font-bold text-emerald-200">Blackjack 2.5x • Kazanç 2x</span>
+              </div>
+              ${!bjGame ? `
+                <div class="py-4 text-center space-y-2.5">
+                  <div class="text-xs text-emerald-100 font-semibold">Bahis tutarını seçip masaya otur:</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${[500, 1500, 5000, 10000].map(amt => `<button data-bjbet="${amt}" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">₺${fmt(amt)} Oyna</button>`).join('')}
+                  </div>
+                </div>` : `
+                <div class="space-y-2">
+                  <div>
+                    <div class="text-[10px] font-bold text-emerald-200 mb-1">Krupiye (${bjGame.done ? dTot : dTot + ' + ?'})</div>
+                    <div class="flex gap-1.5 flex-wrap">${bjGame.dealer.map((c, i) => cardHtml(c, !bjGame.done && i === 1)).join('')}</div>
+                  </div>
+                  <div class="pt-1">
+                    <div class="text-[10px] font-bold text-amber-200 mb-1">Sen (${pTot}) • Bahis: ₺${fmt(bjGame.bet)}</div>
+                    <div class="flex gap-1.5 flex-wrap">${bjGame.player.map(c => cardHtml(c)).join('')}</div>
+                  </div>
+                  ${bjGame.done ? `
+                    <div class="p-2.5 rounded-xl text-center text-xs font-black ${bjGame.outcome === 'win' ? 'bg-emerald-500/30 border border-emerald-400 text-emerald-100' : (bjGame.outcome === 'push' ? 'bg-amber-500/30 border border-amber-400 text-amber-100' : 'bg-rose-500/30 border border-rose-400 text-rose-100')}">${bjGame.msg}</div>
+                    <button id="btnBjNew" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Yeni El Oyna</button>
+                  ` : `
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                      <button id="btnBjHit" class="py-2 rounded-xl bg-emerald-500 text-white font-black text-xs">Kart Çek</button>
+                      <button id="btnBjStand" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Kal</button>
+                      <button id="btnBjDbl" ${bjGame.player.length > 2 || state.cash < bjGame.bet ? 'disabled' : ''} class="py-2 rounded-xl bg-sky-500 text-white font-black text-xs ${bjGame.player.length > 2 || state.cash < bjGame.bet ? 'opacity-40' : ''}">2x Katla</button>
+                    </div>`}
+                </div>`}
+            </div>`;
+          const settleBj = (forceBust = false) => {
+            bjGame.done = true;
+            const pv = bjVal(bjGame.player);
+            if (forceBust || pv > 21) {
+              bjGame.outcome = 'lose'; bjGame.msg = `Patladın (${pv})! -₺${fmt(bjGame.bet)}`; AudioSys.play('bad');
+            } else {
+              while (bjVal(bjGame.dealer) < 17) bjGame.dealer.push(drawCard());
+              const dv = bjVal(bjGame.dealer);
+              if (pv === 21 && bjGame.player.length === 2 && !(dv === 21 && bjGame.dealer.length === 2)) {
+                const win = Math.round(bjGame.bet * 2.5); state.cash += win;
+                bjGame.outcome = 'win'; bjGame.msg = `BLACKJACK! +₺${fmt(win)} kazandın!`; AudioSys.play('cash');
+              } else if (dv > 21 || pv > dv) {
+                const win = bjGame.bet * 2; state.cash += win;
+                bjGame.outcome = 'win'; bjGame.msg = `Kazandın (${pv} vs ${dv})! +₺${fmt(win)}`; AudioSys.play('cash');
+              } else if (pv === dv) {
+                state.cash += bjGame.bet;
+                bjGame.outcome = 'push'; bjGame.msg = `Berabere (${pv}) — Bahis iade edildi.`; AudioSys.play('click');
+              } else {
+                bjGame.outcome = 'lose'; bjGame.msg = `Krupiye kazandı (${dv} vs ${pv}).`; AudioSys.play('bad');
+              }
+            }
+            saveAccounts(); renderHUD(); renderFunSubscreen(body);
+          };
+          fb.querySelectorAll('[data-bjbet]').forEach(b => b.addEventListener('click', () => {
+            const bet = Number(b.dataset.bjbet);
+            if (state.cash < bet) return toast(`₺${fmt(bet)} gerekli!`, 'bad');
+            state.cash -= bet;
+            bjGame = { bet, player: [drawCard(), drawCard()], dealer: [drawCard(), drawCard()], done: false, msg: '', outcome: '' };
+            saveAccounts(); renderHUD(); AudioSys.play('click');
+            if (bjVal(bjGame.player) === 21) settleBj(false);
+            else renderFunSubscreen(body);
+          }));
+          if ($('btnBjHit')) $('btnBjHit').addEventListener('click', () => {
+            bjGame.player.push(drawCard()); AudioSys.play('click');
+            if (bjVal(bjGame.player) >= 21) settleBj(bjVal(bjGame.player) > 21);
+            else renderFunSubscreen(body);
+          });
+          if ($('btnBjStand')) $('btnBjStand').addEventListener('click', () => settleBj(false));
+          if ($('btnBjDbl')) $('btnBjDbl').addEventListener('click', () => {
+            if (state.cash < bjGame.bet) return;
+            state.cash -= bjGame.bet; bjGame.bet *= 2;
+            bjGame.player.push(drawCard());
+            settleBj(bjVal(bjGame.player) > 21);
+          });
+          if ($('btnBjNew')) $('btnBjNew').addEventListener('click', () => { bjGame = null; renderFunSubscreen(body); });
+        }
+      }
+
+      // Pull-to-Refresh + HUD Wheel Click + 1-Second TR Clock Updater
+      function setupV17Listeners() {
+        if ($('btnOpenWheelHud')) $('btnOpenWheelHud').addEventListener('click', openRewardWheelModal);
+        const sa = $('swipeArea'), ind = $('ptrIndicator');
+        if (sa && ind) {
+          let ptrStartY = 0, ptrPulling = false, ptrReady = false;
+          sa.addEventListener('touchstart', (e) => {
+            if (sa.scrollTop <= 0 && e.touches && e.touches.length === 1) {
+              ptrStartY = e.touches[0].clientY; ptrPulling = true; ptrReady = false;
+            }
+          }, { passive: true });
+          sa.addEventListener('touchmove', (e) => {
+            if (!ptrPulling || !e.touches || !e.touches.length) return;
+            const dy = e.touches[0].clientY - ptrStartY;
+            if (dy > 25 && sa.scrollTop <= 0) {
+              ind.classList.remove('hidden');
+              if (dy > 75) { ptrReady = true; ind.textContent = '↻ Yenilemek için bırak!'; }
+              else { ptrReady = false; ind.textContent = '↓ Yenilemek için aşağı çek...'; }
+            }
+          }, { passive: true });
+          sa.addEventListener('touchend', () => {
+            if (ptrReady) {
+              ind.textContent = '↻ Yenileniyor...';
+              try { if (state) saveAccounts(); } catch (e) {}
+              setTimeout(() => location.reload(), 180);
+            } else {
+              ind.classList.add('hidden');
+            }
+            ptrPulling = false; ptrReady = false;
+          }, { passive: true });
+        }
+        setInterval(() => {
+          const clk = $('hudTrClock');
+          if (clk) clk.textContent = getTRNow().display;
+          const wDot = $('wheelReadyDot');
+          if (wDot && state) wDot.classList.toggle('hidden', Date.now() < (state.wheelNextAt || 0));
+        }, 1000);
+      }
+
       window.onload = async () => {
-        loadAccounts(); init(); Cloud.init(); renderSavedAccs();
+        loadAccounts(); init(); setupV17Listeners(); Cloud.init(); renderSavedAccs();
         if (Cloud.online) {
           const autoK = await Cloud.tryAutoLogin();
           if (autoK) { enterGame(autoK); return; }
