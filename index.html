@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TONAJ : Gerçek Zamanlı Lojistik</title>
+  <!-- Google AdSense + H5 Games Ads (15 dk sıklık limiti) -->
+  <script async data-ad-frequency-hint="900s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9733963419127809" crossorigin="anonymous"></script>
+  <script>
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adConfig = function(o) { window.adsbygoogle.push(o); };
+    window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -220,22 +227,40 @@
   <style>
     html, body { touch-action: manipulation; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
     input, textarea, select { font-size: 16px !important; }
-        /* iOS / Apple PWA Safe Area & Full-Height Fix */
-    html { height: 100%; height: -webkit-fill-available; background: #0f172a; }
-    body { height: 100dvh; min-height: -webkit-fill-available; margin: 0; padding: 0; overflow: hidden; }
-    #appShell {
-      height: 100dvh !important;
-      max-height: 100dvh !important;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      box-sizing: border-box;
+    /* iOS / Apple PWA Safe Area & Zero-Gap Full-Height Fix (v14) */
+    html {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      margin: 0; padding: 0; overflow: hidden; background: #ffffff;
+    }
+    body {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      margin: 0; padding: 0; overflow: hidden; background: #dbe6f0;
+    }
+    @media (max-width: 499px) {
+      body { background: #ffffff; }
+      #appShell {
+        width: 100% !important; max-width: 100% !important;
+        height: 100% !important; max-height: none !important;
+        border-radius: 0 !important; border: none !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: 0 !important;
+        box-sizing: border-box;
+      }
+    }
+    @media (min-width: 500px) {
+      #appShell {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: 0 !important;
+        box-sizing: border-box;
+      }
     }
     #subScreen, #tripScreen, #authScreen, #chatDrawer {
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-sizing: border-box;
     }
     #bottomNav {
-      padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* POLISHED ANIMATIONS: POP-UP, PAGE TRANSITIONS, LOADER & MICRO-INTERACTIONS */
@@ -557,6 +582,28 @@
       <!-- VIEW 2 (CENTER): SEFERLER -->
       <section id="view-jobs" class="main-view view-anim space-y-3">
         <!-- ACTIVE TRIPS (ONLY VISIBLE ON SEFERLER TAB) -->
+        <div id="dispatchNotifBox" class="hidden space-y-2"></div>
+        <div id="driverFocusMapCard" class="hidden card-solid rounded-2xl overflow-hidden border-2 border-[#e05a17] shadow-md">
+          <div class="px-3 py-2 bg-orange-50 border-b border-orange-200 flex items-center justify-between">
+            <div id="dfRouteTitle" class="text-xs font-black text-slate-900">Aktif Sefer</div>
+            <span id="dfPct" class="text-xs font-black text-[#e05a17]">%0</span>
+          </div>
+          <canvas id="activeTripMapCanvas" class="w-full h-40 bg-sky-100 border-b border-slate-200"></canvas>
+          <div class="p-3 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <div class="text-[9px] font-bold text-slate-500">Kalan Yakıt</div>
+              <div id="dfFuel" class="text-xs font-black text-emerald-700">%100</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <div class="text-[9px] font-bold text-slate-500">Yorgunluk</div>
+              <div id="dfFat" class="text-xs font-black text-amber-700">%0</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <div class="text-[9px] font-bold text-slate-500">Kondisyon</div>
+              <div id="dfCond" class="text-xs font-black text-sky-700">%100</div>
+            </div>
+          </div>
+        </div>
         <div id="activeTripsBox" class="hidden space-y-2"></div>
         <div id="jobsBrowseWrap" class="space-y-3">
         <div class="card-light rounded-2xl p-3 space-y-2">
@@ -593,7 +640,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-slate-900" id="jobsHeader">Bölgendeki Seferler</span>
+            <span class="text-xs font-black text-slate-900" id="jobsHeader">Bölgendeki Seferler</span><button type="button" onclick="openSub('tripHistory')" class="btn-soft text-[10px] font-extrabold px-2.5 py-1 rounded-lg ml-auto">Sefer Geçmişi</button>
             <span class="text-[10px] font-bold text-slate-400"></span>
           </div>
           <!-- 2-TAB SWITCHER: HAVUZ vs İŞ SEÇME -->
@@ -648,7 +695,15 @@
             <div class="text-xs font-black text-slate-900">Görevler & Rozet</div>
             <div class="text-[10px] text-slate-500 font-semibold">Aşamalı Ödüller</div>
           </button>
-          <button data-sub="supplies" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
+          <button data-sub="levelRewards" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
+              <div class="flex items-center gap-1.5 text-xs font-black text-slate-900"><img data-ico="icon_star" class="w-4 h-4 object-contain" /> Seviye Ödülleri</div>
+              <div class="text-[10px] text-slate-500 font-semibold">Her seviyede açılanlar</div>
+            </button>
+            <button data-sub="tripHistory" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
+              <div class="flex items-center gap-1.5 text-xs font-black text-slate-900"><img data-ico="icon_clock" class="w-4 h-4 object-contain" /> Sefer Geçmişi</div>
+              <div id="tileHistTxt" class="text-[10px] text-slate-500 font-semibold">Haftalık kayıtlar</div>
+            </button>
+            <button data-sub="supplies" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
             <div class="text-xs font-black text-slate-900">Malzeme Marketi</div>
             <div class="text-[10px] text-slate-500 font-semibold">Kahve & Dinlenme</div>
           </button>
@@ -667,7 +722,7 @@
     <!-- =================================================== -->
     <!-- BOTTOM 5-TAB BAR (SEFERLER IN CENTER WITH LOGO!)    -->
     <!-- =================================================== -->
-    <nav class="z-app shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 py-1.5 grid grid-cols-5 items-end">
+    <nav id="bottomNav" class="z-app shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 pt-1.5 pb-1.5 grid grid-cols-5 items-end">
       <button data-view="garage" class="nav-btn flex flex-col items-center py-1">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span class="text-[10px] font-bold mt-0.5">Garaj</span>
@@ -812,7 +867,7 @@
 
       <div class="p-2.5 bg-white border-t border-slate-200 flex items-center justify-between">
         <span class="text-[10px] text-slate-500 font-semibold">60 sn sonra uzun sefer başlar</span>
-        <button id="btnFastEvent" class="btn-soft text-[11px] font-extrabold px-3 py-1.5 rounded-lg text-[#e05a17]">Olayı Getir ›</button>
+        
       </div>
     </div>
 
@@ -1017,12 +1072,26 @@
         return Math.max(95, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.24));
       }
 
+      function getHpSpeedBonusPct(hp) {
+        return Number(((2 * (hp || 150)) / 100).toFixed(1)); // Örn: 200 BG -> %4 hızlanma
+      }
+      function getVehicleReqLvl(m) {
+        if (!m || m.noLicenseReq) return 1;
+        if (m.hp >= 650) return 10;
+        if (m.hp >= 580) return 8;
+        if (m.hp >= 500) return 6;
+        if (m.hp >= 380) return 5;
+        if (m.hp >= 310) return 4;
+        if (m.hp >= 210) return 3;
+        if (m.hp >= 180) return 2;
+        return 1;
+      }
       function calcDurationMins(km, classId, hp, modMotorLvl = 0) {
-        const baseHp = classId === 'van' ? 150 : classId === 'truck' ? 280 : 480;
-        const effHp = hp * (1 + [0, 0.02, 0.045, 0.07, 0.10, 0.13][modMotorLvl]);
-        const hpFactor = Math.max(0.75, 1 - ((effHp - baseHp) / 50) * 0.027);
+        const hpPct = (2 * (hp || 150)) / 100; // 2 * BG / 100 (200 BG => %4 hızlanma)
+        const modPct = [0, 2, 4.5, 7, 10, 13][modMotorLvl || 0] || 0;
+        const speedMult = Math.max(0.55, 1 - (hpPct + modPct) / 100);
         const rawMins = Math.max(25, Math.round((km / 380) * 60));
-        return Math.max(20, Math.round(rawMins * hpFactor));
+        return Math.max(15, Math.round(rawMins * speedMult));
       }
 
       function fmtDur(mins) {
@@ -1070,11 +1139,7 @@
         inv_dia:       { id: 'inv_dia',       name: 'Elmas Sandığı',         desc: 'Açıldığında +5 Elmas verir.', icon: 'item_diamond' }
       };
 
-      const NPC_COMPANIES = [
-        { id: 'nc1', name: 'Demir Lojistik A.Ş.', tag: 'DMR', level: 5, weeklyPool: 42000, sharePct: 35, fleet: 12, desc: 'Avrupa hattında düzenli haftalık kâr payı.' },
-        { id: 'nc2', name: 'Selin Frigo Nakliyat', tag: 'SLN', level: 4, weeklyPool: 31500, sharePct: 40, fleet: 8,  desc: 'Soğuk zincir taşımacılığı, yüksek haftalık pay.' },
-        { id: 'nc3', name: 'Ege Kıta Lojistik',    tag: 'EGE', level: 3, weeklyPool: 22000, sharePct: 30, fleet: 6,  desc: 'Yeni şoförlere açık dinamik filo.' }
-      ];
+      const NPC_COMPANIES = []; // Demo şirketler v14'te tamamen kaldırıldı
 
       const QUIZ_QUESTIONS = [
         { q: 'Otoyolda ağır tonajlı araçlar normal şartlarda hangi şeritten gitmelidir?', opts: ['En sağ şeritten', 'Emniyet şeridinden', 'Sürekli en sol şeritten'], ans: 0 },
@@ -1182,102 +1247,126 @@
 
       const ONLINE_ROSTER = []; // Sıfır bot hesap — sadece gerçek Supabase oyuncuları
 
-      // 10 DISTINCT VISUAL DRIVER EVENTS
+      // 20 DENGELİ ŞOFÖR YOL OLAYI + 15 PATRON OFİS KRİZİ = 35 OLAY (v14)
       const DRIVER_EVENTS = [
         { visual: 'dog', title: 'Yola Aniden Köpek Atladı!', desc: 'Sağ bariyerin arkasından yola köpek fırladı. Saniyeler içinde karar ver!',
           options: [
-            { label: 'Ani Fren Yap', baseBad: 34, good: 'Tam zamanında durdun! İtibar kazandın.', bad: 'Durdun ama yük arkada kaydı.', gD: { rep: 4, mult: 0.05 }, bD: { cargo: -16, cash: -350 } },
-            { label: 'Sol Şeride Kır', baseBad: 28, good: 'Usta manevrayla geçtin!', bad: 'Bariyere sürttün, hasar oluştu.', gD: { rep: 3, mult: 0.08 }, bD: { cargo: -20, cash: -480 } }
+            { label: 'Ani Fren Yap', baseBad: 46, good: 'Tam zamanında durdun! İtibar kazandın.', bad: 'Durdun ama yük arkada kaydı.', gD: { rep: 5, mult: 0.06 }, bD: { cargo: -16, cash: -400 } },
+            { label: 'Sol Şeride Kır', baseBad: 52, good: 'Usta manevrayla geçtin!', bad: 'Bariyere sürttün, hasar oluştu.', gD: { rep: 4, mult: 0.10 }, bD: { cargo: -20, cash: -550 } }
           ]
         },
         { visual: 'police', title: 'Polis & Kantar Çevirmesi', desc: 'İleride mavi-kırmızı çakarlı denetim noktası var.',
           options: [
-            { label: 'Kantara Gir', baseBad: 24, good: 'Evraklar tam, memurlar hızlıca geçirdi.', bad: 'Tonaj sınırından ceza kesildi.', gD: { rep: 3, mult: 0.04 }, bD: { cash: -650 } },
-            { label: 'Sağ Cepte Mola Ver', baseBad: 26, good: 'Vardiya değişti, temiz geçtin.', bad: 'Vakit kaybettin, prim düştü.', gD: { fatigue: -8 }, bD: { mult: -0.09 } }
+            { label: 'Kantara Gir', baseBad: 42, good: 'Evraklar tam, memurlar hızlıca geçirdi.', bad: 'Aks ağırlığı sınırından ceza kesildi.', gD: { rep: 4, mult: 0.05 }, bD: { cash: -700 } },
+            { label: 'Sağ Cepte Mola Ver', baseBad: 38, good: 'Vardiya değişti, temiz geçtin.', bad: 'Vakit kaybettin, prim düştü.', gD: { fatigue: -6 }, bD: { mult: -0.10 } }
           ]
         },
         { visual: 'roadwork', title: 'Yol Çalışması & Tek Şerit', desc: 'Turuncu dubalar şeridi daraltmış, iş makineleri çalışıyor.',
           options: [
-            { label: 'Yavaş ve Kontrollü Geç', baseBad: 16, good: 'Sıfır hasarla dar alandan çıktın.', bad: 'Konvoy yavaşladı, hafif gecikme.', gD: { rep: 2 }, bD: { mult: -0.06 } },
-            { label: 'Emniyet Şeridinden Sız', baseBad: 42, good: 'Kimseye takılmadan zaman kazandın!', bad: 'Dubaya çarptın ve ceza yedin.', gD: { mult: 0.14 }, bD: { cash: -550, cargo: -12 } }
+            { label: 'Yavaş ve Kontrollü Geç', baseBad: 34, good: 'Sıfır hasarla dar alandan çıktın.', bad: 'Konvoy kilitlendi, gecikme yedin.', gD: { rep: 3 }, bD: { mult: -0.08 } },
+            { label: 'Emniyet Şeridinden Sız', baseBad: 60, good: 'Kimseye takılmadan zaman kazandın!', bad: 'Dubaya çarptın ve ağır ceza yedin.', gD: { mult: 0.18 }, bD: { cash: -650, cargo: -14 } }
           ]
         },
-        { visual: 'storm', title: 'Şiddetli Sağanak & Rüzgar', desc: 'Ön camı silecekler zor temizliyor, görüş düştü.',
+        { visual: 'storm', title: 'Şiddetli Sağanak & Rüzgar', desc: 'Ön camı silecekler zor temizliyor, görüş mesafesi düştü.',
           options: [
-            { label: 'Sis Farlarıyla Hızı Koru', baseBad: 40, good: 'Fırtınayı yardın, ekstra prim!', bad: 'Kaygan zeminde savruldun.', gD: { mult: 0.16, rep: 4 }, bD: { cargo: -22, cash: -500 } },
-            { label: 'Dörtlüleri Yakıp Yavaşla', baseBad: 15, good: 'Güvenli sürüşle hasarsız çıktın.', bad: 'Biraz vakit kaybettin.', gD: { rep: 2 }, bD: { mult: -0.05 } }
+            { label: 'Sis Farlarıyla Hızı Koru', baseBad: 58, good: 'Fırtınayı yardın, ekstra prim!', bad: 'Kaygan zeminde savruldun.', gD: { mult: 0.18, rep: 4 }, bD: { cargo: -22, cash: -550 } },
+            { label: 'Dörtlüleri Yakıp Yavaşla', baseBad: 32, good: 'Güvenli sürüşle hasarsız çıktın.', bad: 'Süre uzadı, prim kesildi.', gD: { rep: 3 }, bD: { mult: -0.07 } }
           ]
         },
         { visual: 'jam', title: 'Otobanda Zincirleme Trafik', desc: 'Önündeki tüm şeritler kırmızı stop lambalarıyla kilitlendi.',
           options: [
-            { label: 'Köy Kestirmesine Sap', baseBad: 36, good: 'Trafiği tamamen atlattın!', bad: 'Bozuk yolda yük sarsıldı.', gD: { mult: 0.15, rep: 3 }, bD: { cargo: -16, cash: -400 } },
-            { label: 'Şeritte Sabırla Bekle', baseBad: 20, good: 'Trafik çabuk açıldı.', bad: 'Gecikme kesintisi uygulandı.', gD: { rep: 1 }, bD: { mult: -0.08 } }
+            { label: 'Köy Kestirmesine Sap', baseBad: 54, good: 'Trafiği tamamen atlattın!', bad: 'Bozuk yolda yük sarsıldı.', gD: { mult: 0.16, rep: 3 }, bD: { cargo: -18, cash: -450 } },
+            { label: 'Şeritte Sabırla Bekle', baseBad: 40, good: 'Trafik çabuk açıldı.', bad: 'Gecikme kesintisi uygulandı.', gD: { rep: 2 }, bD: { mult: -0.09 } }
           ]
         },
         { visual: 'ambulance', title: 'Arkadan Ambulans Geliyor', desc: 'Sirenler çalıyor, acil geçiş koridoru açman lazım.',
           options: [
-            { label: 'Sağa Çekip Yol Ver', baseBad: 12, good: 'Örnek davranış! Yüksek itibar kazandın.', bad: 'Sağ bankette hafif taş sıçradı.', gD: { rep: 7, mult: 0.04 }, bD: { cash: -150 } },
-            { label: 'Hızlanıp Önünden Çekil', baseBad: 38, good: 'Hızla önünü açtın, vakit kaybetmedin.', bad: 'Hız sınırını aştın, radar cezası!', gD: { mult: 0.08 }, bD: { cash: -700, rep: -3 } }
+            { label: 'Sağa Çekip Yol Ver', baseBad: 30, good: 'Örnek davranış! Yüksek itibar kazandın.', bad: 'Sağ bankette lastik taş kaptı.', gD: { rep: 7, mult: 0.05 }, bD: { cash: -280 } },
+            { label: 'Hızlanıp Önünden Çekil', baseBad: 58, good: 'Hızla önünü açtın, vakit kaybetmedin.', bad: 'Hız sınırını aştın, radar cezası!', gD: { mult: 0.10 }, bD: { cash: -750, rep: -4 } }
           ]
         },
         { visual: 'toll', title: 'Otoyol Gişesinde HGS Hatası', desc: 'Bariyer açılmadı, arkada korna sesleri yükseliyor.',
           options: [
-            { label: 'Nakit Gişeden Öde (₺250)', baseBad: 10, good: 'Saniyeler içinde geçtin.', bad: 'Fiş beklerken biraz oyalandın.', gD: { cash: -250, rep: 2 }, bD: { cash: -250, mult: -0.04 } },
-            { label: 'Gişe Görevlisini Çağır', baseBad: 35, good: 'Sistem hatasıymış, ücretsiz geçtin!', bad: 'Uzun bekleme yüzünden geciktin.', gD: { mult: 0.05 }, bD: { mult: -0.11 } }
+            { label: 'Nakit Gişeden Öde (₺250)', baseBad: 28, good: 'Saniyeler içinde geçtin.', bad: 'Fiş beklerken oyalandın.', gD: { cash: -250, rep: 3 }, bD: { cash: -250, mult: -0.06 } },
+            { label: 'Gişe Görevlisiyle Tartış', baseBad: 62, good: 'Ücretsiz geçiş sağladın!', bad: 'Sistem cezası + gecikme yedin.', gD: { mult: 0.08 }, bD: { cash: -600, mult: -0.10 } }
           ]
         },
-        { visual: 'rock', title: 'Yola Kaya Parçaları Düşmüş', desc: 'Viraj çıkışında asfaltın ortasında taşlar duruyor.',
+        { visual: 'storm', title: 'Yoğun Dağ Sisi Bastırdı', desc: 'Önünü 10 metre bile zor görüyorsun, virajlar keskin.',
           options: [
-            { label: 'Slalom Yaparak Kaç', baseBad: 32, good: 'Kusursuz refleksle sıyrıldın!', bad: 'Alt takım darbe aldı.', gD: { rep: 4, mult: 0.07 }, bD: { cargo: -14, cash: -450 } },
-            { label: 'Durup Kenara İt', baseBad: 18, good: 'Diğer şoförler teşekkür etti, itibar arttı.', bad: 'Yoruldun ve zaman kaybettin.', gD: { rep: 6 }, bD: { fatigue: 8, mult: -0.06 } }
+            { label: 'Konvoyun Arkasına Takıl', baseBad: 36, good: 'Güvenle sis bulutundan çıktın.', bad: 'Öndeki araç ani durdu, sarsıldın.', gD: { rep: 3 }, bD: { cargo: -12, mult: -0.06 } },
+            { label: 'Sollamaya Çıkıp Hızlan', baseBad: 64, good: 'Sisten ilk çıkan sen oldun!', bad: 'Virajı kaçırdın, bariyer hasarı!', gD: { mult: 0.20, rep: 3 }, bD: { cargo: -22, cash: -650 } }
           ]
         },
-        { visual: 'storm', title: 'Ani Yoğun Sis Bastırdı', desc: 'Görüş mesafesi 20 metreye düştü, yol çizgileri zor seçiliyor.',
+        { visual: 'roadwork', title: 'Lastik Basınç Uyarısı!', desc: 'Sağ arka lastikte basınç hızla düşüyor, gümleyebilir.',
           options: [
-            { label: 'Sis Farıyla Sabit Tempo', baseBad: 20, good: 'Dikkatli sürüşle sis kuşağını aştın.', bad: 'Biraz gecikme yaşandı.', gD: { rep: 3 }, bD: { mult: -0.05 } },
-            { label: 'Konvoyun Peşine Takıl', baseBad: 34, good: 'Tır konvoyuyla hızla geçtin!', bad: 'Öndeki ani fren yaptı, yük sarsıldı.', gD: { mult: 0.11 }, bD: { cargo: -14, cash: -300 } }
+            { label: 'Emniyet Şeridinde Değiştir', baseBad: 38, good: 'Hızlıca stepneyi taktın, yol açık.', bad: 'Çok ter döktün, yorgunluk arttı.', gD: { rep: 3 }, bD: { fatigue: 10, mult: -0.08 } },
+            { label: 'Yakın İstasyona Kadar Zorla', baseBad: 62, good: 'İstasyona ucu ucuna yetiştin!', bad: 'Lastik yarıldı, jant hasar gördü!', gD: { mult: 0.12 }, bD: { cash: -850, cargo: -12 } }
           ]
         },
-        { visual: 'roadwork', title: 'Köprüde Genişletme Çalışması', desc: 'Viyadükte tek şerit açık, ağır araç geçişi kontrollü.',
+        { visual: 'police', title: 'Takograf Süre Kontrolü', desc: 'Sürüş süren sınıra yaklaştı, ileride jandarma denetimi var.',
           options: [
-            { label: 'Sırayı Bekle', baseBad: 14, good: 'Güvenle geçtin, hasar yok.', bad: 'Teslimatta ufak gecikme oldu.', gD: { rep: 2 }, bD: { mult: -0.06 } },
-            { label: 'Alternatif Sahil Yoluna Sap', baseBad: 36, good: 'Manzaralı kestirmeden zaman kazandın!', bad: 'Dar virajda ayna sürttü.', gD: { mult: 0.13, rep: 2 }, bD: { cash: -420 } }
+            { label: '15 Dk Zorunlu Mola Ver', baseBad: 32, good: 'Kurallara uydun, temiz geçtin.', bad: 'Teslimat saati sarkmaya başladı.', gD: { rep: 4, fatigue: -6 }, bD: { mult: -0.09 } },
+            { label: 'Devam Et, Riski Al', baseBad: 60, good: 'Denetime takılmadan geçtin!', bad: 'Takograf cezası kesildi!', gD: { mult: 0.14 }, bD: { cash: -900, rep: -4 } }
           ]
         },
-        { visual: 'police', title: 'Sınır Kapısı Gümrük Taraması', desc: 'X-Ray tünelinde uzun tır kuyruğu oluşmuş.',
+        { visual: 'jam', title: 'Öndeki Araçtan Yük Düştü', desc: 'Kamyonetin kasasından otoyola tahta paletler saçıldı!',
           options: [
-            { label: 'Dijital Beyanname Göster', baseBad: 18, good: 'Öncelikli geçiş aldın, ekstra prim!', bad: 'Sistem yavaşladı, biraz bekledin.', gD: { rep: 4, mult: 0.09 }, bD: { mult: -0.05 } },
-            { label: 'Klasik Kontrol Şeridine Gir', baseBad: 30, good: 'Sorunsuz geçtin.', bad: 'Detaylı aramada 2 saat kaybettin.', gD: { rep: 1 }, bD: { mult: -0.12, fatigue: 6 } }
+            { label: 'Sert Slalom Yap', baseBad: 54, good: 'Reflekslerin harika, sıyrıldın!', bad: 'Palet tampona vurdu!', gD: { rep: 5, mult: 0.10 }, bD: { cash: -550, cargo: -14 } },
+            { label: 'Dörtlü Yakıp Dur', baseBad: 36, good: 'Hasarsız durdun, arkadakileri uyardın.', bad: 'Arkadan ufak tıklama oldu.', gD: { rep: 4 }, bD: { cargo: -10, mult: -0.07 } }
           ]
         },
-        { visual: 'jam', title: 'Yolda Kalan Meslektaş', desc: 'Emniyet şeridinde dörtlüleri yakan bir kamyonet yardım istiyor.',
+        { visual: 'storm', title: 'Köprüde Şiddetli Yan Rüzgar', desc: 'Viyadük geçişinde dorse rüzgardan sallanmaya başladı.',
           options: [
-            { label: 'Durup Takviye Kablosu Ver', baseBad: 15, good: 'Meslektaşın minnettar kaldı, yüksek itibar!', bad: 'Zaman kaybettin ama dua aldın.', gD: { rep: 8, cash: 350 }, bD: { mult: -0.07, rep: 3 } },
-            { label: 'Telsizden Yol Yardım Çağır', baseBad: 12, good: 'Yol yardım yönlendirdin, vaktini korudun.', bad: 'Sinyal zayıftı, biraz oyalandın.', gD: { rep: 3 }, bD: { mult: -0.03 } }
+            { label: 'Hızı Düşürüp Orta Şeritte Kal', baseBad: 34, good: 'Dengeyi koruyarak geçtin.', bad: 'Rüzgar seni yavaşlattı, prim düştü.', gD: { rep: 3 }, bD: { mult: -0.08 } },
+            { label: 'Gaz Verip Hızla Geç', baseBad: 58, good: 'Viyadüğü rekor sürede aştın!', bad: 'Dorse savruldu, yük devrildi!', gD: { mult: 0.16 }, bD: { cargo: -24, cash: -500 } }
           ]
         },
-        { visual: 'toll', title: 'Lastik Basınç Sensörü Öttü', desc: 'Arka sağ lastikte basınç düşüşü uyarısı yanıyor.',
+        { visual: 'roadwork', title: 'Motor Hararet Göstergesi Yükseldi', desc: 'Dik rampada motor sıcaklığı kırmızı çizgiye dayandı!',
           options: [
-            { label: 'İlk Tesiste Hava Bas (₺180)', baseBad: 10, good: 'Lastik kurtuldu, güvenli devam!', bad: 'Sıra vardı, hafif gecikme.', gD: { cash: -180, rep: 3 }, bD: { cash: -180, mult: -0.04 } },
-            { label: 'Varışa Kadar İdare Et', baseBad: 46, good: 'Sorun çıkmadan yetiştirdin!', bad: 'Lastik yarıldı, ağır tamir masrafı!', gD: { mult: 0.08 }, bD: { cash: -950, cargo: -12 } }
+            { label: 'Vites Küçült & Klima Kapat', baseBad: 40, good: 'Hararet düştü, rampayı aştın.', bad: 'Yokuşta zaman kaybettin.', gD: { rep: 3 }, bD: { mult: -0.09, fatigue: 6 } },
+            { label: 'Tam Gaz Rampayı Bitir', baseBad: 64, good: 'Tepeye ulaşıp soğuttun!', bad: 'Radyatör hortumu patladı!', gD: { mult: 0.15 }, bD: { cash: -950, cargo: -10 } }
           ]
         },
-        { visual: 'ambulance', title: 'VIP Eskortlu Hızlı Geçiş', desc: 'Önünde resmi konvoy ilerliyor, yol tamamen açık.',
+        { visual: 'dog', title: 'Yol Kenarında Mahsur Kalan Şoför', desc: 'Bir meslektaşın dörtlüleri yakmış yardım işareti yapıyor.',
           options: [
-            { label: 'Güvenli Mesafeden Takip Et', baseBad: 18, good: 'Trafiğe takılmadan rekor sürede geçtin!', bad: 'Polis yavaşlamanı işaret etti.', gD: { mult: 0.14, rep: 2 }, bD: { mult: -0.04 } },
-            { label: 'Kendi Temponu Koru', baseBad: 10, good: 'Sakin ve ekonomik sürüş.', bad: 'Konvoy sonrası trafik sıkıştı.', gD: { rep: 2 }, bD: { mult: -0.05 } }
+            { label: 'Durup Takviye Kablosu Ver', baseBad: 35, good: 'Kardeşlik kazandı! Büyük itibar ve bahşiş.', bad: 'Uğraşırken vakit kaybettin.', gD: { rep: 8, cash: 350 }, bD: { mult: -0.10 } },
+            { label: 'Korna Çalıp Devam Et', baseBad: 44, good: 'Teslimata zamanında yetiştin.', bad: 'Telsizde itibarın biraz zedelendi.', gD: { mult: 0.08 }, bD: { rep: -5 } }
           ]
         },
-        { visual: 'dog', title: 'Gece Yola Fırlayan Geyik', desc: 'Orman geçişinde farların önünde aniden hareket var!',
+        { visual: 'toll', title: 'Feribot İskelesi Kapanmak Üzere', desc: 'Son feribota yetişirsen 2 saat yol kısalacak ama kapı kapanıyor!',
           options: [
-            { label: 'Selektör + Kontrollü Fren', baseBad: 20, good: 'Hayvan kenara kaçtı, kargo sapasağlam!', bad: 'Sert frende yük hafif kaydı.', gD: { rep: 5, mult: 0.05 }, bD: { cargo: -10 } },
-            { label: 'Kornaya Basıp Şerit Değiştir', baseBad: 35, good: 'Temiz sıyrıldın, hız kaybetmedin!', bad: 'Refüje sürttün, tampon çizildi.', gD: { mult: 0.09 }, bD: { cash: -520, cargo: -12 } }
+            { label: 'Hızlanıp Feribota Yetiş', baseBad: 56, good: 'Son saniyede bindin, dev prim!', bad: 'Kapı kapandı + radar cezası!', gD: { mult: 0.22, rep: 4 }, bD: { cash: -700, mult: -0.08 } },
+            { label: 'Körfez Yolundan Dolan', baseBad: 34, good: 'Sorunsuz ve güvenli ilerledin.', bad: 'Ekstra yakıt yaktın.', gD: { rep: 2 }, bD: { cash: -350 } }
           ]
         },
-        { visual: 'storm', title: 'Şiddetli Yan Rüzgar', desc: 'Açık ovada rüzgar dorseyi yana doğru itiyor.',
+        { visual: 'jam', title: 'Şehir Girişinde Gece Yasağı', desc: 'Ağır vasıta giriş saatine 10 dakika kaldı, trafik yoğun.',
           options: [
-            { label: 'Hızı Düşürüp Direksiyonu Sabitle', baseBad: 14, good: 'Dengeli sürüşle güvenli çıktın.', bad: 'Hafif zaman kaybı oldu.', gD: { rep: 3 }, bD: { mult: -0.05 } },
-            { label: 'Gaza Basıp Geçidi Hızlı Bitir', baseBad: 42, good: 'Rüzgarı yendin, erken varış primi!', bad: 'Dorse savruldu, yük hasar aldı.', gD: { mult: 0.15 }, bD: { cargo: -18, cash: -450 } }
+            { label: 'Çevre Yolundan Bas', baseBad: 54, good: 'Yasaktan önce depoya girdin!', bad: 'Trafikte kaldın, ceza yedin.', gD: { mult: 0.15 }, bD: { cash: -650, mult: -0.06 } },
+            { label: 'Tır Parkında Bekle', baseBad: 36, good: 'Dinlendin, sabah temiz teslim ettin.', bad: 'Alıcı geç teslimat kesti.', gD: { fatigue: -8, rep: 2 }, bD: { mult: -0.10 } }
+          ]
+        },
+        { visual: 'storm', title: 'Buzlanma & Gizli Don Uyarısı', desc: 'Asfalt ayna gibi parlıyor, fren mesafesi 3 katına çıktı.',
+          options: [
+            { label: 'Motor Freniyle İlerle', baseBad: 38, good: 'Buzlu etabı ustaca geçtin!', bad: 'Çok yavaşladın, süre uzadı.', gD: { rep: 5, mult: 0.05 }, bD: { mult: -0.09 } },
+            { label: 'Zincir Takmadan Hızlı Geç', baseBad: 66, good: 'Buz bitmeden yoldan çıktın!', bad: 'Kaydın ve bariyere vurdun!', gD: { mult: 0.20 }, bD: { cargo: -25, cash: -800 } }
+          ]
+        },
+        { visual: 'police', title: 'Gümrük X-Ray Taraması', desc: 'Sınır kapısında rastgele X-Ray sırasına alındın.',
+          options: [
+            { label: 'Belgeleri Kendin Sun & İlgilen', baseBad: 38, good: 'Hızlı onay aldın, sıfır sorun.', bad: 'Detaylı arama vakit aldı.', gD: { rep: 4, mult: 0.06 }, bD: { mult: -0.08 } },
+            { label: 'Kabinde Bekle', baseBad: 52, good: 'Sıran çabuk geldi, dinlendin.', bad: 'Evrak eksikliği yüzünden bekletildin.', gD: { fatigue: -5 }, bD: { cash: -450, mult: -0.10 } }
+          ]
+        },
+        { visual: 'roadwork', title: 'Tünelde Elektrik Kesintisi', desc: 'Uzun tünelin ışıkları söndü, öndeki araçlar ani fren yaptı!',
+          options: [
+            { label: 'Uzunları Yak & Mesafe Aç', baseBad: 36, good: 'Soğukkanlılıkla tünelden çıktın.', bad: 'Tünel çıkışı konvoya takıldın.', gD: { rep: 5 }, bD: { mult: -0.07 } },
+            { label: 'Sol Şeritten Hızla Geç', baseBad: 60, good: 'Karanlığı saniyeler içinde aştın!', bad: 'Kör noktada sürtme yaşandı!', gD: { mult: 0.16 }, bD: { cargo: -18, cash: -650 } }
+          ]
+        },
+        { visual: 'ambulance', title: 'Yük Sabitleme Halatı Gevşedi', desc: 'Aynadan bakınca brandanın hafifçe açıldığını fark ettin.',
+          options: [
+            { label: 'Hemen Çekip Halatı Sık', baseBad: 32, good: 'Yükü kurtardın, tam puan!', bad: 'Biraz geciktin ama yük sağlam.', gD: { rep: 4, mult: 0.05 }, bD: { mult: -0.07 } },
+            { label: 'Depoya Kadar İdare Et', baseBad: 62, good: 'Yük dökülmeden ulaştın!', bad: 'Rüzgarda koliler hasar aldı!', gD: { mult: 0.12 }, bD: { cargo: -24, cash: -500 } }
           ]
         }
       ];
@@ -1285,38 +1374,92 @@
       const OWNER_EVENTS = [
         { visual: 'police', title: 'Gümrük Evrak Eksikliği', desc: 'Şoför sınırda bekliyor, konşimentoda mühür eksik.',
           options: [
-            { label: 'Acil Komisyoncu (₺800)', baseBad: 12, good: '5 dk içinde çözüldü!', bad: 'Hafif gecikmeyle onaylandı.', gD: { cash: -800, rep: 4, mult: 0.08 }, bD: { cash: -800, mult: -0.05 } },
-            { label: 'Resmi Sırayı Beklet', baseBad: 44, good: 'Hızlı onay çıktı, para cepte!', bad: 'Uzun kuyruk yüzünden ceza yedin.', gD: { mult: 0.05 }, bD: { mult: -0.17, rep: -3 } }
+            { label: 'Acil Komisyoncu Tut (₺800)', baseBad: 30, good: '5 dk içinde çözüldü!', bad: 'Hafif gecikmeyle onaylandı.', gD: { cash: -800, rep: 4, mult: 0.09 }, bD: { cash: -800, mult: -0.07 } },
+            { label: 'Resmi Sırayı Beklet', baseBad: 58, good: 'Hızlı onay çıktı, para cepte!', bad: 'Uzun kuyruk yüzünden ceza yedin.', gD: { mult: 0.08 }, bD: { mult: -0.18, rep: -4 } }
           ]
         },
         { visual: 'jam', title: 'Müşteri Acil Teslimat İstiyor', desc: 'Alıcı firma erken varışa +%25 bonus önerdi.',
           options: [
-            { label: 'Kabul Et (Hız Talimatı)', baseBad: 36, good: 'Şoför yetiştirdi, çifte prim!', bad: 'Hız baskısıyla yük hasar gördü.', gD: { mult: 0.25, rep: 4 }, bD: { cargo: -20, cash: -500 } },
-            { label: 'Güvenli Teslimat Seç', baseBad: 14, good: 'Sıfır riskle sorunsuz teslim.', bad: 'Müşteri memnuniyeti hafif düştü.', gD: { rep: 2 }, bD: { rep: -2 } }
+            { label: 'Kabul Et (Hız Talimatı)', baseBad: 54, good: 'Şoför yetiştirdi, çifte prim!', bad: 'Hız baskısıyla yük hasar gördü.', gD: { mult: 0.25, rep: 4 }, bD: { cargo: -20, cash: -550 } },
+            { label: 'Güvenli Teslimat Seç', baseBad: 34, good: 'Sıfır riskle sorunsuz teslim.', bad: 'Müşteri memnuniyeti düştü.', gD: { rep: 3 }, bD: { rep: -3, mult: -0.05 } }
           ]
         },
         { visual: 'toll', title: 'İstasyonda Ani Mazot Zammı', desc: 'Anlaşmalı istasyon fiyat artırdı, şoför onay bekliyor.',
           options: [
-            { label: 'Pahalıdan Fullet (₺600)', baseBad: 10, good: 'Şoför moralli şekilde devam ediyor!', bad: 'Ekstra bütçe çıktı ama yol aksamadı.', gD: { cash: -600, mult: 0.06 }, bD: { cash: -750 } },
-            { label: 'Ekonomik Sürüş İste', baseBad: 40, good: 'Ucuz istasyona yetişti!', bad: 'Yakıt bitti, yol yardım çağrıldı!', gD: { mult: 0.08 }, bD: { cash: -1100, mult: -0.10 } }
+            { label: 'Pahalıdan Fullet (₺600)', baseBad: 28, good: 'Şoför moralli devam ediyor!', bad: 'Ekstra bütçe çıktı.', gD: { cash: -600, mult: 0.08 }, bD: { cash: -800 } },
+            { label: 'Ekonomik Sürüş İste', baseBad: 56, good: 'Ucuz istasyona yetişti!', bad: 'Yakıt bitti, yol yardım çağrıldı!', gD: { mult: 0.10 }, bD: { cash: -1150, mult: -0.10 } }
           ]
         },
         { visual: 'roadwork', title: 'Depo Boşaltma Randevusu Kaydı', desc: 'Alıcı depo rampasında arıza var, gece vardiyasına kalabilir.',
           options: [
-            { label: 'Ekspres Rampa Ücreti Öde (₺500)', baseBad: 12, good: 'Öncelikli boşaltma yapıldı, müşteri memnun!', bad: 'Hafif bekleme oldu.', gD: { cash: -500, rep: 5, mult: 0.09 }, bD: { cash: -500 } },
-            { label: 'Sırayı Beklet', baseBad: 38, good: 'Rampa erken açıldı, masraf yok!', bad: 'Şoför fazla mesai ücreti kesti.', gD: { mult: 0.04 }, bD: { cash: -700, mult: -0.09 } }
+            { label: 'Ekspres Rampa Öde (₺500)', baseBad: 30, good: 'Öncelikli boşaltma yapıldı!', bad: 'Hafif bekleme oldu.', gD: { cash: -500, rep: 5, mult: 0.10 }, bD: { cash: -500, mult: -0.05 } },
+            { label: 'Sırayı Beklet', baseBad: 54, good: 'Rampa erken açıldı, masraf yok!', bad: 'Şoför fazla mesai kesti.', gD: { mult: 0.06 }, bD: { cash: -750, mult: -0.10 } }
           ]
         },
         { visual: 'storm', title: 'Soğutucu Ünite Arıza Uyarısı', desc: 'Araç telemetrisi kargo bölümünde sıcaklık artışı bildiriyor.',
           options: [
-            { label: 'Mobil Servis Gönder (₺650)', baseBad: 10, good: 'Yük tamamen kurtarıldı, tam ödeme!', bad: 'Kısa gecikmeyle sorun çözüldü.', gD: { cash: -650, rep: 4, mult: 0.06 }, bD: { cash: -650, mult: -0.04 } },
-            { label: 'Şoföre Reset Attır', baseBad: 44, good: 'Sistem düzeldi, sıfır masraf!', bad: 'Kargo kısmen bozuldu, kesinti yedin.', gD: { mult: 0.07 }, bD: { cargo: -24, rep: -3 } }
+            { label: 'Mobil Servis Gönder (₺650)', baseBad: 28, good: 'Yük tamamen kurtarıldı!', bad: 'Kısa gecikmeyle çözüldü.', gD: { cash: -650, rep: 4, mult: 0.07 }, bD: { cash: -650, mult: -0.06 } },
+            { label: 'Şoföre Reset Attır', baseBad: 60, good: 'Sistem düzeldi, sıfır masraf!', bad: 'Kargo kısmen bozuldu!', gD: { mult: 0.09 }, bD: { cargo: -24, rep: -4 } }
           ]
         },
         { visual: 'jam', title: 'Dönüş Yükü Fırsatı', desc: 'Yakın bölgeden bir fabrika ekstra palet eklemek istiyor.',
           options: [
-            { label: 'Ekstra Yükü Kabul Et', baseBad: 30, good: 'Çifte kâr! Şirket kasası doldu.', bad: 'Ağırlık arttı, yakıt ve süre uzadı.', gD: { mult: 0.22, rep: 3 }, bD: { cash: -450, mult: -0.07 } },
-            { label: 'Mevcut Plana Sadık Kal', baseBad: 10, good: 'Zamanında ve temiz teslimat.', bad: 'Fırsat kaçtı ama risk alınmadı.', gD: { rep: 2 }, bD: { rep: 0 } }
+            { label: 'Ekstra Yükü Kabul Et', baseBad: 48, good: 'Çifte kâr! Şirket kasası doldu.', bad: 'Ağırlık arttı, yakıt ve süre uzadı.', gD: { mult: 0.24, rep: 3 }, bD: { cash: -500, mult: -0.09 } },
+            { label: 'Mevcut Plana Sadık Kal', baseBad: 32, good: 'Zamanında ve temiz teslimat.', bad: 'Fırsat kaçtı, rakip aldı.', gD: { rep: 3 }, bD: { rep: -2 } }
+          ]
+        },
+        { visual: 'police', title: 'Sigorta Poliçesi Yenileme Uyarısı', desc: 'Yük sigortası yüksek değerli kargoda ek teminat istiyor.',
+          options: [
+            { label: 'Ek Teminat Al (₺550)', baseBad: 26, good: 'Tam güvence! Müşteri güveni arttı.', bad: 'Ek evrak gecikmesi yaşandı.', gD: { cash: -550, rep: 5, mult: 0.06 }, bD: { cash: -550, mult: -0.04 } },
+            { label: 'Mevcut Poliçeyle Devam', baseBad: 58, good: 'Sorunsuz geçti, tasarruf!', bad: 'Denetimde eksik teminat cezası!', gD: { mult: 0.10 }, bD: { cash: -1000, rep: -4 } }
+          ]
+        },
+        { visual: 'roadwork', title: 'GPS Takip Cihazı Sinyali Koptu', desc: 'Müşteri canlı konum göremiyor ve panikle arıyor.',
+          options: [
+            { label: 'Müşteriyi Kendin Bilgilendir', baseBad: 34, good: 'Profesyonel kriz yönetimi! İtibar arttı.', bad: 'Müşteri yine de indirim istedi.', gD: { rep: 6, mult: 0.06 }, bD: { cash: -400 } },
+            { label: 'Şoföre Hemen Durup Reset Attır', baseBad: 52, good: 'Sinyal 2 dk içinde geldi!', bad: 'Rota aksadı, gecikme kesintisi.', gD: { rep: 3, mult: 0.05 }, bD: { mult: -0.10 } }
+          ]
+        },
+        { visual: 'toll', title: 'Kantar İstasyonunda Sıkı Denetim', desc: 'Bölgede mobil denetim ekipleri aktif, güzergah değişebilir.',
+          options: [
+            { label: 'Alternatif Otoyola Yönlendir (₺400)', baseBad: 30, good: 'Tıkır tıkır geçti, zaman kazandı!', bad: 'Otoyol gişesi kalabalıktı.', gD: { cash: -400, mult: 0.09 }, bD: { cash: -400, mult: -0.05 } },
+            { label: 'Mevcut Rotada Devam Et', baseBad: 56, good: 'Kontrolsüz geçti, masraf yok!', bad: 'Uzun evrak kontrolü + ceza!', gD: { mult: 0.08 }, bD: { cash: -850, mult: -0.08 } }
+          ]
+        },
+        { visual: 'storm', title: 'Alıcı Depoda Forklift Arızası', desc: 'Yükü indirecek ekipman arızalı, dışarıdan kiralanabilir.',
+          options: [
+            { label: 'Dışarıdan Forklift Kirala (₺450)', baseBad: 30, good: 'Anında boşaltıldı, ekstra prim!', bad: 'Kiralık araç geç geldi.', gD: { cash: -450, rep: 5, mult: 0.08 }, bD: { cash: -450, mult: -0.04 } },
+            { label: 'Depo Ekibini Bekle', baseBad: 56, good: 'Tamir çabuk bitti!', bad: '3 saat bekleme, zarar ettin.', gD: { mult: 0.05 }, bD: { mult: -0.14, cash: -400 } }
+          ]
+        },
+        { visual: 'jam', title: 'VIP Müşteri Özel Talebi', desc: 'Alıcı, teslimatın arka kapıdan özel güvenlik eşliğinde yapılmasını istedi.',
+          options: [
+            { label: 'Özel Talimatı Onayla', baseBad: 42, good: 'VIP referans ve yüksek bonus!', bad: 'Prosedür çok uzadı.', gD: { rep: 7, mult: 0.14 }, bD: { mult: -0.09 } },
+            { label: 'Standart Teslimatta Israr Et', baseBad: 48, good: 'Kabul ettiler, hızla bitti.', bad: 'Müşteri memnuniyetsiz ayrıldı.', gD: { mult: 0.07 }, bD: { rep: -5, mult: -0.06 } }
+          ]
+        },
+        { visual: 'police', title: 'Rakip Firma Fiyat Kırdı', desc: 'Müşteri rakibin daha ucuz teklif verdiğini söyleyip indirim istiyor.',
+          options: [
+            { label: 'Kalite & Hız Garantisi Ver', baseBad: 46, good: 'İkna oldular, tam fiyattan devam!', bad: 'Anlaşmada küçük kesinti yaptılar.', gD: { rep: 6, mult: 0.12 }, bD: { mult: -0.10 } },
+            { label: '%10 İndirim Yapıp İşi Sağlamlaştır', baseBad: 28, good: 'Uzun vadeli güven kazandın.', bad: 'Kâr marjın biraz daraldı.', gD: { rep: 4, mult: -0.05 }, bD: { mult: -0.12 } }
+          ]
+        },
+        { visual: 'roadwork', title: 'Filo Lastik Bakım Alarmı', desc: 'Sensörler dorsedeki bir lastiğin aşırı ısındığını raporladı.',
+          options: [
+            { label: 'En Yakın Servise Yönlendir (₺500)', baseBad: 28, good: 'Büyük kaza önlendi, itibar arttı.', bad: 'Servis sırası biraz uzadı.', gD: { cash: -500, rep: 5 }, bD: { cash: -500, mult: -0.07 } },
+            { label: 'Sürüşe Devam Talimatı Ver', baseBad: 62, good: 'Sensör hatasıymış, sorun yok!', bad: 'Lastik patladı, büyük hasar!', gD: { mult: 0.10 }, bD: { cash: -1100, cargo: -16 } }
+          ]
+        },
+        { visual: 'storm', title: 'Liman Grevi Söylentisi', desc: 'Varış bölgesindeki lojistik merkezinde iş yavaşlatma var.',
+          options: [
+            { label: 'Özel Aktarma Deposu Tut (₺700)', baseBad: 30, good: 'Yük aksamadan teslim edildi!', bad: 'Aktarma hafif gecikti.', gD: { cash: -700, rep: 6, mult: 0.10 }, bD: { cash: -700, mult: -0.05 } },
+            { label: 'Merkeze Doğrudan Gönder', baseBad: 58, good: 'Grev başlamadan içeri girdi!', bad: 'Kapıda uzun süre mahsur kaldı!', gD: { mult: 0.12 }, bD: { mult: -0.16, cash: -500 } }
+          ]
+        },
+        { visual: 'ambulance', title: 'Acil Tıbbi Malzeme Önceliği', desc: 'Kargoya acil hastane malzemesi eklenirse devlet desteği verilecek.',
+          options: [
+            { label: 'Acil Yükü Kabul Et', baseBad: 46, good: 'Devlet primi + büyük prestij!', bad: 'Zaman baskısı yüzünden ceza.', gD: { rep: 9, mult: 0.18 }, bD: { cash: -600, mult: -0.08 } },
+            { label: 'Kapasite Dolu Deyip Reddet', baseBad: 34, good: 'Mevcut yükün riske girmedi.', bad: 'İtibar fırsatı kaçtı.', gD: { rep: 2 }, bD: { rep: -2 } }
           ]
         }
       ];
@@ -1363,14 +1506,17 @@
           supplyUsage: { day: new Date().toDateString(), counts: {} },
           jobBoardAds: [],
           // Expanded Multi-stage Quests + 5 Badge Types
+          tripHistory: [],
+          tripHistoryResetAt: Date.now() + 7 * 24 * 3600 * 1000,
+          v14CoopCleared: true,
           quests: [
-            { id: 'q_trips',   title: 'Yolların Hakimi (Sefer)',     stages: [1, 10, 50, 100, 1000], rewards: [5, 12, 25, 50, 150], stageIdx: 0, progress: 0, badgeKey: 'badge_bronze' },
-            { id: 'q_mods',    title: 'Usta Tamirci (Modifiye)',     stages: [1, 5, 15, 30],         rewards: [4, 10, 20, 40],      stageIdx: 0, progress: 0, badgeKey: 'badge_silver' },
-            { id: 'q_barg',    title: 'Pazarlık Kurdu (Ekspertiz)',  stages: [1, 5, 15],             rewards: [4, 10, 22],          stageIdx: 0, progress: 0, badgeKey: 'badge_gold' },
-            { id: 'q_donate',  title: 'Birlik Destekçisi (Bağış)',   stages: [1, 5, 20],             rewards: [5, 12, 30],          stageIdx: 0, progress: 0, badgeKey: 'badge_emerald' },
-            { id: 'q_lic',     title: 'Ehliyet Koleksiyoncusu',      stages: [1, 2, 3],              rewards: [4, 12, 35],          stageIdx: 0, progress: 0, badgeKey: 'badge_platinum' },
-            { id: 'q_friends', title: 'Yol Arkadaşları (Arkadaş)',   stages: [1, 3, 6],              rewards: [3, 8, 20],           stageIdx: 0, progress: 0, badgeKey: 'badge_emerald' },
-            { id: 'q_sleep',   title: 'Dinç Kaptan (Dinlenme)',      stages: [1, 5, 15],             rewards: [3, 8, 18],           stageIdx: 0, progress: 0, badgeKey: 'badge_platinum' }
+            { id: 'q_trips',   title: 'Yolların Hakimi (Sefer)',     stages: [5, 25, 75, 200, 500],  rewards: [6, 16, 35, 75, 200], stageIdx: 0, progress: 0, badgeKey: 'badge_bronze' },
+            { id: 'q_mods',    title: 'Usta Tamirci (Modifiye)',     stages: [3, 15, 40, 100],       rewards: [5, 14, 30, 65],      stageIdx: 0, progress: 0, badgeKey: 'badge_silver' },
+            { id: 'q_barg',    title: 'Pazarlık Kurdu (Ekspertiz)',  stages: [3, 15, 45, 100],       rewards: [5, 14, 30, 60],      stageIdx: 0, progress: 0, badgeKey: 'badge_gold' },
+            { id: 'q_donate',  title: 'Birlik Destekçisi (Bağış)',   stages: [5, 25, 75, 200],       rewards: [6, 16, 38, 80],      stageIdx: 0, progress: 0, badgeKey: 'badge_emerald' },
+            { id: 'q_lic',     title: 'Ehliyet Koleksiyoncusu',      stages: [1, 2, 3],              rewards: [5, 15, 40],          stageIdx: 0, progress: 0, badgeKey: 'badge_platinum' },
+            { id: 'q_friends', title: 'Yol Arkadaşları (Arkadaş)',   stages: [3, 10, 25, 50],        rewards: [5, 12, 28, 60],      stageIdx: 0, progress: 0, badgeKey: 'badge_emerald' },
+            { id: 'q_sleep',   title: 'Dinç Kaptan (Dinlenme)',      stages: [5, 20, 60, 150],       rewards: [4, 12, 26, 55],      stageIdx: 0, progress: 0, badgeKey: 'badge_platinum' }
           ],
           badges: [], // earned badge keys
           chats: { general: [], coop: [], company: [] },
@@ -1505,7 +1651,12 @@
         confirmBuy(`${u.label} — Anında Bitir`, `${dCost} Elmas`, () => {
           state.diamonds -= dCost; u.endsAt = Date.now() - 1000;
           saveAccounts(); renderActiveTimersAndTrips();
-        if ($('btnSearchJobs') && state && state.jobSearchCooldownUntil) { const rj = Math.max(0, Math.ceil((state.jobSearchCooldownUntil - Date.now()) / 1000)); const ot = state.activeTrips.length > 0 || (state.relocateTrip && state.relocateTrip.endsAt > Date.now()); $('btnSearchJobs').textContent = ot ? 'Seferdesin' : (rj > 0 ? fmtSec(rj) : 'Sefer Ara'); } AudioSys.play('good');
+        if ($('slpModalRem') && state && state.sleepUntil > Date.now()) {
+            const rSec = Math.max(0, Math.ceil((state.sleepUntil - Date.now()) / 1000));
+            $('slpModalRem').textContent = `${Math.floor(rSec/60)}dk ${rSec%60}sn`;
+            if ($('slpModalDia')) $('slpModalDia').textContent = Math.max(1, Math.ceil((rSec / 60) * 0.5));
+          }
+          if ($('btnSearchJobs') && state && state.jobSearchCooldownUntil) { const rj = Math.max(0, Math.ceil((state.jobSearchCooldownUntil - Date.now()) / 1000)); const ot = state.activeTrips.length > 0 || (state.relocateTrip && state.relocateTrip.endsAt > Date.now()); $('btnSearchJobs').textContent = ot ? 'Seferdesin' : (rj > 0 ? fmtSec(rj) : 'Sefer Ara'); } AudioSys.play('good');
         });
       }
       function ensureStateFields(s) {
@@ -1524,7 +1675,7 @@
         if (s.company && !Array.isArray(s.company.npcDrivers)) s.company.npcDrivers = [];
         if (typeof s.joinedCompany === 'undefined') s.joinedCompany = null;
         const defaultPoolAds = [
-          { id: 'pa_1', posterRole: 'owner', posterName: 'Demir Lojistik', fromId: 'ist', toId: 'ank', classId: 'van', cargoId: 'std', price: 3200, mine: false },
+          ,
           { id: 'pa_2', posterRole: 'owner', posterName: 'Anadolu Kargo', fromId: 'ist', toId: 'izm', classId: 'truck', cargoId: 'cold', price: 6400, mine: false },
           { id: 'pa_3', posterRole: 'owner', posterName: 'EuroTrans', fromId: 'ist', toId: 'mun', classId: 'semi', cargoId: 'adr', price: 16800, mine: false },
           { id: 'pa_4', posterRole: 'driver', posterName: 'Kaptan Ali (Sv.4)', fromId: 'ist', toId: 'bur', classId: 'van', cargoId: 'std', price: 2400, mine: false },
@@ -1552,6 +1703,12 @@
         }
         if (!Array.isArray(s.incomingFriendReqs)) s.incomingFriendReqs = [];
         const DEMO_COOPS = ['c_anadolu', 'c_avrupa', 'Anadolu Taşıyıcılar', 'Avrupa Lojistik Ağı'];
+        if (!s.v14CoopCleared) { s.coop = null; s.pendingCoopReq = null; s.availableCoops = []; s.v14CoopCleared = true; }
+        if (!Array.isArray(s.tripHistory)) s.tripHistory = [];
+        if (!s.tripHistoryResetAt || Date.now() >= s.tripHistoryResetAt) { s.tripHistory = []; s.tripHistoryResetAt = Date.now() + 7 * 24 * 3600 * 1000; }
+        const v14StageMap = { q_trips: [5, 25, 75, 200, 500], q_mods: [3, 15, 40, 100], q_barg: [3, 15, 45, 100], q_donate: [5, 25, 75, 200], q_lic: [1, 2, 3], q_friends: [3, 10, 25, 50], q_sleep: [5, 20, 60, 150] };
+        const v14RewMap = { q_trips: [6, 16, 35, 75, 200], q_mods: [5, 14, 30, 65], q_barg: [5, 14, 30, 60], q_donate: [6, 16, 38, 80], q_lic: [5, 15, 40], q_friends: [5, 12, 28, 60], q_sleep: [4, 12, 26, 55] };
+        if (Array.isArray(s.quests)) s.quests.forEach(q => { if (v14StageMap[q.id]) { q.stages = v14StageMap[q.id]; q.rewards = v14RewMap[q.id]; } });
         if (s.coop && (DEMO_COOPS.includes(s.coop.id) || DEMO_COOPS.includes(s.coop.name))) s.coop = null;
         if (s.pendingCoopReq && DEMO_COOPS.includes(s.pendingCoopReq)) s.pendingCoopReq = null;
         if (Array.isArray(s.availableCoops)) s.availableCoops = s.availableCoops.filter(c => c && !DEMO_COOPS.includes(c.id) && !DEMO_COOPS.includes(c.name));
@@ -1781,7 +1938,7 @@
             this.loadChat(), this.loadPoolAds(), this.loadSupport(),
             this.loadRankings(true), this.loadFriends(), this.loadUsedMarket(), this.loadCoops()
           ]);
-          this.subscribeRealtime();
+          this.subscribeRealtime(); this.loadPendingDispatches();
           renderAll();
         },
 
@@ -2050,6 +2207,45 @@
           if (error) toast('Destek mesajı gönderilemedi: ' + error.message, 'bad');
         },
 
+        async fetchWorkersStatus(usernames) {
+          if (!this.isOnline() || !usernames || usernames.length === 0) return {};
+          const { data } = await this.client.from('tonaj_players').select('username, last_seen, state').in('username', usernames);
+          const out = {};
+          const now = Date.now();
+          (data || []).forEach(r => {
+            const seenMs = r.last_seen ? new Date(r.last_seen).getTime() : 0;
+            const online = (now - seenMs) <= 3 * 60 * 1000;
+            const st = r.state || {};
+            const onTrip = Array.isArray(st.activeTrips) && st.activeTrips.length > 0;
+            const sleeping = (st.sleepUntil || 0) > now;
+            const reloc = st.relocateTrip && st.relocateTrip.endsAt > now;
+            out[r.username] = { online, available: online && !onTrip && !sleeping && !reloc, reason: !online ? 'Çevrimdışı' : (onTrip ? 'Seferde' : (sleeping ? 'Uyuyor' : (reloc ? 'Transferde' : 'Müsait'))) };
+          });
+          return out;
+        },
+        async sendDispatchRequest(driverUsername, contract, vehLabel, payout, durationMins) {
+          if (!this.isOnline()) return false;
+          const id = 'dr_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+          const { error } = await this.client.from('tonaj_dispatch_reqs').insert({
+            id, patron_username: state.username, driver_username: driverUsername,
+            company_name: state.company ? state.company.name : state.username,
+            contract_json: contract, veh_label: vehLabel, payout, duration_mins: durationMins, status: 'pending'
+          });
+          return !error;
+        },
+        async loadPendingDispatches() {
+          if (!this.isOnline() || !state) return [];
+          const { data } = await this.client.from('tonaj_dispatch_reqs').select('*').eq('driver_username', state.username).eq('status', 'pending').order('created_at', { ascending: false }).limit(5);
+          window._pendingDispatches = data || [];
+          if (typeof renderDispatchNotifs === 'function') renderDispatchNotifs();
+          return window._pendingDispatches;
+        },
+        async respondDispatch(reqId, status) {
+          if (!this.isOnline()) return;
+          await this.client.from('tonaj_dispatch_reqs').update({ status }).eq('id', reqId);
+          window._pendingDispatches = (window._pendingDispatches || []).filter(r => r.id !== reqId);
+          if (typeof renderDispatchNotifs === 'function') renderDispatchNotifs();
+        },
         subscribeRealtime() {
           if (!this.online || !this.client) return;
           if (this.rtChan) { try { this.client.removeChannel(this.rtChan); } catch (e) {} }
@@ -2068,6 +2264,7 @@
               if (!$('chatDrawer').classList.contains('hidden')) renderChat();
               else $('chatDot').classList.remove('hidden');
             })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_dispatch_reqs' }, () => { this.loadPendingDispatches(); })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_pool_ads' }, async () => {
               await this.loadPoolAds();
               if (state && !$('view-jobs').classList.contains('hidden')) renderJobsView();
@@ -2103,18 +2300,52 @@
         }
       };
 
-      // Real Payment Checkout Modal (No free demo unlocks!)
+      // Real Payment Checkout Modal with Detailed Perks (v14)
+      function getProductPerks(itemId) {
+        const map = {
+          pro_weekly: [
+            'Altın PRO profil çerçevesi ve özel PRO fotoğraf yükleme',
+            'Tüm seferlerde +%25 ekstra TL kazancı ve +%25 XP bonusu',
+            'Ömür boyu gibi reklamsız -15 dk sefer hızlandırma',
+            'Günde 3 kez ücretsiz Anında Bitir (PRO\'ya Özel) hakkı',
+            'Lüks Hangar ve VIP Panoramik garaj temalarına erişim'
+          ],
+          ad_free: [
+            'Tek seferlik ödeme ile ömür boyu reklamsız deneyim',
+            'Tüm seferlerde -15 dk hızlandırmayı reklam izlemeden kullan',
+            'Daha akıcı ve kesintisiz lojistik yönetimi'
+          ],
+          dia50: ['Anında 50 Elmas hesabına tanımlanır', 'Seferleri ve uykuyu hızlandırma, VIP risk kalkanı ve özel içeriklerde kullan'],
+          dia150: ['Anında 150 Elmas hesabına tanımlanır', 'Uzun yol seferlerinde hızlı teslimat ve filo yükseltmelerinde avantaj'],
+          dia350: ['Anında 350 Elmas hesabına tanımlanır', 'Yüksek avantajlı elmas paketi ile tüm geliştirme ve seferlerde hız kazan'],
+          dia800: ['Anında 800 Elmas hesabına tanımlanır', 'En yüksek elmas paketi — dev filo ve liderlik yarışı için ideal'],
+          cash30: ['Anında ₺30.000 oyun içi nakit', 'Yeni ehliyetler, yakıt, bakım ve başlangıç araçları için hızlı sermaye'],
+          cash90: ['Anında ₺90.000 oyun içi nakit', 'Kamyon ve dorse alımı, modifiye ve şirket kuruluşu için güçlü bütçe'],
+          cash250: ['Anında ₺250.000 oyun içi nakit', 'Ağır sınıf Tır alımı ve çoklu filo genişletmesi için dev sermaye'],
+          cash600: ['Anında ₺600.000 oyun içi nakit', 'Zirve filosu ve tüm yükseltmeler için en büyük nakit paketi'],
+          veh_atlas_imp_driver: ['780 BG Atlas İmparator V12 Özel Tır (Şoför Garajı)', 'Ehliyet ve seviye gerektirmez', '+%25 Kazanç • -%25 Sefer Süresi • -%25 Yorgunluk'],
+          veh_atlas_imp_owner: ['780 BG Atlas İmparator V12 Özel Tır (Patron Filosu)', 'Filo lisansı ve seviye gerektirmez', '+%25 Kazanç • -%25 Sefer Süresi • -%25 Yorgunluk']
+        };
+        return map[itemId] || ['Güvenli Shopier ödeme sonrası paket hesabına tanımlanır.'];
+      }
       function openPaymentCheckout(itemId, title, priceTL) {
         const payLinks = (window.TONAJ_CONFIG && window.TONAJ_CONFIG.PAYMENT_LINKS) || {};
         const directUrl = payLinks[itemId] || '';
+        const perks = getProductPerks(itemId);
         showModal('Güvenli Ödeme', `
           <div class="space-y-2.5 text-xs">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center">
               <div><div class="font-black text-slate-900">${title}</div><div class="text-[10px] text-slate-500">Hesap: ${state.username}</div></div>
               <div class="text-base font-black text-emerald-600">₺${priceTL.toFixed(2).replace('.', ',')}</div>
             </div>
-            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] font-semibold text-amber-900">
-              Ödeme işlemleri güvenli ödeme altyapısı (iyzico / Shopier / Stripe) üzerinden gerçekleşir. Ücretsiz demo alımı kapalıdır.
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+              <div class="text-[10px] font-black uppercase text-emerald-900">Bu Paketle Kazanacakların</div>
+              <ul class="space-y-1 text-[11px] font-semibold text-emerald-950 list-disc pl-4">
+                ${perks.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-[10px] font-semibold text-amber-900">
+              Ödeme işlemleri güvenli <b>Shopier</b> altyapısı üzerinden gerçekleşir.
             </div>
             <div id="payStatusBox" class="text-[11px] text-slate-600 font-bold"></div>
           </div>`,
@@ -2744,6 +2975,27 @@
           if (ownV.fuel < 20) return toast('Yakıt yetersiz!', 'bad');
           if (ownV.cond < 20) return toast('Araç arızalı, bakım yaptır!', 'bad');
         }
+        // Patron gerçek bir şoför seçtiyse, şoför onaylamadan sefer başlatma — canlı bildirim gönder!
+        if (state.role === 'owner' && $('selPatronDriver') && $('selPatronDriver').value.startsWith('w:')) {
+          const targetDriver = $('selPatronDriver').value.slice(2);
+          const wSt = (window._workerAvailMap || {})[targetDriver];
+          if (!wSt || !wSt.available) {
+            return toast(`${targetDriver} şu an müsait değil (${wSt ? wSt.reason : 'Çevrimdışı'}), seçilemez!`, 'bad');
+          }
+          const useHpR = ownV ? ownV.hp : c.npcModel.hp;
+          const minsR = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHpR, ownV ? ownV.mods.motor : 0)));
+          const vehLblR = ownV ? `${ownV.brand} ${ownV.name}` : c.npcModel.model;
+          const estPayR = Math.max(400, Math.round(c.basePay * 0.85));
+          Cloud.sendDispatchRequest(targetDriver, c, vehLblR, estPayR, minsR).then(ok => {
+            if (ok) {
+              AudioSys.play('radio');
+              toast(`${targetDriver} adlı şoföre sefer onay bildirimi gönderildi! Onayladığında sefer başlayacak.`, 'good');
+            } else {
+              toast('Onay bildirimi gönderilemedi, bağlantını kontrol et.', 'bad');
+            }
+          });
+          return;
+        }
         if (buffCost > 0) state.diamonds -= buffCost;
         if (ownV) ownV.busy = true;
 
@@ -2839,21 +3091,21 @@
         $('cruiseCard').classList.add('hidden'); $('evCard').classList.remove('hidden');
         AudioSys.play('click'); AudioSys.vibrate(30);
 
-        // 5-second strict decision timer!
-        let leftMs = 5000;
-        $('evTimerTxt').textContent = '5.0sn';
+        // 10-second decision timer (v14)
+        let leftMs = 10000;
+        $('evTimerTxt').textContent = '10.0sn';
         $('evTimerBar').style.width = '100%';
         evDecisionTimerId = setInterval(() => {
           if (!activePhase || activePhase.eventLocked) { clearInterval(evDecisionTimerId); evDecisionTimerId = null; return; }
           leftMs -= 100;
-          const pct = Math.max(0, (leftMs / 5000) * 100);
+          const pct = Math.max(0, (leftMs / 10000) * 100);
           $('evTimerTxt').textContent = `${(Math.max(0, leftMs) / 1000).toFixed(1)}sn`;
           $('evTimerBar').style.width = pct + '%';
           if (leftMs <= 0) {
             clearInterval(evDecisionTimerId); evDecisionTimerId = null;
             activePhase.eventLocked = true;
             box.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.add('opacity-50'); });
-            resolveEvent(ev, { bad: 'Süre doldu! 5 sn içinde karar veremedin, ceza & hasar yedin.', bD: { cargo: -18, cash: -550, mult: -0.10 } }, 100);
+            resolveEvent(ev, { bad: 'Süre doldu! 10 sn içinde karar veremedin, ceza & hasar yedin.', bD: { cargo: -18, cash: -550, mult: -0.10 } }, 100);
           }
         }, 100);
       }
@@ -2937,6 +3189,57 @@
         toast(`Sefer (${fmtDur(p.durationMins)}) arka planda başladı!`, 'good');
       }
 
+      // ==========================================
+      // GOOGLE ADSENSE H5 GAMES ADS MANAGER (v14)
+      // Teslimat sonu (15 dk limitli) & Ödüllü -15dk video
+      // PRO ve Reklamsız Oyun sahiplerine ASLA gösterilmez!
+      // ==========================================
+      const AdsSys = {
+        canShowAds() {
+          return Boolean(state && !state.pro && !state.adFree);
+        },
+        showDeliveryAd(onDone) {
+          if (!this.canShowAds() || typeof window.adBreak !== 'function') { onDone(); return; }
+          const lastAt = Number((state && state._lastInterstitialAt) || 0);
+          if (Date.now() - lastAt < 15 * 60 * 1000) { onDone(); return; } // 15 dk kuralı
+          let finished = false;
+          const finish = () => { if (!finished) { finished = true; onDone(); } };
+          const guard = setTimeout(finish, 2500);
+          try {
+            window.adBreak({
+              type: 'next',
+              name: 'delivery_complete',
+              beforeAd: () => { clearTimeout(guard); },
+              afterAd: () => { if (state) { state._lastInterstitialAt = Date.now(); saveAccounts(); } },
+              adBreakDone: () => { clearTimeout(guard); finish(); }
+            });
+          } catch (e) { clearTimeout(guard); finish(); }
+        },
+        showRewardedSkip(onReward) {
+          if (!this.canShowAds() || typeof window.adBreak !== 'function') { onReward(); return; }
+          let settled = false;
+          const grant = () => { if (!settled) { settled = true; onReward(); } };
+          const guard = setTimeout(grant, 2500);
+          try {
+            window.adBreak({
+              type: 'reward',
+              name: 'trip_speedup_15m',
+              beforeAd: () => { clearTimeout(guard); },
+              beforeReward: (showAdFn) => { clearTimeout(guard); showAdFn(); },
+              adViewed: () => { clearTimeout(guard); grant(); },
+              adDismissed: () => { clearTimeout(guard); settled = true; toast('Reklamı sonuna kadar izlemediğin için -15dk uygulanmadı.', 'warn'); },
+              adBreakDone: (info) => {
+                clearTimeout(guard);
+                if (!settled && info && info.breakStatus !== 'viewed' && info.breakStatus !== 'dismissed') {
+                  // Onay beklenirken veya reklam envanteri hazır değilse oyuncuyu kilitleme
+                  grant();
+                }
+              }
+            });
+          } catch (e) { clearTimeout(guard); grant(); }
+        }
+      };
+
       function collectTrip(id) {
         const idx = state.activeTrips.findIndex(x => x.id === id); if (idx === -1) return;
         const t = state.activeTrips.splice(idx, 1)[0];
@@ -2967,6 +3270,10 @@
           }
         }
         state.tripsDone += 1; state.fatigue = Math.min(100, state.fatigue + t.fatigueGain);
+        if (!Array.isArray(state.tripHistory)) state.tripHistory = [];
+        if (!state.tripHistoryResetAt || Date.now() >= state.tripHistoryResetAt) { state.tripHistory = []; state.tripHistoryResetAt = Date.now() + 7 * 24 * 3600 * 1000; }
+        state.tripHistory.unshift({ id: t.id, routeName: t.routeName, km: t.km || 0, cargoLabel: t.cargoLabel || 'Standart Yük', vehLabel: t.vehLabel || 'Araç', payout: t.payout - debtPaid, xp: t.xp || 0, role: t.role || state.role, completedAt: Date.now() });
+        if (state.tripHistory.length > 100) state.tripHistory = state.tripHistory.slice(0, 100);
         state.cityId = t.toId; state.diamonds += t.durationMins >= 240 ? 2 : 1;
         addQuestProg('q_trips', 1); addQuestProg('q_km', 1);
         generateContracts(); saveAccounts(); renderAll(); AudioSys.play('cash');
@@ -3033,7 +3340,7 @@
             $('swipeArea').classList.add('tut-elevate');
           } else {
             blocker.classList.add('hidden');
-            $('tutBody').innerHTML = 'İlk seferini seçip <b>Haritada Gör & Eşleş</b> butonuna dokunarak yola çık!';
+            $('tutBody').innerHTML = 'İlk seferini seçip <b>Haritada Gör</b> butonuna dokunarak yola çık!';
           }
         }
       }
@@ -3129,14 +3436,15 @@
         const now = Date.now();
         const sleeping = state.sleepUntil > now;
         const remS = Math.max(0, Math.ceil((state.sleepUntil - now) / 1000));
+        const sleepDiaCost = Math.max(1, Math.ceil((remS / 60) * 0.5)); // Kalan dakikaya göre dinamik elmas (60dk=30, 30dk=15, 10dk=5, 2dk=1)
         showModal('Dinlenme & Uyku', sleeping ? `
           <div class="text-center space-y-2 py-2">
             <img src="${ASSETS.icons.icon_sleep}" class="w-14 h-14 mx-auto object-contain" />
             <div class="text-sm font-black text-indigo-900">Şu an uyuyorsun...</div>
-            <div class="text-xs text-slate-600">Kalan süre: <b class="font-mono text-indigo-700">${Math.floor(remS/60)}dk ${remS%60}sn</b> (-%${state.sleepCut} yorgunluk)</div>
+            <div class="text-xs text-slate-600">Kalan süre: <b id="slpModalRem" class="font-mono text-indigo-700">${Math.floor(remS/60)}dk ${remS%60}sn</b> (-%${state.sleepCut} yorgunluk)</div>
             <div class="text-[11px] text-slate-500">Uyurken sefer alamazsın ama garaj, pazar ve birlik ekranlarına girebilirsin.</div>
             <div class="flex gap-2 pt-2">
-              <button id="btnSlpFast" class="btn-soft flex-1 py-2 rounded-xl text-xs font-extrabold">+5dk İleri Sar (Demo)</button>
+              <button id="btnSlpInstantDia" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">${ico('icon_gem', 'w-3.5 h-3.5')} Anında Uyu (<span id="slpModalDia">${sleepDiaCost}</span>)</button>
               <button id="btnSlpWake" class="btn-soft flex-1 py-2 rounded-xl text-xs font-extrabold text-rose-600">Erken Uyan</button>
             </div>
           </div>` : `
@@ -3157,7 +3465,17 @@
           `<button id="btnSlpClose" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('btnSlpClose').addEventListener('click', hideModal);
         if (sleeping) {
-          $('btnSlpFast').addEventListener('click', () => { state.sleepUntil -= 5 * 60 * 1000; saveAccounts(); renderActiveTimersAndTrips(); hideModal(); });
+          $('btnSlpInstantDia').addEventListener('click', () => {
+            const curRemS = Math.max(0, Math.ceil((state.sleepUntil - Date.now()) / 1000));
+            const cost = Math.max(1, Math.ceil((curRemS / 60) * 0.5));
+            if (state.diamonds < cost) return toast(`${cost} elmas gerekli!`, 'bad');
+            state.diamonds -= cost;
+            state.fatigue = Math.max(0, state.fatigue - (state.sleepCut || 0));
+            state.sleepUntil = 0; state.sleepCut = 0;
+            addQuestProg('q_sleep', 1);
+            saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
+            toast(`${cost} elmas ile anında dinlendin!`, 'good');
+          });
           $('btnSlpWake').addEventListener('click', () => { state.sleepUntil = 0; state.sleepCut = 0; saveAccounts(); renderAll(); hideModal(); toast('Erken uyandın.', 'info'); });
         } else {
           document.querySelectorAll('[data-slp]').forEach(b => b.addEventListener('click', () => {
@@ -3381,66 +3699,63 @@
           });
         }
 
-        // Active Long Trips (Driver Focus Dashboard when on trip!)
+        // Active Long Trips (Persistent Static Map — Zero Flicker, Zero %NaN!)
         const box = $('activeTripsBox');
+        const mapCard = $('driverFocusMapCard');
         const browseWrap = $('jobsBrowseWrap');
         const driverOnTrip = state.role === 'driver' && state.activeTrips.length > 0;
         if (browseWrap) browseWrap.classList.toggle('hidden', driverOnTrip);
-        if (state.activeTrips.length === 0) { box.classList.add('hidden'); return; }
+        if (mapCard) mapCard.classList.toggle('hidden', !driverOnTrip);
+        if (state.activeTrips.length === 0) {
+          box.classList.add('hidden');
+          const cv = $('activeTripMapCanvas'); if (cv) cv.dataset.drawnTripId = '';
+          return;
+        }
         box.classList.remove('hidden'); box.innerHTML = '';
-        if (driverOnTrip) {
+        if (driverOnTrip && mapCard) {
           const t0 = state.activeTrips[0];
           const fC = CITIES[t0.fromId] || CITIES.ist, tC = CITIES[t0.toId] || CITIES.ank;
-          const vObj = t0.vehUid ? state.vehicles.find(v => v.uid === t0.vehUid) : null;
-          const pct = Math.min(100, Math.max(0, Math.round(((t0.totalSec - Math.max(0, (t0.endsAt - Date.now()) / 1000)) / Math.max(1, t0.totalSec)) * 100)));
-          const dash = document.createElement('div');
-          dash.className = 'card-solid rounded-2xl overflow-hidden border-2 border-[#e05a17] shadow-md';
-          dash.innerHTML = `
-            <div class="px-3 py-2 bg-orange-50 border-b border-orange-200 flex items-center justify-between">
-              <div class="text-xs font-black text-slate-900">Aktif Sefer: ${fC.name} → ${tC.name}</div>
-              <span class="text-xs font-black text-[#e05a17]">%${pct}</span>
-            </div>
-            <canvas id="activeTripMapCanvas" class="w-full h-40 bg-sky-100 border-b border-slate-200"></canvas>
-            <div class="p-3 grid grid-cols-3 gap-2 text-center">
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-                <div class="text-[9px] font-bold text-slate-500">Kalan Yakıt</div>
-                <div class="text-xs font-black ${vObj && vObj.fuel < 30 ? 'text-rose-600' : 'text-emerald-700'}">%${vObj ? Math.round(vObj.fuel) : 100}</div>
-              </div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-                <div class="text-[9px] font-bold text-slate-500">Yorgunluk</div>
-                <div class="text-xs font-black ${state.fatigue > 70 ? 'text-rose-600' : 'text-amber-700'}">%${Math.round(state.fatigue)}</div>
-              </div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-                <div class="text-[9px] font-bold text-slate-500">Kondisyon</div>
-                <div class="text-xs font-black text-sky-700">%${vObj ? Math.round(vObj.cond) : 100}</div>
-              </div>
-            </div>`;
-          box.appendChild(dash);
-          setTimeout(() => {
-            const cv = $('activeTripMapCanvas');
-            if (cv && typeof drawEuropeTurkeyMap === 'function') {
-              const orig = $('routeMapCanvas');
+          const vObj = t0.vehicleUid ? state.vehicles.find(v => v.uid === t0.vehicleUid) : null;
+          const totalMs0 = Math.max(1000, (t0.durationMins || 30) * 60 * 1000);
+          const remMs0 = Math.max(0, t0.endsAt - now);
+          const pct0 = remMs0 <= 0 ? 100 : Math.max(0, Math.min(99, Math.round(((totalMs0 - remMs0) / totalMs0) * 100)));
+          $('dfRouteTitle').textContent = `Aktif Sefer: ${fC.name} → ${tC.name}`;
+          $('dfPct').textContent = `%${pct0}`;
+          $('dfFuel').textContent = `%${vObj ? Math.round(vObj.fuel) : 100}`;
+          $('dfFuel').className = `text-xs font-black ${vObj && vObj.fuel < 30 ? 'text-rose-600' : 'text-emerald-700'}`;
+          $('dfFat').textContent = `%${Math.round(state.fatigue || 0)}`;
+          $('dfFat').className = `text-xs font-black ${state.fatigue > 70 ? 'text-rose-600' : 'text-amber-700'}`;
+          $('dfCond').textContent = `%${vObj ? Math.round(vObj.cond) : 100}`;
+          const cv = $('activeTripMapCanvas');
+          if (cv && cv.dataset.drawnTripId !== String(t0.id)) {
+            cv.dataset.drawnTripId = String(t0.id);
+            const drawStaticRoute = () => {
               const ctx = cv.getContext('2d');
               cv.width = cv.clientWidth || 340; cv.height = cv.clientHeight || 160;
+              const drawOverlay = () => {
+                const px = (lon) => ((lon - (-6)) / (44 - (-6))) * cv.width;
+                const py = (lat) => ((61 - lat) / (61 - 35)) * cv.height;
+                const x1 = px(fC.lon), y1 = py(fC.lat), x2 = px(tC.lon), y2 = py(tC.lat);
+                ctx.strokeStyle = '#e05a17'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x1, y1, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(x2, y2, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = '#0f172a'; ctx.fillText(fC.name, Math.min(cv.width - 55, x1 + 8), Math.max(14, y1 - 6));
+                ctx.fillStyle = '#15803d'; ctx.fillText(tC.name, Math.min(cv.width - 55, x2 + 8), Math.max(14, y2 - 6));
+              };
               if (ASSETS.mapBg) {
                 const mi = new Image();
-                mi.onload = () => {
-                  ctx.drawImage(mi, 0, 0, cv.width, cv.height);
-                  const px = (lon) => ((lon - (-6)) / (44 - (-6))) * cv.width;
-                  const py = (lat) => ((61 - lat) / (61 - 35)) * cv.height;
-                  const x1 = px(fC.lon), y1 = py(fC.lat), x2 = px(tC.lon), y2 = py(tC.lat);
-                  ctx.strokeStyle = '#e05a17'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
-                  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
-                  const cx = x1 + (x2 - x1) * (pct / 100), cy = y1 + (y2 - y1) * (pct / 100);
-                  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = '#e05a17'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
-                  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-                };
+                mi.onload = () => { ctx.drawImage(mi, 0, 0, cv.width, cv.height); drawOverlay(); };
                 mi.src = ASSETS.mapBg;
+              } else {
+                ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, cv.width, cv.height); drawOverlay();
               }
-            }
-          }, 10);
+            };
+            requestAnimationFrame(drawStaticRoute);
+          }
         }
         const today = new Date().toDateString();
         if (state.lastProDay !== today) { state.lastProDay = today; state.proInstantLeft = 3; }
@@ -3471,7 +3786,10 @@
           const rs = Math.max(0, Math.floor(remMs / 1000));
           const h = Math.floor(rs / 3600), m = Math.floor((rs % 3600) / 60), s = rs % 60;
           const tStr = done ? 'TESLİME HAZIR' : `${h > 0 ? h + 'sa ' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-          const diaCost = Math.max(2, Math.min(8, Math.ceil((rs / 60) / 45)));
+          // Kalan süreye göre orantılı yüksek elmas bedeli (50 elmastan başlar, %80 bitince %80 azalır!)
+          const baseDia = Math.max(20, Math.min(50, Math.round((t.durationMins || 60) * 0.6)));
+          const remRatio = Math.max(0, Math.min(1, remMs / totalMs));
+          const diaCost = done ? 0 : Math.max(1, Math.ceil(baseDia * remRatio));
           const useProFree = state.pro && state.proInstantLeft > 0;
 
           const el = document.createElement('div');
@@ -3503,31 +3821,72 @@
               ${done
                 ? `<button data-col="${t.id}" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Ödülü Topla (+₺${fmt(t.payout)})</button>`
                 : `<button data-ad="${t.id}" ${t.adSkipUsed ? 'disabled' : ''} class="btn-soft flex-1 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 ${t.adSkipUsed ? 'opacity-45' : ''}">${ico(state.adFree || state.pro ? 'icon_bolt' : 'icon_video', 'w-3.5 h-3.5')} ${t.adSkipUsed ? 'Kullanıldı (1/1)' : (state.adFree || state.pro ? '-15dk (1 Hak)' : 'Reklam -15dk')}</button>
-                   <button data-dia="${t.id}" class="btn-soft flex-1 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1">${useProFree ? `PRO Bitir (${state.proInstantLeft})` : `${ico('icon_gem', 'w-3.5 h-3.5')} Bitir (${diaCost})`}</button>
-                   <button data-ff="${t.id}" class="btn-soft px-2 py-1.5 rounded-xl text-[10px] font-extrabold">+1sa</button>`
+                   <button data-dia="${t.id}" class="btn-soft flex-1 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1">${useProFree ? `Anında Bitir (PRO • ${state.proInstantLeft}/3)` : `${ico('icon_gem', 'w-3.5 h-3.5')} Bitir (${diaCost})`}</button>`
               }
             </div>`;
           box.appendChild(el);
         });
-        box.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => withLoader(() => collectTrip(b.dataset.col))));
+        box.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => AdsSys.showDeliveryAd(() => withLoader(() => collectTrip(b.dataset.col)))));
         box.querySelectorAll('[data-ad]').forEach(b => b.addEventListener('click', () => {
           const t = state.activeTrips.find(x => x.id === b.dataset.ad); if (!t) return;
           if (t.adSkipUsed) return toast('Bu seferde -15dk hakkını zaten kullandın (sefer başına 1 kez)!', 'warn');
-          t.adSkipUsed = true;
-          t.endsAt -= 15 * 60 * 1000; saveAccounts(); renderActiveTimersAndTrips(); AudioSys.play('good'); toast('15 dk hızlandırıldı! (Bu seferdeki 1/1 hak kullanıldı)', 'good');
+          AdsSys.showRewardedSkip(() => {
+            t.adSkipUsed = true;
+            t.endsAt -= 15 * 60 * 1000; saveAccounts(); renderActiveTimersAndTrips(); AudioSys.play('good'); toast('15 dk hızlandırıldı! (Bu seferdeki 1/1 hak kullanıldı)', 'good');
+          });
         }));
         box.querySelectorAll('[data-dia]').forEach(b => b.addEventListener('click', () => {
           const t = state.activeTrips.find(x => x.id === b.dataset.dia); if (!t) return;
           if (state.pro && state.proInstantLeft > 0) {
             state.proInstantLeft--; t.endsAt = Date.now() - 1000; saveAccounts(); renderAll(); AudioSys.play('good'); toast('PRO günlük anında bitirme kullanıldı!', 'good'); return;
           }
-          const cost = Math.max(2, Math.min(8, Math.ceil(((t.endsAt - Date.now()) / 60000) / 45)));
+          const totalMsC = Math.max(1000, (t.durationMins || 30) * 60 * 1000);
+          const remMsC = Math.max(0, t.endsAt - Date.now());
+          const baseDiaC = Math.max(20, Math.min(50, Math.round((t.durationMins || 60) * 0.6)));
+          const cost = Math.max(1, Math.ceil(baseDiaC * Math.min(1, remMsC / totalMsC)));
           if (state.diamonds < cost) return toast(`${cost} elmas gerekli!`, 'bad');
           state.diamonds -= cost; t.endsAt = Date.now() - 1000; saveAccounts(); renderAll(); AudioSys.play('good');
+          toast(`Sefer ${cost} elmas ile anında tamamlandı!`, 'good');
         }));
-        box.querySelectorAll('[data-ff]').forEach(b => b.addEventListener('click', () => {
-          const t = state.activeTrips.find(x => x.id === b.dataset.ff); if (!t) return;
-          t.endsAt -= 60 * 60 * 1000; saveAccounts(); renderActiveTimersAndTrips(); toast('+1 saat ileri sarıldı (Test).', 'info');
+      }
+
+      function renderDispatchNotifs() {
+        const nb = $('dispatchNotifBox');
+        if (!nb || !state) return;
+        const list = window._pendingDispatches || [];
+        if (list.length === 0) { nb.classList.add('hidden'); nb.innerHTML = ''; return; }
+        nb.classList.remove('hidden');
+        nb.innerHTML = list.map(req => {
+          const c = req.contract_json || {};
+          const fN = (CITIES[c.fromId] && CITIES[c.fromId].name) || 'Şehir';
+          const tN = (CITIES[c.toId] && CITIES[c.toId].name) || 'Hedef';
+          return `<div class="card-solid rounded-2xl p-3 border-2 border-sky-500 bg-sky-50/90 space-y-2 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-600 text-white animate-pulse">PATRON SEFER TALEBİ</span>
+              <span class="text-[10px] font-bold text-slate-500">${req.company_name || req.patron_username}</span>
+            </div>
+            <div class="text-xs font-black text-slate-900">${fN} → ${tN} • ${req.veh_label || 'Şirket Aracı'}</div>
+            <div class="text-[11px] font-bold text-emerald-700">Tahmini Kazanç: ₺${fmt(req.payout || 0)} • Süre: ${fmtDur(req.duration_mins || 30)}</div>
+            <div class="flex gap-2">
+              <button data-dacc="${req.id}" class="btn-brand flex-1 py-1.5 rounded-xl text-xs font-extrabold">Onayla & Yola Çık</button>
+              <button data-drej="${req.id}" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-600">Reddet</button>
+            </div>
+          </div>`;
+        }).join('');
+        nb.querySelectorAll('[data-dacc]').forEach(b => b.addEventListener('click', async () => {
+          const req = (window._pendingDispatches || []).find(r => r.id === b.dataset.dacc); if (!req) return;
+          if (state.activeTrips.length > 0 || state.sleepUntil > Date.now()) return toast('Şu an müsait değilsin (seferde veya uykudasın)!', 'bad');
+          await Cloud.respondDispatch(req.id, 'accepted');
+          const c = req.contract_json;
+          if (c) {
+            state.role = 'driver';
+            openContractDetail(c);
+            toast('Patron seferini onayladın! Haritadan başlatabilirsin.', 'good');
+          }
+        }));
+        nb.querySelectorAll('[data-drej]').forEach(b => b.addEventListener('click', async () => {
+          await Cloud.respondDispatch(b.dataset.drej, 'rejected');
+          toast('Sefer talebi reddedildi.', 'info');
         }));
       }
 
@@ -3555,11 +3914,26 @@
           const prevD = pdSel.value; pdSel.innerHTML = '';
           const selfOpt = document.createElement('option'); selfOpt.value = 'self'; selfOpt.textContent = 'Seferi Yapacak: Kendin (Patron • Tam Kâr)'; pdSel.appendChild(selfOpt);
           if (state.company) {
-            (state.company.workers || []).forEach(w => {
-              const o = document.createElement('option'); o.value = 'w:' + w.name; o.textContent = `Şirket Şoförü: ${w.name} (${w.trips} sefer)`; pdSel.appendChild(o);
+            const wList = state.company.workers || [];
+            const wMap = window._workerAvailMap || {};
+            wList.forEach(w => {
+              const stInfo = wMap[w.name];
+              const isAvail = stInfo ? stInfo.available : false;
+              const reason = stInfo ? stInfo.reason : 'Kontrol ediliyor...';
+              const o = document.createElement('option');
+              o.value = 'w:' + w.name;
+              o.disabled = !isAvail;
+              o.style.color = isAvail ? '#0f172a' : '#94a3b8';
+              o.style.backgroundColor = isAvail ? '#ffffff' : '#e2e8f0';
+              o.textContent = `Gerçek Şoför: ${w.name} [${isAvail ? 'Müsait • Onay Gerekir' : 'Müsait Değil: ' + reason}]`;
+              pdSel.appendChild(o);
             });
+            if (wList.length > 0 && (!window._lastWorkerPoll || Date.now() - window._lastWorkerPoll > 12000)) {
+              window._lastWorkerPoll = Date.now();
+              Cloud.fetchWorkersStatus(wList.map(x => x.name)).then(res => { window._workerAvailMap = res; if (!$('view-jobs').classList.contains('hidden')) renderJobsView(); });
+            }
             (state.company.npcDrivers || []).forEach(nd => {
-              const o = document.createElement('option'); o.value = 'npc:' + nd.id; o.textContent = `NPC Şoför: ${nd.name} (%${Math.round(nd.profitShare * 100)} Kâr)`; pdSel.appendChild(o);
+              const o = document.createElement('option'); o.value = 'npc:' + nd.id; o.textContent = `NPC Şoför: ${nd.name} (%${Math.round(nd.profitShare * 100)} Kâr • Müsait)`; pdSel.appendChild(o);
             });
           }
           if ([...pdSel.options].some(o => o.value === prevD)) pdSel.value = prevD;
@@ -3795,7 +4169,7 @@
               </div>
             </div>
             <button data-det="${c.id}" class="${canClick ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-2 rounded-xl text-xs font-extrabold">
-              ${blockReason || (!hasLic ? `Kilitli (${vc.name} Ehliyeti)` : (!fatOk ? `Dinlenmen Gerekli (<%${reqFat})` : 'Haritada Gör & Eşleş'))}
+              ${blockReason || (!hasLic ? `Kilitli (${vc.name} Ehliyeti)` : (!fatOk ? `Dinlenmen Gerekli (<%${reqFat})` : 'Haritada Gör'))}
             </button>`;
           list.appendChild(card);
         });
@@ -4097,11 +4471,14 @@
             const price = isRealMoney ? m.realMoneyTL : Math.round((m.price * curCity.dealerMod * cityNewsMult * disc * mult) / 100) * 100;
             const hasLic = m.noLicenseReq ? true : (state.role === 'owner' ? (!state.company || (state.company.licenses || ['van']).includes(m.classId)) : state.licenses.includes(m.classId));
             const alreadyHas = isRealMoney ? getRoleVehicles().some(v => v.modelId === m.id) : (state.role === 'driver' && getRoleVehicles().some(v => v.modelId === m.id));
-            const lockTxt = alreadyHas ? 'Zaten Var' : (state.role === 'owner' ? 'Filo Lisansı Yok' : 'Ehliyet Yok');
+            const reqLv = getVehicleReqLvl(m);
+            const lvlOk = isRealMoney || getPlayerLevel() >= reqLv;
+            const canPurchase = hasLic && lvlOk && !alreadyHas;
+            const lockTxt = alreadyHas ? 'Zaten Var' : (!hasLic ? (state.role === 'owner' ? 'Filo Lisansı Yok' : 'Ehliyet Yok') : `Sv.${reqLv} Gerekli`);
             const row = document.createElement('div');
             row.className = `card-light rounded-xl p-2.5 flex items-center justify-between gap-2 ${isRealMoney ? 'border-2 border-amber-400 bg-amber-50/40' : ''}`;
-            row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${m.realMoneyTL ? ASSETS.icons.icon_atlas_imp : (ASSETS.brands[m.brand] || ASSETS.logo)}" class="${m.realMoneyTL ? 'w-10 h-10 object-cover' : 'w-8 h-8 object-contain p-0.5'} bg-white rounded-lg border border-slate-200 shrink-0" /><div class="min-w-0"><div class="text-xs font-black text-slate-900 flex flex-wrap items-center gap-1">${m.brand} ${m.model} <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">${VEHICLE_CLASSES[m.classId].name}</span>${isRealMoney ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">ÖZEL</span>' : ''}</div><div class="text-[10px] text-slate-500 font-semibold">${m.hp} BG • ${isRealMoney ? 'Özel Paket' : curCity.name + ' Fiyatı'}</div>${m.specialBuff ? `<div class="text-[9px] font-extrabold text-emerald-700 mt-0.5">${m.specialBuff.label}</div>` : ''}</div></div>
-              <button data-buyn="${m.id}" data-price="${price}" class="${hasLic && !alreadyHas ? 'btn-brand' : 'btn-soft opacity-50'} text-[11px] font-extrabold px-3 py-2 rounded-lg shrink-0">${hasLic && !alreadyHas ? (isRealMoney ? '₺' + price.toFixed(2).replace('.', ',') : '₺' + fmt(price)) : lockTxt}</button>`;
+            row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${m.realMoneyTL ? ASSETS.icons.icon_atlas_imp : (ASSETS.brands[m.brand] || ASSETS.logo)}" class="${m.realMoneyTL ? 'w-10 h-10 object-cover' : 'w-8 h-8 object-contain p-0.5'} bg-white rounded-lg border border-slate-200 shrink-0" /><div class="min-w-0"><div class="text-xs font-black text-slate-900 flex flex-wrap items-center gap-1">${m.brand} ${m.model} <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">${VEHICLE_CLASSES[m.classId].name}</span>${reqLv > 1 && !isRealMoney ? `<span class="text-[9px] px-1.5 py-0.5 rounded ${lvlOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} font-black">Sv.${reqLv}</span>` : ''}${isRealMoney ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">ÖZEL</span>' : ''}</div><div class="text-[10px] text-slate-500 font-semibold">${m.hp} BG (-%${getHpSpeedBonusPct(m.hp)} Süre) • ${isRealMoney ? 'Özel Paket' : curCity.name + ' Fiyatı'}</div>${m.specialBuff ? `<div class="text-[9px] font-extrabold text-emerald-700 mt-0.5">${m.specialBuff.label}</div>` : ''}</div></div>
+              <button data-buyn="${m.id}" data-price="${price}" class="${canPurchase ? 'btn-brand' : 'btn-soft opacity-50'} text-[11px] font-extrabold px-3 py-2 rounded-lg shrink-0">${canPurchase ? (isRealMoney ? '₺' + price.toFixed(2).replace('.', ',') : '₺' + fmt(price)) : lockTxt}</button>`;
             nd.appendChild(row);
           });
           nd.querySelectorAll('[data-buyn]').forEach(b => b.addEventListener('click', () => {
@@ -4113,6 +4490,8 @@
             if (!m.noLicenseReq && state.role === 'driver' && !state.licenses.includes(m.classId)) return toast('Ehliyetin yok!', 'bad');
             if (state.role === 'driver' && getRoleVehicles().some(v => v.modelId === m.id)) return toast('Bu araç modelinden garajında zaten var! (Patron modunda filo için çoklu alabilirsin.)', 'warn');
             if (!m.noLicenseReq && state.role === 'owner' && state.company && !(state.company.licenses || ['van']).includes(m.classId)) return toast(`Şirketin için önce ${VEHICLE_CLASSES[m.classId].name} Filo Lisansı almalısın!`, 'bad');
+            const reqLv = getVehicleReqLvl(m);
+            if (!m.realMoneyTL && getPlayerLevel() < reqLv) return toast(`Bu araç (${m.hp} BG) için en az Seviye ${reqLv} olmalısın!`, 'bad');
             if (state.cash < price) return toast('Yetersiz bakiye!', 'bad');
             confirmBuy(`${m.brand} ${m.model} (${VEHICLE_CLASSES[m.classId].name})`, `₺${fmt(price)}`, () => {
               state.cash -= price;
@@ -4417,6 +4796,7 @@
         $('tileLicTxt').textContent = `${state.licenses.length} / 3 Aktif`;
         $('tileCompTxt').textContent = state.company ? `${state.company.name} [${state.company.tag}]` : 'Kurulmadı';
         $('tileBankTxt').textContent = `Puan: ${state.bank.score}`;
+        if ($('tileHistTxt')) $('tileHistTxt').textContent = `${(state.tripHistory || []).length} Sefer (Bu Hafta)`;
       }
 
       // ==========================================
@@ -4458,7 +4838,7 @@
         renderQ();
       }
 
-      function openSub(type) {
+      window.openSub = function openSub(type) {
         currentSubType = type;
         const sc = $('subScreen');
         sc.classList.remove('hidden', 'sub-anim');
@@ -4660,6 +5040,78 @@
             });
           }));
 
+        } else if (type === 'levelRewards') {
+          $('subTitle').textContent = 'Seviye Ödülleri & Açılanlar';
+          const curLv = getPlayerLevel();
+          const lvList = [
+            { lv: 1,  unlocks: ['Başlangıç Ehliyeti (Ücretsiz Kamyonet veya Kamyon)', 'Harabe Garaj Teması', '150–175 BG başlangıç araçları', 'İş Seçme & Havuz erişimi'] },
+            { lv: 2,  unlocks: ['Köy Atölyesi garaj teması', '180–205 BG arası Kamyonetler (Atmaca XL, Spriter 195, Fjord Van)'] },
+            { lv: 3,  unlocks: ['Kamyonet & Kamyon Ehliyet Sınavı açılır', 'Avrupa Servisi garaj teması', '210–305 BG araçlar (Magma Express, Zirve Van, Eurokargo, Kargo 290)'] },
+            { lv: 4,  unlocks: ['310–375 BG güçlü Kamyonlar (Toros 310, D-Wide 320, Ategox 350, FL-360)'] },
+            { lv: 5,  unlocks: ['Tır Ehliyeti Sınavı açılır', 'Liman Hangarı garaj teması', '380–495 BG ağır kamyon & başlangıç tırları (Buzul 380, Demirci 400, FH-480)'] },
+            { lv: 6,  unlocks: ['500–575 BG güçlü Tırlar (F-Meks 500, TGX-500, T-High 520, Actra 530, Anka 560)'] },
+            { lv: 7,  unlocks: ['Modifiye Stüdyosu garaj teması', 'Yüksek seviye kişisel yetenek avantajları'] },
+            { lv: 8,  unlocks: ['580–645 BG V8 Tırlar (Skaniya R-580 V8, Nordik Valkyrie 620)'] },
+            { lv: 10, unlocks: ['650+ BG Efsanevi Tırlar (Vulkan Titan 660 V8, Atlas Olimpos 730)', 'En yüksek beygir hız bonusu (-%14,6\'ya kadar teslim süresi avantajı)'] }
+          ];
+          body.innerHTML = `
+            <div class="card-solid rounded-2xl p-3 bg-orange-50/70 border-orange-200 text-xs">
+              <div class="font-black text-slate-900">Mevcut Seviyen: <span class="text-[#e05a17]">Sv. ${curLv}</span></div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Beygir gücü artık teslim süresini doğrudan kısaltır: <b>2 × BG / 100</b> (Örn: 200 BG = %4, 500 BG = %10, 730 BG = %14,6 hızlanma).</div>
+            </div>
+            <div class="space-y-2">
+              ${lvList.map(item => {
+                const unlocked = curLv >= item.lv;
+                return `<div class="card-solid rounded-2xl p-3 space-y-1.5 ${unlocked ? 'border-emerald-300 bg-emerald-50/30' : 'opacity-80'}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-slate-900">Seviye ${item.lv}</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${unlocked ? 'AÇILDI' : 'KİLİTLİ'}</span>
+                  </div>
+                  <ul class="text-[11px] text-slate-700 font-semibold list-disc pl-4 space-y-0.5">
+                    ${item.unlocks.map(u => `<li>${u}</li>`).join('')}
+                  </ul>
+                </div>`;
+              }).join('')}
+            </div>`;
+        } else if (type === 'tripHistory') {
+          $('subTitle').textContent = 'Sefer Geçmişi (Haftalık)';
+          if (!Array.isArray(state.tripHistory)) state.tripHistory = [];
+          if (!state.tripHistoryResetAt || Date.now() >= state.tripHistoryResetAt) {
+            state.tripHistory = []; state.tripHistoryResetAt = Date.now() + 7 * 24 * 3600 * 1000; saveAccounts();
+          }
+          const remDays = Math.max(0, Math.ceil((state.tripHistoryResetAt - Date.now()) / (24 * 3600 * 1000)));
+          const totPay = state.tripHistory.reduce((s, x) => s + (x.payout || 0), 0);
+          const totKm = state.tripHistory.reduce((s, x) => s + (x.km || 0), 0);
+          body.innerHTML = `
+            <div class="card-solid rounded-2xl p-3 space-y-2 border-sky-200 bg-sky-50/50">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-black text-slate-900">Bu Haftaki Özet</span>
+                <span class="text-[10px] font-bold text-sky-700">Sıfırlanmaya: ~${remDays} gün</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[9px] text-slate-500 font-bold">Sefer</div><div class="text-xs font-black text-slate-900">${state.tripHistory.length}</div></div>
+                <div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[9px] text-slate-500 font-bold">Toplam KM</div><div class="text-xs font-black text-sky-700">${fmt(totKm)}</div></div>
+                <div class="bg-white rounded-xl p-2 border border-slate-200"><div class="text-[9px] text-slate-500 font-bold">Kazanç</div><div class="text-xs font-black text-emerald-700">₺${fmt(totPay)}</div></div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${state.tripHistory.length === 0
+                ? '<div class="card-light rounded-2xl p-5 text-center text-xs text-slate-500 font-semibold">Bu hafta henüz tamamlanan sefer yok.</div>'
+                : state.tripHistory.map(h => {
+                    const dt = new Date(h.completedAt || Date.now());
+                    const dStr = `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+                    return `<div class="card-light rounded-xl p-2.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-black text-slate-900 truncate">${h.routeName}</div>
+                        <div class="text-[10px] text-slate-500 font-semibold">${h.vehLabel} • ${fmt(h.km)} km • ${h.cargoLabel} • ${dStr}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-xs font-black text-emerald-600">+₺${fmt(h.payout)}</div>
+                        <div class="text-[10px] font-bold text-sky-700">+${h.xp} XP</div>
+                      </div>
+                    </div>`;
+                  }).join('')}
+            </div>`;
         } else if (type === 'licenses') {
           $('subTitle').textContent = 'Ehliyetler & Bilgi Sınavı';
           const canFree = !state.starterLicenseClaimed;
@@ -5410,7 +5862,7 @@
 
       function renderAll() {
         if (!state) return;
-        renderHUD(); renderActiveTimersAndTrips(); renderJobsView();
+        renderHUD(); renderActiveTimersAndTrips(); renderDispatchNotifs(); renderJobsView();
         renderGarageView(); renderMarketView(); renderCoopView();
         renderGrowthView(); renderChat(); syncTutorial();
       }
@@ -5723,11 +6175,7 @@
         });
 
         ['fltUsedType', 'fltUsedBrand', 'fltUsedSort', 'fltNewCat'].forEach(id => $(id).addEventListener('change', renderMarketView));
-        $('btnFastEvent').addEventListener('click', () => {
-          if (!activePhase || activePhase.paused) return;
-          if (activePhase.evDone < 3) { activePhase.secLeft = Math.min(activePhase.secLeft, activePhase.nextEvAt); tickPhase(); }
-          else { activePhase.secLeft = 1; tickPhase(); }
-        });
+        // btnFastEvent removed in v14
         garageBgImg.onload = drawGarageCanvas;
         window.addEventListener('resize', drawGarageCanvas);
       }
