@@ -2557,11 +2557,21 @@
             active_trips_json: myCompTrips,
             score, updated_at: new Date().toISOString()
           };
-          const { error } = await this.client.from('tonaj_companies').upsert(rowPayload);
-          if (error && /active_trips_json|pending_reqs|staff_json/i.test(error.message || '')) {
-            delete rowPayload.active_trips_json; delete rowPayload.pending_reqs; delete rowPayload.staff_json;
-            await this.client.from('tonaj_companies').upsert(rowPayload);
+          let { error } = await this.client.from('tonaj_companies').upsert(rowPayload, { onConflict: 'id' });
+          if (error) {
+            // Eksik sütun varsa temel sütunlarla tekrar dene
+            const minPayload = {
+              id, name: comp.name, tag: comp.tag || 'TRN', owner_username: state.username,
+              level: comp.level || 1, xp: comp.xp || 0, score, updated_at: new Date().toISOString()
+            };
+            const retry = await this.client.from('tonaj_companies').upsert(minPayload, { onConflict: 'id' });
+            if (retry.error) {
+              toast('Şirket DB kayıt hatası: ' + retry.error.message, 'bad');
+              return false;
+            }
           }
+          await this.loadCompanies();
+          return true;
         },
 
         async requestJoinCompany(compId) {
@@ -6372,15 +6382,27 @@
                 state.company.pendingReqs = [];
                 state.role = 'owner';
                 state.bank.score = Math.min(1000, state.bank.score + 45);
-                Cloud.upsertCompany(state.company).catch(() => {});
-                saveAccounts(); renderAll(); openSub('company'); AudioSys.play('cash');
+                saveAccounts();
+                Cloud.upsertCompany(state.company).then((ok) => {
+                  if (ok) toast(`${nm} Supabase veritabanına kaydedildi! Artık herkes başvurabilir.`, 'good');
+                  renderAll();
+                  if (currentSubType === 'company') openSub('company');
+                }).catch(() => {});
+                renderAll(); openSub('company'); AudioSys.play('cash');
               });
             });
 
             // Real Companies Directory from Supabase (tonaj_companies)
             const dir = document.createElement('div'); dir.className = 'card-solid rounded-2xl p-3 space-y-2';
             const realComps = Cloud.liveCompanies || [];
-            dir.innerHTML = `<div class="text-xs font-black text-slate-900">Kurulu Gerçek Şirketler (Başvur & Katıl)</div>
+            if (Cloud.isOnline() && !window._compRefreshing) {
+              window._compRefreshing = true;
+              Cloud.loadCompanies().then(() => {
+                setTimeout(() => { window._compRefreshing = false; }, 4000);
+                if (currentSubType === 'company' && !state.company && (Cloud.liveCompanies || []).length !== realComps.length) openSub('company');
+              }).catch(() => { window._compRefreshing = false; });
+            }
+            dir.innerHTML = `<div class="flex items-center justify-between"><span class="text-xs font-black text-slate-900">Kurulu Gerçek Şirketler (${realComps.length})</span><button id="btnRefComps" type="button" class="btn-soft text-[10px] font-extrabold px-2 py-1 rounded-lg">↻ Yenile</button></div>
               ${(() => {
                 if (!state.joinedCompany) return '';
                 const jcRow = (Cloud.liveCompanies || []).find(x => x.name === state.joinedCompany.name || x.id === state.joinedCompany.id);
@@ -6410,6 +6432,11 @@
                 </div>`;
               }).join('')}`;
             body.appendChild(dir);
+            if ($('btnRefComps')) $('btnRefComps').addEventListener('click', async () => {
+              await Cloud.loadCompanies();
+              openSub('company');
+              toast('Şirket listesi güncellendi!', 'info');
+            });
             if ($('btnLeaveJoinedC')) $('btnLeaveJoinedC').addEventListener('click', () => {
               state.joinedCompany = null; saveAccounts(); renderAll(); openSub('company'); toast('Şirketten ayrıldın.', 'info');
             });
@@ -7330,39 +7357,63 @@
 
       function openSettingsModal() {
         const s = state.settings;
+        if (!state.settings) state.settings = { sfx: true, music: true, pushEnabled: false };
         const pushPermS = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
-        const pushOnS = !!(s.pushEnabled && pushPermS === 'granted');
+        const pushOnS = !!(state.settings.pushEnabled && pushPermS === 'granted');
+        const permLabel = pushPermS === 'granted' ? 'İzin Verildi' : (pushPermS === 'denied' ? 'Engelli' : (pushPermS === 'default' ? 'Bekliyor' : 'Desteklenmiyor'));
         showModal('Ayarlar', `
           <div class="space-y-2 text-xs font-bold">
-            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Ses Efektleri</span><button id="stSfx" class="btn-soft px-3 py-1 rounded-lg">${s.sfx ? 'Açık' : 'Kapalı'}</button></div>
-            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Arka Plan Müziği</span><button id="stMus" class="btn-soft px-3 py-1 rounded-lg">${s.music ? 'Açık' : 'Kapalı'}</button></div>
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Ses Efektleri</span><button id="stSfx" class="btn-soft px-3 py-1 rounded-lg">${state.settings.sfx ? 'Açık' : 'Kapalı'}</button></div>
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Arka Plan Müziği</span><button id="stMus" class="btn-soft px-3 py-1 rounded-lg">${state.settings.music ? 'Açık' : 'Kapalı'}</button></div>
             <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-200 space-y-1">
               <div class="flex justify-between items-center">
-                <span class="text-sky-950">Push Bildirimleri</span>
-                <button id="stPush" class="${pushOnS ? 'btn-soft text-emerald-700 border-emerald-300' : 'btn-brand'} px-3 py-1 rounded-lg">${pushOnS ? 'Açık' : 'Kapalı'}</button>
+                <div>
+                  <div class="text-sky-950">Push Bildirimleri</div>
+                  <div class="text-[9px] font-semibold text-slate-500">Durum: ${permLabel}</div>
+                </div>
+                <button id="stPush" type="button" class="${pushOnS ? 'btn-soft text-emerald-700 border-emerald-300' : 'btn-brand'} px-3 py-1 rounded-lg">${pushOnS ? 'Açık ✓' : 'Kapalı'}</button>
               </div>
-              <div class="text-[9px] font-semibold text-slate-600">iOS kullanıcıları arka plan bildirimleri için Safari’de <b>Paylaş → Ana Ekrana Ekle</b> adımını kullanmalıdır.</div>
+              <div class="text-[9px] font-semibold text-slate-600">iOS’ta arka plan bildirimi için Safari’de <b>Paylaş → Ana Ekrana Ekle</b> ile açmalısınız.</div>
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
-        $('stSfx').addEventListener('click', () => { s.sfx = !s.sfx; saveAccounts(); openSettingsModal(); });
-        $('stMus').addEventListener('click', () => { s.music = !s.music; AudioSys.syncMusic(); saveAccounts(); openSettingsModal(); });
+        $('stSfx').addEventListener('click', () => { state.settings.sfx = !state.settings.sfx; saveAccounts(); openSettingsModal(); });
+        $('stMus').addEventListener('click', () => { state.settings.music = !state.settings.music; AudioSys.syncMusic(); saveAccounts(); openSettingsModal(); });
         $('stPush').addEventListener('click', async () => {
-          if (pushOnS) {
-            s.pushEnabled = false; saveAccounts(); await Cloud.savePushSubscription(false);
-            toast('Push bildirimleri kapatıldı.', 'info'); openSettingsModal(); return;
-          }
-          if (typeof Notification === 'undefined') return toast('Bu tarayıcıda push için Ana Ekrana Ekle kullanın.', 'warn');
+          const btn = $('stPush');
+          if (!btn || btn.disabled) return;
+          btn.disabled = true; btn.textContent = '...';
           try {
-            const p = await Notification.requestPermission();
-            if (p === 'granted') {
-              s.pushEnabled = true; saveAccounts(); await Cloud.savePushSubscription(true);
-              toast('Push bildirimleri açıldı!', 'good'); openSettingsModal();
-            } else toast('Bildirim izni reddedildi.', 'warn');
-          } catch (e) { toast('Bildirim izni alınamadı.', 'warn'); }
+            const curPerm = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
+            if (state.settings.pushEnabled && curPerm === 'granted') {
+              state.settings.pushEnabled = false;
+              saveAccounts();
+              await Cloud.savePushSubscription(false);
+              toast('Push bildirimleri kapatıldı.', 'info');
+            } else {
+              if (typeof Notification === 'undefined') {
+                toast('iOS Safari’de önce Paylaş → Ana Ekrana Ekle ile uygulamayı ekleyin.', 'warn');
+              } else {
+                const p = (curPerm === 'granted') ? 'granted' : await Notification.requestPermission();
+                if (p === 'granted') {
+                  state.settings.pushEnabled = true;
+                  saveAccounts();
+                  await Cloud.savePushSubscription(true);
+                } else {
+                  state.settings.pushEnabled = false;
+                  saveAccounts();
+                  toast('Bildirim izni verilmedi (iOS Ayarlar → Bildirimler → TONAJ kontrol edin).', 'warn');
+                }
+              }
+            }
+          } catch (e) {
+            toast('Bildirim ayarı hatası: ' + (e && e.message ? e.message : String(e)), 'bad');
+          } finally {
+            openSettingsModal();
+          }
         });
         $('stLogout').addEventListener('click', () => {
           try { localStorage.removeItem(SESS_KEY); localStorage.removeItem(CLOUD_SESS_KEY); sessionStorage.removeItem(CLOUD_SESS_KEY); } catch (e) {}
