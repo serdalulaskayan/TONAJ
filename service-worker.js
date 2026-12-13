@@ -1,5 +1,5 @@
-// TONAJ Online PWA Service Worker (v19)
-self.addEventListener('install', (event) => {
+// TONAJ Online PWA Service Worker (v19.4 — iOS & Android Web Push Ready)
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 self.addEventListener('activate', (event) => {
@@ -17,6 +17,7 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       icon: './icon.png',
       badge: './icon.png',
+      vibrate: [120, 60, 120],
       data: { url: data.url || '/' }
     })
   );

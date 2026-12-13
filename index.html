@@ -2621,32 +2621,70 @@
           window._pendingDispatches = (window._pendingDispatches || []).filter(r => r.id !== reqId);
           if (typeof renderDispatchNotifs === 'function') renderDispatchNotifs();
         },
+        _urlB64ToUint8(b64) {
+          const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+          const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+          const out = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+          return out;
+        },
+        async showLocalPush(title, body) {
+          if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+          try {
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.ready.catch(() => null);
+              if (reg && typeof reg.showNotification === 'function') {
+                await reg.showNotification(title || 'TONAJ Online', {
+                  body: body || '',
+                  icon: './icon.png',
+                  badge: './icon.png',
+                  tag: 'tonaj-' + Date.now()
+                });
+                return;
+              }
+            }
+            new Notification(title || 'TONAJ Online', { body: body || '', icon: './icon.png' });
+          } catch (e) {}
+        },
         async savePushSubscription(enabled) {
           if (!this.isOnline() || !state) return false;
-          const id = 'push_' + state.username;
+          const vapidPub = (window.TONAJ_CONFIG && window.TONAJ_CONFIG.VAPID_PUBLIC_KEY) || 'BC03U40Li8bFc_00gQl-ufhrhr1UgejsS2KGrkEkzLqeEWSeHux6J2calqBdeNFEY13vTEYRgMWpJUYksjCXX7o';
+          const id = 'push_' + state.username + '_' + (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad') ? 'ios' : 'web');
           try {
             if (!enabled) {
+              if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.ready.catch(() => null);
+                const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription().catch(() => null) : null;
+                if (sub) await sub.unsubscribe().catch(() => {});
+              }
               await this.client.from('tonaj_push_subscriptions').delete().eq('id', id);
               return true;
             }
-            let endpoint = 'browser-notif://' + state.username;
-            let p256dh = '', authKey = '';
+            let endpoint = '', p256dh = '', authKey = '';
             if ('serviceWorker' in navigator) {
               const reg = await navigator.serviceWorker.ready.catch(() => null);
               if (reg && reg.pushManager) {
-                const sub = await reg.pushManager.getSubscription().catch(() => null);
+                let sub = await reg.pushManager.getSubscription().catch(() => null);
+                if (!sub) {
+                  sub = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: this._urlB64ToUint8(vapidPub)
+                  }).catch(() => null);
+                }
                 if (sub) {
                   const j = sub.toJSON();
-                  endpoint = j.endpoint || endpoint;
+                  endpoint = j.endpoint || '';
                   p256dh = (j.keys && j.keys.p256dh) || '';
                   authKey = (j.keys && j.keys.auth) || '';
                 }
               }
             }
+            if (!endpoint) endpoint = 'browser-notif://' + state.username;
             await this.client.from('tonaj_push_subscriptions').upsert({
               id, username: state.username, endpoint, p256dh, auth_key: authKey,
               user_agent: (navigator.userAgent || '').slice(0, 180)
             }, { onConflict: 'id' });
+            await this.showLocalPush('TONAJ Online', 'Push bildirimleri aktif edildi! Artık anlık bildirim alacaksın.');
             return true;
           } catch (e) { return false; }
         },
@@ -2691,8 +2729,8 @@
               pushNotification(r.title || 'TONAJ Bildirim', r.body || '', r.kind || 'info');
               toast(`${r.title}: ${r.body}`, r.kind === 'bad' ? 'bad' : 'good');
               AudioSys.play('good');
-              if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
-                try { new Notification(r.title || 'TONAJ Online', { body: r.body || '', icon: './icon.png' }); } catch (e) {}
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                Cloud.showLocalPush(r.title || 'TONAJ Online', r.body || '');
               }
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_friends' }, async () => {
