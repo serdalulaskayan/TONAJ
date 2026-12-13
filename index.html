@@ -210,6 +210,18 @@
     }
     #subBody {
       background-color: #f1f5f9 !important;
+      overflow-x: hidden !important;
+      overscroll-behavior-x: none !important;
+      touch-action: pan-y !important;
+    }
+    /* v19.3: Dikey kaydırmada sağa-sola kaymayı tamamen engelle */
+    #appShell, #swipeArea, .main-view {
+      overflow-x: hidden !important;
+      overscroll-behavior-x: none !important;
+      touch-action: pan-y !important;
+    }
+    #hotZonesList {
+      touch-action: pan-x !important;
     }
     #modalBox, #contractModal, #chatDrawer {
       position: fixed !important;
@@ -462,7 +474,6 @@
 
         <!-- Right: Role Toggle + Circular Envanter + Circular Telsiz -->
         <div class="flex items-center justify-end gap-1">
-          <button id="btnRoleToggle" class="hidden btn-soft text-[9px] font-black px-1.5 py-1 rounded-full whitespace-nowrap">Patron</button>
           <button id="btnOpenNotifs" class="relative w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-95 shrink-0" title="Bildirimler">
             <img id="hudBellIcon" alt="Bildirimler" class="w-9 h-9 object-contain drop-shadow-md" />
             <span id="notifBadge" class="hidden min-w-[15px] h-[15px] px-0.5 rounded-full bg-rose-600 text-white text-[8px] font-black border border-white absolute -top-0.5 -right-0.5 flex items-center justify-center">0</span>
@@ -527,7 +538,7 @@
     <!-- =================================================== -->
     <!-- MAIN SWIPEABLE CONTENT AREA                         -->
     <!-- =================================================== -->
-    <main id="swipeArea" class="z-app inner-depth flex-1 overflow-y-auto scroll-clean px-3 py-3 space-y-3 pb-6">
+    <main id="swipeArea" class="z-app inner-depth flex-1 overflow-y-auto overflow-x-hidden scroll-clean px-3 py-3 space-y-3 pb-6">
 
       <!-- PULL TO REFRESH INDICATOR -->
       <div id="ptrIndicator" class="hidden text-center text-[11px] font-black text-[#e05a17] bg-orange-50/95 border border-orange-200 rounded-xl py-1.5 shadow-sm transition-all">↓ Yenilemek için aşağı çek...</div>
@@ -536,6 +547,11 @@
 
       <!-- VIEW 0: GARAJ -->
       <section id="view-garage" class="main-view hidden view-anim space-y-3">
+        <!-- v19.2: Sayfa İçi Şoför / Patron Mod Geçiş Çubuğu -->
+        <div class="role-switcher-bar hidden card-light rounded-xl p-1 grid grid-cols-2 gap-1 text-[11px] font-black shadow-sm">
+          <button type="button" data-setrole="driver" class="role-sw-btn py-1.5 rounded-lg transition-all">Şoför Modu</button>
+          <button type="button" data-setrole="owner" class="role-sw-btn py-1.5 rounded-lg transition-all">Patron Modu</button>
+        </div>
         <div class="card-light rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-black text-slate-900">Servis & Modifiye Garajı</span>
@@ -591,6 +607,11 @@
 
       <!-- VIEW 1: PAZAR (2. EL + GALERİ [Dorseler İçinde] + MAĞAZA [PRO, Elmas, TL]) -->
       <section id="view-market" class="main-view hidden view-anim space-y-3">
+        <!-- v19.2: Sayfa İçi Şoför / Patron Mod Geçiş Çubuğu -->
+        <div class="role-switcher-bar hidden card-light rounded-xl p-1 grid grid-cols-2 gap-1 text-[11px] font-black shadow-sm">
+          <button type="button" data-setrole="driver" class="role-sw-btn py-1.5 rounded-lg transition-all">Şoför Modu</button>
+          <button type="button" data-setrole="owner" class="role-sw-btn py-1.5 rounded-lg transition-all">Patron Modu</button>
+        </div>
         <div class="grid grid-cols-3 gap-1 bg-white/90 p-1 rounded-xl border border-slate-200 text-[11px] font-extrabold">
           <button data-msub="used" class="msub-btn py-1.5 rounded-lg bg-[#e05a17] text-white">2. El</button>
           <button data-msub="new" class="msub-btn py-1.5 rounded-lg text-slate-500">Galeri</button>
@@ -652,6 +673,11 @@
 
       <!-- VIEW 2 (CENTER): SEFERLER -->
       <section id="view-jobs" class="main-view view-anim space-y-3">
+        <!-- v19.2: Sayfa İçi Şoför / Patron Mod Geçiş Çubuğu -->
+        <div class="role-switcher-bar hidden card-light rounded-xl p-1 grid grid-cols-2 gap-1 text-[11px] font-black shadow-sm">
+          <button type="button" data-setrole="driver" class="role-sw-btn py-1.5 rounded-lg transition-all">Şoför Modu</button>
+          <button type="button" data-setrole="owner" class="role-sw-btn py-1.5 rounded-lg transition-all">Patron Modu</button>
+        </div>
         <!-- ACTIVE TRIPS (ONLY VISIBLE ON SEFERLER TAB) -->
         <div id="patronCooldownBox" class="hidden"></div>
         <div id="dispatchNotifBox" class="hidden space-y-2"></div>
@@ -2123,6 +2149,14 @@
 
         isOnline() { return !!this.online && !!this.client; },
 
+        async checkSingleSession() {
+          if (!this.isOnline() || !state || !window._mySessionToken || window._kickedBySession) return;
+          try {
+            const { data } = await this.client.from('tonaj_players').select('state').eq('username', state.username).maybeSingle();
+            const remoteSid = data && data.state && data.state._activeSessionId;
+            if (remoteSid) enforceSingleSession(remoteSid);
+          } catch (e) {}
+        },
         async pullManualBalances() {
           if (!this.isOnline() || !currentKey || !state) return;
           try {
@@ -2643,6 +2677,12 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tonaj_coops' }, async () => {
               await this.loadCoops();
               if (state && !$('view-coop').classList.contains('hidden')) renderCoopView();
+            })
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'tonaj_players' }, (payload) => {
+              const r = payload.new;
+              if (!state || !r || r.username !== state.username) return;
+              const remoteSid = r.state && r.state._activeSessionId;
+              if (remoteSid) enforceSingleSession(remoteSid);
             })
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tonaj_notifications' }, (payload) => {
               const r = payload.new;
@@ -4116,8 +4156,14 @@
         $('hudFatigue').className = state.fatigue >= 65 ? 'text-rose-600' : (state.fatigue >= 35 ? 'text-amber-600' : 'text-emerald-600');
         $('hudCompTag').classList.toggle('hidden', !(state.company && state.company.tag));
         if (state.company && state.company.tag) $('hudCompTag').textContent = state.company.tag;
-        $('btnRoleToggle').classList.toggle('hidden', !state.company);
-        if (state.company) $('btnRoleToggle').textContent = state.role === 'owner' ? 'Şoför' : 'Patron';
+        document.querySelectorAll('.role-switcher-bar').forEach(bar => bar.classList.toggle('hidden', !state.company));
+        document.querySelectorAll('.role-sw-btn').forEach(btn => {
+          const isDrv = btn.dataset.setrole === 'driver';
+          const active = (isDrv && state.role !== 'owner') || (!isDrv && state.role === 'owner');
+          btn.className = 'role-sw-btn py-1.5 rounded-lg transition-all ' + (active
+            ? (isDrv ? 'bg-[#e05a17] text-white shadow-sm' : 'bg-sky-700 text-white shadow-sm')
+            : 'text-slate-600 hover:bg-slate-100');
+        });
         const invCnt = Object.values(state.inventory || {}).reduce((a, b) => a + b, 0);
         $('invBadge').classList.toggle('hidden', invCnt <= 0);
         $('invBadge').textContent = invCnt;
@@ -7385,9 +7431,33 @@
         });
       }
 
+      function enforceSingleSession(remoteSessionId) {
+        if (!state || !remoteSessionId || !window._mySessionToken) return false;
+        if (remoteSessionId === window._mySessionToken || window._kickedBySession) return false;
+        window._kickedBySession = true;
+        try { localStorage.removeItem(SESS_KEY); localStorage.removeItem(CLOUD_SESS_KEY); sessionStorage.removeItem(CLOUD_SESS_KEY); } catch (e) {}
+        currentKey = null; state = null;
+        if ($('subScreen')) $('subScreen').classList.add('hidden');
+        if ($('contractModal')) $('contractModal').classList.add('hidden');
+        if ($('tripScreen')) $('tripScreen').classList.add('hidden');
+        if ($('authScreen')) $('authScreen').classList.remove('hidden');
+        if (typeof renderSavedAccs === 'function') renderSavedAccs();
+        showModal('Başka Cihazdan Giriş Yapıldı', `
+          <div class="text-xs text-slate-700 space-y-2">
+            <p class="font-bold text-rose-700">Bu hesaba aynı anda başka bir cihazdan giriş yapıldı.</p>
+            <p>Veri güvenliği ve çakışmayı önlemek için bu cihazdaki oturum otomatik olarak sonlandırıldı. Devam etmek istersen yeniden giriş yapabilirsin.</p>
+          </div>`,
+          `<button id="btnKickOk" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Tamam</button>`);
+        if ($('btnKickOk')) $('btnKickOk').addEventListener('click', hideModal);
+        return true;
+      }
+
       function enterGame(key) {
+        window._kickedBySession = false;
+        window._mySessionToken = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
         currentKey = key; state = accounts[key];
         ensureStateFields(state);
+        state._activeSessionId = window._mySessionToken;
         if (!state.hotZones || state.hotZones.length === 0) generateHotZones();
         if (!state.contracts || state.contracts.length === 0) generateContracts();
         if (!state.usedMarket || state.usedMarket.length === 0) state.usedMarket = Array.from({ length: 6 }, () => makeUsedItem());
@@ -7567,7 +7637,16 @@
         document.querySelectorAll('.sub-btn').forEach(b => b.addEventListener('click', () => openSub(b.dataset.sub)));
         $('btnCloseSub').addEventListener('click', () => { $('subScreen').classList.add('hidden'); currentSubType = null; syncTutorial(); });
 
-        $('btnRoleToggle').addEventListener('click', () => { state.role = state.role === 'owner' ? 'driver' : 'owner'; saveAccounts(); renderAll(); });
+        document.querySelectorAll('.role-sw-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state || !state.company) return;
+            const target = btn.dataset.setrole === 'owner' ? 'owner' : 'driver';
+            if (state.role === target) return;
+            state.role = target;
+            saveAccounts(); renderAll(); AudioSys.play('click');
+            toast(target === 'owner' ? 'Patron Moduna geçildi.' : 'Şoför Moduna geçildi.', 'info');
+          });
+        });
         $('btnOpenNotifs').addEventListener('click', () => openNotificationsModal());
       if ($('btnStickyTripGo')) {
         $('btnStickyTripGo').addEventListener('click', () => {
@@ -8376,6 +8455,9 @@
             ptrPulling = false; ptrReady = false;
           }, { passive: true });
         }
+        setInterval(() => {
+          if (state && Cloud.isOnline()) Cloud.checkSingleSession();
+        }, 15000);
         setInterval(() => {
           const clk = $('hudTrClock');
           if (clk) clk.textContent = getTRNow().display;
