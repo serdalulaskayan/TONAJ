@@ -2647,29 +2647,42 @@
           } catch (e) {}
         },
         async savePushSubscription(enabled) {
-          if (!this.isOnline() || !state) return false;
+          if (!this.isOnline() || !state) {
+            toast('Sunucu bağlantısı hazır değil, birkaç saniye sonra tekrar dene.', 'warn');
+            return false;
+          }
           const vapidPub = (window.TONAJ_CONFIG && window.TONAJ_CONFIG.VAPID_PUBLIC_KEY) || 'BC03U40Li8bFc_00gQl-ufhrhr1UgejsS2KGrkEkzLqeEWSeHux6J2calqBdeNFEY13vTEYRgMWpJUYksjCXX7o';
-          const id = 'push_' + state.username + '_' + (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad') ? 'ios' : 'web');
+          const isIosDev = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+          const id = 'push_' + state.username + '_' + (isIosDev ? 'ios' : 'web');
           try {
             if (!enabled) {
               if ('serviceWorker' in navigator) {
-                const reg = await navigator.serviceWorker.ready.catch(() => null);
+                const reg = await navigator.serviceWorker.getRegistration('./').catch(() => null);
                 const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription().catch(() => null) : null;
                 if (sub) await sub.unsubscribe().catch(() => {});
               }
               await this.client.from('tonaj_push_subscriptions').delete().eq('id', id);
               return true;
             }
-            let endpoint = '', p256dh = '', authKey = '';
+            let endpoint = '', p256dh = '', authKey = '', subErr = '';
             if ('serviceWorker' in navigator) {
-              const reg = await navigator.serviceWorker.ready.catch(() => null);
-              if (reg && reg.pushManager) {
-                let sub = await reg.pushManager.getSubscription().catch(() => null);
+              let reg = await navigator.serviceWorker.getRegistration('./').catch(() => null);
+              if (!reg) reg = await navigator.serviceWorker.register('./service-worker.js').catch((e) => { subErr = 'SW: ' + e.message; return null; });
+              const readyReg = await Promise.race([
+                navigator.serviceWorker.ready.catch(() => reg),
+                new Promise(res => setTimeout(() => res(reg), 4000))
+              ]);
+              if (readyReg && readyReg.pushManager) {
+                let sub = await readyReg.pushManager.getSubscription().catch(() => null);
                 if (!sub) {
-                  sub = await reg.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: this._urlB64ToUint8(vapidPub)
-                  }).catch(() => null);
+                  try {
+                    sub = await readyReg.pushManager.subscribe({
+                      userVisibleOnly: true,
+                      applicationServerKey: this._urlB64ToUint8(vapidPub)
+                    });
+                  } catch (e) {
+                    subErr = 'PushSub: ' + (e && e.message ? e.message : String(e));
+                  }
                 }
                 if (sub) {
                   const j = sub.toJSON();
@@ -2677,16 +2690,30 @@
                   p256dh = (j.keys && j.keys.p256dh) || '';
                   authKey = (j.keys && j.keys.auth) || '';
                 }
+              } else if (!subErr) {
+                subErr = isIosDev ? 'iOS Safari sekmesinde PushManager yok (Ana Ekrana Ekle gerekli)' : 'PushManager desteklenmiyor';
               }
             }
             if (!endpoint) endpoint = 'browser-notif://' + state.username;
-            await this.client.from('tonaj_push_subscriptions').upsert({
+            const { error } = await this.client.from('tonaj_push_subscriptions').upsert({
               id, username: state.username, endpoint, p256dh, auth_key: authKey,
               user_agent: (navigator.userAgent || '').slice(0, 180)
             }, { onConflict: 'id' });
-            await this.showLocalPush('TONAJ Online', 'Push bildirimleri aktif edildi! Artık anlık bildirim alacaksın.');
+            if (error) {
+              toast('Push DB hatası: ' + error.message, 'bad');
+              return false;
+            }
+            if (endpoint.startsWith('https://')) {
+              toast("Gerçek Push aboneliği Supabase'e kaydedildi!", 'good');
+            } else {
+              toast('Uyarı: ' + (subErr || 'Gerçek Push alınamadı (Ana Ekrana Ekle ile açın).'), 'warn');
+            }
+            await this.showLocalPush('TONAJ Online', 'Push bildirimleri aktif edildi!');
             return true;
-          } catch (e) { return false; }
+          } catch (e) {
+            toast('Push kayıt hatası: ' + (e && e.message ? e.message : String(e)), 'bad');
+            return false;
+          }
         },
         subscribeRealtime() {
           if (!this.online || !this.client) return;
