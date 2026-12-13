@@ -442,7 +442,7 @@
       </div>
 
       <div class="pt-3 text-center">
-        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2</span></div>
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.3</span></div>
       </div>
     </div>
 
@@ -1088,13 +1088,169 @@
       // 2. AUDIO & HAPTIC ENGINE (SETTINGS-CONTROLLED)
       // ==========================================
       const AudioSys = {
-        ctx: null, musicTimer: null,
+        ctx: null,
+        musicTimer: null,
+        unlocked: false,
+        buffers: {},
+        loading: {},
+        activeVoice: null,
+        voicePendingTimer: null,
+        lastVoiceIdx: { start: -1, finish: -1 },
+        SFX_MAP: {
+          truck_start:     'sounds/sfx_truck_start.mp3',
+          horn_finish:     'sounds/sfx_horn_finish.mp3',
+          event_alert:     'sounds/sfx_event_alert.mp3',
+          timer_tick:      'sounds/sfx_timer_tick.mp3',
+          event_success:   'sounds/sfx_event_success.mp3',
+          event_fail:      'sounds/sfx_event_fail.mp3',
+          rest_coffee:     'sounds/sfx_rest_coffee.mp3',
+          fuel_fill:       'sounds/sfx_fuel_fill.mp3',
+          garage_upgrade:  'sounds/sfx_garage_upgrade.mp3',
+          vehicle_buy:     'sounds/sfx_vehicle_buy.mp3',
+          expertise_stamp: 'sounds/sfx_expertise_stamp.mp3',
+          radio_beep:      'sounds/sfx_radio_beep.mp3',
+          level_up:        'sounds/sfx_level_up.mp3',
+          wheel_spin:      'sounds/sfx_wheel_spin.mp3',
+          card_scratch:    'sounds/sfx_card_scratch.mp3',
+          ui_click:        'sounds/sfx_ui_click.mp3',
+          // Backward-compatible aliases
+          click:           'sounds/sfx_ui_click.mp3',
+          radio:           'sounds/sfx_radio_beep.mp3',
+          good:            'sounds/sfx_event_success.mp3',
+          bad:             'sounds/sfx_event_fail.mp3',
+          wrench:          'sounds/sfx_garage_upgrade.mp3',
+          levelup:         'sounds/sfx_level_up.mp3',
+          horn:            'sounds/sfx_truck_start.mp3',
+          cash:            'sounds/sfx_event_success.mp3'
+        },
+        VOICES: {
+          start: [
+            'sounds/voice_start_01.mp3', 'sounds/voice_start_02.mp3',
+            'sounds/voice_start_03.mp3', 'sounds/voice_start_04.mp3',
+            'sounds/voice_start_05.mp3', 'sounds/voice_start_06.mp3',
+            'sounds/voice_start_07.mp3'
+          ],
+          finish: [
+            'sounds/voice_finish_01.mp3', 'sounds/voice_finish_02.mp3',
+            'sounds/voice_finish_03.mp3'
+          ],
+          alert: ['sounds/voice_alert.mp3']
+        },
         init() {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) this.ctx = new AC();
           }
-          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        unlock() {
+          this.init();
+          if (this.unlocked) return;
+          this.unlocked = true;
+          try {
+            if (this.ctx) {
+              const b = this.ctx.createBuffer(1, 1, 22050);
+              const s = this.ctx.createBufferSource();
+              s.buffer = b;
+              s.connect(this.ctx.destination);
+              s.start(0);
+            }
+          } catch (e) {}
+          // Reusable single-channel voice Audio element unlocked on first tap for iOS Safari
+          try {
+            if (!this.activeVoice) {
+              this.activeVoice = new Audio();
+              this.activeVoice.preload = 'none';
+              this.activeVoice.setAttribute('playsinline', '');
+            }
+          } catch (e) {}
+          this.preloadCritical();
+        },
+        preloadCritical() {
+          ['ui_click', 'radio_beep', 'event_alert'].forEach(k => this.loadBuffer(k));
+        },
+        async loadBuffer(key) {
+          const url = this.SFX_MAP[key];
+          if (!url) return null;
+          if (this.buffers[url]) return this.buffers[url];
+          if (this.loading[url]) return this.loading[url];
+          this.init();
+          if (!this.ctx) return null;
+          this.loading[url] = fetch(url)
+            .then(r => r.ok ? r.arrayBuffer() : null)
+            .then(ab => ab ? this.ctx.decodeAudioData(ab) : null)
+            .then(buf => { if (buf) this.buffers[url] = buf; delete this.loading[url]; return buf; })
+            .catch(() => { delete this.loading[url]; return null; });
+          return this.loading[url];
+        },
+        play(type, vol = 0.85) {
+          if (state && state.settings && state.settings.sfx === false) return;
+          const url = this.SFX_MAP[type];
+          if (!url) return;
+          this.init();
+          if (this.ctx && this.buffers[url]) {
+            try {
+              const src = this.ctx.createBufferSource();
+              src.buffer = this.buffers[url];
+              const g = this.ctx.createGain();
+              g.gain.value = vol;
+              src.connect(g); g.connect(this.ctx.destination);
+              src.start(0);
+              return;
+            } catch (e) {}
+          }
+          // Decode into Web Audio buffer for next time, and play immediately via Audio fallback
+          this.loadBuffer(type);
+          try {
+            const a = new Audio(url);
+            a.volume = Math.min(1, vol);
+            a.play().catch(() => {});
+          } catch (e) {}
+        },
+        stopVoice() {
+          if (this.voicePendingTimer) { clearTimeout(this.voicePendingTimer); this.voicePendingTimer = null; }
+          if (this.activeVoice) {
+            try {
+              this.activeVoice.pause();
+              this.activeVoice.currentTime = 0;
+            } catch (e) {}
+          }
+        },
+        playVoice(kind, delayMs = 0) {
+          if (state && state.settings && state.settings.voice === false) return;
+          const list = this.VOICES[kind];
+          if (!list || !list.length) return;
+          let url = list[0];
+          if (list.length > 1) {
+            let idx = Math.floor(Math.random() * list.length);
+            if (idx === this.lastVoiceIdx[kind]) idx = (idx + 1) % list.length;
+            this.lastVoiceIdx[kind] = idx;
+            url = list[idx];
+          }
+          const run = () => {
+            this.voicePendingTimer = null;
+            if (state && state.settings && state.settings.voice === false) return;
+            try {
+              if (!this.activeVoice) {
+                this.activeVoice = new Audio();
+                this.activeVoice.preload = 'none';
+                this.activeVoice.setAttribute('playsinline', '');
+              }
+              this.activeVoice.pause();
+              this.activeVoice.currentTime = 0;
+              this.activeVoice.src = url;
+              this.activeVoice.volume = 0.95;
+              this.activeVoice.play().catch(() => {});
+            } catch (e) {}
+          };
+          this.stopVoice();
+          if (delayMs > 0) {
+            this.voicePendingTimer = setTimeout(run, delayMs);
+          } else {
+            run();
+          }
         },
         tone(freq, start, dur, vol, type = 'sine', endFreq = null) {
           if (!this.ctx) return;
@@ -1107,58 +1263,6 @@
           g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
           o.connect(g); g.connect(this.ctx.destination);
           o.start(start); o.stop(start + dur + 0.02);
-        },
-        noise(start, dur, vol, freq = 1400) {
-          if (!this.ctx) return;
-          const sz = Math.floor(this.ctx.sampleRate * dur);
-          const buf = this.ctx.createBuffer(1, sz, this.ctx.sampleRate);
-          const d = buf.getChannelData(0);
-          for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sz * 0.35));
-          const srcN = this.ctx.createBufferSource(); srcN.buffer = buf;
-          const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
-          const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, start); g.gain.exponentialRampToValueAtTime(0.001, start + dur);
-          srcN.connect(f); f.connect(g); g.connect(this.ctx.destination);
-          srcN.start(start);
-        },
-        play(type) {
-          if (state && !state.settings.sfx) return;
-          this.init(); if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          if (type === 'click') {
-            this.tone(620, now, 0.035, 0.045, 'triangle', 340);
-          } else if (type === 'cash') {
-            // Authentic Cash Register "Cha-Ching!" (mechanical drawer clack + dual metallic bell ring)
-            this.noise(now, 0.06, 0.10, 1800);
-            this.tone(1860, now + 0.055, 0.36, 0.09, 'sine');
-            this.tone(2790, now + 0.055, 0.42, 0.06, 'triangle');
-            this.tone(3720, now + 0.08,  0.28, 0.035, 'sine');
-          } else if (type === 'good') {
-            this.tone(523.25, now, 0.12, 0.06, 'triangle');
-            this.tone(659.25, now + 0.09, 0.14, 0.065, 'triangle');
-            this.tone(783.99, now + 0.18, 0.22, 0.07, 'sine');
-          } else if (type === 'bad') {
-            this.tone(240, now, 0.14, 0.07, 'sawtooth', 165);
-            this.tone(175, now + 0.12, 0.22, 0.06, 'sawtooth', 120);
-          } else if (type === 'horn') {
-            // Dual-tone European truck air horn!
-            const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 950; f.connect(this.ctx.destination);
-            [185, 233].forEach(hz => {
-              const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-              o.type = 'sawtooth'; o.frequency.setValueAtTime(hz, now);
-              g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.055, now + 0.04);
-              g.gain.setValueAtTime(0.055, now + 0.34); g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-              o.connect(g); g.connect(f); o.start(now); o.stop(now + 0.48);
-            });
-          } else if (type === 'wrench') {
-            this.noise(now, 0.05, 0.08, 2400);
-            this.tone(1120, now + 0.02, 0.09, 0.05, 'triangle', 820);
-            this.tone(1480, now + 0.13, 0.10, 0.045, 'triangle', 960);
-          } else if (type === 'levelup') {
-            [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => this.tone(hz, now + i * 0.09, 0.28, 0.075, 'triangle'));
-          } else if (type === 'radio') {
-            this.noise(now, 0.045, 0.06, 2200);
-            this.tone(1200, now + 0.04, 0.06, 0.04, 'sine');
-          }
         },
         syncMusic() {
           if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
@@ -1174,6 +1278,11 @@
         },
         vibrate(ms) { if (state && state.settings.vibrate && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
       };
+      // iOS Safari / Mobile Audio Unlock on first user interaction + Critical SFX Preload
+      ['touchstart', 'pointerdown', 'click'].forEach(evName => {
+        window.addEventListener(evName, () => AudioSys.unlock(), { once: true, passive: true });
+      });
+      setTimeout(() => AudioSys.preloadCritical(), 800);
 
       // ==========================================
       // 3. CITIES (TURKEY + MAJOR EUROPEAN CITIES)
@@ -1668,7 +1777,7 @@
         return {
           username, password, avatarIdx, customAvatar: null,
           pro: false, adFree: false, proInstantLeft: 3, lastProDay: new Date().toDateString(),
-          settings: { sfx: true, music: false, vibrate: true },
+          settings: { sfx: true, voice: true, music: false, vibrate: true },
           tutorialStep: 1, // 1: click Gelişim, 2: click Ehliyetler, 3: pick 1 free license, 0: done
           starterLicenseClaimed: false, // STRICT BUG FIX: only 1 free starter license EVER!
           cityId: 'ist',
@@ -3749,7 +3858,7 @@
           toast(`Havuz Eşleşmesi Başarılı! ${c.partner.name} ile yola çıktın.`, 'good');
         }
         $('tripScreen').classList.remove('hidden');
-        AudioSys.play('horn'); saveAccounts(); renderHUD();
+        AudioSys.play('truck_start'); AudioSys.playVoice('start', 850); saveAccounts(); renderHUD();
         if (tripTimerId) clearInterval(tripTimerId);
         tripTimerId = setInterval(tickPhase, 1000);
         startPerspectiveCanvas();
@@ -3806,15 +3915,21 @@
           box.appendChild(btn);
         });
         $('cruiseCard').classList.add('hidden'); $('evCard').classList.remove('hidden');
-        AudioSys.play('click'); AudioSys.vibrate(30);
+        AudioSys.play('event_alert'); AudioSys.playVoice('alert', 320); AudioSys.vibrate(30);
 
-        // 10-second decision timer (v14)
+        // 10-second decision timer (with sfx_timer_tick on last 5 seconds)
         let leftMs = 10000;
+        let lastTickSec = 6;
         $('evTimerTxt').textContent = '10.0sn';
         $('evTimerBar').style.width = '100%';
         evDecisionTimerId = setInterval(() => {
           if (!activePhase || activePhase.eventLocked) { clearInterval(evDecisionTimerId); evDecisionTimerId = null; return; }
           leftMs -= 100;
+          const curSec = Math.ceil(leftMs / 1000);
+          if (curSec > 0 && curSec <= 5 && curSec < lastTickSec) {
+            lastTickSec = curSec;
+            AudioSys.play('timer_tick', 0.75);
+          }
           const pct = Math.max(0, (leftMs / 10000) * 100);
           $('evTimerTxt').textContent = `${(Math.max(0, leftMs) / 1000).toFixed(1)}sn`;
           $('evTimerBar').style.width = pct + '%';
@@ -3841,7 +3956,7 @@
         row.className = `px-2.5 py-1.5 rounded-lg border font-semibold ${isBad ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`;
         row.textContent = `${ev.title}: ${isBad ? opt.bad : opt.good}`;
         $('tsLog').prepend(row);
-        AudioSys.play(isBad ? 'bad' : 'good');
+        AudioSys.play(isBad ? 'event_fail' : 'event_success');
 
         setTimeout(() => {
           if (!activePhase) return;
@@ -4024,6 +4139,7 @@
           if (state.activeTender.doneCount >= state.activeTender.targetCount) {
             state.activeTender.done = true;
             state.cash += state.activeTender.reward;
+            AudioSys.play('level_up');
             logFinance('income', state.activeTender.reward, `İhale Primi: ${state.activeTender.title}`);
             pushNotification('Kurumsal İhale Tamamlandı!', `${state.activeTender.title} teslim edildi (+₺${fmt(state.activeTender.reward)})!`, 'good');
             toast(`Kurumsal İhale Tamamlandı! +₺${fmt(state.activeTender.reward)} prim hesabına yattı!`, 'good');
@@ -4104,7 +4220,7 @@
         if (state.tripHistory.length > 100) state.tripHistory = state.tripHistory.slice(0, 100);
         state.cityId = t.toId; state.diamonds += t.durationMins >= 240 ? 2 : 1;
         addQuestProg('q_trips', 1); addQuestProg('q_km', 1);
-        generateContracts(); saveAccounts(); renderAll(); AudioSys.play('cash');
+        generateContracts(); saveAccounts(); renderAll(); AudioSys.play('horn_finish'); AudioSys.playVoice('finish', 850);
         pushNotification('Sefer Tamamlandı', `${t.routeName} teslim edildi: +₺${fmt(t.payout - debtPaid)} (+${t.xp} XP)`, 'good');
         toast(`${CITIES[t.toId].name} teslimatı tamamlandı! +₺${fmt(t.payout - debtPaid)}`, 'good');
       }
@@ -4334,7 +4450,7 @@
             state.sleepUntil = Date.now() + m * 60 * 1000;
             state.sleepCut = cut;
             Cloud.schedulePush(state.username, 'Dinlenme Tamamlandı!', `Yorgunluğun -%${cut} azaldı, yeni sefere hazırsın!`, state.sleepUntil);
-            saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
+            saveAccounts(); renderAll(); hideModal(); AudioSys.play('rest_coffee');
             toast(`${m} dk dinlenme başladı${facCost > 0 ? " + Tesis Buff'ı aktif!" : ""}`, "good");
           }));
         }
@@ -5619,7 +5735,7 @@
               const hiddenMaint = cond >= 80 ? 0 : Math.round(((85 - cond) * 95) / 100) * 100;
               it.report = { engPct, trnPct, owners, hiddenMaint };
             }
-            saveAccounts(); renderMarketView(); renderHUD(); AudioSys.play('good');
+            saveAccounts(); renderMarketView(); renderHUD(); AudioSys.play('expertise_stamp');
           }
           const rep = it.report || { engPct: it.realCond || 75, trnPct: Math.max(40, (it.realCond || 75) - 4), owners: 2, hiddenMaint: (it.realCond || 75) < 75 ? 1800 : 0 };
           const verdict = (it.realCond || 75) >= 75 ? { t: 'TEMİZ — ALINIR', c: 'bg-emerald-100 text-emerald-800 border-emerald-300' }
@@ -5685,7 +5801,7 @@
             state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
           }
           if (!it.isRareNpc) Cloud.deleteUsedListing(it.id);
-          saveAccounts(); renderAll(); AudioSys.play('cash'); toast(`${it.name} satın alındı!`, 'good');
+          saveAccounts(); renderAll(); AudioSys.play('vehicle_buy'); toast(`${it.name} satın alındı!`, 'good');
         }));
 
         // Regional New Dealership (Vehicles + Trailers)
@@ -5745,7 +5861,7 @@
               const nv = { uid: 'v_' + Date.now(), ownerRole: state.role, modelId: m.id, classId: m.classId, brand: m.brand, name: m.model, hp: m.hp, color: PAINTS[0].id, mods: { motor: 0, aero: 0, bullbar: 0, lights: 0, wheels: 0 }, fuel: 100, cond: 100, busy: false };
               state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
               addQuestProg('q_buy', 1);
-              saveAccounts(); renderAll(); AudioSys.play('cash'); toast(`${m.brand} ${m.model} alındı!`, 'good');
+              saveAccounts(); renderAll(); AudioSys.play('vehicle_buy'); toast(`${m.brand} ${m.model} alındı!`, 'good');
             });
           }));
         }
@@ -5802,7 +5918,7 @@
                 leaseEndsAt: Date.now() + 24 * 3600 * 1000
               };
               state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
-              saveAccounts(); renderAll(); AudioSys.play('cash');
+              saveAccounts(); renderAll(); AudioSys.play('vehicle_buy');
               toast(`${m.brand} ${m.model} 24 saatliğine kiralandı ve garajına eklendi!`, 'good');
             });
           }));
@@ -7342,7 +7458,7 @@
               state.diamonds += rew;
               if (!state.badges.includes(q.badgeKey)) state.badges.push(q.badgeKey);
               q.stageIdx++;
-              saveAccounts(); renderHUD(); openSub('quests'); AudioSys.play('cash'); toast(`+${rew} Elmas ve Rozet kazandın!`, 'good');
+              saveAccounts(); renderHUD(); openSub('quests'); AudioSys.play('level_up'); toast(`+${rew} Elmas ve Rozet kazandın!`, 'good');
             }, 260);
           }));
 
@@ -7746,7 +7862,8 @@
         const permLabel = pushPermS === 'granted' ? 'İzin Verildi' : (pushPermS === 'denied' ? 'Engelli' : (pushPermS === 'default' ? 'Bekliyor' : 'Desteklenmiyor'));
         showModal('Ayarlar', `
           <div class="space-y-2 text-xs font-bold">
-            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Ses Efektleri</span><button id="stSfx" class="btn-soft px-3 py-1 rounded-lg">${state.settings.sfx ? 'Açık' : 'Kapalı'}</button></div>
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Ses Efektleri</span><button id="stSfx" class="btn-soft px-3 py-1 rounded-lg">${state.settings.sfx !== false ? 'Açık' : 'Kapalı'}</button></div>
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Telsiz Konuşmaları</span><button id="stVoice" class="btn-soft px-3 py-1 rounded-lg">${state.settings.voice !== false ? 'Açık' : 'Kapalı'}</button></div>
             <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Arka Plan Müziği</span><button id="stMus" class="btn-soft px-3 py-1 rounded-lg">${state.settings.music ? 'Açık' : 'Kapalı'}</button></div>
             <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-200 space-y-1">
               <div class="flex justify-between items-center">
@@ -7760,11 +7877,12 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.3</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
-        $('stSfx').addEventListener('click', () => { state.settings.sfx = !state.settings.sfx; saveAccounts(); openSettingsModal(); });
+        $('stSfx').addEventListener('click', () => { state.settings.sfx = state.settings.sfx === false ? true : false; if (state.settings.sfx) AudioSys.play('ui_click'); saveAccounts(); openSettingsModal(); });
+        $('stVoice').addEventListener('click', () => { state.settings.voice = state.settings.voice === false ? true : false; if (!state.settings.voice) AudioSys.stopVoice(); saveAccounts(); openSettingsModal(); });
         $('stMus').addEventListener('click', () => { state.settings.music = !state.settings.music; AudioSys.syncMusic(); saveAccounts(); openSettingsModal(); });
         $('stPush').addEventListener('click', async () => {
           const btn = $('stPush');
@@ -8178,7 +8296,7 @@
           if (state.cash < cost) return toast(`₺${fmt(cost)} gerekli!`, 'bad');
           state.cash -= cost; state.reserveFuelLiters = (state.reserveFuelLiters || 0) + qty;
           logFinance('fuel', -cost, `Yedek Depo (+${qty}L, ${CITIES[state.cityId].name})`);
-          saveAccounts(); renderHUD(); hideModal(); AudioSys.play('cash');
+          saveAccounts(); renderHUD(); hideModal(); AudioSys.play('fuel_fill');
           toast(`Yedek depoya +${qty}L mazot alındı!`, 'good');
         });
         $('btnUseRes').addEventListener('click', () => {
@@ -8190,7 +8308,7 @@
           const transfer = Math.min(need, avail);
           v.fuel = Math.min(100, v.fuel + transfer);
           state.reserveFuelLiters = Math.max(0, avail - transfer);
-          saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
+          saveAccounts(); renderAll(); hideModal(); AudioSys.play('fuel_fill');
           toast(`Yedek depodan aracına +%${transfer} yakıt aktarıldı!`, 'good');
         });
       });
@@ -8299,13 +8417,13 @@
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v || v.fuel >= 100) return;
           const cost = Math.round((100 - v.fuel) * (CITIES[state.cityId].fuel * 0.25) * (1 - getCoopBuffPct() / 100));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
-          state.cash -= cost; v.fuel = 100; saveAccounts(); renderAll(); AudioSys.play('cash');
+          state.cash -= cost; v.fuel = 100; saveAccounts(); renderAll(); AudioSys.play('fuel_fill');
         });
         $('btnRepair').addEventListener('click', () => {
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v || v.cond >= 100) return;
           const cost = Math.round((100 - v.cond) * 32 * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
-          state.cash -= cost; v.cond = 100; saveAccounts(); renderAll(); AudioSys.play('cash');
+          state.cash -= cost; v.cond = 100; saveAccounts(); renderAll(); AudioSys.play('garage_upgrade');
         });
         $('btnShowcaseVeh').addEventListener('click', () => {
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v) return;
@@ -8563,7 +8681,7 @@
           const targetAngle = 360 - (prizeIdx * sliceDeg + sliceDeg / 2);
           const totalDeg = 1800 + targetAngle;
           if ($('wheelDisc')) $('wheelDisc').style.transform = `rotate(${totalDeg}deg)`;
-          AudioSys.play('click');
+          AudioSys.play('wheel_spin');
           // v19 Bug 10: Ödülü anında envantere/bakiyeye işle ki pencere erken kapansa bile ASLA kaybolmasın!
           if (prize.type === 'atlas') {
             const am = VEHICLE_MODELS.find(m => m.id === 'atlas_imp');
@@ -8749,7 +8867,7 @@
           fb.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => {
             const sc = window._scratchCard; if (!sc || sc.done) return;
             const c = sc.cells[Number(b.dataset.sc)]; if (c.open) return;
-            c.open = true; AudioSys.play('click');
+            c.open = true; AudioSys.play('card_scratch');
             if (sc.cells.every(x => x.open)) finishScratch();
             else renderFunSubscreen(body);
           }));
@@ -8904,12 +9022,12 @@
           const runDealerTurn = () => {
             bjGame.busy = true; bjGame.dealerRevealed = true;
             if (bjGame.dealer[1]) bjGame.dealer[1].fresh = true;
-            AudioSys.play('click'); renderFunSubscreen(body);
+            AudioSys.play('card_scratch'); renderFunSubscreen(body);
             const stepDealer = () => {
               if (!bjGame || activeFunTab !== 'bj') return;
               if (bjVal(bjGame.dealer) < 17) {
                 setTimeout(() => {
-                  bjGame.dealer.push(drawCard()); AudioSys.play('click'); renderFunSubscreen(body);
+                  bjGame.dealer.push(drawCard()); AudioSys.play('card_scratch'); renderFunSubscreen(body);
                   stepDealer();
                 }, 580);
               } else {
@@ -8925,9 +9043,9 @@
             bjGame = { bet, player: [], dealer: [], busy: true, dealerRevealed: false, done: false, msg: '', outcome: '' };
             saveAccounts(); renderHUD(); renderFunSubscreen(body);
             const dealSeq = [
-              () => { bjGame.player.push(drawCard()); AudioSys.play('click'); renderFunSubscreen(body); },
-              () => { bjGame.dealer.push(drawCard()); AudioSys.play('click'); renderFunSubscreen(body); },
-              () => { bjGame.player.push(drawCard()); AudioSys.play('click'); renderFunSubscreen(body); },
+              () => { bjGame.player.push(drawCard()); AudioSys.play('card_scratch'); renderFunSubscreen(body); },
+              () => { bjGame.dealer.push(drawCard()); AudioSys.play('card_scratch'); renderFunSubscreen(body); },
+              () => { bjGame.player.push(drawCard()); AudioSys.play('card_scratch'); renderFunSubscreen(body); },
               () => {
                 bjGame.dealer.push(drawCard()); bjGame.busy = false; AudioSys.play('click'); renderFunSubscreen(body);
                 if (bjVal(bjGame.player) === 21) setTimeout(() => runDealerTurn(), 450);
@@ -8938,7 +9056,7 @@
           if ($('btnBjHit')) $('btnBjHit').addEventListener('click', () => {
             if (bjGame.busy) return;
             bjGame.busy = true;
-            bjGame.player.push(drawCard()); AudioSys.play('click'); renderFunSubscreen(body);
+            bjGame.player.push(drawCard()); AudioSys.play('card_scratch'); renderFunSubscreen(body);
             setTimeout(() => {
               bjGame.busy = false;
               const pv = bjVal(bjGame.player);
@@ -8951,7 +9069,7 @@
           if ($('btnBjDbl')) $('btnBjDbl').addEventListener('click', () => {
             if (bjGame.busy || state.cash < bjGame.bet) return;
             state.cash -= bjGame.bet; bjGame.bet *= 2; bjGame.busy = true;
-            bjGame.player.push(drawCard()); AudioSys.play('click'); saveAccounts(); renderHUD(); renderFunSubscreen(body);
+            bjGame.player.push(drawCard()); AudioSys.play('card_scratch'); saveAccounts(); renderHUD(); renderFunSubscreen(body);
             setTimeout(() => {
               if (bjVal(bjGame.player) > 21) finishBjCalc(true);
               else runDealerTurn();
