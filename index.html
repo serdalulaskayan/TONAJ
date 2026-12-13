@@ -443,6 +443,7 @@
 
       <div class="pt-3 text-center space-y-1">
         <p class="text-[10px] text-slate-400">TONAJ • Gerçek Zamanlı Lojistik Online Beta</p>
+              <div class="pt-1 text-center text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.1</span></div>
       </div>
     </div>
 
@@ -1002,6 +1003,10 @@
           <div class="flex items-center gap-2">
             <img id="chatHdrIcon" alt="" class="w-6 h-6 object-contain" />
             <div class="text-xs font-black text-slate-900">Telsiz İletişim</div>
+            <span id="chatOnlinePill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-[9px] font-black text-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="chatOnlineCnt">1</span> Çevrimiçi
+            </span>
           </div>
           <button id="btnCloseChat" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-extrabold">Kapat</button>
         </div>
@@ -2149,6 +2154,19 @@
 
         isOnline() { return !!this.online && !!this.client; },
 
+        async fetchOnlineCount() {
+          if (!this.isOnline()) return 1;
+          try {
+            const sinceIso = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+            const { count, error } = await this.client
+              .from('tonaj_players')
+              .select('username', { count: 'exact', head: true })
+              .gte('last_seen', sinceIso);
+            const n = (!error && typeof count === 'number') ? Math.max(1, count) : 1;
+            if ($('chatOnlineCnt')) $('chatOnlineCnt').textContent = String(n);
+            return n;
+          } catch (e) { return 1; }
+        },
         async checkSingleSession() {
           if (!this.isOnline() || !state || !window._mySessionToken || window._kickedBySession) return;
           try {
@@ -7377,6 +7395,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.1</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -7424,6 +7443,7 @@
 
       // 3-Channel Pop-up Chat Renderer (Readable immediately; General write unlocks at 5 trips; Neo Banana Bubbles + PRO Frame)
       function renderChat() {
+        if (Cloud.isOnline()) Cloud.fetchOnlineCount();
         const list = $('chatList'); list.innerHTML = '';
         const isNews = activeChatCh === 'news';
         const lockedGen = activeChatCh === 'general' && !state.pro && state.tripsDone < 5;
@@ -8572,7 +8592,10 @@
           }, { passive: true });
         }
         setInterval(() => {
-          if (state && Cloud.isOnline()) Cloud.checkSingleSession();
+          if (state && Cloud.isOnline()) {
+            Cloud.checkSingleSession();
+            if ($('chatDrawer') && !$('chatDrawer').classList.contains('hidden')) Cloud.fetchOnlineCount();
+          }
         }, 15000);
         setInterval(() => {
           const clk = $('hudTrClock');
