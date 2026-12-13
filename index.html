@@ -441,9 +441,8 @@
         </div>
       </div>
 
-      <div class="pt-3 text-center space-y-1">
-        <p class="text-[10px] text-slate-400">TONAJ • Gerçek Zamanlı Lojistik Online Beta</p>
-              <div class="pt-1 text-center text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.1</span></div>
+      <div class="pt-3 text-center">
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2</span></div>
       </div>
     </div>
 
@@ -577,7 +576,10 @@
               <div class="card-solid rounded-xl p-2 space-y-1">
                 <div class="flex justify-between text-[10px] font-bold"><span class="text-slate-500">Yakıt</span><span id="gFuelPct" class="text-amber-600">100%</span></div>
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="gFuelBar" class="h-full bg-amber-500" style="width:100%"></div></div>
-                <button id="btnRefuel" class="btn-soft w-full text-[10px] font-extrabold py-1 rounded-lg">Doldur</button>
+                <div class="grid grid-cols-2 gap-1">
+                  <button id="btnRefuel" class="btn-soft text-[10px] font-extrabold py-1 rounded-lg">Doldur</button>
+                  <button id="btnReserveFuel" class="btn-soft text-[10px] font-extrabold py-1 rounded-lg text-amber-700">Yedek Depo</button>
+                </div>
               </div>
               <div class="card-solid rounded-xl p-2 space-y-1">
                 <div class="flex justify-between text-[10px] font-bold"><span class="text-slate-500">Kondisyon</span><span id="gCondPct" class="text-emerald-600">100%</span></div>
@@ -613,9 +615,10 @@
           <button type="button" data-setrole="driver" class="role-sw-btn py-1.5 rounded-lg transition-all">Şoför Modu</button>
           <button type="button" data-setrole="owner" class="role-sw-btn py-1.5 rounded-lg transition-all">Patron Modu</button>
         </div>
-        <div class="grid grid-cols-3 gap-1 bg-white/90 p-1 rounded-xl border border-slate-200 text-[11px] font-extrabold">
+        <div class="grid grid-cols-4 gap-1 bg-white/90 p-1 rounded-xl border border-slate-200 text-[10px] font-extrabold">
           <button data-msub="used" class="msub-btn py-1.5 rounded-lg bg-[#e05a17] text-white">2. El</button>
           <button data-msub="new" class="msub-btn py-1.5 rounded-lg text-slate-500">Galeri</button>
+          <button data-msub="lease" class="msub-btn py-1.5 rounded-lg text-slate-500">Kiralama</button>
           <button data-msub="store" class="msub-btn py-1.5 rounded-lg text-slate-500">Mağaza</button>
         </div>
 
@@ -667,6 +670,9 @@
           </div>
           <div id="newDealerList" class="space-y-2"></div>
         </div>
+
+        <!-- Leasing Market (v1.2 Feature #18) -->
+        <div id="msub-lease" class="msub-panel hidden space-y-2"></div>
 
         <!-- Store: PRO, Ad-Free, Diamonds, Cash -->
         <div id="msub-store" class="msub-panel hidden space-y-2.5"></div>
@@ -739,7 +745,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-slate-900" id="jobsHeader">Bölgendeki Seferler</span><button type="button" onclick="openSub('tripHistory')" class="btn-soft text-[10px] font-extrabold px-2.5 py-1 rounded-lg ml-auto">Sefer Geçmişi</button>
+            <span class="text-xs font-black text-slate-900" id="jobsHeader">Bölgendeki Seferler</span><div class="flex items-center gap-1 ml-auto"><button type="button" onclick="openSub('worldMap')" class="btn-soft text-[10px] font-extrabold px-2 py-1 rounded-lg text-sky-700">Harita</button><button type="button" onclick="openSub('tripHistory')" class="btn-soft text-[10px] font-extrabold px-2 py-1 rounded-lg">Geçmiş</button></div>
             <span class="text-[10px] font-bold text-slate-400"></span>
           </div>
           <!-- 2-TAB SWITCHER: HAVUZ vs İŞ SEÇME -->
@@ -798,9 +804,21 @@
             <div class="text-xs font-black text-slate-900">Malzeme Marketi</div>
             <div class="text-[10px] text-slate-500 font-semibold">Kahve & Dinlenme</div>
           </button>
-          <button data-sub="finance" class="sub-btn col-span-2 card-light hover:border-emerald-500 rounded-xl p-3 text-left flex items-center justify-between border-emerald-200 bg-emerald-50/30" style="grid-column: 1 / -1;">
+          <button data-sub="finance" class="sub-btn card-light hover:border-emerald-500 rounded-xl p-3 text-left space-y-0.5 border-emerald-200 bg-emerald-50/30">
             <div class="text-xs font-black text-slate-900">Finans & Bilanço</div>
             <div class="text-[10px] text-emerald-700 font-semibold">Kâr-Zarar & Grafik</div>
+          </button>
+          <button data-sub="worldMap" class="sub-btn card-light hover:border-sky-500 rounded-xl p-3 text-left space-y-0.5 border-sky-200 bg-sky-50/30">
+            <div class="text-xs font-black text-slate-900">Lojistik Haritası</div>
+            <div class="text-[10px] text-sky-700 font-semibold">Hava, Mazot & Rota</div>
+          </button>
+          <button data-sub="tenders" class="sub-btn card-light hover:border-amber-500 rounded-xl p-3 text-left space-y-0.5 border-amber-200 bg-amber-50/30">
+            <div class="text-xs font-black text-slate-900">Kurumsal İhaleler</div>
+            <div class="text-[10px] text-amber-700 font-semibold">Haftalık Kontrat</div>
+          </button>
+          <button data-sub="showcase" class="sub-btn card-light hover:border-purple-500 rounded-xl p-3 text-left space-y-0.5 border-purple-200 bg-purple-50/30">
+            <div class="text-xs font-black text-slate-900">Araç Vitrini</div>
+            <div class="text-[10px] text-purple-700 font-semibold">Topluluk Oylaması</div>
           </button>
         </div>
 
@@ -1801,7 +1819,26 @@
       function getEffFuelPrice(cityId) {
         const base = (CITIES[cityId] || CITIES.ist).fuel;
         const mult = (state && state.marketNews && state.marketNews.fuelMult) ? state.marketNews.fuelMult : 1;
-        return Math.round(base * mult);
+        const coopCard = (state && state.coop && (state.coop.level || 1) >= 3) ? 0.90 : 1.0; // v1.2 Birlik Yakıt Kartı (-%10)
+        return Math.max(15, Math.round(base * mult * coopCard));
+      }
+      function getCityWeather(cityId) {
+        const hr = Math.floor(Date.now() / 3600000);
+        let h = hr * 13;
+        for (let i = 0; i < (cityId || 'ist').length; i++) h = (h * 31 + cityId.charCodeAt(i)) % 997;
+        const r = h % 10;
+        if (r <= 4) return { label: 'Açık', icon: '☀️', timeMult: 1.0, cls: 'text-amber-600' };
+        if (r <= 7) return { label: 'Yağmurlu', icon: '🌧️', timeMult: 1.10, cls: 'text-sky-700' };
+        if (r === 8) return { label: 'Sisli', icon: '🌫️', timeMult: 1.14, cls: 'text-slate-600' };
+        return { label: 'Karlı / Fırtına', icon: '❄️', timeMult: 1.18, cls: 'text-indigo-700' };
+      }
+      function getCustomsInfo(fromId, toId) {
+        const c1 = CITIES[fromId], c2 = CITIES[toId];
+        if (!c1 || !c2 || c1.country === c2.country) return { waitMins: 0, greenLine: false, border: false };
+        const crossTR = (c1.country === 'TR' && c2.country !== 'TR') || (c1.country !== 'TR' && c2.country === 'TR');
+        const hasGreenLine = !!(state && ((state.rep || 0) >= 60 || (state.company && (state.company.level || 1) >= 3)));
+        const baseWait = crossTR ? 6 : 3;
+        return { waitMins: hasGreenLine ? 0 : baseWait, greenLine: hasGreenLine, border: true };
       }
       function getEffBankRate(bk) {
         const d = (state && state.marketNews && typeof state.marketNews.bankRateDelta === 'number') ? state.marketNews.bankRateDelta : 0;
@@ -1886,6 +1923,16 @@
         if (!s.restBuff) s.restBuff = null;
         if (!s.reputation) s.reputation = { driverScore: 5.0, driverTrips: 0, patronScore: 5.0, patronJobs: 0 };
         if (!s.drivingMode) s.drivingMode = 'std';
+        if (typeof s.reserveFuelLiters !== 'number') s.reserveFuelLiters = 0;
+        if (typeof s.chainStreak !== 'number') s.chainStreak = 0;
+        if (typeof s.lastArrivedCityId === 'undefined') s.lastArrivedCityId = null;
+        if (!s.activeTender) s.activeTender = null;
+        if (!Array.isArray(s.votedShowcase)) s.votedShowcase = [];
+        if (s.company && !s.company.trailerLivery) s.company.trailerLivery = { color: '#e05a17', name: 'Turuncu Filo' };
+        // Süresi dolan kiralık araçları otomatik iade et
+        if (Array.isArray(s.vehicles)) {
+          s.vehicles = s.vehicles.filter(v => !v.leaseEndsAt || v.leaseEndsAt > Date.now());
+        }
         if (s.company && Array.isArray(s.company.npcDrivers)) {
           s.company.npcDrivers.forEach(nd => {
             if (typeof nd.level !== 'number') nd.level = 1;
@@ -2154,6 +2201,28 @@
 
         isOnline() { return !!this.online && !!this.client; },
 
+        async sendNotification(targetUsername, title, body, kind = 'info') {
+          if (!this.isOnline() || !targetUsername) return false;
+          try {
+            const id = 'nt_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+            await this.client.from('tonaj_notifications').insert({
+              id, target_username: targetUsername, title: String(title || 'TONAJ Online'),
+              body: String(body || ''), kind
+            });
+            return true;
+          } catch (e) { return false; }
+        },
+        async schedulePush(targetUsername, title, body, sendAtMs) {
+          if (!this.isOnline() || !targetUsername || !sendAtMs) return false;
+          try {
+            const id = 'sp_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+            await this.client.from('tonaj_scheduled_pushes').insert({
+              id, target_username: targetUsername, title: String(title || 'TONAJ Online'),
+              body: String(body || ''), send_at: new Date(sendAtMs).toISOString(), sent: false
+            });
+            return true;
+          } catch (e) { return false; }
+        },
         async fetchOnlineCount() {
           if (!this.isOnline()) return 1;
           try {
@@ -2441,6 +2510,7 @@
         async sendFriendReq(targetUser) {
           if (!this.online || !state || targetUser === state.username) return;
           await this.client.from('tonaj_friends').insert({ from_user: state.username, to_user: targetUser, status: 'pending' });
+          this.sendNotification(targetUser, 'Yeni Arkadaşlık İsteği', `${state.username} sana arkadaşlık isteği gönderdi!`, 'info');
           await this.loadFriends();
         },
 
@@ -2469,6 +2539,7 @@
         async sendDm(toUser, message) {
           if (!this.online || !state) return;
           await this.client.from('tonaj_dm').insert({ from_user: state.username, to_user: toUser, message });
+          this.sendNotification(toUser, `Yeni Mesaj: ${state.username}`, String(message || '').slice(0, 80), 'info');
         },
 
         async loadUsedMarket() {
@@ -2600,6 +2671,10 @@
           if (!reqs.some(r => r.name === state.username)) {
             reqs.push({ name: state.username, level: getPlayerLevel(), xp: state.xp || 0, at: Date.now() });
             await this.client.from('tonaj_companies').update({ pending_reqs: reqs }).eq('id', compId);
+            const compRow = (this.liveCompanies || []).find(x => x.id === compId);
+            if (compRow && compRow.owner_username) {
+              this.sendNotification(compRow.owner_username, 'Yeni Şirket Başvurusu', `${state.username} (${data.name}) şirketine katılmak istiyor!`, 'good');
+            }
           }
           await this.loadCompanies();
           return true;
@@ -2634,6 +2709,9 @@
             company_name: state.company ? state.company.name : state.username,
             contract_json: contract, veh_label: vehLabel, payout, duration_mins: durationMins, status: 'pending'
           });
+          if (!error) {
+            this.sendNotification(driverUsername, 'Patron Sefer Daveti!', `${state.username} sana ₺${fmt(payout)} değerinde sefer gönderdi!`, 'good');
+          }
           return !error;
         },
         async loadPendingDispatches() {
@@ -3626,7 +3704,11 @@
         const dMode = state.drivingMode || 'std';
         const dModeTimeMult = dMode === 'eco' ? 1.12 : (dMode === 'fast' ? 0.82 : 1.0);
         const restSpeedMult = (state.restBuff && state.restBuff.timeMult) ? state.restBuff.timeMult : 1.0;
-        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1) * (c.isPoolAd ? 0.75 : 1) * dModeTimeMult * restSpeedMult));
+        const wx = getCityWeather(c.fromId);
+        const winterReady = !!(ownV && ((ownV.mods.lights || 0) >= 3 || (ownV.mods.wheels || 0) >= 3));
+        const wxMult = winterReady ? 1.0 : wx.timeMult;
+        const cust = getCustomsInfo(c.fromId, c.toId);
+        const mins = Math.max(2, Math.round(calcDurationMins(c.km, c.classId, useHp, ownV ? ownV.mods.motor : 0) * (spBuff ? spBuff.timeMult : 1) * (c.isPoolAd ? 0.75 : 1) * dModeTimeMult * restSpeedMult * wxMult) + cust.waitMins);
         const selTr = c.classId === 'semi' ? $('selDispatchTrailer').value : 'npc';
         const ownTr = (c.classId === 'semi' && selTr !== 'npc') ? state.trailers.find(t => t.uid === selTr) : null;
         const trBonus = (ownTr ? 1.25 : 1.0) * (spBuff ? spBuff.payMult : 1.0);
@@ -3661,6 +3743,9 @@
         if (c.isPoolAd) {
           state.poolAds = (state.poolAds || []).filter(x => x.id !== c.id);
           Cloud.deletePoolAd(c.id);
+          if (c.partner && c.partner.name && c.partner.name !== state.username) {
+            Cloud.sendNotification(c.partner.name, 'Havuz İlanın Eşleşti!', `${state.username} ilanını kabul etti (${CITIES[c.fromId].name} → ${CITIES[c.toId].name})!`, 'good');
+          }
           toast(`Havuz Eşleşmesi Başarılı! ${c.partner.name} ile yola çıktın.`, 'good');
         }
         $('tripScreen').classList.remove('hidden');
@@ -3854,6 +3939,7 @@
         } else {
           state.activeTrips.push(newTripObj);
           if (state.company) Cloud.upsertCompany(state.company).catch(() => {});
+          Cloud.schedulePush(state.username, 'Seferin Tamamlandı!', `${newTripObj.routeName} teslimatı hazır (+₺${fmt(newTripObj.payout)})!`, newTripObj.endsAt);
           toast(`Sefer (${fmtDur(p.durationMins)}) arka planda başladı!`, 'good');
         }
         state.contracts = state.contracts.filter(x => x.id !== p.contract.id);
@@ -3921,8 +4007,30 @@
           state.bank.debt -= debtPaid;
           state.bank.score = Math.min(1000, state.bank.score + 12);
         }
-        state.cash += (t.payout - debtPaid);
-        logFinance('income', t.payout, `Sefer: ${t.routeName}`);
+        // v1.2 Feature #5: Dönüş Yükü / Zincirleme Sefer Bonusu (A->B->C)
+        let chainBonusAmt = 0;
+        if (state.lastArrivedCityId && t.fromId === state.lastArrivedCityId) {
+          state.chainStreak = Math.min(3, (state.chainStreak || 0) + 1);
+          const cPct = state.chainStreak === 1 ? 0.10 : (state.chainStreak === 2 ? 0.18 : 0.25);
+          chainBonusAmt = Math.round(t.payout * cPct);
+          toast(`Zincirleme Sefer Bonusu (x${state.chainStreak}): +₺${fmt(chainBonusAmt)} (+%${Math.round(cPct * 100)})!`, 'good');
+        } else {
+          state.chainStreak = 0;
+        }
+        state.lastArrivedCityId = t.toId;
+        // v1.2 Feature #7: Sözleşmeli Kurumsal İhale İlerlemesi
+        if (state.activeTender && !state.activeTender.done) {
+          state.activeTender.doneCount = (state.activeTender.doneCount || 0) + 1;
+          if (state.activeTender.doneCount >= state.activeTender.targetCount) {
+            state.activeTender.done = true;
+            state.cash += state.activeTender.reward;
+            logFinance('income', state.activeTender.reward, `İhale Primi: ${state.activeTender.title}`);
+            pushNotification('Kurumsal İhale Tamamlandı!', `${state.activeTender.title} teslim edildi (+₺${fmt(state.activeTender.reward)})!`, 'good');
+            toast(`Kurumsal İhale Tamamlandı! +₺${fmt(state.activeTender.reward)} prim hesabına yattı!`, 'good');
+          }
+        }
+        state.cash += (t.payout + chainBonusAmt - debtPaid);
+        logFinance('income', t.payout + chainBonusAmt, `Sefer: ${t.routeName}${chainBonusAmt > 0 ? ' (Zincir)' : ''}`);
         if (debtPaid > 0) logFinance('loan', -debtPaid, 'Otomatik Kredi Taksiti');
         // v19: Patron-Şoför İtibar Güncellemesi
         if (!state.reputation) state.reputation = { driverScore: 5.0, driverTrips: 0, patronScore: 5.0, patronJobs: 0 };
@@ -4225,6 +4333,7 @@
             const m = Number(b.dataset.slp), cut = Number(b.dataset.cut);
             state.sleepUntil = Date.now() + m * 60 * 1000;
             state.sleepCut = cut;
+            Cloud.schedulePush(state.username, 'Dinlenme Tamamlandı!', `Yorgunluğun -%${cut} azaldı, yeni sefere hazırsın!`, state.sleepUntil);
             saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
             toast(`${m} dk dinlenme başladı${facCost > 0 ? " + Tesis Buff'ı aktif!" : ""}`, "good");
           }));
@@ -4365,6 +4474,7 @@
         }
         if (state && state.relocateTrip && Date.now() >= state.relocateTrip.endsAt) {
           state.cityId = state.relocateTrip.toId;
+          state.chainStreak = 0; state.lastArrivedCityId = null;
           state.relocateTrip = null;
           generateContracts(); saveAccounts(); renderAll();
           toast(`Boş transfer tamamlandı! ${CITIES[state.cityId].name} şehrindesin.`, 'good');
@@ -5638,6 +5748,76 @@
               saveAccounts(); renderAll(); AudioSys.play('cash'); toast(`${m.brand} ${m.model} alındı!`, 'good');
             });
           }));
+        }
+
+        // Leasing Market (v1.2 Feature #18: 24 Saatlik Kiralık Tırlar + Patron Pasif Gelir)
+        const ls = $('msub-lease');
+        if (ls) {
+          const LEASE_OFFERS = [
+            { id: 'ls_fh480', modelId: 'dolvo_s1', daily: 4500, label: 'Dolvo FH-480 (480 BG Tır)' },
+            { id: 'ls_sk580', modelId: 'skan_580', daily: 7200, label: 'Skaniya R-580 V8 (580 BG Tır)' },
+            { id: 'ls_at730', modelId: 'atlas_s1', daily: 11500, label: 'Atlas Olimpos 730 (730 BG Efsane)' }
+          ];
+          const myLeased = (state.vehicles || []).filter(v => v.leaseEndsAt && v.leaseEndsAt > Date.now());
+          const idleOwned = (state.vehicles || []).filter(v => (v.ownerRole || 'driver') === 'owner' && !v.busy && !v.leaseEndsAt);
+          ls.innerHTML = `
+            <div class="card-light rounded-xl p-2.5 space-y-1.5">
+              <div class="text-xs font-black text-slate-900">Araç Kiralama (Leasing — 24 Saat)</div>
+              <div class="text-[10px] text-slate-500">Yüksek sermaye bağlamadan güçlü tırları 24 saatliğine kirala, anında sefere çık.</div>
+              ${myLeased.length > 0 ? `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-[10px] font-bold text-emerald-800">Aktif Kiralık Aracın: ${myLeased.map(x => `${x.brand} ${x.name} (${Math.max(1, Math.ceil((x.leaseEndsAt - Date.now())/3600000))}sa)`).join(', ')}</div>` : ''}
+            </div>
+            ${LEASE_OFFERS.map(o => {
+              const m = VEHICLE_MODELS.find(x => x.id === o.modelId);
+              if (!m) return '';
+              const hasIt = myLeased.some(x => x.modelId === o.modelId);
+              return `<div class="card-solid rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-slate-900 truncate">${o.label}</div>
+                  <div class="text-[10px] text-slate-500 font-semibold">24 Saatlik Leasing • Bakım Dahil • -%${getHpSpeedBonusPct(m.hp)} Süre</div>
+                </div>
+                <button data-rent="${o.id}" class="${hasIt ? 'btn-soft text-emerald-700' : 'btn-brand'} text-[10px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">${hasIt ? 'KİRALANDI' : '₺' + fmt(o.daily) + '/Gün'}</button>
+              </div>`;
+            }).join('')}
+            ${state.company ? `<div class="card-solid rounded-xl p-3 space-y-2 border-sky-200 bg-sky-50/40">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-black text-sky-950">Patron Filo Kiralama (Pasif Gelir)</div>
+                <span class="text-[10px] font-black text-emerald-700">Boşta: ${idleOwned.length} Araç</span>
+              </div>
+              <div class="text-[10px] text-slate-600">Boşta duran filo araçlarından saatlik pasif leasing geliri topla (Araç başı ₺450/saat).</div>
+              <button id="btnCollectLeaseYield" class="btn-brand w-full py-1.5 rounded-lg text-[11px] font-extrabold">Pasif Kira Gelirini Topla</button>
+            </div>` : ''}`;
+          ls.querySelectorAll('[data-rent]').forEach(b => b.addEventListener('click', () => {
+            const o = LEASE_OFFERS.find(x => x.id === b.dataset.rent);
+            const m = o && VEHICLE_MODELS.find(x => x.id === o.modelId);
+            if (!o || !m) return;
+            if (myLeased.some(x => x.modelId === o.modelId)) return toast('Bu araç zaten kiralık olarak garajında!', 'info');
+            if (state.cash < o.daily) return toast(`₺${fmt(o.daily)} gerekli!`, 'bad');
+            confirmBuy(`${m.brand} ${m.model} (24 Saat Kiralama)`, `₺${fmt(o.daily)}`, () => {
+              state.cash -= o.daily;
+              logFinance('other', -o.daily, `Leasing: ${m.brand} ${m.model}`);
+              const nv = {
+                uid: 'lease_' + Date.now(), ownerRole: state.role, modelId: m.id, classId: m.classId,
+                brand: m.brand, name: m.model + ' (Kiralık)', hp: m.hp, color: PAINTS[0].id,
+                mods: { motor: 1, aero: 1, bullbar: 0, lights: 2, wheels: 2 }, fuel: 100, cond: 100, busy: false,
+                leaseEndsAt: Date.now() + 24 * 3600 * 1000
+              };
+              state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
+              saveAccounts(); renderAll(); AudioSys.play('cash');
+              toast(`${m.brand} ${m.model} 24 saatliğine kiralandı ve garajına eklendi!`, 'good');
+            });
+          }));
+          if ($('btnCollectLeaseYield')) $('btnCollectLeaseYield').addEventListener('click', () => {
+            if (idleOwned.length === 0) return toast('Boşta bekleyen patron filo aracın yok!', 'warn');
+            const lastAt = Number(state.lastLeaseYieldAt || 0);
+            const hrs = Math.min(12, Math.floor((Date.now() - lastAt) / 3600000));
+            if (lastAt > 0 && hrs < 1) return toast('Pasif kira geliri en az 1 saatte bir toplanabilir!', 'warn');
+            const earn = idleOwned.length * 450 * Math.max(1, hrs || 1);
+            state.lastLeaseYieldAt = Date.now();
+            state.cash += earn;
+            logFinance('income', earn, `Filo Leasing Pasif Geliri (${idleOwned.length} araç)`);
+            saveAccounts(); renderHUD(); AudioSys.play('cash');
+            toast(`+₺${fmt(earn)} pasif kiralama geliri toplandı!`, 'good');
+          });
         }
 
         // Store (v12: PRO Haftalık ₺99,90, Reklamsız Ömür Boyu ₺39,90, Ayrı Elmas & Nakit Paketleri, Neo Banana İkonlar)
@@ -7166,6 +7346,191 @@
             }, 260);
           }));
 
+        } else if (type === 'worldMap') {
+          $('subTitle').textContent = 'İnteraktif Lojistik Haritası';
+          const citiesArr = Object.values(CITIES);
+          const minLat = 35, maxLat = 54, minLon = -3, maxLon = 42;
+          const proj = (c) => ({
+            x: Math.round(((c.lon - minLon) / (maxLon - minLon)) * 310 + 25),
+            y: Math.round(((maxLat - c.lat) / (maxLat - minLat)) * 185 + 20)
+          });
+          const hotArcs = (state.hotZones || []).map(h => {
+            const p1 = proj(CITIES[h.fromId]), p2 = proj(CITIES[h.toId]);
+            return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />`;
+          }).join('');
+          const activeTripArc = (state.activeTrips || []).slice(0, 1).map(t => {
+            const c1 = CITIES[t.fromId], c2 = CITIES[t.toId];
+            if (!c1 || !c2) return '';
+            const p1 = proj(c1), p2 = proj(c2);
+            const total = Math.max(1, (t.durationMins || 1) * 60000);
+            const prog = Math.min(1, Math.max(0.05, 1 - ((t.endsAt - Date.now()) / total)));
+            const mx = Math.round(p1.x + (p2.x - p1.x) * prog), my = Math.round(p1.y + (p2.y - p1.y) * prog);
+            return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#10b981" stroke-width="2.5" /><circle cx="${mx}" cy="${my}" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5" />`;
+          }).join('');
+          const nodes = citiesArr.map(c => {
+            const p = proj(c);
+            const isCur = c.id === state.cityId;
+            return `<g data-mapcity="${c.id}" style="cursor:pointer;">
+              <circle cx="${p.x}" cy="${p.y}" r="${isCur ? 6.5 : 4.5}" fill="${isCur ? '#e05a17' : '#0284c7'}" stroke="#fff" stroke-width="1.5" />
+              <text x="${p.x}" y="${p.y - 7}" text-anchor="middle" font-size="8" font-weight="800" fill="#1e293b">${c.name}</text>
+            </g>`;
+          }).join('');
+          const curC = CITIES[state.cityId] || CITIES.ist;
+          const curWx = getCityWeather(curC.id);
+          body.innerHTML = `
+            <div class="card-solid rounded-2xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="text-slate-700">Turuncu: Primli Rota • Yeşil: Aktif Sefer</span>
+                <span class="text-sky-700">Şehre Dokun</span>
+              </div>
+              <svg viewBox="0 0 360 225" class="w-full rounded-xl bg-gradient-to-b from-sky-100 to-sky-50 border border-sky-200">
+                ${hotArcs}${activeTripArc}${nodes}
+              </svg>
+              <div id="mapCityDetail" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs space-y-1">
+                <div class="flex justify-between items-center font-black text-slate-900">
+                  <span>${curC.name} (${curC.country}) ${curC.id === state.cityId ? '• Konumun' : ''}</span>
+                  <span class="${curWx.cls}">${curWx.icon} ${curWx.label}</span>
+                </div>
+                <div class="text-[11px] text-slate-600 font-semibold">Mazot: <b class="text-amber-700">₺${getEffFuelPrice(curC.id)}/L</b> ${state.coop && state.coop.level >= 3 ? '(Birlik Kartı -%10)' : ''} • Galeri Çarpanı: <b>x${curC.dealerMod}</b></div>
+              </div>
+            </div>
+            <div class="card-solid rounded-2xl p-3 space-y-1.5 text-[11px]">
+              <div class="text-xs font-black text-slate-900">Bölgesel Mazot & Hava Durumu Özeti</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${citiesArr.map(c => {
+                  const w = getCityWeather(c.id);
+                  return `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 flex justify-between items-center text-[10px]">
+                    <span class="font-extrabold text-slate-800 truncate">${c.name}</span>
+                    <span class="font-mono font-bold text-amber-700 shrink-0">₺${getEffFuelPrice(c.id)} ${w.icon}</span>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+          body.querySelectorAll('[data-mapcity]').forEach(g => g.addEventListener('click', () => {
+            const cid = g.getAttribute('data-mapcity');
+            const c = CITIES[cid]; if (!c) return;
+            const w = getCityWeather(cid);
+            const cust = getCustomsInfo(state.cityId, cid);
+            const km = cid === state.cityId ? 0 : calcKm(CITIES[state.cityId], c);
+            $('mapCityDetail').innerHTML = `
+              <div class="flex justify-between items-center font-black text-slate-900">
+                <span>${c.name} (${c.country}) ${cid === state.cityId ? '• Konumun' : `• ${fmt(km)} km`}</span>
+                <span class="${w.cls}">${w.icon} ${w.label}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-semibold">Mazot: <b class="text-amber-700">₺${getEffFuelPrice(cid)}/L</b> • Gümrük: <b>${cust.border ? (cust.greenLine ? 'Yeşil Hat (0 dk)' : '+' + cust.waitMins + ' dk') : 'İç Hat (0 dk)'}</b></div>`;
+          }));
+
+        } else if (type === 'tenders') {
+          $('subTitle').textContent = 'Sözleşmeli Kurumsal İhaleler';
+          const TENDERS = [
+            { id: 'tn_auto', title: 'Bursa Otomotiv Parça Taahhüdü', targetCount: 3, reward: 18500, penalty: 4500, days: 3, desc: '3 gün içinde 3 sefer tamamla, fabrika sadakat primini kap.' },
+            { id: 'tn_cold', title: 'Ege Soğuk Gıda Zinciri İhalesi', targetCount: 5, reward: 32000, penalty: 7500, days: 5, desc: '5 gün içinde 5 teslimat yap, yüksek kurumsal prim kazan.' },
+            { id: 'tn_euro', title: 'Avrupa İhracat Koridoru', targetCount: 7, reward: 48000, penalty: 11000, days: 7, desc: '7 gün içinde 7 sefer tamamla, dev ihracat ikramiyesi al.' }
+          ];
+          // Süresi geçen aktif ihaleyi kontrol et
+          if (state.activeTender && !state.activeTender.done && Date.now() > state.activeTender.endsAt) {
+            const pen = state.activeTender.penalty || 4500;
+            state.cash = Math.max(0, state.cash - pen);
+            logFinance('other', -pen, `İhale Gecikme Cezası: ${state.activeTender.title}`);
+            toast(`Kurumsal ihale süresi doldu! -₺${fmt(pen)} gecikme cezası kesildi.`, 'bad');
+            state.activeTender = null; saveAccounts(); renderHUD();
+          }
+          const at = state.activeTender;
+          body.innerHTML = `
+            ${at ? `<div class="card-solid rounded-2xl p-3 space-y-2 border-amber-300 bg-amber-50/50">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-black text-amber-950">${at.title}</span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-200 text-amber-900">${at.done ? 'TAMAMLANDI ✓' : `${at.doneCount || 0}/${at.targetCount} Sefer`}</span>
+              </div>
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-amber-200">
+                <div class="h-full bg-amber-500" style="width:${Math.min(100, Math.round(((at.doneCount || 0) / at.targetCount) * 100))}%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-bold text-slate-600">
+                <span>Prim: <b class="text-emerald-700">+₺${fmt(at.reward)}</b></span>
+                <span>Kalan: <b>${Math.max(1, Math.ceil((at.endsAt - Date.now()) / 3600000))} saat</b></span>
+              </div>
+              ${at.done ? `<button id="btnClearTender" class="btn-brand w-full py-1.5 rounded-lg text-xs font-extrabold">Yeni İhale Seç</button>` : ''}
+            </div>` : '<div class="card-light rounded-xl p-2.5 text-[11px] text-slate-600 font-semibold">Aşağıdaki fabrika ihalelerinden birini üstlen. Zamanında tamamlarsan büyük prim kazanır, gecikirsen ceza ödersin.</div>'}
+            <div class="space-y-2">
+              ${TENDERS.map(t => `<div class="card-solid rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-black text-slate-900">${t.title}</span>
+                  <span class="text-[10px] font-black text-emerald-700">+₺${fmt(t.reward)}</span>
+                </div>
+                <div class="text-[10px] text-slate-500 font-semibold">${t.desc}</div>
+                <div class="flex justify-between items-center pt-1">
+                  <span class="text-[10px] font-bold text-rose-600">Gecikme Cezası: -₺${fmt(t.penalty)}</span>
+                  <button data-take-tender="${t.id}" class="${at && !at.done ? 'btn-soft opacity-50' : 'btn-brand'} px-3 py-1.5 rounded-lg text-[10px] font-extrabold">${at && at.id === t.id && !at.done ? 'AKTİF' : 'İhaleyi Al'}</button>
+                </div>
+              </div>`).join('')}
+            </div>`;
+          if ($('btnClearTender')) $('btnClearTender').addEventListener('click', () => { state.activeTender = null; saveAccounts(); openSub('tenders'); });
+          body.querySelectorAll('[data-take-tender]').forEach(b => b.addEventListener('click', () => {
+            if (state.activeTender && !state.activeTender.done) return toast('Önce aktif ihaleni tamamlamalısın!', 'warn');
+            const t = TENDERS.find(x => x.id === b.dataset.takeTender); if (!t) return;
+            state.activeTender = { ...t, doneCount: 0, done: false, endsAt: Date.now() + t.days * 24 * 3600 * 1000 };
+            saveAccounts(); openSub('tenders'); AudioSys.play('good');
+            toast(`${t.title} ihalesi imzalandı!`, 'good');
+          }));
+
+        } else if (type === 'showcase') {
+          $('subTitle').textContent = 'Haftalık Araç Vitrini & Oylama';
+          const players = (Cloud.liveRankings || []).slice(0, 12);
+          const liveries = [
+            { color: '#e05a17', name: 'Turuncu Filo' },
+            { color: '#0284c7', name: 'Okyanus Mavi' },
+            { color: '#059669', name: 'Zümrüt Yeşil' },
+            { color: '#1e293b', name: 'Gece Siyahı' }
+          ];
+          const curLiv = (state.company && state.company.trailerLivery) || liveries[0];
+          body.innerHTML = `
+            ${state.company ? `<div class="card-solid rounded-2xl p-3 space-y-2 border-orange-200 bg-orange-50/40">
+              <div class="flex justify-between items-center">
+                <div class="text-xs font-black text-slate-900">Şirket Dorsesi Giydirme</div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded text-white" style="background:${curLiv.color}">[${state.company.tag}] ${curLiv.name}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${liveries.map(l => `<button data-liv="${l.color}|${l.name}" class="py-1.5 rounded-lg text-[9px] font-black text-white shadow-sm ${curLiv.color === l.color ? 'ring-2 ring-slate-900' : 'opacity-80'}" style="background:${l.color}">${l.name.split(' ')[0]}</button>`).join('')}
+              </div>
+            </div>` : ''}
+            <div class="card-light rounded-xl p-2.5 text-[11px] font-semibold text-slate-600">Topluluk araç vitrinini oyla! Her benzersiz oyda <b>+₺500</b> topluluk ödülü kazanırsın.</div>
+            <div class="space-y-2">
+              ${players.length === 0
+                ? '<div class="card-solid rounded-xl p-4 text-center text-xs text-slate-500">Vitrin verisi yükleniyor...</div>'
+                : players.map((r, idx) => {
+                    const ps = r.state || {};
+                    const fav = (ps.vehicles && ps.vehicles[0]) || { brand: 'Atlas', name: 'Standart Filo', hp: 180 };
+                    const voted = (state.votedShowcase || []).includes(r.username);
+                    return `<div class="card-solid rounded-xl p-2.5 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img src="${ASSETS.brands[fav.brand] || ASSETS.logo}" class="w-9 h-9 object-contain bg-white rounded-lg border border-slate-200 p-1 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="text-xs font-black text-slate-900 truncate">${r.username} • ${fav.brand} ${fav.name}</div>
+                          <div class="text-[10px] text-slate-500 font-semibold">${fav.hp || 180} BG • Sıra #${idx + 1}</div>
+                        </div>
+                      </div>
+                      <button data-votev="${r.username}" class="${voted ? 'btn-soft text-emerald-700' : 'btn-brand'} px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold shrink-0">${voted ? 'Oylandı ✓' : '👍 Oy Ver'}</button>
+                    </div>`;
+                  }).join('')}
+            </div>`;
+          body.querySelectorAll('[data-liv]').forEach(b => b.addEventListener('click', () => {
+            if (!state.company) return;
+            const [color, name] = b.dataset.liv.split('|');
+            state.company.trailerLivery = { color, name };
+            saveAccounts(); openSub('showcase'); AudioSys.play('good');
+            toast(`Şirket dorsesi giydirmesi "${name}" olarak güncellendi!`, 'good');
+          }));
+          body.querySelectorAll('[data-votev]').forEach(b => b.addEventListener('click', () => {
+            const target = b.dataset.votev;
+            if (!Array.isArray(state.votedShowcase)) state.votedShowcase = [];
+            if (state.votedShowcase.includes(target)) return toast('Bu vitrine zaten oy verdin!', 'info');
+            state.votedShowcase.push(target);
+            state.cash += 500;
+            logFinance('income', 500, `Vitrin Oylama Ödülü (${target})`);
+            saveAccounts(); renderHUD(); openSub('showcase'); AudioSys.play('cash');
+            toast(`${target} aracına oy verdin (+₺500 ödül)!`, 'good');
+          }));
+
         } else if (type === 'finance') {
           $('subTitle').textContent = 'Finans & Kâr-Zarar Bilançosu';
           const logs = Array.isArray(state.financeLog) ? state.financeLog : [];
@@ -7395,7 +7760,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.1</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -7784,6 +8149,51 @@
           });
         });
         $('btnOpenNotifs').addEventListener('click', () => openNotificationsModal());
+      if ($('btnReserveFuel')) $('btnReserveFuel').addEventListener('click', () => {
+        if (!state) return;
+        const priceL = getEffFuelPrice(state.cityId);
+        const curRes = Math.round(state.reserveFuelLiters || 0);
+        const maxRes = 120;
+        const canBuy = Math.max(0, maxRes - curRes);
+        const roleVehs = getRoleVehicles();
+        const v = roleVehs.find(x => x.uid === state.selectedGarageUid) || roleVehs[0];
+        showModal('Yedek Yakıt Deposu (Arbitraj)', `
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1">
+              <div class="font-black text-amber-950">${CITIES[state.cityId].name} Mazot Fiyatı: ₺${priceL}/L ${state.coop && state.coop.level >= 3 ? '<span class="text-emerald-700">(Birlik Kartı -%10)</span>' : ''}</div>
+              <div class="text-[11px] text-amber-800 font-semibold">Yedek Depon: <b>${curRes} / ${maxRes} Litre</b></div>
+              <div class="text-[10px] text-slate-600">Ucuz şehirde yedek deponu doldur, pahalı Avrupa şehirlerinde aracına ücretsiz aktar!</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnBuyRes40" class="${canBuy > 0 ? 'btn-brand' : 'btn-soft opacity-50'} py-2 rounded-xl text-[11px] font-extrabold">+${Math.min(40, canBuy)}L Al (₺${fmt(Math.min(40, canBuy) * priceL)})</button>
+              <button id="btnUseRes" class="${curRes > 0 && v && v.fuel < 100 ? 'btn-soft text-emerald-700 border-emerald-300' : 'btn-soft opacity-50'} py-2 rounded-xl text-[11px] font-extrabold">Araca Aktar</button>
+            </div>
+          </div>`,
+          `<button id="btnResCls" class="btn-soft text-xs font-bold px-4 py-2 rounded-xl">Kapat</button>`);
+        $('btnResCls').addEventListener('click', hideModal);
+        $('btnBuyRes40').addEventListener('click', () => {
+          const qty = Math.min(40, maxRes - Math.round(state.reserveFuelLiters || 0));
+          if (qty <= 0) return toast('Yedek depon zaten dolu (120L)!', 'warn');
+          const cost = qty * priceL;
+          if (state.cash < cost) return toast(`₺${fmt(cost)} gerekli!`, 'bad');
+          state.cash -= cost; state.reserveFuelLiters = (state.reserveFuelLiters || 0) + qty;
+          logFinance('fuel', -cost, `Yedek Depo (+${qty}L, ${CITIES[state.cityId].name})`);
+          saveAccounts(); renderHUD(); hideModal(); AudioSys.play('cash');
+          toast(`Yedek depoya +${qty}L mazot alındı!`, 'good');
+        });
+        $('btnUseRes').addEventListener('click', () => {
+          if (!v) return toast('Seçili araç yok!', 'bad');
+          const need = Math.max(0, 100 - v.fuel);
+          const avail = Math.round(state.reserveFuelLiters || 0);
+          if (need <= 0) return toast('Aracının deposu zaten %100 dolu!', 'info');
+          if (avail <= 0) return toast('Yedek depon boş!', 'warn');
+          const transfer = Math.min(need, avail);
+          v.fuel = Math.min(100, v.fuel + transfer);
+          state.reserveFuelLiters = Math.max(0, avail - transfer);
+          saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
+          toast(`Yedek depodan aracına +%${transfer} yakıt aktarıldı!`, 'good');
+        });
+      });
       if ($('btnStickyTripGo')) {
         $('btnStickyTripGo').addEventListener('click', () => {
           $('subScreen').classList.add('hidden');
