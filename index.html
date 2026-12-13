@@ -444,7 +444,7 @@
       </div>
 
       <div class="pt-3 text-center">
-        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.4.1</span></div>
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.4.2</span></div>
       </div>
     </div>
 
@@ -1092,6 +1092,8 @@
       const AudioSys = {
         ctx: null,
         musicTimer: null,
+        bgmAudio: null,
+        bgmBaseVol: 0.26,
         unlocked: false,
         buffers: {},
         loading: {},
@@ -1169,6 +1171,7 @@
             }
           } catch (e) {}
           this.preloadCritical();
+          if (state && state.settings && state.settings.music) this.syncMusic();
         },
         preloadCritical() {
           ['ui_click', 'radio_beep', 'event_alert'].forEach(k => this.loadBuffer(k));
@@ -1211,6 +1214,11 @@
             a.play().catch(() => {});
           } catch (e) {}
         },
+        setBgmDuck(ducked) {
+          if (this.bgmAudio) {
+            try { this.bgmAudio.volume = ducked ? 0.08 : this.bgmBaseVol; } catch (e) {}
+          }
+        },
         stopVoice() {
           if (this.voicePendingTimer) { clearTimeout(this.voicePendingTimer); this.voicePendingTimer = null; }
           if (this.activeVoice) {
@@ -1219,6 +1227,7 @@
               this.activeVoice.currentTime = 0;
             } catch (e) {}
           }
+          this.setBgmDuck(false);
         },
         playVoice(kind, delayMs = 0) {
           if (state && state.settings && state.settings.voice === false) return;
@@ -1244,7 +1253,10 @@
               this.activeVoice.currentTime = 0;
               this.activeVoice.src = url;
               this.activeVoice.volume = 0.95;
-              this.activeVoice.play().catch(() => {});
+              this.setBgmDuck(true);
+              this.activeVoice.onended = () => this.setBgmDuck(false);
+              this.activeVoice.onerror = () => this.setBgmDuck(false);
+              this.activeVoice.play().catch(() => this.setBgmDuck(false));
             } catch (e) {}
           };
           this.stopVoice();
@@ -1268,15 +1280,22 @@
         },
         syncMusic() {
           if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
-          if (!state || !state.settings.music) return;
-          this.init(); if (!this.ctx) return;
-          const notes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 392.0];
-          let step = 0;
-          this.musicTimer = setInterval(() => {
-            if (!state || !state.settings.music || !this.ctx) return;
-            this.tone(notes[step % notes.length], this.ctx.currentTime, 0.45, 0.018, 'sine');
-            step++;
-          }, 680);
+          if (!state || !state.settings || !state.settings.music || document.hidden) {
+            if (this.bgmAudio) { try { this.bgmAudio.pause(); } catch (e) {} }
+            return;
+          }
+          try {
+            if (!this.bgmAudio) {
+              this.bgmAudio = new Audio('sounds/bgm.mp3');
+              this.bgmAudio.loop = true;
+              this.bgmAudio.preload = 'none';
+              this.bgmAudio.setAttribute('playsinline', '');
+              this.bgmAudio.volume = this.bgmBaseVol;
+            }
+            if (this.bgmAudio.paused) {
+              this.bgmAudio.play().catch(() => {});
+            }
+          } catch (e) {}
         },
         vibrate(ms) { if (state && state.settings.vibrate && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
       };
@@ -1285,6 +1304,7 @@
         window.addEventListener(evName, () => AudioSys.unlock(), { once: true, passive: true });
       });
       setTimeout(() => AudioSys.preloadCritical(), 800);
+      document.addEventListener('visibilitychange', () => { AudioSys.syncMusic(); });
 
       // ==========================================
       // 3. CITIES (TURKEY + MAJOR EUROPEAN CITIES)
@@ -1736,7 +1756,7 @@
         return {
           username, password, avatarIdx, customAvatar: null,
           pro: false, adFree: false, proInstantLeft: 3, lastProDay: new Date().toDateString(),
-          settings: { sfx: true, voice: true, music: false, vibrate: true },
+          settings: { sfx: true, voice: true, music: true, vibrate: true },
           tutorialStep: 1, // 1: click Gelişim, 2: click Ehliyetler, 3: pick 1 free license, 0: done
           starterLicenseClaimed: false, // STRICT BUG FIX: only 1 free starter license EVER!
           cityId: 'ist',
@@ -7965,7 +7985,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.4.1</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.4.2</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
