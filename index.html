@@ -193,9 +193,36 @@
       to   { opacity: 1; transform: translateX(0); }
     }
     .view-anim { animation: viewFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    .sub-anim  { animation: subSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); background-color: #f1f5f9 !important; }
-    #subScreen, #tripScreen { background-color: #f1f5f9 !important; }
-    #modalBox, #contractModal, #chatDrawer { background-color: rgba(15, 23, 42, 0.68) !important; }
+    .sub-anim  { animation: subSlideIn 0.20s cubic-bezier(0.22, 1, 0.36, 1); background-color: #f1f5f9 !important; }
+    /* v19.1 Kritik Fix #1 & #2: Tam Opak Alt Sayfalar (z-index:9000) & Üstte Kalan Modallar (z-index:9999) */
+    #subScreen, #tripScreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9000 !important;
+      background: #f1f5f9 !important;
+      background-color: #f1f5f9 !important;
+      opacity: 1 !important;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    @media (max-width: 499px) {
+      #subScreen, #tripScreen { max-width: 100% !important; }
+    }
+    #subBody {
+      background-color: #f1f5f9 !important;
+    }
+    #modalBox, #contractModal, #chatDrawer {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      background-color: rgba(15, 23, 42, 0.74) !important;
+    }
+    #toastWrap {
+      position: fixed !important;
+      z-index: 10000 !important;
+      max-width: 406px;
+      margin: 0 auto;
+    }
 
     /* Strict Tutorial Spotlight */
     .tut-elevate {
@@ -411,9 +438,9 @@
     <!-- TOP HUD (NO MUTE BUTTON HERE; MOVED TO SETTINGS)    -->
     <!-- =================================================== -->
     <header class="z-app inner-depth shrink-0 bg-white/92 backdrop-blur border-b border-slate-200 px-3 pt-2.5 pb-2 transition-colors duration-500">
-      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1 mb-2 min-h-[44px]">
+      <div class="relative flex items-center justify-between gap-1 mb-2 min-h-[44px]">
         <!-- Left: Profile Portrait Button (Exact-fit PRO Frame) -->
-        <button id="btnOpenProfile" class="flex items-center gap-2 min-w-0 text-left">
+        <button id="btnOpenProfile" class="flex items-center gap-2 min-w-0 max-w-[38%] text-left z-10">
           <div id="hudAvWrap" class="av-wrap w-11 h-11">
             <img id="hudAvatarImg" alt="Profil" class="av-photo w-10 h-10 rounded-xl avatar-img border-2 border-[#e05a17]" />
             <img id="hudProFrame" alt="" class="hidden av-frame" />
@@ -428,8 +455,8 @@
           </div>
         </button>
 
-        <!-- Dead-Center Neo Banana TONAJ Wordmark (Never Covered!) -->
-        <div class="flex justify-center px-1">
+        <!-- Dead-Center Neo Banana TONAJ Wordmark (0.00px Drift on All Screens & iOS) -->
+        <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex justify-center z-0">
           <img id="hudWordmark" alt="TONAJ" class="h-6 object-contain drop-shadow-sm" />
         </div>
 
@@ -744,7 +771,7 @@
             <div class="text-xs font-black text-slate-900">Malzeme Marketi</div>
             <div class="text-[10px] text-slate-500 font-semibold">Kahve & Dinlenme</div>
           </button>
-          <button data-sub="finance" class="sub-btn card-light hover:border-emerald-500 rounded-xl p-3 text-left space-y-0.5 border-emerald-200 bg-emerald-50/30">
+          <button data-sub="finance" class="sub-btn col-span-2 card-light hover:border-emerald-500 rounded-xl p-3 text-left flex items-center justify-between border-emerald-200 bg-emerald-50/30" style="grid-column: 1 / -1;">
             <div class="text-xs font-black text-slate-900">Finans & Bilanço</div>
             <div class="text-[10px] text-emerald-700 font-semibold">Kâr-Zarar & Grafik</div>
           </button>
@@ -808,7 +835,7 @@
     <!-- =================================================== -->
     <!-- DEDICATED SUBSCREEN OVERLAY                         -->
     <!-- =================================================== -->
-    <div id="subScreen" class="hidden absolute inset-0 z-40 bg-slate-50 inner-depth flex flex-col sub-anim">
+    <div id="subScreen" class="hidden fixed inset-0 bg-[#f1f5f9] flex flex-col sub-anim" style="z-index:9000;background-color:#f1f5f9;">
       <div class="px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between">
         <button id="btnCloseSub" class="btn-soft text-xs font-extrabold px-2.5 py-1 rounded-lg">‹ Geri</button>
         <h3 id="subTitle" class="text-xs font-black text-slate-900 uppercase tracking-wide">Pencere</h3>
@@ -820,7 +847,7 @@
     <!-- =================================================== -->
     <!-- CONTRACT DETAIL & REAL EUROPE/TURKEY MAP MODAL      -->
     <!-- =================================================== -->
-    <div id="contractModal" class="hidden absolute inset-0 z-40 bg-slate-900/20 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3">
+    <div id="contractModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3" style="z-index:9999;">
       <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
         <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div id="cdTitle" class="text-xs font-black text-slate-900">Sefer Detayı</div>
@@ -980,7 +1007,7 @@
     </div>
 
     <!-- GENERIC MODAL -->
-    <div id="modalBox" class="hidden absolute inset-0 z-50 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="modalBox" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-[2px] flex items-center justify-center p-4" style="z-index:9999;">
       <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto scroll-clean">
         <div class="flex items-center justify-between">
           <h3 id="mTitle" class="text-sm font-black text-slate-900">Bilgi</h3>
@@ -2559,6 +2586,35 @@
           await this.client.from('tonaj_dispatch_reqs').update({ status }).eq('id', reqId);
           window._pendingDispatches = (window._pendingDispatches || []).filter(r => r.id !== reqId);
           if (typeof renderDispatchNotifs === 'function') renderDispatchNotifs();
+        },
+        async savePushSubscription(enabled) {
+          if (!this.isOnline() || !state) return false;
+          const id = 'push_' + state.username;
+          try {
+            if (!enabled) {
+              await this.client.from('tonaj_push_subscriptions').delete().eq('id', id);
+              return true;
+            }
+            let endpoint = 'browser-notif://' + state.username;
+            let p256dh = '', authKey = '';
+            if ('serviceWorker' in navigator) {
+              const reg = await navigator.serviceWorker.ready.catch(() => null);
+              if (reg && reg.pushManager) {
+                const sub = await reg.pushManager.getSubscription().catch(() => null);
+                if (sub) {
+                  const j = sub.toJSON();
+                  endpoint = j.endpoint || endpoint;
+                  p256dh = (j.keys && j.keys.p256dh) || '';
+                  authKey = (j.keys && j.keys.auth) || '';
+                }
+              }
+            }
+            await this.client.from('tonaj_push_subscriptions').upsert({
+              id, username: state.username, endpoint, p256dh, auth_key: authKey,
+              user_agent: (navigator.userAgent || '').slice(0, 180)
+            }, { onConflict: 'id' });
+            return true;
+          } catch (e) { return false; }
         },
         subscribeRealtime() {
           if (!this.online || !this.client) return;
@@ -4471,21 +4527,22 @@
         const frs = state.incomingFriendReqs || [];
         const logs = state.notifications || [];
                 const pushPerm = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
+        const pushOn = !!(state.settings && state.settings.pushEnabled && pushPerm === 'granted');
         const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        const pushBoxHtml = `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 mb-2 space-y-1.5 text-[10px]">
+        const pushBoxHtml = `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 space-y-1.5 text-[10px]">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-black text-sky-900">Canlı & Push Bildirimler</span>
-            ${pushPerm === 'granted'
-              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black">AKTİF ✓</span>'
-              : (pushPerm === 'unsupported'
-                ? '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">Desteklenmiyor</span>'
-                : '<button id="btnReqPushPerm" type="button" class="btn-brand px-2 py-1 rounded-lg text-[9px] font-black">Bildirimleri Aç</button>')}
+            <div>
+              <div class="font-black text-sky-950">Push & Canlı Bildirimler</div>
+              <div class="text-[9px] text-slate-600">${pushOn ? 'Tarayıcı bildirimleri açık' : 'Sefer bitişi ve ilan uyarıları için aç'}</div>
+            </div>
+            <button id="btnTogglePushNotif" type="button" class="${pushOn ? 'btn-soft text-emerald-700 border-emerald-300' : 'btn-brand'} px-2.5 py-1 rounded-lg text-[10px] font-black shrink-0">${pushOn ? 'Açık ✓' : 'Aç'}</button>
           </div>
-          ${isIos && !isStandalone ? '<div class="text-sky-800 font-semibold">iOS Safari: Arka plan push bildirimleri için alttaki <b>Paylaş → Ana Ekrana Ekle</b> adımını kullanın.</div>' : '<div class="text-slate-600">Sefer bitişi, havuz eşleşmesi ve canlı şirket uyarıları anlık düşer.</div>'}
+          ${isIos && !isStandalone ? '<div class="text-sky-800 font-semibold bg-white/80 rounded-lg p-1.5 border border-sky-200">iOS için: Safari alt menüden <b>Paylaş → Ana Ekrana Ekle</b> yaptıktan sonra push bildirimlerini açabilirsiniz.</div>' : ''}
         </div>`;
-showModal('Bildirimler', `
+        showModal('Bildirimler', `
           <div class="space-y-2.5 text-xs max-h-[65vh] overflow-y-auto scroll-clean">
+            ${pushBoxHtml}
             ${disps.length > 0 ? `
               <div class="space-y-1.5">
                 <div class="text-[10px] font-black uppercase text-sky-700">Patron Sefer Onay Talepleri (${disps.length})</div>
@@ -4519,16 +4576,46 @@ showModal('Bildirimler', `
               <div class="text-[10px] font-black uppercase text-slate-500">Son Bildirimler</div>
               ${logs.length === 0 && disps.length === 0 && frs.length === 0
                 ? '<div class="text-center text-slate-400 py-5 font-semibold">Şu an yeni bildirimin yok.</div>'
-                : (logs.length === 0 ? '<div class="text-center text-slate-400 py-2">Kayıtlı geçmiş bildirim yok.</div>' : logs.map(n => `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-                      <div class="font-black text-slate-900">${n.title}</div>
+                : (logs.length === 0 ? '<div class="text-center text-slate-400 py-2">Kayıtlı geçmiş bildirim yok.</div>' : logs.map(n => {
+                    const isCoffeeNotif = /Soğuk Kahve|Kahve/i.test(n.body || '') && /Envanter|Çark/i.test((n.title || '') + ' ' + (n.body || ''));
+                    const hasCoffeeNow = ((state.inventory && state.inventory.inv_iced_coffee) || 0) > 0 || ((state.inventory && state.inventory.inv_coffee) || 0) > 0;
+                    const statusBadge = isCoffeeNotif ? (hasCoffeeNow ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black">Çantada</span>' : '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-black">Tüketildi</span>') : '';
+                    return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                      <div class="font-black text-slate-900 flex items-center justify-between"><span>${n.title}</span>${statusBadge}</div>
                       <div class="text-[11px] text-slate-600 font-semibold">${n.body}</div>
-                    </div>`).join(''))}
+                    </div>`;
+                  }).join(''))}
             </div>
           </div>`, `<button id="btnNotifCls" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Kapat</button>`);
         logs.forEach(n => n.read = true);
         saveAccounts(); updateNotifBadge();
         $('btnNotifCls').addEventListener('click', hideModal);
+        if ($('btnTogglePushNotif')) $('btnTogglePushNotif').addEventListener('click', async () => {
+          if (!state.settings) state.settings = { sfx: true, music: true, pushEnabled: false };
+          if (state.settings.pushEnabled && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            state.settings.pushEnabled = false;
+            saveAccounts();
+            await Cloud.savePushSubscription(false);
+            toast('Push bildirimleri kapatıldı.', 'info');
+            openNotificationsModal();
+            return;
+          }
+          if (typeof Notification === 'undefined') {
+            return toast('iOS Safari için önce Paylaş → Ana Ekrana Ekle ile uygulamayı ekleyin.', 'warn');
+          }
+          try {
+            const p = await Notification.requestPermission();
+            if (p === 'granted') {
+              state.settings.pushEnabled = true;
+              saveAccounts();
+              await Cloud.savePushSubscription(true);
+              toast('Push bildirimleri açıldı ve kaydedildi!', 'good');
+              openNotificationsModal();
+            } else {
+              toast('Tarayıcı bildirim izni verilmedi.', 'warn');
+            }
+          } catch (e) { toast('Bu cihazda bildirim izni alınamadı.', 'warn'); }
+        });
         document.querySelectorAll('[data-ndacc]').forEach(b => b.addEventListener('click', async () => {
           const req = (window._pendingDispatches || []).find(r => r.id === b.dataset.ndacc); if (!req) return;
           if (state.activeTrips.length > 0 || state.sleepUntil > Date.now()) return toast('Şu an müsait değilsin!', 'bad');
@@ -6784,7 +6871,11 @@ showModal('Bildirimler', `
               const trueLvl = getLevelInfo(ps.xp || 0).lvl;
               return {
                 name: r.username, avatarIdx: ps.avatarIdx || 0, customAvatar: ps.customAvatar || null,
-                tag: r.company_name ? r.company_name.slice(0, 3).toUpperCase() : null,
+                tag: (() => {
+                  const raw = (ps.company && ps.company.tag) || (ps.coop && ps.coop.tag) || r.company_name || r.coop_name || '';
+                  const cleaned = String(raw).replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/g, '').toUpperCase().slice(0, 5);
+                  return cleaned || null;
+                })(),
                 score: Number(r.score) || 0, me: r.username === state.username,
                 pro: !!r.is_pro, isAdmin: !!r.is_admin, level: trueLvl,
                 xp: Number(ps.xp || 0), cash: Math.round(Number(ps.cash || 0)),
@@ -6939,19 +7030,20 @@ showModal('Bildirimler', `
           ];
           const maxBar = Math.max(1, ...cats.map(c => c.v));
           const rep = state.reputation || { driverScore: 5.0, driverTrips: 0, patronScore: 5.0, patronJobs: 0 };
+          const fmtTL = (n, forcePlus = false) => n < 0 ? `-₺${fmt(Math.abs(n))}` : (forcePlus && n > 0 ? `+₺${fmt(n)}` : `₺${fmt(n)}`);
           body.innerHTML = `
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="card-solid rounded-xl p-2.5 border-emerald-200 bg-emerald-50/40">
                 <div class="text-[9px] font-bold text-emerald-700">7G GELİR</div>
-                <div class="text-xs font-black text-emerald-800">+₺${fmt(totIn)}</div>
+                <div class="text-xs font-black text-emerald-800">${fmtTL(totIn, true)}</div>
               </div>
               <div class="card-solid rounded-xl p-2.5 border-rose-200 bg-rose-50/40">
                 <div class="text-[9px] font-bold text-rose-700">7G GİDER</div>
-                <div class="text-xs font-black text-rose-700">-₺${fmt(totOut)}</div>
+                <div class="text-xs font-black text-rose-700">${fmtTL(-totOut)}</div>
               </div>
               <div class="card-solid rounded-xl p-2.5 ${net >= 0 ? 'border-sky-200 bg-sky-50/40' : 'border-rose-300 bg-rose-50'}">
                 <div class="text-[9px] font-bold text-slate-600">NET KÂR</div>
-                <div class="text-xs font-black ${net >= 0 ? 'text-sky-800' : 'text-rose-700'}">${net >= 0 ? '+' : ''}₺${fmt(net)}</div>
+                <div class="text-xs font-black ${net >= 0 ? 'text-sky-800' : 'text-rose-700'}">${fmtTL(net, true)}</div>
               </div>
             </div>
             <div class="card-solid rounded-2xl p-3 flex items-center justify-between text-xs">
@@ -6959,7 +7051,7 @@ showModal('Bildirimler', `
                 <div class="font-black text-slate-900">Sefer Başı Ortalama Net Kâr</div>
                 <div class="text-[10px] text-slate-500 font-semibold">Şoför İtibarı: ★${rep.driverScore.toFixed(1)} • Patron İtibarı: ★${rep.patronScore.toFixed(1)}</div>
               </div>
-              <span class="text-sm font-black ${avgNetTrip >= 0 ? 'text-emerald-700' : 'text-rose-600'}">₺${fmt(avgNetTrip)}</span>
+              <span class="text-sm font-black ${avgNetTrip >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtTL(avgNetTrip, true)}</span>
             </div>
             <div class="card-solid rounded-2xl p-3 space-y-2">
               <div class="text-xs font-black text-slate-900">Haftalık Gider Dağılımı</div>
@@ -6974,7 +7066,7 @@ showModal('Bildirimler', `
                 ? '<div class="text-[11px] text-slate-400 text-center py-3">Henüz finansal kayıt yok. Sefer tamamladıkça burada birikir.</div>'
                 : wLogs.slice(0, 20).map(x => `<div class="flex justify-between items-center text-[11px] py-1 border-b border-slate-100 last:border-0">
                     <span class="font-semibold text-slate-700 truncate pr-2">${x.label}</span>
-                    <span class="font-mono font-black shrink-0 ${x.amt >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${x.amt >= 0 ? '+' : ''}₺${fmt(x.amt)}</span>
+                    <span class="font-mono font-black shrink-0 ${x.amt >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtTL(x.amt, true)}</span>
                   </div>`).join('')}
             </div>`;
         } else if (type === 'supplies') {
@@ -7127,10 +7219,19 @@ showModal('Bildirimler', `
 
       function openSettingsModal() {
         const s = state.settings;
+        const pushPermS = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
+        const pushOnS = !!(s.pushEnabled && pushPermS === 'granted');
         showModal('Ayarlar', `
           <div class="space-y-2 text-xs font-bold">
             <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Ses Efektleri</span><button id="stSfx" class="btn-soft px-3 py-1 rounded-lg">${s.sfx ? 'Açık' : 'Kapalı'}</button></div>
             <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span>Arka Plan Müziği</span><button id="stMus" class="btn-soft px-3 py-1 rounded-lg">${s.music ? 'Açık' : 'Kapalı'}</button></div>
+            <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-200 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="text-sky-950">Push Bildirimleri</span>
+                <button id="stPush" class="${pushOnS ? 'btn-soft text-emerald-700 border-emerald-300' : 'btn-brand'} px-3 py-1 rounded-lg">${pushOnS ? 'Açık' : 'Kapalı'}</button>
+              </div>
+              <div class="text-[9px] font-semibold text-slate-600">iOS kullanıcıları arka plan bildirimleri için Safari’de <b>Paylaş → Ana Ekrana Ekle</b> adımını kullanmalıdır.</div>
+            </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
           </div>`,
@@ -7138,6 +7239,20 @@ showModal('Bildirimler', `
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
         $('stSfx').addEventListener('click', () => { s.sfx = !s.sfx; saveAccounts(); openSettingsModal(); });
         $('stMus').addEventListener('click', () => { s.music = !s.music; AudioSys.syncMusic(); saveAccounts(); openSettingsModal(); });
+        $('stPush').addEventListener('click', async () => {
+          if (pushOnS) {
+            s.pushEnabled = false; saveAccounts(); await Cloud.savePushSubscription(false);
+            toast('Push bildirimleri kapatıldı.', 'info'); openSettingsModal(); return;
+          }
+          if (typeof Notification === 'undefined') return toast('Bu tarayıcıda push için Ana Ekrana Ekle kullanın.', 'warn');
+          try {
+            const p = await Notification.requestPermission();
+            if (p === 'granted') {
+              s.pushEnabled = true; saveAccounts(); await Cloud.savePushSubscription(true);
+              toast('Push bildirimleri açıldı!', 'good'); openSettingsModal();
+            } else toast('Bildirim izni reddedildi.', 'warn');
+          } catch (e) { toast('Bildirim izni alınamadı.', 'warn'); }
+        });
         $('stLogout').addEventListener('click', () => {
           try { localStorage.removeItem(SESS_KEY); localStorage.removeItem(CLOUD_SESS_KEY); sessionStorage.removeItem(CLOUD_SESS_KEY); } catch (e) {}
           currentKey = null; state = null; hideModal(); $('subScreen').classList.add('hidden'); renderSavedAccs(); $('authScreen').classList.remove('hidden');
