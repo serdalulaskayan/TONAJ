@@ -1,0 +1,977 @@
+{
+  "vehicles": {
+    "frod_tr": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 79.5,
+        "y": 76.4,
+        "size": 13.3
+      },
+      "rear_wheel": {
+        "x": 22.6,
+        "y": 76.5,
+        "size": 13.3
+      },
+      "bullbar": {
+        "x": 92.5,
+        "y": 72.4
+      },
+      "roof_led": {
+        "x": 85.5,
+        "y": 32.3
+      },
+      "exhaust": {
+        "x": 66.2,
+        "y": 47.5
+      },
+      "cargo_panel": {
+        "x": 34.7,
+        "y": 51.7
+      }
+    },
+    "iveko_d": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 83.8,
+        "y": 81.1,
+        "size": 5.3
+      },
+      "rear_wheel": {
+        "x": 24.9,
+        "y": 76.5,
+        "size": 12.0
+      },
+      "bullbar": {
+        "x": 94.2,
+        "y": 71.0
+      },
+      "roof_led": {
+        "x": 86.8,
+        "y": 22.6
+      },
+      "exhaust": {
+        "x": 66.5,
+        "y": 40.9
+      },
+      "cargo_panel": {
+        "x": 33.4,
+        "y": 46.1
+      }
+    },
+    "ren_mstr": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 89.6,
+        "y": 64.4,
+        "size": 6.1
+      },
+      "rear_wheel": {
+        "x": 14.5,
+        "y": 74.9,
+        "size": 5.6
+      },
+      "bullbar": {
+        "x": 90.5,
+        "y": 70.7
+      },
+      "roof_led": {
+        "x": 83.8,
+        "y": 26.2
+      },
+      "exhaust": {
+        "x": 65.2,
+        "y": 43.1
+      },
+      "cargo_panel": {
+        "x": 34.9,
+        "y": 47.8
+      }
+    },
+    "mers_sp": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 80.5,
+        "y": 77.4,
+        "size": 12.0
+      },
+      "rear_wheel": {
+        "x": 14.7,
+        "y": 76.0,
+        "size": 12.0
+      },
+      "bullbar": {
+        "x": 92.2,
+        "y": 70.8
+      },
+      "roof_led": {
+        "x": 85.1,
+        "y": 26.7
+      },
+      "exhaust": {
+        "x": 65.9,
+        "y": 43.4
+      },
+      "cargo_panel": {
+        "x": 34.3,
+        "y": 48.1
+      }
+    },
+    "kartal_v1": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 81.6,
+        "y": 74.3,
+        "size": 5.9
+      },
+      "rear_wheel": {
+        "x": 18.6,
+        "y": 74.6,
+        "size": 5.8
+      },
+      "bullbar": {
+        "x": 92.8,
+        "y": 67.8
+      },
+      "roof_led": {
+        "x": 85.7,
+        "y": 25.1
+      },
+      "exhaust": {
+        "x": 66.2,
+        "y": 41.3
+      },
+      "cargo_panel": {
+        "x": 34.2,
+        "y": 45.8
+      }
+    },
+    "kartal_v2": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 85.6,
+        "y": 73.8,
+        "size": 5.2
+      },
+      "rear_wheel": {
+        "x": 13.9,
+        "y": 72.6,
+        "size": 18.1
+      },
+      "bullbar": {
+        "x": 94.2,
+        "y": 67.1
+      },
+      "roof_led": {
+        "x": 86.8,
+        "y": 24.3
+      },
+      "exhaust": {
+        "x": 66.6,
+        "y": 40.5
+      },
+      "cargo_panel": {
+        "x": 33.4,
+        "y": 45.0
+      }
+    },
+    "nordik_v1": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 81.6,
+        "y": 78.2,
+        "size": 12.7
+      },
+      "rear_wheel": {
+        "x": 7.0,
+        "y": 65.4,
+        "size": 5.9
+      },
+      "bullbar": {
+        "x": 94.3,
+        "y": 70.6
+      },
+      "roof_led": {
+        "x": 86.9,
+        "y": 21.2
+      },
+      "exhaust": {
+        "x": 66.6,
+        "y": 40.0
+      },
+      "cargo_panel": {
+        "x": 33.4,
+        "y": 45.2
+      }
+    },
+    "vulkan_v1": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 81.3,
+        "y": 78.1,
+        "size": 6.1
+      },
+      "rear_wheel": {
+        "x": 18.1,
+        "y": 75.3,
+        "size": 5.3
+      },
+      "bullbar": {
+        "x": 92.8,
+        "y": 68.7
+      },
+      "roof_led": {
+        "x": 85.7,
+        "y": 27.4
+      },
+      "exhaust": {
+        "x": 66.1,
+        "y": 43.0
+      },
+      "cargo_panel": {
+        "x": 33.9,
+        "y": 47.4
+      }
+    },
+    "atlas_v1": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 81.8,
+        "y": 77.1,
+        "size": 13.9
+      },
+      "rear_wheel": {
+        "x": 20.9,
+        "y": 79.4,
+        "size": 4.4
+      },
+      "bullbar": {
+        "x": 94.3,
+        "y": 70.2
+      },
+      "roof_led": {
+        "x": 86.9,
+        "y": 23.8
+      },
+      "exhaust": {
+        "x": 66.6,
+        "y": 41.4
+      },
+      "cargo_panel": {
+        "x": 33.4,
+        "y": 46.3
+      }
+    },
+    "atlas_vpro": {
+      "classId": "van",
+      "front_wheel": {
+        "x": 77.2,
+        "y": 75.1,
+        "size": 14.1
+      },
+      "rear_wheel": {
+        "x": 23.9,
+        "y": 75.3,
+        "size": 13.6
+      },
+      "bullbar": {
+        "x": 89.9,
+        "y": 69.2
+      },
+      "roof_led": {
+        "x": 83.3,
+        "y": 29.4
+      },
+      "exhaust": {
+        "x": 65.0,
+        "y": 44.5
+      },
+      "cargo_panel": {
+        "x": 35.1,
+        "y": 48.7
+      }
+    },
+    "iveko_ec": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 30.5,
+        "y": 78.3,
+        "size": 9.7
+      },
+      "rear_wheel": {
+        "x": 25.2,
+        "y": 73.9,
+        "size": 11.4
+      },
+      "bullbar": {
+        "x": 91.5,
+        "y": 68.3
+      },
+      "roof_led": {
+        "x": 84.5,
+        "y": 25.2
+      },
+      "exhaust": {
+        "x": 65.3,
+        "y": 41.5
+      },
+      "cargo_box": {
+        "x": 36.5,
+        "y": 41.5
+      }
+    },
+    "frod_c290": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 84.5,
+        "y": 67.5,
+        "size": 4.2
+      },
+      "rear_wheel": {
+        "x": 29.9,
+        "y": 80.3,
+        "size": 11.2
+      },
+      "bullbar": {
+        "x": 91.3,
+        "y": 70.2
+      },
+      "roof_led": {
+        "x": 84.5,
+        "y": 22.0
+      },
+      "exhaust": {
+        "x": 65.7,
+        "y": 40.3
+      },
+      "cargo_box": {
+        "x": 37.4,
+        "y": 40.3
+      }
+    },
+    "ren_dw": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 81.1,
+        "y": 74.7,
+        "size": 10.3
+      },
+      "rear_wheel": {
+        "x": 29.9,
+        "y": 78.2,
+        "size": 10.3
+      },
+      "bullbar": {
+        "x": 93.3,
+        "y": 68.6
+      },
+      "roof_led": {
+        "x": 86.0,
+        "y": 24.7
+      },
+      "exhaust": {
+        "x": 66.0,
+        "y": 41.3
+      },
+      "cargo_box": {
+        "x": 36.1,
+        "y": 41.3
+      }
+    },
+    "kartal_t1": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 77.2,
+        "y": 78.1,
+        "size": 11.1
+      },
+      "rear_wheel": {
+        "x": 30.5,
+        "y": 81.0,
+        "size": 9.7
+      },
+      "bullbar": {
+        "x": 90.4,
+        "y": 70.9
+      },
+      "roof_led": {
+        "x": 83.7,
+        "y": 23.9
+      },
+      "exhaust": {
+        "x": 65.2,
+        "y": 41.7
+      },
+      "cargo_box": {
+        "x": 37.4,
+        "y": 41.7
+      }
+    },
+    "mers_at": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 78.0,
+        "y": 74.2,
+        "size": 8.0
+      },
+      "rear_wheel": {
+        "x": 31.6,
+        "y": 78.2,
+        "size": 9.5
+      },
+      "bullbar": {
+        "x": 91.4,
+        "y": 68.9
+      },
+      "roof_led": {
+        "x": 84.5,
+        "y": 27.2
+      },
+      "exhaust": {
+        "x": 65.5,
+        "y": 43.0
+      },
+      "cargo_box": {
+        "x": 37.1,
+        "y": 43.0
+      }
+    },
+    "max_t340": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 81.4,
+        "y": 74.4,
+        "size": 6.1
+      },
+      "rear_wheel": {
+        "x": 29.8,
+        "y": 77.5,
+        "size": 10.0
+      },
+      "bullbar": {
+        "x": 92.4,
+        "y": 68.2
+      },
+      "roof_led": {
+        "x": 85.4,
+        "y": 25.0
+      },
+      "exhaust": {
+        "x": 65.9,
+        "y": 41.4
+      },
+      "cargo_box": {
+        "x": 36.6,
+        "y": 41.4
+      }
+    },
+    "dolvo_fl": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 78.2,
+        "y": 72.6,
+        "size": 4.7
+      },
+      "rear_wheel": {
+        "x": 13.8,
+        "y": 68.5,
+        "size": 5.3
+      },
+      "bullbar": {
+        "x": 89.8,
+        "y": 69.7
+      },
+      "roof_led": {
+        "x": 83.1,
+        "y": 28.0
+      },
+      "exhaust": {
+        "x": 64.5,
+        "y": 43.8
+      },
+      "cargo_box": {
+        "x": 36.7,
+        "y": 43.8
+      }
+    },
+    "nordik_t1": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 81.1,
+        "y": 74.4,
+        "size": 8.9
+      },
+      "rear_wheel": {
+        "x": 27.0,
+        "y": 77.2,
+        "size": 8.0
+      },
+      "bullbar": {
+        "x": 91.4,
+        "y": 68.2
+      },
+      "roof_led": {
+        "x": 84.4,
+        "y": 28.7
+      },
+      "exhaust": {
+        "x": 65.3,
+        "y": 43.7
+      },
+      "cargo_box": {
+        "x": 36.7,
+        "y": 43.7
+      }
+    },
+    "vulkan_t1": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 81.4,
+        "y": 75.3,
+        "size": 9.4
+      },
+      "rear_wheel": {
+        "x": 26.8,
+        "y": 78.2,
+        "size": 8.9
+      },
+      "bullbar": {
+        "x": 92.0,
+        "y": 68.6
+      },
+      "roof_led": {
+        "x": 84.9,
+        "y": 27.2
+      },
+      "exhaust": {
+        "x": 65.5,
+        "y": 42.9
+      },
+      "cargo_box": {
+        "x": 36.4,
+        "y": 42.9
+      }
+    },
+    "vulkan_tpro": {
+      "classId": "truck",
+      "front_wheel": {
+        "x": 81.3,
+        "y": 75.6,
+        "size": 9.8
+      },
+      "rear_wheel": {
+        "x": 26.0,
+        "y": 78.8,
+        "size": 9.4
+      },
+      "bullbar": {
+        "x": 93.0,
+        "y": 68.2
+      },
+      "roof_led": {
+        "x": 85.8,
+        "y": 23.8
+      },
+      "exhaust": {
+        "x": 66.0,
+        "y": 40.6
+      },
+      "cargo_box": {
+        "x": 36.3,
+        "y": 40.6
+      }
+    },
+    "dolvo_480": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 69.8,
+        "y": 83.9,
+        "size": 6.1
+      },
+      "rear_wheel": {
+        "x": 24.2,
+        "y": 83.1,
+        "size": 8.4
+      },
+      "bullbar": {
+        "x": 83.8,
+        "y": 71.0
+      },
+      "roof_led": {
+        "x": 75.5,
+        "y": 18.4
+      },
+      "exhaust": {
+        "x": 51.9,
+        "y": 38.3
+      },
+      "fifth_wheel": {
+        "x": 28.4,
+        "y": 63.0
+      }
+    },
+    "frod_fmax": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 69.8,
+        "y": 83.9,
+        "size": 5.9
+      },
+      "rear_wheel": {
+        "x": 24.2,
+        "y": 82.8,
+        "size": 8.8
+      },
+      "bullbar": {
+        "x": 84.0,
+        "y": 71.4
+      },
+      "roof_led": {
+        "x": 75.7,
+        "y": 19.9
+      },
+      "exhaust": {
+        "x": 52.0,
+        "y": 39.4
+      },
+      "fifth_wheel": {
+        "x": 28.4,
+        "y": 63.6
+      }
+    },
+    "max_500": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 67.7,
+        "y": 80.4,
+        "size": 12.8
+      },
+      "rear_wheel": {
+        "x": 22.3,
+        "y": 85.6,
+        "size": 11.9
+      },
+      "bullbar": {
+        "x": 85.1,
+        "y": 72.4
+      },
+      "roof_led": {
+        "x": 76.3,
+        "y": 16.0
+      },
+      "exhaust": {
+        "x": 51.5,
+        "y": 37.4
+      },
+      "fifth_wheel": {
+        "x": 26.7,
+        "y": 63.9
+      }
+    },
+    "ren_t520": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 75.9,
+        "y": 73.9,
+        "size": 5.3
+      },
+      "rear_wheel": {
+        "x": 23.6,
+        "y": 83.5,
+        "size": 11.4
+      },
+      "bullbar": {
+        "x": 80.7,
+        "y": 70.8
+      },
+      "roof_led": {
+        "x": 72.6,
+        "y": 14.6
+      },
+      "exhaust": {
+        "x": 49.7,
+        "y": 35.9
+      },
+      "fifth_wheel": {
+        "x": 27.6,
+        "y": 62.3
+      }
+    },
+    "mers_530": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 68.4,
+        "y": 76.9,
+        "size": 8.4
+      },
+      "rear_wheel": {
+        "x": 24.2,
+        "y": 82.8,
+        "size": 8.8
+      },
+      "bullbar": {
+        "x": 83.7,
+        "y": 70.9
+      },
+      "roof_led": {
+        "x": 75.4,
+        "y": 18.0
+      },
+      "exhaust": {
+        "x": 51.9,
+        "y": 38.0
+      },
+      "fifth_wheel": {
+        "x": 28.4,
+        "y": 62.9
+      }
+    },
+    "kartal_s1": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 76.5,
+        "y": 78.2,
+        "size": 6.1
+      },
+      "rear_wheel": {
+        "x": 18.4,
+        "y": 81.2,
+        "size": 6.9
+      },
+      "bullbar": {
+        "x": 88.0,
+        "y": 71.0
+      },
+      "roof_led": {
+        "x": 78.5,
+        "y": 20.0
+      },
+      "exhaust": {
+        "x": 51.7,
+        "y": 39.3
+      },
+      "fifth_wheel": {
+        "x": 23.2,
+        "y": 63.3
+      }
+    },
+    "skan_580": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 70.2,
+        "y": 83.5,
+        "size": 4.5
+      },
+      "rear_wheel": {
+        "x": 24.0,
+        "y": 82.8,
+        "size": 7.7
+      },
+      "bullbar": {
+        "x": 83.8,
+        "y": 71.0
+      },
+      "roof_led": {
+        "x": 75.5,
+        "y": 18.3
+      },
+      "exhaust": {
+        "x": 51.8,
+        "y": 38.2
+      },
+      "fifth_wheel": {
+        "x": 28.2,
+        "y": 63.0
+      }
+    },
+    "nordik_s1": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 75.1,
+        "y": 80.0,
+        "size": 11.7
+      },
+      "rear_wheel": {
+        "x": 18.3,
+        "y": 83.2,
+        "size": 9.5
+      },
+      "bullbar": {
+        "x": 88.7,
+        "y": 70.8
+      },
+      "roof_led": {
+        "x": 79.0,
+        "y": 18.0
+      },
+      "exhaust": {
+        "x": 51.4,
+        "y": 38.0
+      },
+      "fifth_wheel": {
+        "x": 23.1,
+        "y": 62.8
+      }
+    },
+    "vulkan_s1": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 74.5,
+        "y": 79.0,
+        "size": 11.9
+      },
+      "rear_wheel": {
+        "x": 17.3,
+        "y": 82.2,
+        "size": 9.7
+      },
+      "bullbar": {
+        "x": 88.7,
+        "y": 70.0
+      },
+      "roof_led": {
+        "x": 79.0,
+        "y": 17.7
+      },
+      "exhaust": {
+        "x": 51.5,
+        "y": 37.5
+      },
+      "fifth_wheel": {
+        "x": 22.1,
+        "y": 62.1
+      }
+    },
+    "atlas_s1": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 75.9,
+        "y": 79.9,
+        "size": 11.2
+      },
+      "rear_wheel": {
+        "x": 17.3,
+        "y": 84.0,
+        "size": 5.8
+      },
+      "bullbar": {
+        "x": 88.9,
+        "y": 71.2
+      },
+      "roof_led": {
+        "x": 79.2,
+        "y": 21.8
+      },
+      "exhaust": {
+        "x": 51.8,
+        "y": 40.5
+      },
+      "fifth_wheel": {
+        "x": 22.1,
+        "y": 63.7
+      }
+    },
+    "atlas_imp": {
+      "classId": "semi",
+      "front_wheel": {
+        "x": 76.6,
+        "y": 78.8,
+        "size": 11.9
+      },
+      "rear_wheel": {
+        "x": 15.5,
+        "y": 82.6,
+        "size": 11.1
+      },
+      "bullbar": {
+        "x": 90.6,
+        "y": 70.3
+      },
+      "roof_led": {
+        "x": 80.5,
+        "y": 18.8
+      },
+      "exhaust": {
+        "x": 51.8,
+        "y": 38.3
+      },
+      "fifth_wheel": {
+        "x": 20.5,
+        "y": 62.5
+      }
+    }
+  },
+  "trailers": {
+    "tr_tent": {
+      "kingpin": {
+        "x": 86.0,
+        "y": 66.0
+      },
+      "rear_axles": {
+        "x": 24.0,
+        "y": 78.0
+      }
+    },
+    "tr_cont": {
+      "kingpin": {
+        "x": 86.0,
+        "y": 66.0
+      },
+      "rear_axles": {
+        "x": 24.0,
+        "y": 78.0
+      }
+    },
+    "tr_frigo": {
+      "kingpin": {
+        "x": 86.0,
+        "y": 66.0
+      },
+      "rear_axles": {
+        "x": 24.0,
+        "y": 78.0
+      }
+    },
+    "tr_tank": {
+      "kingpin": {
+        "x": 86.0,
+        "y": 66.0
+      },
+      "rear_axles": {
+        "x": 24.0,
+        "y": 78.0
+      }
+    },
+    "tr_chem": {
+      "kingpin": {
+        "x": 86.0,
+        "y": 66.0
+      },
+      "rear_axles": {
+        "x": 24.0,
+        "y": 78.0
+      }
+    },
+    "tr_low": {
+      "kingpin": {
+        "x": 86.0,
+        "y": 66.0
+      },
+      "rear_axles": {
+        "x": 24.0,
+        "y": 78.0
+      }
+    }
+  },
+  "meta": {
+    "version": "v1.6",
+    "format": "webp",
+    "colors": [
+      "white",
+      "red",
+      "blue",
+      "green",
+      "orange",
+      "black"
+    ]
+  }
+}
