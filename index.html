@@ -127,7 +127,7 @@
       box-shadow: 0 4px 14px rgba(217,119,6,0.28), inset 0 2px 6px rgba(255,255,255,0.95), inset 0 -2px 6px rgba(217,119,6,0.25);
     }
 
-    /* v1.8 Neo Banana 4:1 Metallic TONAJ Toast Frame */
+    /* v1.2 Metallic TONAJ Toast Frame — Non-Blocking & High-Contrast Fade */
     .tonaj-toast {
       position: relative;
       width: min(352px, 94vw);
@@ -135,17 +135,97 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 16px 26px 18px 26px;
+      padding: 16px 32px 18px 26px;
+      background-color: rgba(15, 23, 42, 0.94);
       background-image: url('assets/toast_frame.webp');
       background-size: 100% 100%;
       background-position: center;
       background-repeat: no-repeat;
       filter: drop-shadow(0 8px 18px rgba(15,23,42,0.34));
-      cursor: pointer;
+      pointer-events: none !important;
       overflow: hidden;
       border-radius: 14px;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
+    .tonaj-toast-close {
+      pointer-events: auto;
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+    /* v1.2 TR Mini License Plate */
+    .tr-plate {
+      display: inline-flex;
+      align-items: stretch;
+      background: #ffffff;
+      border: 1.5px solid #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tr-plate-blue {
+      background: #1d4ed8;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 7px;
+      padding: 2px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+    }
+    .tr-plate-txt {
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 10px;
+      padding: 2px 5px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .tr-plate.tr-plate-sm .tr-plate-blue { font-size: 6px; padding: 1px 2.5px; }
+    .tr-plate.tr-plate-sm .tr-plate-txt { font-size: 8.5px; padding: 1.5px 4px; }
+    /* v1.2 Delivery Waybill Stamp Slam */
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.4) rotate(-22deg); }
+      65% { opacity: 1; transform: scale(0.92) rotate(-11deg); }
+      100% { opacity: 0.94; transform: scale(1) rotate(-12deg); }
+    }
+    .irsaliye-stamp {
+      display: inline-block;
+      border: 3px double #dc2626;
+      color: #dc2626;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(254, 242, 242, 0.85);
+      transform: rotate(-12deg);
+      opacity: 0;
+      animation: stampSlam 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.22);
+    }
+    @keyframes hudCashPulse {
+      0% { color: #059669; text-shadow: 0 0 10px rgba(16,185,129,0.55); }
+      100% { color: #0f172a; text-shadow: none; }
+    }
+    .hud-cash-glow { animation: hudCashPulse 0.75s ease-out; }
+    .quick-chip-bar::-webkit-scrollbar { display: none; }
+    .quick-chip-bar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes toastBarShrink { from { width: 100%; } to { width: 0%; } }
     .toast-bar-fill { animation: toastBarShrink 3s linear forwards; }
 
@@ -495,7 +575,7 @@
       </div>
 
       <div class="pt-3 text-center">
-        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.9</span></div>
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2</span></div>
       </div>
     </div>
 
@@ -527,6 +607,9 @@
 
         <!-- Right: Role Toggle + Circular Envanter + Circular Telsiz -->
         <div class="flex items-center justify-end gap-1">
+          <button id="btnTopRefresh" type="button" class="relative w-8 h-8 rounded-full bg-white/80 border border-slate-300 text-slate-700 hover:border-[#e05a17] hover:text-[#e05a17] flex items-center justify-center transition-transform active:scale-90 shadow-sm shrink-0" title="Sayfayı Yenile (F5)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
           <button id="btnOpenNotifs" class="relative w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-95 shrink-0" title="Bildirimler">
             <img id="hudBellIcon" src="data:image/png;base64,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" alt="Bildirimler" class="w-9 h-9 object-contain drop-shadow-md" />
             <span id="notifBadge" class="hidden min-w-[15px] h-[15px] px-0.5 rounded-full bg-rose-600 text-white text-[8px] font-black border border-white absolute -top-0.5 -right-0.5 flex items-center justify-center">0</span>
@@ -1042,9 +1125,13 @@
           </div>
           <div id="tsPartner" class="text-[10px] text-emerald-600 font-bold truncate">Eşleşilen: -</div>
         </div>
-        <div class="text-right shrink-0">
-          <div class="text-[9px] text-slate-400 uppercase font-bold">Etkileşim</div>
-          <div id="tsTimer" class="text-base font-mono font-black text-[#e05a17] leading-none">60s</div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnTripAutoPilot" type="button" class="px-2 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[9px] font-black active:scale-95" title="PRO: 60sn mini oyunu atlayıp normal seyirde sefere geç">Oto-Pilot <span class="text-[#e05a17]">PRO</span></button>
+          <button id="btnTripExit" type="button" class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 text-[9px] font-black active:scale-95" title="Mini oyundan çık">Çık</button>
+          <div class="text-right pl-1">
+            <div class="text-[9px] text-slate-400 uppercase font-bold">Etkileşim</div>
+            <div id="tsTimer" class="text-base font-mono font-black text-[#e05a17] leading-none">60s</div>
+          </div>
         </div>
       </div>
 
@@ -1123,6 +1210,13 @@
         <div id="chatList" class="flex-1 overflow-y-auto scroll-clean p-3 space-y-2.5 text-xs"></div>
         <div id="chatEmojiTray" class="hidden px-3 py-1.5 bg-white border-t border-slate-200 flex flex-wrap gap-1.5">
           ${''}
+        </div>
+        <div id="chatQuickBar" class="quick-chip-bar px-2.5 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+          <button type="button" data-qchip="Yoldayım, herkese iyi seferler!" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#e05a17] active:scale-95 shrink-0">Yoldayım</button>
+          <button type="button" data-qchip="Moladayım, çay kahve zamanı." class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#e05a17] active:scale-95 shrink-0">Moladayım</button>
+          <button type="button" data-qchip="Dikkat! Güzergahta radar / kantar kontrolü var." class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#e05a17] active:scale-95 shrink-0">Radar / Kantar</button>
+          <button type="button" data-qchip="Tekerine taş değmesin kaptan!" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#e05a17] active:scale-95 shrink-0">Tekerine Taş Değmesin</button>
+          <button type="button" data-qchip="Mazot ikmali yapıyorum, birazdan yoldayım." class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#e05a17] active:scale-95 shrink-0">Mazot İkmali</button>
         </div>
         <form id="chatForm" class="p-2.5 bg-white border-t border-slate-200 flex items-end gap-1.5">
           <button type="button" id="btnChatEmoji" class="btn-soft p-1.5 rounded-xl shrink-0 flex items-center justify-center" title="İfade Ekle">
@@ -2119,6 +2213,197 @@
       function getRoleVehicles() { return state ? (state.vehicles || []).filter(v => (v.ownerRole || 'driver') === state.role) : []; }
       function getRoleTrailers() { return state ? (state.trailers || []).filter(t => (t.ownerRole || 'driver') === state.role) : []; }
       function isVehicleRentedOut(v) { return !!(v && v.rentedOutUntil && v.rentedOutUntil > Date.now()); }
+
+      // ==========================================
+      // v1.2 CORE SYSTEMS: DYNAMIC ROUTE ECONOMY,
+      // PLATES & VEHICLE CAREER, TITLES, RECORDS, MILESTONES
+      // ==========================================
+      const TR_PLATE_CODES = [1, 6, 7, 16, 20, 26, 27, 33, 34, 35, 38, 41, 42, 54, 55, 61];
+      const BAD_PLATE_WORDS = ['AMK', 'AQ', 'ORSP', 'SIK', 'PIC', 'GOT', 'YARRAK', 'OC', 'MAL', 'SALAK'];
+
+      function generateRandomTrPlate(seedStr = '') {
+        let h = 0;
+        const s = String(seedStr || (Date.now() + '' + Math.random()));
+        for (let i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+        const code = String(TR_PLATE_CODES[h % TR_PLATE_CODES.length]).padStart(2, '0');
+        const letters = 'ABCDEFGHJKLMNPRSTUVYZ';
+        const l1 = letters[(h >> 3) % letters.length];
+        const l2 = letters[(h >> 7) % letters.length];
+        const l3 = letters[(h >> 11) % letters.length];
+        const num = String(100 + (h % 899));
+        return `${code} ${l1}${l2}${l3} ${num}`;
+      }
+
+      function ensureVehiclePlateAndCareer(v, ownerName) {
+        if (!v) return v;
+        if (!v.plate || typeof v.plate !== 'string') v.plate = generateRandomTrPlate(v.uid || v.modelId);
+        if (!v.career || typeof v.career !== 'object') {
+          v.career = {
+            totalKm: Number(v.totalKm || 0),
+            completedTrips: Number(v.completedTrips || 0),
+            totalEarnings: Number(v.totalEarnings || 0),
+            longestKm: Number(v.longestKm || 0),
+            longestRoute: v.longestRoute || '',
+            firstOwner: ownerName || (state && state.username) || 'Kaptan',
+            createdAt: v.createdAt || Date.now()
+          };
+        }
+        return v;
+      }
+
+      function renderTrPlateHtml(plate, compact = false) {
+        const p = String(plate || '34 TNJ 001').toUpperCase().replace(/[<>&"]/g, '');
+        return `<span class="tr-plate ${compact ? 'tr-plate-sm' : ''}"><span class="tr-plate-blue">TR</span><span class="tr-plate-txt">${p}</span></span>`;
+      }
+
+      // Dynamic Route Supply/Demand Market Multiplier (0.82x - 1.38x)
+      window._liveRouteRates = window._liveRouteRates || {};
+      function getRouteMarketRate(fromId, toId) {
+        const key = `${fromId}_${toId}`;
+        const live = window._liveRouteRates[key];
+        let mult = 1.0;
+        if (live && typeof live.multiplier === 'number') {
+          mult = Math.max(0.80, Math.min(1.40, live.multiplier));
+        } else {
+          // Deterministic 30-minute live global market slot across all players
+          const slot = Math.floor(Date.now() / (30 * 60 * 1000));
+          let h = slot * 2654435761;
+          for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 1597334677);
+          const norm = ((h >>> 0) % 1000) / 1000;
+          if (norm < 0.18) mult = 0.82 + norm * 0.6;         // 0.82x - 0.93x (Yoğun)
+          else if (norm > 0.72) mult = 1.16 + (norm - 0.72) * 0.82; // 1.16x - 1.39x (Kıtlık Primi)
+          else mult = 0.98 + (norm - 0.18) * 0.08;           // ~1.00x (Normal)
+        }
+        mult = Math.round(mult * 100) / 100;
+        const pct = Math.round((mult - 1) * 100);
+        if (pct >= 12) return { mult, pct, label: `+%${pct} Kıtlık`, tone: 'high', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+        if (pct <= -8) return { mult, pct, label: `-%${Math.abs(pct)} Yoğun`, tone: 'low', cls: 'bg-rose-100 text-rose-700 border-rose-200' };
+        return { mult: 1.0, pct: 0, label: 'Normal', tone: 'normal', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+      }
+
+      // Unlockable Driver Titles
+      const DRIVER_TITLES = [
+        { id: 'none', name: 'Unvan Yok', cond: 'Varsayılan', check: () => true },
+        { id: 'night_owl', name: 'Gece Kuşu', cond: 'Gece saatlerinde (22:00-05:00) sefer tamamla', check: (s) => !!(s.profileRecords && s.profileRecords.nightTrips >= 1) },
+        { id: 'zero_dmg', name: 'Sıfır Hasar Kaptanı', cond: 'En az 3 temiz sefer serisi yap', check: (s) => (s.profileRecords && s.profileRecords.bestCleanStreak >= 3) || (s.tripsDone >= 10) },
+        { id: 'alps_king', name: 'Alpler Fatihi', cond: 'Avrupa rotasında 1.500+ km tek sefer yap', check: (s) => (s.profileRecords && s.profileRecords.longestSingleKm >= 1500) },
+        { id: 'coffee_addict', name: 'Kahve Bağımlısı', cond: '5 kez kahve/enerji içeceği tüket', check: (s) => (s.profileRecords && s.profileRecords.totalCoffeeUsed >= 5) },
+        { id: 'radio_chief', name: 'Telsiz Muhtarı', cond: 'Telsizde 10 mesaj gönder', check: (s) => (s.profileRecords && s.profileRecords.radioSent >= 10) },
+        { id: 'km_10k', name: '10K Yol Kaptanı', cond: 'Toplam 10.000 km yol yap', check: (s) => getTotalPlayerKm(s) >= 10000 },
+        { id: 'km_25k', name: '25K Asfalt Ustası', cond: 'Toplam 25.000 km yol yap', check: (s) => getTotalPlayerKm(s) >= 25000 },
+        { id: 'km_50k', name: '50K Efsane Şoför', cond: 'Toplam 50.000 km yol yap', check: (s) => getTotalPlayerKm(s) >= 50000 },
+        { id: 'km_100k', name: '100K Kıtalararası', cond: 'Toplam 100.000 km yol yap', check: (s) => getTotalPlayerKm(s) >= 100000 },
+        { id: 'km_250k', name: '250K Lojistik İmparatoru', cond: 'Toplam 250.000 km yol yap', check: (s) => getTotalPlayerKm(s) >= 250000 }
+      ];
+
+      function getTotalPlayerKm(s) {
+        if (!s) return 0;
+        const vehKm = (s.vehicles || []).reduce((a, v) => a + Number((v.career && v.career.totalKm) || 0), 0);
+        const recKm = Number((s.profileRecords && s.profileRecords.totalKm) || 0);
+        return Math.max(vehKm, recKm);
+      }
+
+      function getDriverTitleBadge(acc) {
+        if (!acc || !acc.activeTitle || acc.activeTitle === 'none') return '';
+        const t = DRIVER_TITLES.find(x => x.id === acc.activeTitle);
+        if (!t) return '';
+        return `<span class="text-[8.5px] font-black px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">${t.name}</span>`;
+      }
+
+      const KM_MILESTONES = [
+        { km: 10000, titleId: 'km_10k', label: '10.000 KM Barajı', cash: 3500, dia: 3 },
+        { km: 25000, titleId: 'km_25k', label: '25.000 KM Barajı', cash: 7500, dia: 5 },
+        { km: 50000, titleId: 'km_50k', label: '50.000 KM Efsanesi', cash: 15000, dia: 10 },
+        { km: 100000, titleId: 'km_100k', label: '100.000 KM Kıtalararası', cash: 30000, dia: 20 },
+        { km: 250000, titleId: 'km_250k', label: '250.000 KM İmparator', cash: 75000, dia: 35 }
+      ];
+
+      function launchConfettiBurst() {
+        try {
+          const cv = document.createElement('canvas');
+          cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10001;';
+          document.body.appendChild(cv);
+          const dpr = window.devicePixelRatio || 1;
+          cv.width = window.innerWidth * dpr; cv.height = window.innerHeight * dpr;
+          const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+          const cols = ['#e05a17', '#f59e0b', '#10b981', '#2563eb', '#ec4899', '#eab308'];
+          const parts = Array.from({ length: 75 }, () => ({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: window.innerHeight * 0.25,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -4 - Math.random() * 7,
+            sz: 5 + Math.random() * 6,
+            rot: Math.random() * 6.28,
+            vr: (Math.random() - 0.5) * 0.25,
+            col: cols[Math.floor(Math.random() * cols.length)]
+          }));
+          let frame = 0;
+          function tick() {
+            frame++;
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            parts.forEach(p => {
+              p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.rot += p.vr;
+              ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+              ctx.fillStyle = p.col; ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.6);
+              ctx.restore();
+            });
+            if (frame < 110) requestAnimationFrame(tick);
+            else cv.remove();
+          }
+          requestAnimationFrame(tick);
+        } catch (e) {}
+      }
+
+      function checkKmMilestones() {
+        if (!state) return null;
+        if (!Array.isArray(state.claimedKmMilestones)) state.claimedKmMilestones = [];
+        const totKm = getTotalPlayerKm(state);
+        for (const ms of KM_MILESTONES) {
+          if (totKm >= ms.km && !state.claimedKmMilestones.includes(ms.km)) {
+            state.claimedKmMilestones.push(ms.km);
+            state.cash += ms.cash;
+            state.diamonds += ms.dia;
+            logFinance('other', ms.cash, `Kilometre Taşı Ödülü (${fmt(ms.km)} km)`);
+            const tDef = DRIVER_TITLES.find(x => x.id === ms.titleId);
+            launchConfettiBurst();
+            AudioSys.play('event_success');
+            return { ...ms, titleName: tDef ? tDef.name : ms.label };
+          }
+        }
+        return null;
+      }
+
+      // HUD Cash Count-Up Animation
+      let _lastHudCashVal = null;
+      let _hudCashAnimId = null;
+      function animateHudCash(targetVal) {
+        const el = $('hudCash');
+        if (!el) return;
+        const tVal = Math.round(Number(targetVal || 0));
+        if (_lastHudCashVal === null || _lastHudCashVal === tVal) {
+          _lastHudCashVal = tVal;
+          el.textContent = fmt(tVal);
+          return;
+        }
+        const startVal = _lastHudCashVal;
+        _lastHudCashVal = tVal;
+        if (_hudCashAnimId) cancelAnimationFrame(_hudCashAnimId);
+        const startTime = performance.now();
+        const dur = 580;
+        if (tVal > startVal) {
+          el.classList.remove('hud-cash-glow');
+          void el.offsetWidth;
+          el.classList.add('hud-cash-glow');
+        }
+        function step(now) {
+          const p = Math.min(1, (now - startTime) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(Math.round(startVal + (tVal - startVal) * eased));
+          if (p < 1) _hudCashAnimId = requestAnimationFrame(step);
+          else { el.textContent = fmt(tVal); _hudCashAnimId = null; }
+        }
+        _hudCashAnimId = requestAnimationFrame(step);
+      }
       function getActiveDispatchCityId() {
         if (!state) return 'ist';
         if (state.role !== 'owner' || !state.company) return state.cityId || 'ist';
@@ -2253,7 +2538,12 @@
         // Süresi dolan kiralık araçları otomatik iade et
         if (Array.isArray(s.vehicles)) {
           s.vehicles = s.vehicles.filter(v => !v.leaseEndsAt || v.leaseEndsAt > Date.now());
-        s.vehicles.forEach(v => { if (v.rentedOutUntil && v.rentedOutUntil <= Date.now()) { v.rentedOutUntil = null; v.rentalAdId = null; } });
+          s.vehicles.forEach(v => {
+            if (v.rentedOutUntil && v.rentedOutUntil <= Date.now()) { v.rentedOutUntil = null; v.rentalAdId = null; }
+            ensureVehiclePlateAndCareer(v, s.username);
+          });
+          if (!s.profileRecords) s.profileRecords = { totalKm: 0, maxSingleProfit: 0, longestSingleKm: 0, bestCleanStreak: 0, currentCleanStreak: 0, totalFuelLiters: 0, totalCoffeeUsed: 0, nightTrips: 0, radioSent: 0 };
+          if (!Array.isArray(s.claimedKmMilestones)) s.claimedKmMilestones = [];
         // v1.9: Şoför modunda aynı dorseden birden fazla varsa tekilleştir (en yüksek kondisyonlu kalsın), ownerRole ata
         if (Array.isArray(s.trailers)) {
           const seenDriverTr = new Map();
@@ -2651,7 +2941,7 @@
           if (state.company) { try { await this.upsertCompany(state.company); } catch (e) {} }
           await Promise.all([
             this.loadChat(), this.loadPoolAds(), this.loadSupport(),
-            this.loadRankings(true), this.loadFriends(), this.loadUsedMarket(), this.loadCoops(), this.loadCompanies()
+            this.loadRankings(true), this.loadFriends(), this.loadUsedMarket(), this.loadCoops(), this.loadCompanies(), this.loadRouteMarketRates()
           ]);
           this.subscribeRealtime(); this.loadPendingDispatches();
           if (typeof accrueDailyCompanyTax === 'function') accrueDailyCompanyTax();
@@ -2896,6 +3186,17 @@
           this.sendNotification(toUser, `Yeni Mesaj: ${state.username}`, String(message || '').slice(0, 80), 'info');
         },
 
+        async loadRouteMarketRates() {
+          if (!this.online || !this.client) return;
+          try {
+            const { data } = await this.client.from('route_market_rates').select('route_key,multiplier,demand_score').limit(300);
+            if (Array.isArray(data) && data.length > 0) {
+              const map = {};
+              data.forEach(r => { if (r && r.route_key) map[r.route_key] = { multiplier: Number(r.multiplier || 1), demandScore: Number(r.demand_score || 50) }; });
+              window._liveRouteRates = map;
+            }
+          } catch (e) {}
+        },
         async loadUsedMarket() {
           if (!this.online || !state) return;
           try {
@@ -3106,7 +3407,8 @@
         async loadPendingDispatches() {
           if (!this.isOnline() || !state) return [];
           const { data } = await this.client.from('tonaj_dispatch_reqs').select('*').eq('driver_username', state.username).eq('status', 'pending').order('created_at', { ascending: false }).limit(5);
-          window._pendingDispatches = data || [];
+          const _meL = String(state.username || '').trim().toLowerCase();
+          window._pendingDispatches = (data || []).filter(r => String(r.driver_username || '').trim().toLowerCase() === _meL);
           if (typeof renderDispatchNotifs === 'function') renderDispatchNotifs();
           return window._pendingDispatches;
         },
@@ -3247,8 +3549,10 @@
             })
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tonaj_notifications' }, (payload) => {
               const r = payload.new;
-              if (!state || !r) return;
-              const _tgt = String(r.target_username || '').trim().toLowerCase(); const _me = String(state.username || '').trim().toLowerCase(); if (_tgt !== _me && _tgt !== 'all') return;
+              if (!state || !r || !state.username) return;
+              const _tgt = String(r.target_username || '').trim().toLowerCase();
+              const _me = String(state.username || '').trim().toLowerCase();
+              if (!_tgt || (_tgt !== _me && !(_tgt === 'all' && r.kind === 'broadcast'))) return;
               pushNotification(r.title || 'TONAJ Bildirim', r.body || '', r.kind || 'info');
               toast(`${r.title}: ${r.body}`, r.kind === 'bad' ? 'bad' : 'good');
               AudioSys.play('good');
@@ -3262,8 +3566,8 @@
             })
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tonaj_dm' }, (payload) => {
               const r = payload.new;
-              if (!state || !r) return;
-              if (r.to_user === state.username) {
+              if (!state || !r || !state.username) return;
+              if (String(r.to_user || '').trim().toLowerCase() === String(state.username || '').trim().toLowerCase()) {
                 toast(`${r.from_user} sana mesaj gönderdi!`, 'good');
                 AudioSys.play('radio');
               }
@@ -3417,8 +3721,9 @@
         const el = document.createElement('div');
         const txtCls = { info: 'text-slate-100', good: 'text-emerald-300', bad: 'text-rose-300', warn: 'text-amber-300' };
         const barCls = { info: 'bg-orange-400', good: 'bg-emerald-400', bad: 'bg-rose-400', warn: 'bg-amber-400' };
-        el.className = 'tonaj-toast pointer-events-auto';
-        el.innerHTML = `<div class="text-[11px] font-extrabold text-center px-2 leading-snug drop-shadow-sm ${txtCls[type] || txtCls.info}">${msg}</div>
+        el.className = 'tonaj-toast';
+        el.innerHTML = `<button type="button" class="tonaj-toast-close" aria-label="Kapat">×</button>
+          <div class="text-[11px] font-extrabold text-center px-2 leading-snug drop-shadow-sm ${txtCls[type] || txtCls.info}">${msg}</div>
           <div class="absolute bottom-2.5 left-7 right-7 h-1 bg-slate-900/70 rounded-full overflow-hidden">
             <div class="h-full toast-bar-fill ${barCls[type] || barCls.info}"></div>
           </div>`;
@@ -3426,9 +3731,10 @@
         const dismiss = () => {
           if (gone) return; gone = true;
           el.style.opacity = '0'; el.style.transform = 'translateY(-6px)';
-          setTimeout(() => el.remove(), 180);
+          setTimeout(() => el.remove(), 200);
         };
-        el.addEventListener('click', dismiss);
+        const closeBtn = el.querySelector('.tonaj-toast-close');
+        if (closeBtn) closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); dismiss(); });
         wrap.appendChild(el);
         setTimeout(dismiss, 3000);
       }
@@ -3576,9 +3882,15 @@
         if (!entry.failed && typeof onReady === 'function') entry.cbs.push(onReady);
         return null;
       }
+      let _lastReadyStudioImg = null;
       function getVehicleStudioUrl(modelId, classId, colHex) {
         const mid = (modelId && VEHICLE_ANCHORS[modelId]) ? modelId : (STUDIO_DEFAULT_MODEL[classId] || 'dolvo_480');
-        const slug = STUDIO_COLOR_SLUGS[(colHex || '').toLowerCase()] || 'white';
+        let cKey = String(colHex || '').toLowerCase();
+        if (!STUDIO_COLOR_SLUGS[cKey] && typeof PAINTS !== 'undefined') {
+          const pMatch = PAINTS.find(p => String(p.id).toLowerCase() === cKey || String(p.name).toLowerCase() === cKey);
+          if (pMatch && pMatch.hex) cKey = pMatch.hex.toLowerCase();
+        }
+        const slug = STUDIO_COLOR_SLUGS[cKey] || 'white';
         return `assets/veh_${mid}_${slug}.webp`;
       }
 
@@ -3599,7 +3911,9 @@
       function drawSideVehicle(ctx, x, y, sc, classId, col, mods, logoImg = null, modelId = null, onReady = null, trailerId = null) {
         const _mid = (modelId && VEHICLE_ANCHORS[modelId]) ? modelId : (STUDIO_DEFAULT_MODEL[classId] || 'dolvo_480');
         const _sUrl = getVehicleStudioUrl(_mid, classId, col);
-        const _sImg = getStudioImg(_sUrl, onReady);
+        let _sImg = getStudioImg(_sUrl, onReady);
+        if (_sImg) _lastReadyStudioImg = _sImg;
+        else if (_lastReadyStudioImg) _sImg = _lastReadyStudioImg;
         if (_sImg) {
           ctx.save();
           ctx.translate(x, y);
@@ -3801,15 +4115,26 @@
         ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
         ctx.setLineDash([]);
 
-        // Crisp pill badges for start & destination cities
-        [[p1, fromC.name, '#16a34a'], [p2, toC.name, '#e05a17']].forEach(([pt, nm, col]) => {
+        // Crisp pill badges for start & destination cities (v1.2 anti-collision for close cities)
+        const _distPx = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        const _tooClose = _distPx < 74;
+        [[p1, fromC.name, '#16a34a', 0], [p2, toC.name, '#e05a17', 1]].forEach(([pt, nm, col, idx]) => {
           ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 6.5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.3, 0, Math.PI * 2); ctx.fill();
           ctx.font = '800 10px Inter, sans-serif';
           const tw = ctx.measureText(nm).width + 10;
-          const bx = Math.min(w - tw - 4, Math.max(4, pt.x - tw / 2));
-          const by = Math.max(4, pt.y - 24);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          let bx = Math.min(w - tw - 4, Math.max(4, pt.x - tw / 2));
+          let by = Math.max(4, pt.y - 24);
+          if (_tooClose) {
+            if (idx === 0) {
+              by = Math.max(4, Math.min(p1.y, p2.y) - 26);
+              bx = Math.max(4, Math.min(w - tw - 4, pt.x - tw * 0.65));
+            } else {
+              by = Math.min(h - 20, Math.max(p1.y, p2.y) + 10);
+              bx = Math.max(4, Math.min(w - tw - 4, pt.x - tw * 0.35));
+            }
+          }
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
           ctx.beginPath(); ctx.roundRect(bx, by, tw, 16, 6); ctx.fill();
           ctx.fillStyle = '#ffffff'; ctx.fillText(nm, bx + 5, by + 11.5);
         });
@@ -3888,9 +4213,32 @@
               });
             }
 
-            // Moving AI Traffic Cars in Left & Right Lanes
-            activePhase.traffic.forEach(car => {
-              if (!activePhase.paused) { car.t += car.spd; if (car.t > 1.05) { car.t = 0.04; car.lane = Math.random() < 0.5 ? -0.62 : 0.62; } }
+            // Moving AI Traffic Cars in Left & Right Lanes (v1.2 anti-overlap & speed matching)
+            if (!activePhase.paused) {
+              const minGap = 0.24;
+              activePhase.traffic.forEach((car, idx) => {
+                let effSpd = car.spd;
+                for (let j = 0; j < activePhase.traffic.length; j++) {
+                  if (j === idx) continue;
+                  const other = activePhase.traffic[j];
+                  if (other.lane === car.lane && other.t > car.t && (other.t - car.t) < minGap) {
+                    effSpd = Math.min(effSpd, other.spd * 0.92);
+                    if ((other.t - car.t) < minGap * 0.65) effSpd = 0;
+                  }
+                }
+                car.t += effSpd;
+                if (car.t > 1.05) {
+                  const candLane = Math.random() < 0.5 ? -0.62 : 0.62;
+                  const altLane = candLane > 0 ? -0.62 : 0.62;
+                  const blockedCand = activePhase.traffic.some(o => o !== car && o.lane === candLane && o.t < 0.28);
+                  const blockedAlt = activePhase.traffic.some(o => o !== car && o.lane === altLane && o.t < 0.28);
+                  car.lane = !blockedCand ? candLane : (!blockedAlt ? altLane : candLane);
+                  car.t = (blockedCand && blockedAlt) ? -0.18 : 0.04;
+                }
+              });
+            }
+            activePhase.traffic.slice().sort((a, b) => a.t - b.t).forEach(car => {
+              if (car.t < 0.01) return;
               const p = car.t * car.t;
               const cy = hz + p * (h - hz);
               const halfW = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
@@ -4470,7 +4818,8 @@
         const proMult = state.pro ? 1.25 : 1.0;
         const opsBonus = 1 + (state.skills.ops - 1) * 0.03;
         const coopBonus = 1 + getCoopBuffPct() / 100;
-        let gross = p.contract.basePay * 1.20 * p.mult * (p.cargoHp / 100) * p.trBonus * opsBonus * coopBonus * proMult;
+        const _rmRate = getRouteMarketRate(p.contract.fromId, p.contract.toId);
+        let gross = p.contract.basePay * 1.20 * _rmRate.mult * p.mult * (p.cargoHp / 100) * p.trBonus * opsBonus * coopBonus * proMult;
         if (!isOwn) gross *= 0.68;
 
         const aeroCut = 1;
@@ -4716,33 +5065,85 @@
             } catch (e) {}
           })();
         }
+        const _netEarned = Math.max(0, (t.payout || 0) - debtPaid);
+        const _tripKm = Number(t.km || 0);
+        // Update Vehicle Career Card atomically
+        const _usedVeh = t.vehUid ? (state.vehicles || []).find(v => v.uid === t.vehUid) : null;
+        if (_usedVeh) {
+          ensureVehiclePlateAndCareer(_usedVeh, state.username);
+          _usedVeh.career.totalKm = Number(_usedVeh.career.totalKm || 0) + _tripKm;
+          _usedVeh.career.completedTrips = Number(_usedVeh.career.completedTrips || 0) + 1;
+          _usedVeh.career.totalEarnings = Number(_usedVeh.career.totalEarnings || 0) + _netEarned;
+          if (_tripKm > Number(_usedVeh.career.longestKm || 0)) {
+            _usedVeh.career.longestKm = _tripKm;
+            _usedVeh.career.longestRoute = t.routeName || '';
+          }
+        }
+        // Update Personal Records & Titles progress
+        if (!state.profileRecords) state.profileRecords = { totalKm: 0, maxSingleProfit: 0, longestSingleKm: 0, bestCleanStreak: 0, currentCleanStreak: 0, totalFuelLiters: 0, totalCoffeeUsed: 0, nightTrips: 0, radioSent: 0 };
+        const _pr = state.profileRecords;
+        _pr.totalKm = Number(_pr.totalKm || 0) + _tripKm;
+        if (_netEarned > Number(_pr.maxSingleProfit || 0)) _pr.maxSingleProfit = _netEarned;
+        if (_tripKm > Number(_pr.longestSingleKm || 0)) _pr.longestSingleKm = _tripKm;
+        const _trHour = new Date().getHours();
+        if (_trHour >= 22 || _trHour < 5) _pr.nightTrips = Number(_pr.nightTrips || 0) + 1;
+        const _evList = Array.isArray(t.eventsLog) ? t.eventsLog : (t.lastMicro ? [t.lastMicro] : []);
+        const _hadNegEv = _evList.some(e => Number(e.delta || 0) < 0);
+        if (!_hadNegEv) {
+          _pr.currentCleanStreak = Number(_pr.currentCleanStreak || 0) + 1;
+          if (_pr.currentCleanStreak > Number(_pr.bestCleanStreak || 0)) _pr.bestCleanStreak = _pr.currentCleanStreak;
+        } else {
+          _pr.currentCleanStreak = 0;
+        }
+
         state.tripsDone += 1; state.fatigue = Math.min(100, state.fatigue + t.fatigueGain);
         if (!Array.isArray(state.tripHistory)) state.tripHistory = [];
         if (!state.tripHistoryResetAt || Date.now() >= state.tripHistoryResetAt) { state.tripHistory = []; state.tripHistoryResetAt = Date.now() + 7 * 24 * 3600 * 1000; }
-        state.tripHistory.unshift({ id: t.id, routeName: t.routeName, km: t.km || 0, cargoLabel: t.cargoLabel || 'Standart Yük', vehLabel: t.vehLabel || 'Araç', payout: t.payout - debtPaid, xp: t.xp || 0, role: t.role || state.role, completedAt: Date.now() });
+        state.tripHistory.unshift({ id: t.id, routeName: t.routeName, km: _tripKm, cargoLabel: t.cargoLabel || 'Standart Yük', vehLabel: t.vehLabel || 'Araç', payout: _netEarned, xp: t.xp || 0, role: t.role || state.role, completedAt: Date.now() });
         if (state.tripHistory.length > 100) state.tripHistory = state.tripHistory.slice(0, 100);
         state.cityId = t.toId; state.diamonds += t.durationMins >= 240 ? 2 : 1;
         addQuestProg('q_trips', 1); addQuestProg('q_km', 1);
+        const _hitMilestone = checkKmMilestones();
         generateContracts(); saveAccounts(); renderAll(); AudioSys.play('horn_finish'); AudioSys.playVoice('finish', 850);
-        pushNotification('Sefer Tamamlandı', `${t.routeName} teslim edildi: +₺${fmt(t.payout - debtPaid)} (+${t.xp} XP)`, 'good');
-        toast(`${CITIES[t.toId].name} teslimatı tamamlandı! +₺${fmt(t.payout - debtPaid)}`, 'good');
-        const evList = Array.isArray(t.eventsLog) ? t.eventsLog : (t.lastMicro ? [t.lastMicro] : []);
-        if (evList.length > 0) {
-          const evDeltaSum = evList.reduce((a, e) => a + Number(e.delta || 0), 0);
-          showModal('Sefer Yol Raporu', `
-            <div class="space-y-2 text-xs">
-              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
-                <div><div class="font-black text-slate-900">${t.routeName}</div><div class="text-[10px] text-slate-500">${t.vehLabel || 'Araç'} • +${t.xp} XP</div></div>
-                <div class="text-right"><div class="text-sm font-black text-emerald-700">+₺${fmt(t.payout - debtPaid)}</div><div class="text-[9px] font-bold ${evDeltaSum >= 0 ? 'text-emerald-700' : 'text-rose-600'}">Olay Etkisi: ${evDeltaSum >= 0 ? '+₺' + fmt(evDeltaSum) : '-₺' + fmt(Math.abs(evDeltaSum))}</div></div>
+        setTimeout(() => AudioSys.play('expertise_stamp'), 320);
+        pushNotification('Sefer Tamamlandı', `${t.routeName} teslim edildi: +₺${fmt(_netEarned)} (+${t.xp} XP)`, 'good');
+        toast(`${CITIES[t.toId].name} teslimatı tamamlandı! +₺${fmt(_netEarned)}`, 'good');
+
+        // v1.2 Stamped Delivery Waybill (Teslimat İrsaliyesi)
+        const _evDeltaSum = _evList.reduce((a, e) => a + Number(e.delta || 0), 0);
+        const _waybillNo = 'IRS-' + String(Date.now()).slice(-6);
+        const _plateBadge = _usedVeh ? renderTrPlateHtml(_usedVeh.plate, true) : '';
+        showModal('Teslimat İrsaliyesi', `
+          <div class="space-y-2.5 text-xs">
+            <div class="relative bg-[#fffdf8] border-2 border-dashed border-slate-300 rounded-xl p-3 space-y-2 shadow-inner overflow-hidden">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2">
+                <div>
+                  <div class="text-[9px] font-mono font-bold text-slate-400">BELGE NO: ${_waybillNo}</div>
+                  <div class="text-sm font-black text-slate-900">${t.routeName}</div>
+                  <div class="text-[10px] text-slate-600 font-semibold flex items-center gap-1.5 mt-0.5">${t.vehLabel || 'Araç'} ${_plateBadge}</div>
+                </div>
+                <div class="irsaliye-stamp text-[10px] shrink-0">TESLİM EDİLDİ ✓</div>
               </div>
-              <div class="text-[10px] font-black text-slate-500 uppercase">Sefer Boyunca Yaşanan Olaylar (${evList.length})</div>
-              <div class="space-y-1.5 max-h-56 overflow-y-auto scroll-clean">
-                ${evList.map((ev, i) => `<div class="px-2.5 py-2 rounded-xl border text-[11px] font-bold flex items-center justify-between gap-2 ${ev.delta >= 0 ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-amber-50/80 border-amber-200 text-amber-900'}"><span><b class="font-mono text-[10px] mr-1">${i + 1}. ${ev.at || ''}</b> ${ev.msg}</span><span class="font-mono font-black shrink-0">${ev.delta >= 0 ? '+₺' + fmt(ev.delta) : '-₺' + fmt(Math.abs(ev.delta))}</span></div>`).join('')}
+              <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5"><span class="text-slate-400 block">Mesafe & Yük</span><b class="text-slate-900">${fmt(_tripKm)} km • ${t.cargoLabel || 'Standart'}</b></div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5"><span class="text-emerald-700 block">Net Kazanç & XP</span><b class="text-emerald-800 text-xs">+₺${fmt(_netEarned)} • +${t.xp} XP</b></div>
               </div>
-            </div>`,
-            `<button id="btnCloseTripRep" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Harika, Devam Et</button>`);
-          $('btnCloseTripRep').addEventListener('click', hideModal);
-        }
+              ${_hitMilestone ? `<div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-2.5 text-center space-y-0.5">
+                <div class="text-[11px] font-black text-amber-900">KİLOMETRE TAŞI AŞILDI: ${_hitMilestone.label}!</div>
+                <div class="text-[10px] font-bold text-amber-800">+₺${fmt(_hitMilestone.cash)} • +${_hitMilestone.dia} Elmas • Yeni Unvan: <b>${_hitMilestone.titleName}</b></div>
+              </div>` : ''}
+            </div>
+            ${_evList.length > 0 ? `
+              <div class="flex items-center justify-between text-[10px] font-black text-slate-500 uppercase px-0.5">
+                <span>Yol Olayları (${_evList.length})</span>
+                <span class="${_evDeltaSum >= 0 ? 'text-emerald-700' : 'text-rose-600'}">Etki: ${_evDeltaSum >= 0 ? '+₺' + fmt(_evDeltaSum) : '-₺' + fmt(Math.abs(_evDeltaSum))}</span>
+              </div>
+              <div class="space-y-1.5 max-h-40 overflow-y-auto scroll-clean">
+                ${_evList.map((ev, i) => `<div class="px-2.5 py-1.5 rounded-xl border text-[10.5px] font-bold flex items-center justify-between gap-2 ${ev.delta >= 0 ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-amber-50/80 border-amber-200 text-amber-900'}"><span><b class="font-mono text-[9.5px] mr-1">${i + 1}. ${ev.at || ''}</b> ${ev.msg}</span><span class="font-mono font-black shrink-0">${ev.delta >= 0 ? '+₺' + fmt(ev.delta) : '-₺' + fmt(Math.abs(ev.delta))}</span></div>`).join('')}
+              </div>` : ''}
+          </div>`,
+          `<button id="btnCloseTripRep" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">İrsaliyeyi Onayla & Devam Et</button>`);
+        $('btnCloseTripRep').addEventListener('click', hideModal);
       }
 
       // ==========================================
@@ -4988,7 +5389,8 @@
         $('hudLvlBadge').textContent = lvl;
         $('hudName').textContent = state.username;
         $('hudProPill').classList.toggle('hidden', !state.pro);
-        $('hudCash').textContent = fmt(state.cash);
+        animateHudCash(state.cash);
+        const _clk0 = $('hudTrClock'); if (_clk0) _clk0.textContent = getTRNow().display;
         $('hudDiamonds').textContent = fmt(state.diamonds);
         $('hudFatigue').textContent = state.fatigue + '%';
         $('hudFatigue').className = state.fatigue >= 65 ? 'text-rose-600' : (state.fatigue >= 35 ? 'text-amber-600' : 'text-emerald-600');
@@ -5038,6 +5440,10 @@
           const roleVehs = getRoleVehicles();
           const v = roleVehs.find(x => x.uid === state.selectedGarageUid) || roleVehs[0];
           if (id === 'inv_coffee' || id === 'inv_iced_coffee' || id === 'inv_energy' || id === 'inv_motel' || id === 'inv_elixir') {
+            if (id === 'inv_coffee' || id === 'inv_iced_coffee' || id === 'inv_energy') {
+              if (!state.profileRecords) state.profileRecords = {};
+              state.profileRecords.totalCoffeeUsed = Number(state.profileRecords.totalCoffeeUsed || 0) + 1;
+            }
             const cut = id === 'inv_coffee' ? 20 : (id === 'inv_iced_coffee' ? 25 : (id === 'inv_energy' ? 45 : (id === 'inv_motel' ? 65 : 100)));
             if (state.fatigue <= 0) return toast('Zaten tamamen dinçsin, bu eşyaya ihtiyacın yok!', 'warn');
             const apply = () => finishUse(() => { state.fatigue = Math.max(0, state.fatigue - cut); toast(`Yorgunluk -%${cut} azaltıldı!`, 'good'); });
@@ -5140,6 +5546,9 @@
             if (u.applyType === 'mod') {
               const v = state.vehicles.find(x => x.uid === u.targetUid);
               if (v) v.mods[u.key] = u.newLvl;
+            } else if (u.applyType === 'trmod') {
+              const tr = (state.trailers || []).find(x => x.uid === u.targetUid);
+              if (tr) { if (!tr.mods) tr.mods = { chassis: 0, axles: 0, cargo: 0 }; tr.mods[u.key] = u.newLvl; }
             } else if (u.applyType === 'skill') {
               state.skills[u.key] = u.newLvl;
             } else if (u.applyType === 'license') {
@@ -6131,8 +6540,12 @@
         if (v) {
           $('garageBrandTag').classList.remove('hidden');
           $('garageBrandLogo').src = ASSETS.brands[v.brand];
+          roleVehs.forEach(rv => { ensureVehiclePlateAndCareer(rv, state.username); getStudioImg(getVehicleStudioUrl(rv.modelId, rv.classId, rv.color)); });
+          ensureVehiclePlateAndCareer(v, state.username);
           const effHp = Math.round(v.hp * (1 + getModVal(v, 'motor') / 100));
-          $('garageSpecsTxt').textContent = `${v.brand} ${v.name} • ${VEHICLE_CLASSES[v.classId].name} • ${effHp} BG`;
+          $('garageSpecsTxt').innerHTML = `<span class="inline-flex items-center gap-1.5 flex-wrap"><span>${v.brand} ${v.name} • ${effHp} BG</span>${renderTrPlateHtml(v.plate, true)}<button id="btnChangePlate" type="button" class="text-[9px] font-black text-sky-700 underline ml-0.5">Plaka Değiştir</button><button id="btnVehCareer" type="button" class="text-[9px] font-black text-[#e05a17] underline">Karne</button></span>`;
+          if ($('btnChangePlate')) $('btnChangePlate').onclick = () => openChangePlateModal(v);
+          if ($('btnVehCareer')) $('btnVehCareer').onclick = () => openVehicleCareerModal(v, state.username);
           $('gFuelPct').textContent = v.fuel + '%'; $('gFuelBar').style.width = v.fuel + '%';
           const fc = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * coopCut);
           $('btnRefuel').textContent = fc > 0 ? `Doldur (₺${fmt(fc)})` : 'Dolu';
@@ -6303,7 +6716,7 @@
                     <div class="text-[10px] font-bold ${t.cond < 45 ? 'text-rose-600' : 'text-emerald-700'}">Kondisyon: %${Math.round(t.cond)} • Prim Bonusu: +%${(t.mods.cargo || 0) * 3}</div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-trep="${t.uid}" ${t.cond >= 100 ? 'disabled' : ''} class="${t.cond >= 100 ? 'btn-soft opacity-50' : 'btn-brand'} px-2 py-1 rounded-lg text-[10px] font-extrabold">${t.cond >= 100 ? 'Tamam' : `Tamir ₺${fmt(repCost)}`}</button>
+                    ${t.cond < 100 ? `<button type="button" data-trep="${t.uid}" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">Tamir ₺${fmt(repCost)}</button>` : ''}
                     <button type="button" data-tsell="${t.uid}" class="btn-soft text-rose-600 border-rose-200 px-2 py-1 rounded-lg text-[10px] font-extrabold">Sat</button>
                   </div>
                 </div>
@@ -6314,9 +6727,11 @@
                   ${TR_MODS.map(m => {
                     const lv = Number((t.mods && t.mods[m.key]) || 0);
                     const cost = Math.round(m.base * (lv + 1));
-                    return `<button type="button" data-tmod="${t.uid}:${m.key}" ${lv >= 5 ? 'disabled' : ''} class="p-1.5 rounded-lg border text-left transition ${lv >= 5 ? 'bg-emerald-50 border-emerald-200 opacity-75' : 'bg-white border-slate-200 hover:border-orange-300'}">
+                    const activeUp = (state.activeUpgrades || []).find(u => u.applyType === 'trmod' && u.targetUid === t.uid && u.key === m.key);
+                    const waitSec = [25, 50, 95, 180, 300][lv] || 25;
+                    return `<button type="button" data-tmod="${t.uid}:${m.key}" ${(lv >= 5 || activeUp) ? 'disabled' : ''} class="p-1.5 rounded-lg border text-left transition ${activeUp ? 'bg-amber-50 border-amber-300' : (lv >= 5 ? 'bg-emerald-50 border-emerald-200 opacity-75' : 'bg-white border-slate-200 hover:border-orange-300')}">
                       <div class="text-[9px] font-black text-slate-900 truncate">${m.name}</div>
-                      <div class="text-[8px] text-slate-500">Sv.${lv}/5 • ${lv >= 5 ? 'MAKS' : '₺' + fmt(cost)}</div>
+                      <div class="text-[8px] ${activeUp ? 'text-[#e05a17] font-mono font-black' : 'text-slate-500'}">${activeUp ? `<span data-up-ends="${activeUp.endsAt}">${fmtSec(Math.max(0, (activeUp.endsAt - Date.now())/1000))}</span>` : `Sv.${lv}/5 • ${lv >= 5 ? 'MAKS' : '₺' + fmt(cost) + ' (' + waitSec + 'sn)'}`}</div>
                     </button>`;
                   }).join('')}
                 </div>
@@ -6342,12 +6757,14 @@
           if (lv >= 5) return;
           const cost = Math.round(def.base * (lv + 1));
           if (state.cash < cost) return toast(`₺${fmt(cost)} gerekli!`, 'bad');
-          confirmBuy(`${tr.name} — ${def.name} Sv.${lv + 1}`, `₺${fmt(cost)}`, () => {
+          if ((state.activeUpgrades || []).some(u => u.applyType === 'trmod' && u.targetUid === tr.uid && u.key === key)) return toast('Bu dorse yükseltmesi zaten devam ediyor!', 'info');
+          const waitSec = [25, 50, 95, 180, 300][lv] || 25;
+          confirmBuy(`${tr.name} — ${def.name} Sv.${lv + 1}`, `₺${fmt(cost)} (${waitSec}sn)`, () => {
             state.cash -= cost;
-            tr.mods[key] = lv + 1;
+            state.activeUpgrades.push({ id: 'trug_' + Date.now(), label: `${tr.name} ${def.name} Sv.${lv + 1}`, endsAt: Date.now() + waitSec * 1000, applyType: 'trmod', targetUid: tr.uid, key, newLvl: lv + 1 });
             logFinance('other', -cost, `Dorse Yükseltme: ${tr.name} ${def.name}`);
-            saveAccounts(); renderGarageView(); renderHUD(); AudioSys.play('wrench');
-            toast(`${tr.name} ${def.name} Sv.${lv + 1} yükseltildi!`, 'good');
+            saveAccounts(); renderAll(); AudioSys.play('wrench');
+            toast(`${tr.name} ${def.name} yükseltmesi başladı (${waitSec}sn)!`, 'info');
           });
         }));
         mt.querySelectorAll('[data-tsell]').forEach(b => b.addEventListener('click', () => {
@@ -6524,7 +6941,7 @@
               <div class="flex items-center gap-2">
                 <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0"><img src="${thumbUrl}" onerror="this.src='${ASSETS.brands[it.brand] || ASSETS.logo}'" class="studio-thumb-img" /></div>
                 <div>
-                  <div class="text-xs font-black text-slate-900 flex flex-wrap items-center gap-1">${it.name} <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">${it.isTrailer ? 'Dorse' : (VEHICLE_CLASSES[it.classId] ? VEHICLE_CLASSES[it.classId].name : 'Araç')}</span> ${it.hp ? `<span class="text-[#e05a17]">${it.hp} BG</span>` : ''}</div>
+                  <div class="text-xs font-black text-slate-900 flex flex-wrap items-center gap-1">${it.name} ${!it.isTrailer && it.plate ? renderTrPlateHtml(it.plate, true) : ''} <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">${it.isTrailer ? 'Dorse' : (VEHICLE_CLASSES[it.classId] ? VEHICLE_CLASSES[it.classId].name : 'Araç')}</span> ${it.hp ? `<span class="text-[#e05a17]">${it.hp} BG</span>` : ''}</div>
                   <div class="text-[10px] text-slate-500">${fmt(it.km)} km • ${it.sellerId ? `<button data-insp="${it.sellerId}" class="text-sky-700 font-bold underline">${it.seller}</button>` : it.seller}</div>
                 </div>
               </div>
@@ -6752,18 +7169,21 @@
             ${p2pRentals.length === 0
               ? '<div class="card-solid rounded-xl p-3 text-center text-[10px] text-slate-500 font-semibold">Şu an diğer oyuncuların kiraya çıkardığı araç yok.</div>'
               : p2pRentals.map(ad => {
-                  const isMine = ad.posterName === state.username;
-                  return `<div class="card-solid rounded-xl p-2.5 flex items-center justify-between gap-2 border-sky-200">
-                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                      <div class="studio-thumb-wrap w-18 h-10 p-0.5 shrink-0"><img src="${getVehicleStudioUrl(ad.modelId, ad.classId, ad.color || '#f1f5f9')}" class="studio-thumb-img" /></div>
-                      <div class="min-w-0">
-                        <div class="text-xs font-black text-slate-900 truncate">${ad.vehLabel}</div>
-                        <div class="text-[10px] text-slate-500 font-semibold">Sahibi: <b>${ad.posterName}</b> • ${ad.hp || 180} BG • 24 Saat</div>
+                  const isMine = String(ad.posterName || '').toLowerCase() === String(state.username || '').toLowerCase();
+                  const sUrl = getVehicleStudioUrl(ad.modelId, ad.classId, ad.color || '#f1f5f9');
+                  return `<div class="card-solid rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-sky-200 bg-white">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0 bg-slate-100 rounded-lg border border-slate-200"><img src="${sUrl}" onerror="this.src='assets/veh_frod_tr_white.webp'" class="studio-thumb-img w-full h-full object-contain" /></div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-black text-slate-900 truncate flex items-center gap-1.5">${ad.vehLabel || 'Filo Aracı'} ${ad.plate ? renderTrPlateHtml(ad.plate, true) : ''}</div>
+                        <div class="text-[10px] text-slate-500 font-semibold truncate">Sahibi: <b class="text-slate-700">${ad.posterName || 'Oyuncu'}</b> • ${ad.hp || 180} BG • 24 Saat</div>
                       </div>
                     </div>
-                    ${isMine
-                      ? `<button data-unrentad="${ad.id}" class="btn-soft text-rose-600 text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">İlanı Kaldır</button>`
-                      : `<button data-p2prent="${ad.id}" class="btn-brand text-[10px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">₺${fmt(ad.dailyPrice)}/Gün</button>`}
+                    <div class="flex justify-end shrink-0">
+                      ${isMine
+                        ? `<button data-unrentad="${ad.id}" class="btn-soft text-rose-600 border-rose-200 text-[10px] font-extrabold px-3 py-1.5 rounded-lg w-full sm:w-auto">İlanı Kaldır</button>`
+                        : `<button data-p2prent="${ad.id}" class="btn-brand text-[10px] font-extrabold px-3 py-1.5 rounded-lg w-full sm:w-auto">Kirala • ₺${fmt(ad.dailyPrice)}/Gün</button>`}
+                    </div>
                   </div>`;
                 }).join('')}
 
@@ -6807,12 +7227,32 @@
 
           ls.querySelectorAll('[data-unrentad]').forEach(b => b.addEventListener('click', async () => {
             const adId = b.dataset.unrentad;
+            const removedAd = (state.myRentalListings || []).find(x => x.id === adId) || (window._liveRentalListings || []).find(x => x.id === adId);
             state.myRentalListings = (state.myRentalListings || []).filter(x => x.id !== adId);
             window._liveRentalListings = (window._liveRentalListings || []).filter(x => x.id !== adId);
-            (state.vehicles || []).forEach(v => { if (v.rentalAdId === adId) { v.rentedOutUntil = null; v.rentalAdId = null; } });
+            let matchedAny = false;
+            (state.vehicles || []).forEach(v => {
+              if (v.rentalAdId === adId || (removedAd && removedAd.vehUid && v.uid === removedAd.vehUid)) {
+                v.rentedOutUntil = null; v.rentalAdId = null; matchedAny = true;
+              }
+            });
+            // Safety net: if vehicle was somehow missing from state.vehicles, restore it intact!
+            if (!matchedAny && removedAd && removedAd.modelId) {
+              const restored = ensureVehiclePlateAndCareer({
+                uid: removedAd.vehUid || ('veh_restored_' + Date.now()),
+                ownerRole: removedAd.posterRole || state.role,
+                modelId: removedAd.modelId, classId: removedAd.classId || 'van',
+                brand: removedAd.brand || 'Filo', name: removedAd.modelName || removedAd.vehLabel || 'Araç',
+                hp: removedAd.hp || 180, color: removedAd.color || PAINTS[0].id,
+                mods: removedAd.mods || { motor: 0, bullbar: 0, lights: 0, wheels: 0 },
+                fuel: 100, cond: 100, busy: false, plate: removedAd.plate, career: removedAd.career
+              }, state.username);
+              state.vehicles.push(restored);
+              state.selectedGarageUid = restored.uid;
+            }
             await Cloud.deleteUsedListing(adId);
-            saveAccounts(); renderAll();
-            toast('Kiralama ilanın kaldırıldı, aracın tekrar kullanıma açıldı.', 'info');
+            saveAccounts(); if (Cloud.isOnline()) Cloud.savePlayerState(); renderAll();
+            toast('Kiralama ilanın kaldırıldı, aracın garajında tekrar kullanıma açıldı.', 'good');
           }));
 
           ls.querySelectorAll('[data-p2prent]').forEach(b => b.addEventListener('click', () => {
@@ -6858,12 +7298,13 @@
             if (!v) return toast('Geçerli bir boş araç seç!', 'bad');
             const price = Math.max(1000, Math.min(25000, Math.round(Number(($('inpListRentPrice') && $('inpListRentPrice').value) || 3500))));
             const expAt = Date.now() + 24 * 3600 * 1000;
+            ensureVehiclePlateAndCareer(v, state.username);
             const adObj = {
               id: 'rent_' + Date.now(), isRentalListing: true, seller: state.username, price,
               posterName: state.username, posterRole: state.role,
               vehUid: v.uid, modelId: v.modelId, classId: v.classId, brand: v.brand, modelName: v.name,
               vehLabel: `${v.brand} ${v.name}`, hp: v.hp, color: v.color, mods: v.mods || {},
-              dailyPrice: price, expiresAt: expAt
+              plate: v.plate, career: v.career, dailyPrice: price, expiresAt: expAt
             };
             v.rentedOutUntil = expAt;
             v.rentalAdId = adObj.id;
@@ -6872,7 +7313,7 @@
             if (!Array.isArray(window._liveRentalListings)) window._liveRentalListings = [];
             window._liveRentalListings.unshift(adObj);
             await Cloud.postUsedListing(adObj);
-            saveAccounts(); renderAll(); AudioSys.play('good');
+            saveAccounts(); if (Cloud.isOnline()) Cloud.savePlayerState(); renderAll(); AudioSys.play('good');
             toast(`${v.brand} ${v.name} günlük ₺${fmt(price)} bedelle kiraya çıkarıldı! (Garajda KİRADA olarak kilitlendi)`, 'good');
           });
         }
@@ -7056,8 +7497,8 @@
                   <div class="text-[10px] text-emerald-700 font-bold">Sv.${state.coop.level} • %${state.coop.level * 2} Buff • Rolün: ${meMem.role}</div></div>
                 <div class="bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-black text-amber-900">${state.coop.points} BP</div>
               </div>
-              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#e05a17]" style="width:${Math.min(100, Math.round((state.coop.xp / needXp) * 100))}%"></div></div>
-              <div class="flex justify-between text-[10px] text-slate-500 font-semibold"><span>Birlik XP: ${state.coop.xp}/${needXp}</span><span>Günlük Bağış: ${state.coop.donatedToday}/3</span></div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#e05a17]" style="width:${state.coop.level >= 20 ? 100 : Math.min(100, Math.round((state.coop.xp / needXp) * 100))}%"></div></div>
+              <div class="flex justify-between text-[10px] text-slate-500 font-semibold"><span>${state.coop.level >= 20 ? '<b class="text-emerald-700">MAKS. SEVİYE (Sv.20)</b>' : `Birlik XP: ${state.coop.xp}/${needXp}`}</span><span>Günlük Bağış: ${state.coop.donatedToday}/3</span></div>
               <button id="btnDonCoop" ${donDone ? 'disabled' : ''} class="${donDone ? 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">
                 ${donDone ? 'Günlük Bağış Hakkı Doldu (3/3)' : `₺${fmt(curStep.tl)} Bağışla (+${curStep.xp} XP & +${curStep.xp} BP)`}
               </button>
@@ -7317,7 +7758,7 @@
                   ${state.pro ? `<img src="${ASSETS.proFrame}" class="av-frame" />` : ''}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="text-sm font-black text-slate-900 flex items-center gap-1">${state.username} ${adminBadgeHtml(state.isAdmin)} ${state.pro ? '<span class="text-[9px] bg-amber-400 px-1 rounded">PRO</span>' : ''}</div>
+                  <div class="text-sm font-black text-slate-900 flex items-center gap-1 flex-wrap">${state.username} ${adminBadgeHtml(state.isAdmin)} ${state.pro ? '<span class="text-[9px] bg-amber-400 px-1 rounded">PRO</span>' : ''} ${getDriverTitleBadge(state)}</div>
                   <div class="text-[11px] text-slate-500 font-semibold">Seviye ${li.lvl} • ${state.tripsDone} Sefer • ${CITIES[state.cityId].name}</div>
                   ${state.pro ? `<label class="inline-block mt-1 text-[10px] font-extrabold text-[#e05a17] cursor-pointer underline">Fotoğraf Yükle (PRO)<input id="proPhotoIn" type="file" accept="image/*" class="hidden" /></label>` : ''}
                 </div>
@@ -7354,6 +7795,27 @@
                   <option value="none" ${state.chatTagPref === 'none' ? 'selected' : ''}>Tag Gizle</option>
                 </select>
               </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between text-[11px] gap-2">
+                <span class="text-slate-500 font-bold">Şoför Unvanın:</span>
+                <select id="selActiveTitle" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[10px] font-extrabold max-w-[180px]">
+                  ${DRIVER_TITLES.map(t => {
+                    const unlocked = t.check(state);
+                    return `<option value="${t.id}" ${(state.activeTitle || 'none') === t.id ? 'selected' : ''} ${!unlocked ? 'disabled' : ''}>${unlocked ? t.name : '🔒 ' + t.name}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div class="bg-gradient-to-br from-slate-50 to-orange-50/40 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-black text-slate-700 uppercase">Kişisel Rekorlarım</span>
+                  <span class="text-[10px] font-black text-[#e05a17]">Toplam: ${fmt(getTotalPlayerKm(state))} km</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                  <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">Tek Sefer Kâr</span><b class="text-emerald-700">₺${fmt((state.profileRecords && state.profileRecords.maxSingleProfit) || 0)}</b></div>
+                  <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">En Uzun Sefer</span><b class="text-slate-900">${fmt((state.profileRecords && state.profileRecords.longestSingleKm) || 0)} km</b></div>
+                  <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">Temiz Sürüş Serisi</span><b class="text-sky-700">${(state.profileRecords && state.profileRecords.bestCleanStreak) || 0} Sefer</b></div>
+                  <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">İçilen Kahve</span><b class="text-amber-700">${(state.profileRecords && state.profileRecords.totalCoffeeUsed) || 0} Fincan</b></div>
+                </div>
+              </div>
               <div>
                 <div class="text-[10px] text-slate-500 font-bold mb-1">Kazanılan Rozetler (${state.badges.length})</div>
                 <div class="flex flex-wrap gap-2">${state.badges.length === 0 ? '<span class="text-[11px] text-slate-400">Görev aşamalarını tamamlayarak rozet kazan!</span>' : state.badges.map(b => `<img src="${ASSETS.icons[b]}" class="w-10 h-10 object-contain" />`).join('')}</div>
@@ -7384,7 +7846,8 @@
             </div>`;
 
           if ($('selShowcaseVeh')) {
-            $('selShowcaseVeh').addEventListener('change', (e) => { state.showcaseVehUid = e.target.value; saveAccounts(); openSub('profile'); });
+            if ($('selShowcaseVeh')) $('selShowcaseVeh').addEventListener('change', (e) => { state.showcaseVehUid = e.target.value; saveAccounts(); openSub('profile'); });
+          if ($('selActiveTitle')) $('selActiveTitle').addEventListener('change', (e) => { state.activeTitle = e.target.value; saveAccounts(); openSub('profile'); toast('Şoför unvanın güncellendi!', 'good'); });
           }
           // Render visual modified vehicle inside Profile Showcase frame
           setTimeout(() => {
@@ -8776,21 +9239,31 @@
                     const isMe = String(r.username || '').trim().toLowerCase() === String(state.username || '').trim().toLowerCase();
                     const voted = (state.votedShowcase || []).includes(r.username);
                     const totalVotes = getVoteCount(r);
-                    return `<div class="card-solid rounded-xl p-2.5 flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <img src="${ASSETS.brands[fav.brand] || ASSETS.logo}" class="w-9 h-9 object-contain bg-white rounded-lg border border-slate-200 p-1 shrink-0" />
+                    const favUrl = getVehicleStudioUrl(fav.modelId, fav.classId, fav.color || '#f1f5f9');
+                    const favPlate = fav.plate || generateRandomTrPlate(fav.uid || r.username);
+                    const favKm = Number((fav.career && fav.career.totalKm) || 0);
+                    return `<div class="card-solid rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-orange-300 transition">
+                      <button type="button" data-scprev="${idx}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                        <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0 bg-slate-100 rounded-lg border border-slate-200"><img src="${favUrl}" onerror="this.src='${ASSETS.brands[fav.brand] || ASSETS.logo}'" class="studio-thumb-img w-full h-full object-contain" /></div>
                         <div class="min-w-0">
-                          <div class="text-xs font-black text-slate-900 truncate">${r.username} • ${fav.brand} ${fav.name}</div>
-                          <div class="text-[10px] text-slate-500 font-semibold">${fav.hp || 180} BG • Sıra #${idx + 1} • <b class="text-amber-600">${nbIc('star')} ${totalVotes} Oy</b></div>
+                          <div class="text-xs font-black text-slate-900 truncate flex items-center gap-1">${r.username} • ${fav.brand} ${fav.name}</div>
+                          <div class="text-[10px] text-slate-500 font-semibold flex items-center gap-1.5 flex-wrap mt-0.5">${renderTrPlateHtml(favPlate, true)}<span>${fav.hp || 180} BG • ${fmt(favKm)} km • <b class="text-amber-600">${nbIc('star')} ${totalVotes} Oy</b></span></div>
                         </div>
-                      </div>
+                      </button>
                       ${isMe
                         ? '<button type="button" disabled class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold text-slate-400 opacity-75 cursor-not-allowed shrink-0">Senin Aracın</button>'
-                        : `<button data-votev="${r.username}" ${voted ? 'disabled' : ''} class="${voted ? 'btn-soft text-emerald-700' : 'btn-brand'} px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold shrink-0">${voted ? 'Oylandı ' + nbIc('check') : '👍 Oy Ver'}</button>`}
+                        : `<button data-votev="${r.username}" ${voted ? 'disabled' : ''} class="${voted ? 'btn-soft text-emerald-700' : 'btn-brand'} px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold shrink-0">${voted ? 'Oylandı ' + nbIc('check') : 'Oy Ver'}</button>`}
                     </div>`;
                   }).join('')}
             </div>`;
 
+          body.querySelectorAll('[data-scprev]').forEach(b => b.addEventListener('click', () => {
+            const r = players[Number(b.dataset.scprev)];
+            if (!r) return;
+            const ps = r.state || {};
+            const fav = (ps.vehicles && ps.vehicles.find(x => x.uid === ps.showcaseVehUid)) || (ps.vehicles && ps.vehicles[0]) || { brand: 'Atlas', name: 'Standart Filo', hp: 180 };
+            openVehicleCareerModal(fav, r.username);
+          }));
           body.querySelectorAll('[data-votev]').forEach(b => b.addEventListener('click', () => {
             const target = b.dataset.votev;
             if (String(target || '').trim().toLowerCase() === String(state.username || '').trim().toLowerCase()) return toast('Kendi aracına oy veremezsin!', 'warn');
@@ -9082,7 +9555,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.9</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -9375,8 +9848,8 @@
         });
         // Jobs 2-tab switcher (Havuz vs İş Seçme)
         document.querySelectorAll('.jtab-btn').forEach(b => b.addEventListener('click', () => {
-          document.querySelectorAll('.jtab-btn').forEach(x => x.className = 'jtab-btn py-2 rounded-lg text-slate-600');
-          b.className = 'jtab-btn py-2 rounded-lg bg-[#e05a17] text-white shadow-sm';
+          document.querySelectorAll('.jtab-btn').forEach(x => { x.className = 'jtab-btn py-2 rounded-lg bg-transparent text-slate-600 font-extrabold'; });
+          b.className = 'jtab-btn py-2 rounded-lg bg-[#e05a17] text-white font-extrabold shadow-sm';
           const isPool = b.dataset.jtab === 'pool';
           $('poolMatcherBox').classList.toggle('hidden', !isPool);
           $('contractsContainer').classList.toggle('hidden', isPool);
@@ -9560,12 +10033,15 @@
         $('btnTopBuyCash').addEventListener('click', goStore);
         $('btnTopBuyDia').addEventListener('click', goStore);
 
-        // Market sub-tabs
+        // Market sub-tabs (v1.2 zero flicker high-contrast sync + live rental refresh)
         document.querySelectorAll('.msub-btn').forEach(b => b.addEventListener('click', () => {
-          document.querySelectorAll('.msub-btn').forEach(x => x.className = 'msub-btn py-1.5 rounded-lg text-slate-500');
-          b.className = 'msub-btn py-1.5 rounded-lg bg-[#e05a17] text-white';
+          document.querySelectorAll('.msub-btn').forEach(x => { x.className = 'msub-btn py-1.5 rounded-lg bg-transparent text-slate-600 font-extrabold'; });
+          b.className = 'msub-btn py-1.5 rounded-lg bg-[#e05a17] text-white font-extrabold shadow-sm';
           document.querySelectorAll('.msub-panel').forEach(p => p.classList.add('hidden'));
           $('msub-' + b.dataset.msub).classList.remove('hidden');
+          if (b.dataset.msub === 'lease' || b.dataset.msub === 'used') {
+            if (Cloud.isOnline()) Cloud.loadUsedMarket();
+          }
         }));
 
         // Subscreen buttons
@@ -10501,8 +10977,143 @@
         }, 1000);
       }
 
+      function openChangePlateModal(v) {
+        if (!v || !state) return;
+        ensureVehiclePlateAndCareer(v, state.username);
+        showModal('Özel Plaka Değiştir', `
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+              <span class="font-bold text-slate-600">Mevcut Plaka:</span>
+              ${renderTrPlateHtml(v.plate, false)}
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-black text-slate-500 uppercase">Yeni Özel Plaka (Maks. 12 Karakter)</label>
+              <input id="inpNewPlate" type="text" maxlength="12" value="${v.plate}" placeholder="34 KPTN 01" class="w-full bg-white border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-black uppercase tracking-wider text-center" />
+              <div class="text-[10px] text-slate-500">Sadece büyük harf, rakam, boşluk ve tire (-) kullanılabilir.</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnPlatePayCash" type="button" class="btn-brand py-2 rounded-xl text-[11px] font-extrabold">₺15.000 ile Değiştir</button>
+              <button id="btnPlatePayDia" type="button" class="btn-soft border-cyan-300 text-cyan-800 py-2 rounded-xl text-[11px] font-extrabold">15 Elmas ile Değiştir</button>
+            </div>
+          </div>`,
+          `<button id="btnPlateCls" class="btn-soft text-xs font-bold px-4 py-2 rounded-xl">Vazgeç</button>`);
+        $('btnPlateCls').onclick = hideModal;
+        const applyPlate = (payType) => {
+          const raw = String(($('inpNewPlate') && $('inpNewPlate').value) || '').trim().toUpperCase().replace(/[^A-Z0-9 -]/g, '').replace(/\s+/g, ' ');
+          if (raw.length < 4 || raw.length > 12) return toast('Plaka 4 ile 12 karakter arasında olmalıdır!', 'bad');
+          const compact = raw.replace(/[^A-Z0-9]/g, '');
+          if (BAD_PLATE_WORDS.some(w => compact.includes(w))) return toast('Bu plaka uygunsuz kelime içeriyor!', 'bad');
+          if ((state.vehicles || []).some(x => x.uid !== v.uid && String(x.plate || '').toUpperCase() === raw)) return toast('Bu plaka zaten başka bir aracında takılı!', 'bad');
+          if (payType === 'cash') {
+            if (state.cash < 15000) return toast('₺15.000 gerekli!', 'bad');
+            state.cash -= 15000;
+            logFinance('other', -15000, `Özel Plaka: ${raw}`);
+          } else {
+            if (state.diamonds < 15) return toast('15 Elmas gerekli!', 'bad');
+            state.diamonds -= 15;
+          }
+          v.plate = raw;
+          saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
+          toast(`Yeni plakan takıldı: ${raw}`, 'good');
+        };
+        $('btnPlatePayCash').onclick = () => applyPlate('cash');
+        $('btnPlatePayDia').onclick = () => applyPlate('dia');
+      }
+
+      function openVehicleCareerModal(v, ownerName) {
+        if (!v) return;
+        const c = (v.career && typeof v.career === 'object') ? v.career : { totalKm: 0, completedTrips: 0, totalEarnings: 0, longestKm: 0, longestRoute: '', firstOwner: ownerName || 'Kaptan', createdAt: Date.now() };
+        const sUrl = getVehicleStudioUrl(v.modelId, v.classId, v.color || '#f1f5f9');
+        const mods = v.mods || {};
+        showModal(`Araç Kariyer Karnesi`, `
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-gradient-to-b from-slate-100 to-slate-200/70 rounded-xl p-3 flex flex-col items-center border border-slate-200">
+              <img src="${sUrl}" onerror="this.src='assets/veh_frod_tr_white.webp'" class="h-24 w-auto object-contain drop-shadow-md" />
+              <div class="mt-2 flex items-center gap-2 flex-wrap justify-center">
+                <b class="text-sm text-slate-900">${v.brand || ''} ${v.name || 'Araç'}</b>
+                ${renderTrPlateHtml(v.plate || generateRandomTrPlate(v.uid || ownerName), false)}
+              </div>
+              <div class="text-[10px] text-slate-500 font-semibold mt-0.5">Sahibi: <b>${ownerName || 'Kaptan'}</b> • İlk Sahip: <b>${c.firstOwner || ownerName || 'Kaptan'}</b></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><span class="text-[9px] text-slate-400 font-bold block">TOPLAM MESAFE</span><b class="text-slate-900">${fmt(c.totalKm || 0)} km</b></div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><span class="text-[9px] text-slate-400 font-bold block">TAMAMLANAN SEFER</span><b class="text-slate-900">${fmt(c.completedTrips || 0)} Sefer</b></div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2"><span class="text-[9px] text-emerald-700 font-bold block">TOPLAM KAZANÇ</span><b class="text-emerald-800">₺${fmt(c.totalEarnings || 0)}</b></div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2"><span class="text-[9px] text-amber-700 font-bold block">EN UZUN ROTA</span><b class="text-amber-900 truncate block">${c.longestKm ? fmt(c.longestKm) + ' km' : 'Henüz Yok'}</b></div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-[10px] text-slate-600 flex justify-between">
+              <span>Motor: <b>Sv.${mods.motor || 0}</b></span>
+              <span>Tampon: <b>Sv.${mods.bullbar || 0}</b></span>
+              <span>Far: <b>Sv.${mods.lights || 0}</b></span>
+              <span>Jant: <b>Sv.${mods.wheels || 0}</b></span>
+            </div>
+          </div>`,
+          `<button id="btnVehKarneCls" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        $('btnVehKarneCls').onclick = hideModal;
+      }
+
+      function setupV12Listeners() {
+        // Immediate TR Clock on first paint
+        const clkInit = $('hudTrClock');
+        if (clkInit) clkInit.textContent = getTRNow().display;
+
+        // Top HUD F5 Refresh Button
+        if ($('btnTopRefresh')) {
+          $('btnTopRefresh').addEventListener('click', () => {
+            try { saveAccounts(); if (Cloud.isOnline()) Cloud.savePlayerState(); } catch (e) {}
+            toast('Yenileniyor...', 'info');
+            setTimeout(() => location.reload(), 120);
+          });
+        }
+
+        // 60s Mini-Game Auto-Pilot (PRO) Button
+        if ($('btnTripAutoPilot')) {
+          $('btnTripAutoPilot').addEventListener('click', () => {
+            if (!activePhase) return;
+            if (!state || !state.pro) {
+              toast('Otomatik Pilot sadece TONAJ PRO üyelerine özeldir!', 'warn');
+              return;
+            }
+            activePhase.mult = Math.max(1.0, activePhase.mult || 1.0);
+            toast('Otomatik Pilot devrede! Normal seyirde sefere geçiliyor...', 'good');
+            finishPhase();
+          });
+        }
+
+        // 60s Mini-Game Clean Exit Button
+        if ($('btnTripExit')) {
+          $('btnTripExit').addEventListener('click', () => {
+            if (!activePhase) return;
+            const p = activePhase;
+            clearInterval(tripTimerId); cancelAnimationFrame(tripAnimId);
+            activePhase = null;
+            if (p.ownV) p.ownV.busy = false;
+            $('tripScreen').classList.add('hidden');
+            saveAccounts(); renderAll();
+            toast('60sn mini oyundan çıkıldı, sefer iptal edildi.', 'info');
+          });
+        }
+
+        // Telsiz Quick Trucker Chips with 4s anti-spam cooldown
+        let _lastQuickChipAt = 0;
+        document.querySelectorAll('[data-qchip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state) return;
+            const inp = $('chatInput');
+            if (!inp || inp.disabled) return toast('Bu kanala şu an mesaj yazamazsın.', 'warn');
+            const now = Date.now();
+            if (now - _lastQuickChipAt < 4000) return toast('Hızlı mesaj için 4 saniye bekle!', 'warn');
+            _lastQuickChipAt = now;
+            if (!state.profileRecords) state.profileRecords = {};
+            state.profileRecords.radioSent = Number(state.profileRecords.radioSent || 0) + 1;
+            inp.value = btn.dataset.qchip;
+            $('chatForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          });
+        });
+      }
+
       window.onload = async () => {
-        loadAccounts(); init(); setupV17Listeners(); Cloud.init(); renderSavedAccs();
+        loadAccounts(); init(); setupV17Listeners(); setupV12Listeners(); Cloud.init(); renderSavedAccs();
         if (Cloud.online) {
           const autoK = await Cloud.tryAutoLogin();
           if (autoK) { enterGame(autoK); return; }
