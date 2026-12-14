@@ -495,14 +495,14 @@
       </div>
 
       <div class="pt-3 text-center">
-        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.8</span></div>
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.9</span></div>
       </div>
     </div>
 
     <!-- =================================================== -->
     <!-- TOP HUD (NO MUTE BUTTON HERE; MOVED TO SETTINGS)    -->
     <!-- =================================================== -->
-    <header class="z-app inner-depth shrink-0 bg-white/92 backdrop-blur border-b border-slate-200 px-3 pt-2.5 pb-2 transition-colors duration-500">
+    <header class="z-app inner-depth shrink-0 bg-[#e8dfd0]/95 backdrop-blur border-b border-[#cfc3ae] shadow-sm px-3 pt-2.5 pb-2 transition-colors duration-500">
       <div class="relative flex items-center justify-between gap-1 mb-2 min-h-[44px]">
         <!-- Left: Profile Portrait Button (Exact-fit PRO Frame) -->
         <button id="btnOpenProfile" class="flex items-center gap-2 min-w-0 max-w-[38%] text-left z-10">
@@ -699,6 +699,11 @@
               <span class="font-extrabold text-slate-800">Canlı 2. El Pazarı</span>
               <span class="text-[10px] font-mono font-bold text-emerald-700">Yeni ilan: <b id="usedTimer">10s</b></span>
             </div>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-black">
+              <button type="button" data-usedtab="all" class="used-tab-btn py-1 rounded-md bg-white text-slate-900 shadow-sm">Tümü</button>
+              <button type="button" data-usedtab="vehicles" class="used-tab-btn py-1 rounded-md text-slate-600">Araçlar</button>
+              <button type="button" data-usedtab="trailer" class="used-tab-btn py-1 rounded-md text-slate-600">Dorseler</button>
+            </div>
             <div class="grid grid-cols-3 gap-1.5">
               <select id="fltUsedType" class="bg-white border border-slate-300 rounded-lg px-1.5 py-1 text-[10px] font-semibold text-slate-800">
                 <option value="all">Tüm İlanlar</option>
@@ -781,10 +786,20 @@
         </div>
         <div id="activeTripsBox" class="hidden space-y-2"></div>
         <div id="jobsBrowseWrap" class="space-y-3">
+        <!-- v1.9 Patron Görevlendirme Seçici (Seferler Ekranında!) -->
+        <div id="patronJobsDriverBox" class="hidden card-solid rounded-2xl p-2.5 space-y-1.5 border-sky-300 bg-sky-50/70">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black uppercase text-sky-900">Yolculuk Yapacak Şoförü Seç (Patron)</span>
+            <span id="patronDriverCityPill" class="text-[9px] font-black px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800">Konum: İstanbul</span>
+          </div>
+          <select id="selJobsPatronDriver" class="w-full bg-white border border-sky-300 rounded-xl px-2.5 py-2 text-xs font-extrabold text-slate-900"></select>
+          <div class="text-[9px] font-semibold text-sky-800/80">Seçtiğin şoför hangi şehirdeyse aşağıdaki seferler ve havuz ilanları o şehirden listelenir.</div>
+        </div>
+
         <div class="card-light rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] font-bold uppercase text-slate-500">Mevcut Konum</div>
+              <div id="locCityLabel" class="text-[10px] font-bold uppercase text-slate-500">Mevcut Konum</div>
               <div class="text-sm font-black text-slate-900 flex items-center gap-1.5">
                 <span id="locCityName">İstanbul</span>
                 <span id="locCountryTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Türkiye</span>
@@ -917,7 +932,7 @@
     <!-- =================================================== -->
     <!-- BOTTOM 5-TAB BAR (SEFERLER IN CENTER WITH LOGO!)    -->
     <!-- =================================================== -->
-    <nav id="bottomNav" class="z-app shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 pt-1.5 pb-1.5 grid grid-cols-5 items-end">
+    <nav id="bottomNav" class="z-app shrink-0 bg-[#e8dfd0]/95 backdrop-blur border-t border-[#cfc3ae] shadow-[0_-2px_10px_rgba(15,23,42,0.06)] px-1.5 pt-1.5 pb-1.5 grid grid-cols-5 items-end">
       <button data-view="garage" class="nav-btn flex flex-col items-center py-1">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span class="text-[10px] font-bold mt-0.5">Garaj</span>
@@ -2101,7 +2116,24 @@
       }
       function hasAnyActiveUpgrade() { return state && state.activeUpgrades.length > 0; }
       function isVehicleModifying(uid) { return state && state.activeUpgrades.some(u => u.applyType === 'mod' && u.targetUid === uid); }
-      function getRoleVehicles() { return state ? state.vehicles.filter(v => (v.ownerRole || 'driver') === state.role) : []; }
+      function getRoleVehicles() { return state ? (state.vehicles || []).filter(v => (v.ownerRole || 'driver') === state.role) : []; }
+      function getRoleTrailers() { return state ? (state.trailers || []).filter(t => (t.ownerRole || 'driver') === state.role) : []; }
+      function isVehicleRentedOut(v) { return !!(v && v.rentedOutUntil && v.rentedOutUntil > Date.now()); }
+      function getActiveDispatchCityId() {
+        if (!state) return 'ist';
+        if (state.role !== 'owner' || !state.company) return state.cityId || 'ist';
+        const val = window._jobsPatronDriverVal || 'self';
+        if (val.startsWith('w:')) {
+          const wName = val.slice(2);
+          const wInfo = (window._workerAvailMap || {})[wName];
+          if (wInfo && wInfo.cityId && CITIES[wInfo.cityId]) return wInfo.cityId;
+        } else if (val.startsWith('npc:')) {
+          const ndId = val.slice(4);
+          const nd = (state.company.npcDrivers || []).find(x => x.id === ndId);
+          if (nd && nd.cityId && CITIES[nd.cityId]) return nd.cityId;
+        }
+        return state.cityId || 'ist';
+      }
       function getEffFuelPrice(cityId) {
         const base = (CITIES[cityId] || CITIES.ist).fuel;
         const mult = (state && state.marketNews && state.marketNews.fuelMult) ? state.marketNews.fuelMult : 1;
@@ -2221,6 +2253,32 @@
         // Süresi dolan kiralık araçları otomatik iade et
         if (Array.isArray(s.vehicles)) {
           s.vehicles = s.vehicles.filter(v => !v.leaseEndsAt || v.leaseEndsAt > Date.now());
+        s.vehicles.forEach(v => { if (v.rentedOutUntil && v.rentedOutUntil <= Date.now()) { v.rentedOutUntil = null; v.rentalAdId = null; } });
+        // v1.9: Şoför modunda aynı dorseden birden fazla varsa tekilleştir (en yüksek kondisyonlu kalsın), ownerRole ata
+        if (Array.isArray(s.trailers)) {
+          const seenDriverTr = new Map();
+          const cleanedTr = [];
+          s.trailers.forEach(t => {
+            if (!t) return;
+            if (!t.ownerRole) t.ownerRole = 'driver';
+            if (typeof t.cond !== 'number') t.cond = 100;
+            if (!t.mods) t.mods = { chassis: 0, axles: 0, cargo: 0 };
+            if (t.ownerRole === 'driver') {
+              const prev = seenDriverTr.get(t.id);
+              if (!prev) {
+                seenDriverTr.set(t.id, t);
+                cleanedTr.push(t);
+              } else if ((t.cond || 0) > (prev.cond || 0)) {
+                const idx = cleanedTr.indexOf(prev);
+                if (idx !== -1) cleanedTr[idx] = t;
+                seenDriverTr.set(t.id, t);
+              }
+            } else {
+              cleanedTr.push(t);
+            }
+          });
+          s.trailers = cleanedTr;
+        }
         }
         if (s.company && Array.isArray(s.company.npcDrivers)) {
           s.company.npcDrivers.forEach(nd => {
@@ -2621,20 +2679,25 @@
             const { data } = await this.client.from('tonaj_coops').select('*').order('score', { ascending: false }).limit(50);
             if (!data) return;
             state.availableCoops = data.map(r => ({
-              id: r.id, name: r.name, tag: r.tag, leader: r.leader,
+              id: r.id, name: r.name, tag: (r.tag === 'ADMN' ? 'ADMIN' : (r.tag || 'BRL')), leader: r.leader,
               level: r.level || 1, xp: r.xp || 0, score: Number(r.score) || 0,
               membersList: Array.isArray(r.members) ? r.members : [],
               pendingReqs: Array.isArray(r.pending_reqs) ? r.pending_reqs : [],
               members: Array.isArray(r.members) ? r.members.length : 1
             }));
-            // Sync my own coop if I'm in one (or if I was just approved!)
-            const myC = state.availableCoops.find(c => c.membersList.some(m => m.name === state.username));
+            // v1.9 Sync my own coop case-insensitively & always apply authoritative tag for ALL members
+            const myU = String(state.username || '').trim().toLowerCase();
+            const myC = state.availableCoops.find(c =>
+              c.membersList.some(m => String(m.name || '').trim().toLowerCase() === myU) ||
+              (state.coop && (c.id === state.coop.id || String(c.name || '').toLowerCase() === String(state.coop.name || '').toLowerCase()))
+            );
             if (myC) {
               const prevPts = (state.coop && state.coop.points) || 50;
               const prevDon = (state.coop && state.coop.donatedToday) || 0;
               const prevDay = (state.coop && state.coop.lastDay) || new Date().toDateString();
-              state.coop = { ...myC, points: prevPts, donatedToday: prevDon, lastDay: prevDay };
+              state.coop = { ...myC, tag: myC.tag, points: prevPts, donatedToday: prevDon, lastDay: prevDay };
               state.pendingCoopReq = null;
+              if (typeof renderHUD === 'function') renderHUD();
             }
           } catch (e) {}
         },
@@ -2652,6 +2715,7 @@
         async updateCoopRow(coopObj) {
           if (!this.online || !coopObj) return;
           await this.client.from('tonaj_coops').update({
+            tag: coopObj.tag === 'ADMN' ? 'ADMIN' : (coopObj.tag || 'BRL'),
             level: coopObj.level || 1, xp: coopObj.xp || 0,
             score: coopObj.score || 0,
             members: coopObj.membersList || [],
@@ -2835,8 +2899,11 @@
         async loadUsedMarket() {
           if (!this.online || !state) return;
           try {
-            const { data } = await this.client.from('tonaj_used_market').select('*').order('created_at', { ascending: false }).limit(20);
-            const playerListings = (data || []).map(r => r.item_json).filter(Boolean);
+            const { data } = await this.client.from('tonaj_used_market').select('*').order('created_at', { ascending: false }).limit(40);
+            const allCloudItems = (data || []).map(r => r.item_json).filter(Boolean);
+            const rentalItems = allCloudItems.filter(x => x.isRentalListing && (!x.expiresAt || x.expiresAt > Date.now()));
+            const playerListings = allCloudItems.filter(x => !x.isRentalListing);
+            window._liveRentalListings = rentalItems;
             let rareNpc = (state.usedMarket || []).filter(x => x && x.isRareNpc).slice(0, 4);
             if (rareNpc.length === 0) {
               rareNpc = Array.from({ length: 3 }, () => makeUsedItem());
@@ -2901,15 +2968,32 @@
         },
 
         liveCompanies: [],
+        findMyCompanyRow(comp) {
+          if (!comp) return null;
+          const list = this.liveCompanies || [];
+          const uLow = String((state && state.username) || '').trim().toLowerCase();
+          const nLow = String(comp.name || '').trim().toLowerCase();
+          return list.find(x => (comp.id && x.id === comp.id) || (nLow && String(x.name || '').trim().toLowerCase() === nLow) || (uLow && String(x.owner_username || '').trim().toLowerCase() === uLow)) || null;
+        },
         async loadCompanies() {
           if (!this.isOnline()) return [];
           const { data } = await this.client.from('tonaj_companies').select('*').order('score', { ascending: false }).limit(100);
-          if (data) this.liveCompanies = data;
+          if (data) {
+            this.liveCompanies = data;
+            if (state && state.company) {
+              const mine = this.findMyCompanyRow(state.company);
+              if (mine) {
+                state.company.id = mine.id;
+                state.company.pendingReqs = Array.isArray(mine.pending_reqs) ? mine.pending_reqs : [];
+              }
+            }
+          }
           return this.liveCompanies;
         },
-        async upsertCompany(comp) {
+        async upsertCompany(comp, syncPendingReqs = false) {
           if (!this.isOnline() || !comp || !state) return;
-          const id = comp.id || ('comp_' + state.username.toLowerCase());
+          const existingMine = this.findMyCompanyRow(comp);
+          const id = (existingMine && existingMine.id) || comp.id || ('comp_' + state.username.toLowerCase());
           comp.id = id;
           const fleetCnt = (state.vehicles || []).filter(v => v.ownerRole === 'owner').length;
           const members = [{ username: state.username, role: 'Patron' }].concat((comp.workers || []).map(w => ({ username: w.name, role: 'Şoför', trips: w.trips || 0 })));
@@ -2926,12 +3010,23 @@
               vehLabel: t.vehLabel, endsAt: t.endsAt, startedAt: t.startedAt, durationMins: t.durationMins
             }));
           }
+          // CRITICAL v1.9 FIX: Never overwrite server pending_reqs unless explicitly approving/rejecting!
+          let safePending = Array.isArray(comp.pendingReqs) ? comp.pendingReqs : [];
+          if (!syncPendingReqs) {
+            try {
+              const { data: srvRow } = await this.client.from('tonaj_companies').select('pending_reqs').eq('id', id).maybeSingle();
+              if (srvRow && Array.isArray(srvRow.pending_reqs)) {
+                safePending = srvRow.pending_reqs;
+                comp.pendingReqs = safePending;
+              }
+            } catch (e) {}
+          }
           const rowPayload = {
             id, name: comp.name, tag: comp.tag, owner_username: state.username,
             level: comp.level || 1, xp: comp.xp || 0, weekly_profit: comp.weeklyProfit || 0,
             fleet_count: fleetCnt, members, licenses: comp.licenses || ['van'],
             taxes: (comp.taxes || []).slice(-40),
-            pending_reqs: Array.isArray(comp.pendingReqs) ? comp.pendingReqs : [],
+            pending_reqs: safePending,
             staff_json: { accountant: !!staffObj.accountant, mechanicLv: Number(staffObj.mechanicLv || 0), payrollPaidToday },
             active_trips_json: myCompTrips,
             score, updated_at: new Date().toISOString()
@@ -2955,15 +3050,19 @@
 
         async requestJoinCompany(compId) {
           if (!this.isOnline() || !state) return false;
-          const { data } = await this.client.from('tonaj_companies').select('id, name, pending_reqs').eq('id', compId).maybeSingle();
+          const { data } = await this.client.from('tonaj_companies').select('id, name, owner_username, pending_reqs').eq('id', compId).maybeSingle();
           if (!data) return false;
           const reqs = Array.isArray(data.pending_reqs) ? data.pending_reqs : [];
-          if (!reqs.some(r => r.name === state.username)) {
+          const myLow = String(state.username || '').trim().toLowerCase();
+          if (!reqs.some(r => String(r.name || '').trim().toLowerCase() === myLow)) {
             reqs.push({ name: state.username, level: getPlayerLevel(), xp: state.xp || 0, at: Date.now() });
-            await this.client.from('tonaj_companies').update({ pending_reqs: reqs }).eq('id', compId);
-            const compRow = (this.liveCompanies || []).find(x => x.id === compId);
-            if (compRow && compRow.owner_username) {
-              this.sendNotification(compRow.owner_username, 'Yeni Şirket Başvurusu', `${state.username} (${data.name}) şirketine katılmak istiyor!`, 'good');
+            const { error } = await this.client.from('tonaj_companies').update({ pending_reqs: reqs }).eq('id', data.id);
+            if (error) {
+              toast('Başvuru kaydedilemedi: ' + error.message, 'bad');
+              return false;
+            }
+            if (data.owner_username) {
+              this.sendNotification(data.owner_username, 'Yeni Şirket Başvurusu', `${state.username} (${data.name}) şirketine katılmak istiyor!`, 'good');
             }
           }
           await this.loadCompanies();
@@ -2987,7 +3086,7 @@
             const onTrip = Array.isArray(st.activeTrips) && st.activeTrips.length > 0;
             const sleeping = (st.sleepUntil || 0) > now;
             const reloc = st.relocateTrip && st.relocateTrip.endsAt > now;
-            out[r.username] = { online, available: online && !onTrip && !sleeping && !reloc, reason: !online ? 'Çevrimdışı' : (onTrip ? 'Seferde' : (sleeping ? 'Uyuyor' : (reloc ? 'Transferde' : 'Müsait'))) };
+            out[r.username] = { online, cityId: st.cityId || 'ist', available: online && !onTrip && !sleeping && !reloc, reason: !online ? 'Çevrimdışı' : (onTrip ? 'Seferde' : (sleeping ? 'Uyuyor' : (reloc ? 'Transferde' : 'Müsait'))) };
           });
           return out;
         },
@@ -3253,64 +3352,17 @@
       async function openRealPlayerProfile(username) {
         if (!username) return;
         if (state && username === state.username) { openSub('profile'); return; }
-        showModal('Oyuncu Profili Yükleniyor...', '<div class="text-center py-6 text-xs font-bold text-slate-500">Sunucudan oyuncu bilgileri alınıyor...</div>', '');
+        hideModal();
+        window._viewedPlayerRow = { loading: true, username };
+        openSub('playerProfile');
         const row = await Cloud.fetchPlayer(username);
         if (!row) {
-          showModal('Oyuncu Bulunamadı', `<div class="text-xs text-slate-600"><b>${username}</b> kullanıcısına ulaşılamadı.</div>`, `<button id="btnRpCls" class="btn-brand text-xs font-bold px-4 py-2 rounded-xl">Kapat</button>`);
-          $('btnRpCls').addEventListener('click', hideModal);
+          window._viewedPlayerRow = { notFound: true, username };
+          if (currentSubType === 'playerProfile') openSub('playerProfile');
           return;
         }
-        const ps = row.state || {};
-        const isOnline = row.last_seen && (Date.now() - new Date(row.last_seen).getTime()) < 90000;
-        const isFriend = (state.friends || []).includes(row.username);
-        const isOut = (state.outgoingFriendReqs || []).includes(row.username);
-        const isIn = (state.incomingFriendReqs || []).includes(row.username);
-        const showV = (ps.vehicles || []).find(v => v.uid === ps.showcaseVehUid) || (ps.vehicles || [])[0];
-        const avSrc = ps.customAvatar || AVATARS[ps.avatarIdx || 0];
-
-        showModal('Oyuncu Profili', `
-          <div class="space-y-3 text-xs">
-            <div class="flex items-center gap-3">
-              <div class="av-wrap w-14 h-14 ${row.is_pro ? 'is-pro' : ''}">
-                <img src="${avSrc}" class="av-photo w-14 h-14 rounded-2xl avatar-img border-2 border-[#e05a17]" />
-                ${row.is_pro ? `<img src="${ASSETS.proFrame}" class="av-frame" />` : ''}
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-black text-slate-900 flex items-center gap-1 flex-wrap">
-                  <span>${row.username}</span>
-                  ${adminBadgeHtml(row.is_admin)}
-                  ${row.is_pro ? '<span class="text-[9px] bg-amber-400 text-slate-900 px-1 rounded">PRO</span>' : ''}
-                </div>
-                <div class="text-[10px] font-bold ${isOnline ? 'text-emerald-600' : 'text-slate-400'}">${isOnline ? '● Çevrimiçi' : '○ Çevrimdışı'}</div>
-                <div class="text-[11px] text-slate-600 font-semibold">Seviye ${getLevelInfo(ps.xp || 0).lvl} • ${fmt(ps.xp || 0)} XP • ${ps.tripsDone || 0} Sefer • ${CITIES[ps.cityId || 'ist']?.name || 'İstanbul'}</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2"><div class="text-[9px] text-emerald-700 font-bold">Nakit Para</div><div class="font-black text-emerald-800 truncate">₺${fmt(Math.round(ps.cash || 0))}</div></div>
-              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2"><div class="text-[9px] text-sky-700 font-bold">Deneyim (XP)</div><div class="font-black text-sky-800 truncate">${fmt(ps.xp || 0)} XP (Sv.${getLevelInfo(ps.xp || 0).lvl})</div></div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><div class="text-[9px] text-slate-500 font-bold">Şirket</div><div class="font-extrabold truncate">${row.company_name || 'Serbest'}</div></div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><div class="text-[9px] text-slate-500 font-bold">Birlik</div><div class="font-extrabold truncate">${row.coop_name || 'Yok'}</div></div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><div class="text-[9px] text-slate-500 font-bold">Vitrin Aracı</div><div class="font-extrabold truncate">${showV ? `${showV.brand} ${showV.name}` : 'Yok'}</div></div>
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2"><div class="text-[9px] text-slate-500 font-bold">Sıralama Puanı</div><div class="font-extrabold text-[#e05a17]">${fmt(row.score || 0)}</div></div>
-            </div>
-          </div>`,
-          `<div class="flex gap-1.5 w-full">
-            ${isFriend
-              ? `<button id="btnRpDm" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Mesaj Gönder</button>
-                 <button id="btnRpUnf" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold text-rose-600">Çıkar</button>`
-              : (isIn
-                  ? `<button id="btnRpAcc" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">İsteği Onayla</button>`
-                  : (isOut
-                      ? `<button id="btnRpCan" class="btn-soft flex-1 py-2 rounded-xl text-xs font-bold">İstek Gönderildi (İptal)</button>`
-                      : `<button id="btnRpAdd" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">+ Arkadaş Ekle</button>`))
-            }
-          </div>`);
-
-        if ($('btnRpAdd')) $('btnRpAdd').addEventListener('click', async () => { await Cloud.sendFriendReq(row.username); toast(`${row.username} oyuncusuna arkadaşlık isteği gönderildi!`, 'good'); openRealPlayerProfile(row.username); });
-        if ($('btnRpAcc')) $('btnRpAcc').addEventListener('click', async () => { await Cloud.acceptFriendReq(row.username); addQuestProg('q_friends', 1); toast(`${row.username} artık arkadaşın!`, 'good'); openRealPlayerProfile(row.username); });
-        if ($('btnRpCan')) $('btnRpCan').addEventListener('click', async () => { await Cloud.removeFriendOrReq(row.username); toast('İstek iptal edildi.', 'info'); openRealPlayerProfile(row.username); });
-        if ($('btnRpUnf')) $('btnRpUnf').addEventListener('click', async () => { await Cloud.removeFriendOrReq(row.username); toast('Arkadaşlıktan çıkarıldı.', 'info'); hideModal(); });
-        if ($('btnRpDm')) $('btnRpDm').addEventListener('click', () => openFriendDmModal(row.username));
+        window._viewedPlayerRow = row;
+        if (currentSubType === 'playerProfile') openSub('playerProfile');
       }
 
       async function openFriendDmModal(otherUser) {
@@ -3421,8 +3473,10 @@
         state.hourlyResetAt = Date.now() + 3600 * 1000;
       }
 
-      function generateContracts() {
-        const cur = CITIES[state.cityId] || CITIES.ist;
+      function generateContracts(forceCityId = null) {
+        const activeCid = forceCityId || getActiveDispatchCityId();
+        const cur = CITIES[activeCid] || CITIES[state.cityId] || CITIES.ist;
+        window._contractsCityId = cur.id;
         const others = Object.values(CITIES).filter(c => c.id !== cur.id);
         const classPool = ['van', 'truck', 'semi'];
         state.contracts = Array.from({ length: 12 }, (_, i) => {
@@ -3984,7 +4038,7 @@
         const pdSel = $('selPatronDriver');
         if (state.role === 'owner' && pdSel) {
           pdSel.classList.remove('hidden');
-          const prevD = pdSel.value;
+          const prevD = window._jobsPatronDriverVal || pdSel.value;
           pdSel.innerHTML = '';
           if (!c.poolCompanyAdForPatron) {
             const selfOpt = document.createElement('option');
@@ -4113,6 +4167,7 @@
         if (selV !== 'npc') {
           ownV = state.vehicles.find(v => v.uid === selV);
           if (!ownV || ownV.busy) return toast('Araç şu an yolda!', 'bad');
+          if (isVehicleRentedOut(ownV)) return toast('Bu araç şu an kirada, kullanılamaz!', 'bad');
           if (isVehicleModifying(ownV.uid)) return toast('Bu araç şu an modifiyede, kullanılamaz!', 'bad');
           if (ownV.classId !== c.classId) return toast(`Bu sefer için ${VEHICLE_CLASSES[c.classId].name} sınıfı araç gerekli!`, 'bad');
           if (ownV.fuel < 20) return toast('Yakıt yetersiz!', 'bad');
@@ -4164,7 +4219,7 @@
           }
         }
         const selTr = c.classId === 'semi' ? $('selDispatchTrailer').value : 'npc';
-        const ownTr = (c.classId === 'semi' && selTr !== 'npc') ? state.trailers.find(t => t.uid === selTr) : null;
+        const ownTr = (c.classId === 'semi' && selTr !== 'npc') ? getRoleTrailers().find(t => t.uid === selTr) : null;
         if (ownTr && (ownTr.cond ?? 100) < 15) {
           if (ownV) ownV.busy = false;
           return toast(`${ownTr.name} hasarlı (%${ownTr.cond})! Önce garajdan tamir ettir.`, 'bad');
@@ -5593,9 +5648,48 @@
           pdSel.classList.add('hidden');
         }
 
+        // v1.9 Sync Patron Driver Selector inside Seferler (view-jobs) + Driver's City Contracts/Ads
+        const pjBox = $('patronJobsDriverBox');
+        const pjSel = $('selJobsPatronDriver');
+        if (pjBox && pjSel) {
+          if (state.role === 'owner' && state.company) {
+            pjBox.classList.remove('hidden');
+            const prevJ = window._jobsPatronDriverVal || pdSel.value || 'self';
+            pjSel.innerHTML = pdSel.innerHTML;
+            if ([...pjSel.options].some(o => o.value === prevJ && !o.disabled)) {
+              pjSel.value = prevJ;
+            } else {
+              pjSel.value = 'self';
+            }
+            window._jobsPatronDriverVal = pjSel.value;
+            pdSel.value = pjSel.value;
+            pjSel.onchange = () => {
+              window._jobsPatronDriverVal = pjSel.value;
+              pdSel.value = pjSel.value;
+              const nextCid = getActiveDispatchCityId();
+              generateContracts(nextCid);
+              renderJobsView();
+            };
+          } else {
+            pjBox.classList.add('hidden');
+            window._jobsPatronDriverVal = 'self';
+          }
+        }
+        const dispatchCid = getActiveDispatchCityId();
+        const dispCity = CITIES[dispatchCid] || CITIES[state.cityId] || CITIES.ist;
+        if ($('patronDriverCityPill')) {
+          const isSelfP = !window._jobsPatronDriverVal || window._jobsPatronDriverVal === 'self';
+          $('patronDriverCityPill').textContent = `${isSelfP ? 'Senin Konumun' : 'Şoför Konumu'}: ${dispCity.name}`;
+        }
+        if ($('locCityLabel')) $('locCityLabel').textContent = (state.role === 'owner' && window._jobsPatronDriverVal && window._jobsPatronDriverVal !== 'self') ? 'Seçili Şoförün Konumu' : 'Mevcut Konum';
+        if ($('locCityName')) $('locCityName').textContent = dispCity.name;
+        if ($('locCountryTag')) $('locCountryTag').textContent = dispCity.country;
+        if ($('locFuelPrice')) $('locFuelPrice').textContent = `₺${getEffFuelPrice(dispCity.id)} / L`;
+        if (window._contractsCityId !== dispCity.id) generateContracts(dispCity.id);
+
         const ts = $('selDispatchTrailer'); const pt = ts.value; ts.innerHTML = '';
         const ot = document.createElement('option'); ot.value = 'npc'; ot.textContent = 'Dorse: Standart Şirket Dorsesi'; ts.appendChild(ot);
-        state.trailers.forEach(tr => { const o = document.createElement('option'); o.value = tr.uid; o.textContent = `Dorse: ${tr.name}`; ts.appendChild(o); });
+        getRoleTrailers().forEach(tr => { const o = document.createElement('option'); o.value = tr.uid; o.textContent = `Dorse: ${tr.name}`; ts.appendChild(o); });
         if ([...ts.options].some(o => o.value === pt)) ts.value = pt;
 
         document.querySelectorAll('.buff-btn').forEach(b => {
@@ -5644,7 +5738,7 @@
         const poolBlockNow = isOwnMode ? null : getTripBlockReason();
         // Patron hem Şoför ilanlarını hem de diğer Şirket/Patron ilanlarını görür; Şoför ise Patron/Şirket ilanlarını görür!
         const visibleAds = (state.poolAds || []).filter(ad => {
-          if (!ad || !CITIES[ad.fromId] || !CITIES[ad.toId] || ad.fromId !== state.cityId) return false;
+          if (!ad || ad.isRentalListing || !CITIES[ad.fromId] || !CITIES[ad.toId] || ad.fromId !== dispatchCid) return false;
           if (ad.mine) return true;
           return isOwnMode ? (ad.posterRole === 'driver' || ad.posterRole === 'owner') : (ad.posterRole === 'owner');
         });
@@ -6032,7 +6126,7 @@
           sel.value = state.selectedGarageUid;
         }
         const v = roleVehs.find(x => x.uid === state.selectedGarageUid);
-        if (v && v.busy) $('garageControls').classList.add('opacity-45', 'pointer-events-none');
+        if (v && (v.busy || isVehicleRentedOut(v))) $('garageControls').classList.add('opacity-45', 'pointer-events-none');
         const curCity = CITIES[state.cityId], coopCut = 1 - getCoopBuffPct() / 100;
         if (v) {
           $('garageBrandTag').classList.remove('hidden');
@@ -6053,7 +6147,7 @@
           if (trCard) {
             if (v.classId === 'semi') {
               trCard.classList.remove('hidden');
-              const ownedTrs = state.trailers || [];
+              const ownedTrs = getRoleTrailers();
               const selTr = $('selGarageTrailer');
               const curTr = ownedTrs.find(t => t.uid === v.attachedTrailerUid) || null;
               if (!curTr && v.attachedTrailerUid) v.attachedTrailerUid = null;
@@ -6088,7 +6182,7 @@
                 v.attachedTrailerUid = val;
                 saveAccounts(); renderGarageView();
                 AudioSys.play(val ? 'good' : 'ui_click');
-                const picked = (state.trailers || []).find(t => t.uid === val);
+                const picked = getRoleTrailers().find(t => t.uid === val);
                 toast(picked ? `${picked.name} tıra bağlandı!` : 'Dorse tırdan ayrıldı.', val ? 'good' : 'info');
               };
               btnC.onclick = () => {
@@ -6195,19 +6289,23 @@
           { key: 'axles', name: 'Dingil & Fren', desc: 'Yol güvenliği & dayanım', base: 2800 },
           { key: 'cargo', name: 'Yük İzolasyonu', desc: '+%3 sefer primi/sv', base: 3200 }
         ];
-        mt.innerHTML = state.trailers.length === 0
-          ? '<div class="text-xs text-slate-500">Henüz dorsen yok.</div>'
-          : state.trailers.map(t => {
+        const roleTrs = getRoleTrailers();
+        mt.innerHTML = roleTrs.length === 0
+          ? `<div class="text-xs text-slate-500">${state.role === 'owner' ? 'Patron filosunda henüz dorse yok.' : 'Şoför garajında henüz dorse yok.'}</div>`
+          : roleTrs.map(t => {
               if (typeof t.cond !== 'number') t.cond = 100;
               if (!t.mods) t.mods = { chassis: 0, axles: 0, cargo: 0 };
               const repCost = Math.max(0, Math.round((100 - t.cond) * 35));
               return `<div class="card-solid rounded-xl p-2.5 space-y-2 border border-slate-200">
                 <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-black text-slate-900">${t.name}</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-slate-900 truncate">${t.name}</div>
                     <div class="text-[10px] font-bold ${t.cond < 45 ? 'text-rose-600' : 'text-emerald-700'}">Kondisyon: %${Math.round(t.cond)} • Prim Bonusu: +%${(t.mods.cargo || 0) * 3}</div>
                   </div>
-                  <button type="button" data-trep="${t.uid}" ${t.cond >= 100 ? 'disabled' : ''} class="${t.cond >= 100 ? 'btn-soft opacity-50' : 'btn-brand'} px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">${t.cond >= 100 ? 'Tamir Tamam' : `Tamir Et (₺${fmt(repCost)})`}</button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-trep="${t.uid}" ${t.cond >= 100 ? 'disabled' : ''} class="${t.cond >= 100 ? 'btn-soft opacity-50' : 'btn-brand'} px-2 py-1 rounded-lg text-[10px] font-extrabold">${t.cond >= 100 ? 'Tamam' : `Tamir ₺${fmt(repCost)}`}</button>
+                    <button type="button" data-tsell="${t.uid}" class="btn-soft text-rose-600 border-rose-200 px-2 py-1 rounded-lg text-[10px] font-extrabold">Sat</button>
+                  </div>
                 </div>
                 <div class="w-full bg-gradient-to-b from-slate-100 to-slate-200/70 rounded-xl p-2 flex items-center justify-center border border-slate-200/80">
                   <img src="assets/trailer_${t.id}.webp" alt="${t.name}" class="h-20 w-auto object-contain drop-shadow" />
@@ -6252,6 +6350,54 @@
             toast(`${tr.name} ${def.name} Sv.${lv + 1} yükseltildi!`, 'good');
           });
         }));
+        mt.querySelectorAll('[data-tsell]').forEach(b => b.addEventListener('click', () => {
+          const tr = getRoleTrailers().find(x => x.uid === b.dataset.tsell);
+          if (!tr) return;
+          const catTr = TRAILERS_CATALOG.find(x => x.id === tr.id) || { price: 18000, brand: 'Atlas', type: tr.type || 'std' };
+          const baseVal = Math.round(catTr.price * (0.55 + ((tr.cond ?? 100) / 100) * 0.25));
+          const dealerInstant = Math.round(baseVal * 0.78);
+          showModal(`Dorse Sat: ${tr.name}`, `
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center gap-2.5">
+                <img src="assets/trailer_${tr.id}.webp" class="h-12 w-20 object-contain shrink-0" />
+                <div><div class="font-black text-slate-900">${tr.name}</div><div class="text-[10px] text-slate-500">Kondisyon: %${Math.round(tr.cond ?? 100)} • Piyasa Değeri: ₺${fmt(baseVal)}</div></div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[10px] font-black text-slate-600">2. El Pazarı Satış Fiyatı (₺):</label>
+                <input id="inpSellTrPrice" type="number" min="2000" max="${catTr.price}" value="${baseVal}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
+            </div>`,
+            `<div class="flex gap-1.5 w-full">
+              <button id="btnSellTrUsed" class="btn-brand flex-1 py-2 rounded-xl text-[11px] font-extrabold">2. El Pazarına Koy</button>
+              <button id="btnSellTrDealer" class="btn-soft flex-1 py-2 rounded-xl text-[11px] font-extrabold text-emerald-700">Galeriye Sat (₺${fmt(dealerInstant)})</button>
+            </div>`);
+          $('btnSellTrUsed').addEventListener('click', () => {
+            const p = Math.max(2000, Math.round(Number($('inpSellTrPrice').value || baseVal)));
+            (state.vehicles || []).forEach(v => { if (v.attachedTrailerUid === tr.uid) v.attachedTrailerUid = null; });
+            state.trailers = state.trailers.filter(x => x.uid !== tr.uid);
+            const uItem = {
+              id: 'utp_' + Date.now(), createdAt: Date.now(), isRareNpc: false,
+              isTrailer: true, trailerId: tr.id, trailerType: tr.type || catTr.type, classId: 'trailer',
+              brand: catTr.brand || 'Atlas', name: tr.name, hp: 0,
+              seller: state.username, sellerId: state.username,
+              km: Math.round((100 - (tr.cond ?? 100)) * 2200), price: p, origPrice: p,
+              inspectCost: 900, inspected: false, bargained: false, realCond: Math.round(tr.cond ?? 100),
+              tramer: (tr.cond ?? 100) < 60 ? 'Şasi Onarımlı' : 'Temiz'
+            };
+            state.usedMarket.unshift(uItem);
+            Cloud.postUsedListing(uItem);
+            saveAccounts(); hideModal(); renderAll(); AudioSys.play('good');
+            toast(`${tr.name} ₺${fmt(p)} fiyatla 2. El Dorse pazarına eklendi!`, 'good');
+          });
+          $('btnSellTrDealer').addEventListener('click', () => {
+            (state.vehicles || []).forEach(v => { if (v.attachedTrailerUid === tr.uid) v.attachedTrailerUid = null; });
+            state.trailers = state.trailers.filter(x => x.uid !== tr.uid);
+            state.cash += dealerInstant;
+            logFinance('income', dealerInstant, `Dorse Satışı: ${tr.name}`);
+            saveAccounts(); hideModal(); renderAll(); AudioSys.play('cash');
+            toast(`${tr.name} galeriye ₺${fmt(dealerInstant)} nakit satıldı!`, 'good');
+          });
+        }));
         drawGarageCanvas();
       }
 
@@ -6272,7 +6418,7 @@
           const bgIm = garageImgs[state ? state.activeGarageBg : 'ruin'] || garageBgImg;
           if (bgIm && bgIm.complete && bgIm.naturalWidth > 0) ctx.drawImage(bgIm, 0, 0, w, h);
           else { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, w, h); }
-          const _attTr = (v && v.classId === 'semi' && v.attachedTrailerUid) ? (state.trailers || []).find(t => t.uid === v.attachedTrailerUid) : null;
+          const _attTr = (v && v.classId === 'semi' && v.attachedTrailerUid) ? getRoleTrailers().find(t => t.uid === v.attachedTrailerUid) : null;
           if (v) drawSideVehicle(ctx, w * 0.5, h * 0.72, Math.min(1.22, w / 265), v.classId, v.color, v.mods, activeCompanyLogoImg(), v.modelId, () => { if (!isModding) paintFrame(); }, _attTr ? _attTr.id : null);
 
           // Dimmed overlay + SEFERDE stamp when vehicle is currently on a delivery!
@@ -6284,6 +6430,15 @@
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
             ctx.fillStyle = '#ffffff'; ctx.font = '900 14px Inter, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('SEFERDE', w * 0.5, h * 0.5 + 5);
+            ctx.textAlign = 'left';
+          } else if (v && isVehicleRentedOut(v)) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(2, 132, 199, 0.94)';
+            ctx.beginPath(); ctx.roundRect(w * 0.5 - 64, h * 0.5 - 18, 128, 36, 12); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 14px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('KİRADA', w * 0.5, h * 0.5 + 5);
             ctx.textAlign = 'left';
           }
 
@@ -6335,17 +6490,39 @@
         if (fS === 'cheap') items = [...items].sort((a, b) => a.price - b.price);
         const expDisc = Math.max(0, 1 - (state.skills.ekspertiz - 1) * 0.25); // Sv.5 = FREE ekspertiz!
 
+        // Sync 2. El quick tabs (Tümü / Araçlar / Dorseler)
+        document.querySelectorAll('.used-tab-btn').forEach(btn => {
+          const curF = $('fltUsedType').value;
+          const isAct = (btn.dataset.usedtab === 'all' && curF === 'all')
+            || (btn.dataset.usedtab === 'trailer' && curF === 'trailer')
+            || (btn.dataset.usedtab === 'vehicles' && ['van','truck','semi'].includes(curF));
+          btn.className = `used-tab-btn py-1 rounded-md ${isAct ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+          btn.onclick = () => {
+            if (btn.dataset.usedtab === 'trailer') $('fltUsedType').value = 'trailer';
+            else if (btn.dataset.usedtab === 'vehicles') $('fltUsedType').value = 'semi';
+            else $('fltUsedType').value = 'all';
+            renderMarketView();
+          };
+        });
+        items = items.filter(x => !x.isRentalListing);
         const ul = $('usedList'); ul.innerHTML = '';
         items.forEach(it => {
           const canLic = it.isTrailer || state.role === 'owner' || state.licenses.includes(it.classId);
-          const alreadyHas = state.role === 'driver' && !it.isTrailer && getRoleVehicles().some(v => v.modelId === it.modelId);
+          const alreadyHas = state.role === 'driver' && (
+            it.isTrailer
+              ? getRoleTrailers().some(t => t.id === it.trailerId)
+              : getRoleVehicles().some(v => v.modelId === it.modelId)
+          );
           const expCost = Math.round(it.inspectCost * expDisc);
+          const thumbUrl = it.isTrailer
+            ? `assets/trailer_${it.trailerId || 'tente'}.webp`
+            : getVehicleStudioUrl(it.modelId, it.classId, it.color || '#f1f5f9');
           const card = document.createElement('div');
           card.className = 'card-light rounded-2xl p-3 space-y-2';
           card.innerHTML = `
             <div class="flex justify-between items-start gap-2">
               <div class="flex items-center gap-2">
-                <img src="${ASSETS.brands[it.brand]}" class="w-8 h-8 object-contain rounded-lg bg-white p-0.5 border border-slate-200 shrink-0" />
+                <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0"><img src="${thumbUrl}" onerror="this.src='${ASSETS.brands[it.brand] || ASSETS.logo}'" class="studio-thumb-img" /></div>
                 <div>
                   <div class="text-xs font-black text-slate-900 flex flex-wrap items-center gap-1">${it.name} <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black">${it.isTrailer ? 'Dorse' : (VEHICLE_CLASSES[it.classId] ? VEHICLE_CLASSES[it.classId].name : 'Araç')}</span> ${it.hp ? `<span class="text-[#e05a17]">${it.hp} BG</span>` : ''}</div>
                   <div class="text-[10px] text-slate-500">${fmt(it.km)} km • ${it.sellerId ? `<button data-insp="${it.sellerId}" class="text-sky-700 font-bold underline">${it.seller}</button>` : it.seller}</div>
@@ -6442,16 +6619,20 @@
           if (!it.isTrailer && state.role === 'driver' && state.vehicles.some(v => v.modelId === it.modelId)) return toast('Bu araç modelinden garajında zaten var! (Patron modunda filo olarak çoklu alabilirsin.)', 'warn');
           if (state.cash < it.price) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= it.price; state.usedMarket.splice(idx, 1);
-          if (it.isTrailer && !state.vehicles.some(v => v.classId === 'semi')) {
+          if (it.isTrailer && !getRoleVehicles().some(v => v.classId === 'semi')) {
             state.cash += it.price; state.usedMarket.unshift(it);
-            return toast('Dorse satın alabilmek için garajında en az 1 Tır bulunmalıdır!', 'bad');
+            return toast('Dorse satın alabilmek için bu roldeki garajında en az 1 Tır bulunmalıdır!', 'bad');
+          }
+          if (it.isTrailer && state.role === 'driver' && getRoleTrailers().some(t => t.id === it.trailerId)) {
+            state.cash += it.price; state.usedMarket.unshift(it);
+            return toast('Şoför modunda aynı dorseden birden fazla alamazsın! (Patron modunda filo için alabilirsin.)', 'warn');
           }
           if (!it.isTrailer && state.role === 'owner' && state.company && !(state.company.licenses || ['van']).includes(it.classId)) {
             state.cash += it.price; state.usedMarket.unshift(it);
             return toast(`Şirketin için önce ${VEHICLE_CLASSES[it.classId].name} Filo Lisansı almalısın!`, 'bad');
           }
           if (it.isTrailer) {
-            state.trailers.push({ uid: 'tr_' + Date.now(), id: it.trailerId, type: it.trailerType, name: it.name });
+            state.trailers.push({ uid: 'tr_' + Date.now(), ownerRole: state.role, id: it.trailerId, type: it.trailerType, name: it.name, cond: it.realCond || 85, mods: { chassis: 0, axles: 0, cargo: 0 } });
           } else {
             const nv = { uid: 'v_' + Date.now(), ownerRole: state.role, modelId: it.modelId, classId: it.classId, brand: it.brand, name: it.name.replace(it.brand + ' ', ''), hp: it.hp, color: it.color, mods: { motor: 0, aero: 0, bullbar: 0, lights: 0, wheels: 0 }, fuel: 70, cond: it.realCond, busy: false };
             state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
@@ -6467,18 +6648,22 @@
         const nd = $('newDealerList'); nd.innerHTML = '';
         if (cat === 'trailers') {
           TRAILERS_CATALOG.forEach(tr => {
+            const alreadyTr = state.role === 'driver' && getRoleTrailers().some(t => t.id === tr.id);
             const row = document.createElement('div');
             row.className = 'card-light rounded-xl p-2.5 flex items-center justify-between gap-2';
             row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 flex-1"><div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/trailer_${tr.id}.webp" onerror="this.src='${ASSETS.brands[tr.brand]}'" class="studio-thumb-img" /></div><div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">${tr.name}</div><div class="text-[10px] text-slate-500">${tr.desc}</div></div></div>
-              <button data-buytr="${tr.id}" class="btn-brand text-[11px] font-extrabold px-3 py-2 rounded-lg shrink-0">₺${fmt(tr.price)}</button>`;
+              <button data-buytr="${tr.id}" class="${alreadyTr ? 'btn-soft opacity-50' : 'btn-brand'} text-[11px] font-extrabold px-3 py-2 rounded-lg shrink-0">${alreadyTr ? 'Zaten Var' : '₺' + fmt(tr.price)}</button>`;
             nd.appendChild(row);
           });
           nd.querySelectorAll('[data-buytr]').forEach(b => b.addEventListener('click', () => {
-            if (!state.vehicles.some(v => v.classId === 'semi')) return toast('Dorse alabilmek için garajında en az 1 Tır bulunmalıdır!', 'bad');
+            if (!getRoleVehicles().some(v => v.classId === 'semi')) return toast('Dorse alabilmek için bu roldeki garajında en az 1 Tır bulunmalıdır!', 'bad');
             const tr = TRAILERS_CATALOG.find(x => x.id === b.dataset.buytr);
+            if (state.role === 'driver' && getRoleTrailers().some(t => t.id === tr.id)) return toast('Şoför modunda aynı dorseden birden fazla alamazsın! (Patron modunda filo için çoklu alabilirsin.)', 'warn');
             if (state.cash < tr.price) return toast('Yetersiz bakiye!', 'bad');
             confirmBuy(tr.name, `₺${fmt(tr.price)}`, () => {
-              state.cash -= tr.price; state.trailers.push({ uid: 'tr_' + Date.now(), id: tr.id, type: tr.type, name: tr.name });
+              state.cash -= tr.price;
+              logFinance('other', -tr.price, `Dorse Alımı: ${tr.name}`);
+              state.trailers.push({ uid: 'tr_' + Date.now(), ownerRole: state.role, id: tr.id, type: tr.type, name: tr.name, cond: 100, mods: { chassis: 0, axles: 0, cargo: 0 } });
               saveAccounts(); renderAll(); AudioSys.play('cash'); toast(`${tr.name} garajında!`, 'good');
             });
           }));
@@ -6531,9 +6716,14 @@
             { id: 'ls_sem_stock', modelId: 'dolvo_480', daily: 5400, label: 'Dolvo FH-480 (Stok Tır)' }
           ];
           const myLeased = (state.vehicles || []).filter(v => v.leaseEndsAt && v.leaseEndsAt > Date.now());
-          const myIdleListable = (state.vehicles || []).filter(v => !v.busy && !v.leaseEndsAt && !v.rentedOutUntil);
+          const myIdleListable = getRoleVehicles().filter(v => !v.busy && !v.leaseEndsAt && !isVehicleRentedOut(v));
           if (!Array.isArray(state.myRentalListings)) state.myRentalListings = [];
-          const p2pRentals = (state.poolAds || []).filter(ad => ad && ad.isRentalListing && (!ad.expiresAt || ad.expiresAt > Date.now()));
+          const cloudRentals = Array.isArray(window._liveRentalListings) ? window._liveRentalListings : [];
+          const mergedRentMap = {};
+          [...cloudRentals, ...state.myRentalListings].forEach(ad => {
+            if (ad && ad.isRentalListing && (!ad.expiresAt || ad.expiresAt > Date.now())) mergedRentMap[ad.id] = ad;
+          });
+          const p2pRentals = Object.values(mergedRentMap);
           ls.innerHTML = `
             <div class="card-light rounded-2xl p-3 space-y-1.5 border-orange-200">
               <div class="text-xs font-black text-slate-900">Araç Kiralama Pazarı (24 Saat)</div>
@@ -6615,12 +6805,14 @@
             });
           }));
 
-          ls.querySelectorAll('[data-unrentad]').forEach(b => b.addEventListener('click', () => {
+          ls.querySelectorAll('[data-unrentad]').forEach(b => b.addEventListener('click', async () => {
             const adId = b.dataset.unrentad;
-            state.poolAds = (state.poolAds || []).filter(x => x.id !== adId);
-            Cloud.deletePoolAd(adId);
-            saveAccounts(); renderMarketView();
-            toast('Kiralama ilanın kaldırıldı.', 'info');
+            state.myRentalListings = (state.myRentalListings || []).filter(x => x.id !== adId);
+            window._liveRentalListings = (window._liveRentalListings || []).filter(x => x.id !== adId);
+            (state.vehicles || []).forEach(v => { if (v.rentalAdId === adId) { v.rentedOutUntil = null; v.rentalAdId = null; } });
+            await Cloud.deleteUsedListing(adId);
+            saveAccounts(); renderAll();
+            toast('Kiralama ilanın kaldırıldı, aracın tekrar kullanıma açıldı.', 'info');
           }));
 
           ls.querySelectorAll('[data-p2prent]').forEach(b => b.addEventListener('click', () => {
@@ -6638,8 +6830,8 @@
                 fuel: 100, cond: 100, busy: false, leaseEndsAt: Date.now() + 24 * 3600 * 1000
               };
               state.vehicles.push(nv); state.selectedGarageUid = nv.uid;
-              state.poolAds = (state.poolAds || []).filter(x => x.id !== ad.id);
-              Cloud.deletePoolAd(ad.id);
+              window._liveRentalListings = (window._liveRentalListings || []).filter(x => x.id !== ad.id);
+              await Cloud.deleteUsedListing(ad.id);
               // Pay real owner in Supabase
               if (Cloud.isOnline() && ad.posterName && ad.posterName !== state.username) {
                 try {
@@ -6660,23 +6852,28 @@
             });
           }));
 
-          if ($('btnListForRent')) $('btnListForRent').addEventListener('click', () => {
+          if ($('btnListForRent')) $('btnListForRent').addEventListener('click', async () => {
             const uid = $('selListRentVeh') && $('selListRentVeh').value;
-            const v = state.vehicles.find(x => x.uid === uid && !x.busy && !x.leaseEndsAt);
+            const v = getRoleVehicles().find(x => x.uid === uid && !x.busy && !x.leaseEndsAt && !isVehicleRentedOut(x));
             if (!v) return toast('Geçerli bir boş araç seç!', 'bad');
             const price = Math.max(1000, Math.min(25000, Math.round(Number(($('inpListRentPrice') && $('inpListRentPrice').value) || 3500))));
+            const expAt = Date.now() + 24 * 3600 * 1000;
             const adObj = {
-              id: 'rent_' + Date.now(), isRentalListing: true, posterName: state.username,
-              posterRole: state.role, fromId: state.cityId || 'ist', toId: state.cityId || 'ist',
+              id: 'rent_' + Date.now(), isRentalListing: true, seller: state.username, price,
+              posterName: state.username, posterRole: state.role,
               vehUid: v.uid, modelId: v.modelId, classId: v.classId, brand: v.brand, modelName: v.name,
               vehLabel: `${v.brand} ${v.name}`, hp: v.hp, color: v.color, mods: v.mods || {},
-              dailyPrice: price, expiresAt: Date.now() + 24 * 3600 * 1000
+              dailyPrice: price, expiresAt: expAt
             };
-            if (!Array.isArray(state.poolAds)) state.poolAds = [];
-            state.poolAds.unshift(adObj);
-            if (Cloud.isOnline()) Cloud.publishPoolAd(adObj).catch(() => {});
-            saveAccounts(); renderMarketView(); AudioSys.play('good');
-            toast(`${v.brand} ${v.name} günlük ₺${fmt(price)} bedelle kiraya çıkarıldı!`, 'good');
+            v.rentedOutUntil = expAt;
+            v.rentalAdId = adObj.id;
+            if (!Array.isArray(state.myRentalListings)) state.myRentalListings = [];
+            state.myRentalListings.unshift(adObj);
+            if (!Array.isArray(window._liveRentalListings)) window._liveRentalListings = [];
+            window._liveRentalListings.unshift(adObj);
+            await Cloud.postUsedListing(adObj);
+            saveAccounts(); renderAll(); AudioSys.play('good');
+            toast(`${v.brand} ${v.name} günlük ₺${fmt(price)} bedelle kiraya çıkarıldı! (Garajda KİRADA olarak kilitlendi)`, 'good');
           });
         }
 
@@ -7687,8 +7884,8 @@
                 const mechNextCost = stf.mechanicLv === 0 ? 6500 : (stf.mechanicLv + 1) * 4500;
                 const unpaidTaxes = (c.taxes || []).reduce((a, x) => a + Number(x.taxAmt || 0), 0);
                 const strikes = Number(c.taxStrikes || 0);
-                const liveCompRow = (Cloud.liveCompanies || []).find(x => x.id === c.id || x.name === c.name);
-                const pendReqs = (liveCompRow && Array.isArray(liveCompRow.pending_reqs)) ? liveCompRow.pending_reqs : [];
+                const liveCompRow = Cloud.findMyCompanyRow(c);
+                const pendReqs = (liveCompRow && Array.isArray(liveCompRow.pending_reqs)) ? liveCompRow.pending_reqs : (Array.isArray(c.pendingReqs) ? c.pendingReqs : []);
                 return `
                 <div class="card-solid rounded-2xl p-3 space-y-2 border-indigo-200 bg-indigo-50/30">
                   <div class="flex items-center justify-between">
@@ -7731,18 +7928,22 @@
                   <button id="btnPayCompTax" ${unpaidTaxes <= 0 ? 'disabled' : ''} class="${unpaidTaxes <= 0 ? 'btn-soft opacity-50' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">${unpaidTaxes <= 0 ? 'Vergi Borcu Yok' : `Vergileri Öde (₺${fmt(unpaidTaxes)})`}</button>
                 </div>
 
-                ${pendReqs.length > 0 ? `
-                <div class="card-solid rounded-2xl p-3 space-y-2 border-sky-200">
-                  <div class="text-xs font-black text-slate-900">Gelen Şoför Başvuruları (${pendReqs.length})</div>
-                  ${pendReqs.map(r => `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
-                      <div><b>${r.name}</b> <span class="text-[10px] text-slate-500">Sv.${r.level || 1}</span></div>
-                      <div class="flex gap-1">
+                <div class="card-solid rounded-2xl p-3 space-y-2 border-sky-300 bg-sky-50/30">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-black text-slate-900">Gelen Şoför Başvuruları (${pendReqs.length})</div>
+                    <button type="button" id="btnRefreshCompReqs" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-sky-700">Yenile</button>
+                  </div>
+                  ${pendReqs.length === 0
+                    ? '<div class="text-[11px] text-slate-500 text-center py-2">Şu an bekleyen şoför başvurusu yok.</div>'
+                    : pendReqs.map(r => `
+                    <div class="bg-white border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                      <button type="button" data-viewp="${r.name}" class="text-left hover:underline"><b>${r.name}</b> <span class="text-[10px] text-slate-500">Sv.${r.level || 1}</span></button>
+                      <div class="flex gap-1 shrink-0">
                         <button data-cappok="${r.name}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Kabul</button>
                         <button data-cappno="${r.name}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Red</button>
                       </div>
                     </div>`).join('')}
-                </div>` : ''}
+                </div>
                 `;
               })()}
 
@@ -7756,6 +7957,10 @@
               state.cash += t.payout;
               grantXp(t.xp || 20);
               if (state.company) {
+                if (t.npcDriverId) {
+                  const ndObj = (state.company.npcDrivers || []).find(x => x.id === t.npcDriverId);
+                  if (ndObj && t.toId && CITIES[t.toId]) ndObj.cityId = t.toId;
+                }
                 state.company.xp = (state.company.xp || 0) + 10;
                 state.company.weeklyProfit = (state.company.weeklyProfit || 0) + Math.round(t.payout * 0.25);
                 if (!state.company.taxes) state.company.taxes = [];
@@ -7891,13 +8096,19 @@
                 toast(`₺${fmt(tot)} şirket vergisi ödendi!`, 'good');
               });
             });
+            if ($('btnRefreshCompReqs')) $('btnRefreshCompReqs').addEventListener('click', async () => {
+              await Cloud.loadCompanies();
+              openSub('company');
+              toast('Şirket başvuruları güncellendi.', 'info');
+            });
+            body.querySelectorAll('[data-viewp]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.viewp)));
             body.querySelectorAll('[data-cappok]').forEach(b => b.addEventListener('click', async () => {
               const uname = b.dataset.cappok;
               if (!Array.isArray(state.company.workers)) state.company.workers = [];
-              if (!state.company.workers.some(w => w.name === uname)) state.company.workers.push({ name: uname, trips: 0 });
-              const liveRow = (Cloud.liveCompanies || []).find(x => x.id === state.company.id || x.name === state.company.name);
-              state.company.pendingReqs = ((liveRow && liveRow.pending_reqs) || []).filter(r => r.name !== uname);
-              await Cloud.upsertCompany(state.company);
+              if (!state.company.workers.some(w => String(w.name).toLowerCase() === String(uname).toLowerCase())) state.company.workers.push({ name: uname, trips: 0 });
+              const liveRow = Cloud.findMyCompanyRow(state.company);
+              state.company.pendingReqs = ((liveRow && liveRow.pending_reqs) || state.company.pendingReqs || []).filter(r => String(r.name).toLowerCase() !== String(uname).toLowerCase());
+              await Cloud.upsertCompany(state.company, true);
               // Update applicant's joinedCompany in tonaj_players
               if (Cloud.isOnline()) {
                 try {
@@ -7915,9 +8126,9 @@
             }));
             body.querySelectorAll('[data-cappno]').forEach(b => b.addEventListener('click', async () => {
               const uname = b.dataset.cappno;
-              const liveRow = (Cloud.liveCompanies || []).find(x => x.id === state.company.id || x.name === state.company.name);
-              state.company.pendingReqs = ((liveRow && liveRow.pending_reqs) || []).filter(r => r.name !== uname);
-              await Cloud.upsertCompany(state.company);
+              const liveRow = Cloud.findMyCompanyRow(state.company);
+              state.company.pendingReqs = ((liveRow && liveRow.pending_reqs) || state.company.pendingReqs || []).filter(r => String(r.name).toLowerCase() !== String(uname).toLowerCase());
+              await Cloud.upsertCompany(state.company, true);
               await Cloud.loadCompanies(); saveAccounts(); openSub('company'); toast(`${uname} başvurusu reddedildi.`, 'info');
             }));
             $('btnCloseCompany').addEventListener('click', () => {
@@ -8631,6 +8842,104 @@
             });
           }));
 
+        } else if (type === 'playerProfile') {
+          const row = window._viewedPlayerRow;
+          $('subTitle').textContent = (row && row.username) ? `${row.username} • Profil` : 'Oyuncu Profili';
+          if (!row || row.loading) {
+            body.innerHTML = '<div class="card-solid rounded-2xl p-6 text-center text-xs font-bold text-slate-500">Oyuncu profili sunucudan yükleniyor...</div>';
+            return;
+          }
+          if (row.notFound) {
+            body.innerHTML = `<div class="card-solid rounded-2xl p-6 text-center text-xs font-bold text-rose-600"><b>${row.username}</b> kullanıcısına ulaşılamadı.</div>`;
+            return;
+          }
+          const ps = row.state || {};
+          const isOnline = row.last_seen && (Date.now() - new Date(row.last_seen).getTime()) < 90000;
+          const isFriend = (state.friends || []).includes(row.username);
+          const isOut = (state.outgoingFriendReqs || []).includes(row.username);
+          const isIn = (state.incomingFriendReqs || []).includes(row.username);
+          const lvlInfo = getLevelInfo(ps.xp || 0);
+          const vehs = Array.isArray(ps.vehicles) ? ps.vehicles : [];
+          const showV = vehs.find(v => v.uid === ps.showcaseVehUid) || vehs[0] || null;
+          const avSrc = ps.customAvatar || AVATARS[ps.avatarIdx || 0];
+          const badges = Array.isArray(ps.badges) ? ps.badges : [];
+          const cityObj = CITIES[ps.cityId || 'ist'] || CITIES.ist;
+
+          body.innerHTML = `
+            <div class="card-solid rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="av-wrap w-16 h-16 shrink-0 ${row.is_pro ? 'is-pro' : ''}">
+                  <img src="${avSrc}" class="av-photo w-16 h-16 rounded-2xl avatar-img border-2 border-[#e05a17]" />
+                  ${row.is_pro ? `<img src="${ASSETS.proFrame}" class="av-frame" />` : ''}
+                  <img src="assets/tonaj_t_emblem.webp" alt="T" class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 z-10 w-5 h-5 object-contain drop-shadow" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-base font-black text-slate-900 flex items-center gap-1.5 flex-wrap">
+                    <span>${row.username}</span>
+                    ${adminBadgeHtml(row.is_admin)}
+                    ${row.is_pro ? '<span class="text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded">PRO</span>' : ''}
+                  </div>
+                  <div class="text-[11px] font-bold ${isOnline ? 'text-emerald-600' : 'text-slate-400'}">${isOnline ? '● Çevrimiçi' : '○ Çevrimdışı'} • ${cityObj.name} (${cityObj.country})</div>
+                  <div class="text-[11px] font-bold text-slate-600 mt-0.5">Seviye ${lvlInfo.lvl} • ${fmt(ps.xp || 0)} XP • ${ps.tripsDone || 0} Sefer</div>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#e05a17]" style="width:${lvlInfo.pct}%"></div></div>
+              <div class="flex gap-1.5">
+                ${isFriend
+                  ? `<button id="btnRpDm" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Özel Mesaj Gönder</button>
+                     <button id="btnRpUnf" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold text-rose-600">Çıkar</button>`
+                  : (isIn
+                      ? `<button id="btnRpAcc" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Arkadaşlık İsteğini Onayla</button>`
+                      : (isOut
+                          ? `<button id="btnRpCan" class="btn-soft flex-1 py-2 rounded-xl text-xs font-bold">İstek Gönderildi (İptal)</button>`
+                          : `<button id="btnRpAdd" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">+ Arkadaş Ekle</button>`))
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="card-solid rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">Nakit Varlık</div><div class="font-black text-emerald-700 text-sm">₺${fmt(Math.round(ps.cash || 0))}</div></div>
+              <div class="card-solid rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">Sıralama Puanı</div><div class="font-black text-[#e05a17] text-sm">${fmt(row.score || 0)}</div></div>
+              <div class="card-solid rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">Şirket</div><div class="font-black text-slate-900 truncate">${row.company_name || 'Serbest'}</div></div>
+              <div class="card-solid rounded-xl p-2.5"><div class="text-[10px] text-slate-500 font-bold">Birlik</div><div class="font-black text-slate-900 truncate">${row.coop_name || 'Yok'}</div></div>
+            </div>
+
+            ${showV ? `
+            <div class="card-solid rounded-2xl p-3 space-y-2 border-amber-300 bg-gradient-to-b from-amber-50/50 to-white">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-slate-900">${nbIc('star')} Vitrin Aracı</span>
+                <span class="text-[10px] font-black text-amber-700">${showV.hp || 180} BG • ${VEHICLE_CLASSES[showV.classId]?.name || 'Araç'}</span>
+              </div>
+              <div class="w-full bg-gradient-to-b from-slate-100 to-slate-200/80 rounded-xl p-3 flex items-center justify-center border border-slate-200">
+                <img src="${getVehicleStudioUrl(showV.modelId, showV.classId, showV.color || '#f1f5f9')}" class="h-28 w-auto object-contain drop-shadow-md" />
+              </div>
+              <div class="text-center text-xs font-black text-slate-900">${showV.brand} ${showV.name}</div>
+            </div>` : ''}
+
+            <div class="card-solid rounded-2xl p-3 space-y-2">
+              <div class="text-xs font-black text-slate-900">Garaj & Filo (${vehs.length} Araç)</div>
+              ${vehs.length === 0
+                ? '<div class="text-[11px] text-slate-500 text-center py-2">Henüz kayıtlı araç yok.</div>'
+                : `<div class="grid grid-cols-2 gap-2">${vehs.slice(0, 12).map(v => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
+                      <div class="h-14 flex items-center justify-center"><img src="${getVehicleStudioUrl(v.modelId, v.classId, v.color || '#f1f5f9')}" class="max-h-14 w-auto object-contain" /></div>
+                      <div class="text-[10px] font-black text-slate-900 truncate text-center">${v.brand} ${v.name}</div>
+                      <div class="text-[9px] text-slate-500 font-bold text-center">${v.hp || 180} BG • %${Math.round(v.cond || 100)}</div>
+                    </div>`).join('')}</div>`}
+            </div>
+
+            ${badges.length > 0 ? `
+            <div class="card-solid rounded-2xl p-3 space-y-2">
+              <div class="text-xs font-black text-slate-900">Kazanılan Rozetler (${badges.length})</div>
+              <div class="flex flex-wrap gap-2">${badges.map(bk => `<img src="${ASSETS.icons[bk] || ASSETS.logo}" class="w-9 h-9 object-contain bg-slate-50 rounded-lg p-1 border border-slate-200" />`).join('')}</div>
+            </div>` : ''}`;
+
+          if ($('btnRpAdd')) $('btnRpAdd').addEventListener('click', async () => { await Cloud.sendFriendReq(row.username); toast(`${row.username} oyuncusuna arkadaşlık isteği gönderildi!`, 'good'); openRealPlayerProfile(row.username); });
+          if ($('btnRpAcc')) $('btnRpAcc').addEventListener('click', async () => { await Cloud.acceptFriendReq(row.username); addQuestProg('q_friends', 1); toast(`${row.username} artık arkadaşın!`, 'good'); openRealPlayerProfile(row.username); });
+          if ($('btnRpCan')) $('btnRpCan').addEventListener('click', async () => { await Cloud.removeFriendOrReq(row.username); toast('İstek iptal edildi.', 'info'); openRealPlayerProfile(row.username); });
+          if ($('btnRpUnf')) $('btnRpUnf').addEventListener('click', async () => { await Cloud.removeFriendOrReq(row.username); toast('Arkadaşlıktan çıkarıldı.', 'info'); openRealPlayerProfile(row.username); });
+          if ($('btnRpDm')) $('btnRpDm').addEventListener('click', () => openFriendDmModal(row.username));
+
         } else if (type === 'fun') {
           $('subTitle').textContent = 'Eğlence & Şans Oyunları';
           renderFunSubscreen(body);
@@ -8773,7 +9082,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.8</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.9</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -9853,6 +10162,7 @@
           $('btnBuyScratch').addEventListener('click', () => {
             if (state.cash < 1000) return toast('₺1.000 gerekli!', 'bad');
             state.cash -= 1000;
+            logFinance('fun', -1000, 'Kazı-Kazan Kartı');
             const syms = [
               { id: 'm2',  mult: 2,  val: 2000,  cls: 'text-emerald-700' },
               { id: 'm5',  mult: 5,  val: 5000,  cls: 'text-sky-700' },
@@ -9892,6 +10202,7 @@
             sc.done = true;
             if (sc.winSym) {
               state.cash += sc.winSym.val;
+              logFinance('fun', sc.winSym.val, `Kazı-Kazan Kazancı (${sc.winSym.mult}x)`);
               sc.winTxt = `Tebrikler! 3 adet ${sc.winSym.mult}x buldun: +₺${fmt(sc.winSym.val)} kazandın!`;
               AudioSys.play('cash'); toast(sc.winTxt, 'good');
             }
@@ -9962,6 +10273,7 @@
             if (window._lottoPick.length !== 6) return;
             if (state.cash < 500) return toast('₺500 gerekli!', 'bad');
             state.cash -= 500;
+            logFinance('fun', -500, 'Sayısal Loto Bileti');
             const tk = { drawDate: tr.isoDate, nums: [...window._lottoPick], settled: false };
             state.lottoTickets.push(tk);
             window._lottoPick = [];
@@ -9992,40 +10304,42 @@
             return { s, r, red: s === '♥' || s === '♦', fresh: true };
           };
           const cardHtml = (c, hide = false) => hide
-            ? `<div class="w-12 h-16 rounded-lg bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-amber-400/70 flex items-center justify-center text-amber-300 font-black text-sm shadow ${c.fresh ? 'bj-card-anim' : ''}">?</div>`
-            : `<div class="w-12 h-16 rounded-lg bg-white border-2 border-slate-300 flex flex-col items-center justify-center font-black shadow-md ${c.red ? 'text-rose-600' : 'text-slate-900'} ${c.fresh ? 'bj-card-anim' : ''}"><span class="text-xs leading-none">${c.r}</span><span class="text-base leading-none">${c.s}</span></div>`;
+            ? `<div class="w-12 h-17 rounded-lg border-2 border-amber-300/80 flex items-center justify-center shadow-lg ${c.fresh ? 'bj-card-anim' : ''}" style="height:68px;background:repeating-linear-gradient(135deg,#7f1d1d 0px,#7f1d1d 5px,#991b1b 5px,#991b1b 10px);"><span class="w-7 h-10 rounded border border-amber-300/60 flex items-center justify-center text-amber-200 font-black text-xs bg-red-950/50">21</span></div>`
+            : `<div class="relative w-12 rounded-lg bg-[#fffdf7] border border-slate-300 flex flex-col items-center justify-center font-black shadow-lg ${c.red ? 'text-red-600' : 'text-slate-900'} ${c.fresh ? 'bj-card-anim' : ''}" style="height:68px;"><span class="absolute top-1 left-1.5 text-[10px] leading-none">${c.r}</span><span class="text-xl leading-none">${c.s}</span><span class="absolute bottom-1 right-1.5 text-[10px] leading-none rotate-180">${c.r}</span></div>`;
           const pTot = bjGame ? bjVal(bjGame.player) : 0;
           const dTot = bjGame && bjGame.dealer.length > 0 ? (bjGame.dealerRevealed ? bjVal(bjGame.dealer) : bjVal([bjGame.dealer[0]])) : 0;
           fb.innerHTML = `
-            <div class="card-solid rounded-2xl p-3.5 space-y-3 bg-emerald-950/95 text-white border-emerald-700">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-black text-amber-300">Blackjack (21)</span>
-                <span class="text-[10px] font-bold text-emerald-200">Blackjack 2.5x • Kazanç 2x</span>
+            <div class="rounded-3xl p-4 space-y-3 text-white relative overflow-hidden" style="background:radial-gradient(ellipse at 50% 35%, #16794b 0%, #0d5232 62%, #062b19 100%);border:6px solid #5a2d14;box-shadow:inset 0 0 32px rgba(0,0,0,0.6), 0 8px 22px rgba(15,23,42,0.28);">
+              <div class="pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 border border-amber-300/20 rounded-full h-24"></div>
+              <div class="relative flex items-center justify-between text-xs border-b border-amber-300/25 pb-2">
+                <span class="font-black tracking-wide text-amber-300 drop-shadow">BLACKJACK 21</span>
+                <span class="text-[9px] font-extrabold text-amber-100/90 bg-black/25 px-2 py-0.5 rounded-full border border-amber-300/30">BJ 2.5x • KAZANÇ 2x</span>
               </div>
+              <div class="relative text-center text-[9px] font-black tracking-[0.18em] text-amber-200/55 uppercase">BLACKJACK PAYS 3 TO 2 • KRUPIYE 17'DE KALIR</div>
               ${!bjGame ? `
-                <div class="py-4 text-center space-y-2.5">
-                  <div class="text-xs text-emerald-100 font-semibold">Bahis tutarını seçip masaya otur:</div>
-                  <div class="grid grid-cols-2 gap-2">
-                    ${[500, 1500, 5000, 10000].map(amt => `<button data-bjbet="${amt}" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">₺${fmt(amt)} Oyna</button>`).join('')}
+                <div class="relative py-3 text-center space-y-3">
+                  <div class="text-xs text-emerald-50 font-bold">Fişini seçip masaya bahis koy:</div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${[{a:500,c:'#dc2626'},{a:1500,c:'#2563eb'},{a:5000,c:'#16a34a'},{a:10000,c:'#d97706'}].map(ch => `<button data-bjbet="${ch.a}" class="py-2.5 px-3 rounded-2xl text-white font-black text-xs shadow-md border-2 border-dashed border-white/75 flex items-center justify-center gap-1.5 transition active:scale-95" style="background:${ch.c};"><span>₺${fmt(ch.a)}</span></button>`).join('')}
                   </div>
                 </div>` : `
-                <div class="space-y-2">
-                  <div>
-                    <div class="text-[10px] font-bold text-emerald-200 mb-1">Krupiye (${bjGame.dealerRevealed ? dTot : (bjGame.dealer.length > 0 ? dTot + ' + ?' : '...')})</div>
-                    <div class="flex gap-1.5 flex-wrap min-h-[64px]">${bjGame.dealer.map((c, i) => cardHtml(c, !bjGame.dealerRevealed && i === 1)).join('')}</div>
+                <div class="relative space-y-3">
+                  <div class="bg-black/20 rounded-2xl p-2.5 border border-white/10">
+                    <div class="text-[10px] font-extrabold text-emerald-100 mb-1.5 flex justify-between"><span>KRUPIYE</span><span class="font-mono bg-black/40 px-2 py-0.5 rounded-full text-amber-200">${bjGame.dealerRevealed ? dTot : (bjGame.dealer.length > 0 ? dTot + ' + ?' : '...')}</span></div>
+                    <div class="flex gap-2 flex-wrap min-h-[68px]">${bjGame.dealer.map((c, i) => cardHtml(c, !bjGame.dealerRevealed && i === 1)).join('')}</div>
                   </div>
-                  <div class="pt-1">
-                    <div class="text-[10px] font-bold text-amber-200 mb-1">Sen (${pTot}) • Bahis: ₺${fmt(bjGame.bet)}</div>
-                    <div class="flex gap-1.5 flex-wrap min-h-[64px]">${bjGame.player.map(c => cardHtml(c)).join('')}</div>
+                  <div class="bg-black/20 rounded-2xl p-2.5 border border-amber-300/25">
+                    <div class="text-[10px] font-extrabold text-amber-200 mb-1.5 flex justify-between"><span>SEN • Bahis: ₺${fmt(bjGame.bet)}</span><span class="font-mono bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-full">${pTot}</span></div>
+                    <div class="flex gap-2 flex-wrap min-h-[68px]">${bjGame.player.map(c => cardHtml(c)).join('')}</div>
                   </div>
                   ${bjGame.done ? `
-                    <div class="p-2.5 rounded-xl text-center text-xs font-black ${bjGame.outcome === 'win' ? 'bg-emerald-500/30 border border-emerald-400 text-emerald-100' : (bjGame.outcome === 'push' ? 'bg-amber-500/30 border border-amber-400 text-amber-100' : 'bg-rose-500/30 border border-rose-400 text-rose-100')}">${bjGame.msg}</div>
-                    <button id="btnBjNew" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Yeni El Oyna</button>
+                    <div class="p-2.5 rounded-xl text-center text-xs font-black ${bjGame.outcome === 'win' ? 'bg-emerald-500/40 border border-emerald-300 text-white' : (bjGame.outcome === 'push' ? 'bg-amber-500/40 border border-amber-300 text-white' : 'bg-rose-600/45 border border-rose-300 text-white')}">${bjGame.msg}</div>
+                    <button id="btnBjNew" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-xs shadow-md">Yeni El Dağıt</button>
                   ` : (bjGame.busy ? `<div class="text-center text-[11px] font-bold text-amber-200 py-2 animate-pulse">Kartlar dağıtılıyor...</div>` : `
-                    <div class="grid grid-cols-3 gap-1.5 pt-1">
-                      <button id="btnBjHit" class="py-2 rounded-xl bg-emerald-500 text-white font-black text-xs">Kart Çek</button>
-                      <button id="btnBjStand" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Kal</button>
-                      <button id="btnBjDbl" ${bjGame.player.length > 2 || state.cash < bjGame.bet ? 'disabled' : ''} class="py-2 rounded-xl bg-sky-500 text-white font-black text-xs ${bjGame.player.length > 2 || state.cash < bjGame.bet ? 'opacity-40' : ''}">2x Katla</button>
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                      <button id="btnBjHit" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs shadow border border-emerald-300/40">Kart Çek</button>
+                      <button id="btnBjStand" class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">Kal</button>
+                      <button id="btnBjDbl" ${bjGame.player.length > 2 || state.cash < bjGame.bet ? 'disabled' : ''} class="py-2.5 rounded-xl bg-sky-500 text-white font-black text-xs shadow border border-sky-300/40 ${bjGame.player.length > 2 || state.cash < bjGame.bet ? 'opacity-40' : ''}">2x Katla</button>
                     </div>`)}
                 </div>`}
             </div>`;
@@ -10040,12 +10354,15 @@
               bjGame.outcome = 'lose'; bjGame.msg = `Patladın (${pv})! -₺${fmt(bjGame.bet)}`; AudioSys.play('bad');
             } else if (pv === 21 && bjGame.player.length === 2 && !(dv === 21 && bjGame.dealer.length === 2)) {
               const win = Math.round(bjGame.bet * 2.5); state.cash += win;
+              logFinance('fun', win, 'Blackjack (21) Kazanç');
               bjGame.outcome = 'win'; bjGame.msg = `BLACKJACK! +₺${fmt(win)} kazandın!`; AudioSys.play('cash');
             } else if (dv > 21 || pv > dv) {
               const win = bjGame.bet * 2; state.cash += win;
+              logFinance('fun', win, 'Blackjack (21) Kazanç');
               bjGame.outcome = 'win'; bjGame.msg = `Kazandın (${pv} vs ${dv})! +₺${fmt(win)}`; AudioSys.play('cash');
             } else if (pv === dv) {
               state.cash += bjGame.bet;
+              logFinance('fun', bjGame.bet, 'Blackjack (21) Berabere İade');
               bjGame.outcome = 'push'; bjGame.msg = `Berabere (${pv}) — Bahis iade edildi.`; AudioSys.play('click');
             } else {
               bjGame.outcome = 'lose'; bjGame.msg = `Krupiye kazandı (${dv} vs ${pv}).`; AudioSys.play('bad');
@@ -10073,6 +10390,7 @@
             const bet = Number(b.dataset.bjbet);
             if (state.cash < bet) return toast(`₺${fmt(bet)} gerekli!`, 'bad');
             state.cash -= bet;
+            logFinance('fun', -bet, 'Blackjack (21) Bahis');
             bjGame = { bet, player: [], dealer: [], busy: true, dealerRevealed: false, done: false, msg: '', outcome: '' };
             saveAccounts(); renderHUD(); renderFunSubscreen(body);
             const dealSeq = [
@@ -10101,6 +10419,7 @@
           if ($('btnBjStand')) $('btnBjStand').addEventListener('click', () => { if (!bjGame.busy) runDealerTurn(); });
           if ($('btnBjDbl')) $('btnBjDbl').addEventListener('click', () => {
             if (bjGame.busy || state.cash < bjGame.bet) return;
+            logFinance('fun', -bjGame.bet, 'Blackjack (21) 2x Katla');
             state.cash -= bjGame.bet; bjGame.bet *= 2; bjGame.busy = true;
             bjGame.player.push(drawCard()); AudioSys.play('card_scratch'); saveAccounts(); renderHUD(); renderFunSubscreen(body);
             setTimeout(() => {
