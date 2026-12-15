@@ -554,9 +554,9 @@
       <div class="space-y-3.5 pt-2">
         <!-- TONAJ Brand Emblem -->
         <div class="flex flex-col items-center text-center space-y-1.5">
-          <img id="splashLogoImg" alt="TONAJ Logo" class="w-24 h-24 object-contain drop-shadow-md" />
-          <div>
-            <div class="text-2xl font-black tracking-wider text-slate-900 leading-none">TONAJ</div>
+          <img id="splashLogoImg" src="assets/app_logo.webp" alt="TONAJ Logo" class="w-24 h-24 object-contain drop-shadow-md rounded-2xl" />
+          <div class="flex flex-col items-center">
+            <img id="splashWordmarkImg" alt="TONAJ" class="h-10 object-contain drop-shadow-sm" />
             <div class="text-xs font-bold text-[#e05a17] tracking-wide mt-0.5">Gerçek Zamanlı Lojistik</div>
           </div>
           <span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-emerald-700">
@@ -639,7 +639,7 @@
       </div>
 
       <div class="pt-3 text-center">
-        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2.2</span></div>
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2.3</span></div>
       </div>
     </div>
 
@@ -702,8 +702,8 @@
         </button>
       </div>
       <!-- Left Refresh + Dead-Center Live Turkey Clock + Right 12h Wheel Button -->
-      <div class="relative flex items-center justify-center max-w-[360px] mx-auto pt-0.5 min-h-[24px] text-[10px] font-extrabold">
-        <button id="btnTopRefresh" type="button" class="absolute left-0 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/90 border border-slate-300 text-slate-700 hover:border-[#e05a17] hover:text-[#e05a17] transition-transform active:scale-95 shadow-sm" title="Sayfayı Yenile (F5)">
+      <div class="flex items-center justify-between gap-1 max-w-[380px] mx-auto pt-0.5 min-h-[24px] text-[10px] font-extrabold">
+        <button id="btnTopRefresh" type="button" class="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/90 border border-slate-300 text-slate-700 hover:border-[#e05a17] hover:text-[#e05a17] transition-transform active:scale-95 shadow-sm" title="Sayfayı Yenile (F5)">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           <span class="hidden sm:inline">Yenile</span>
         </button>
@@ -711,7 +711,7 @@
           <span class="text-[#e05a17] font-black">TR</span>
           <span id="hudTrClock" class="font-mono text-slate-800">--.--.---- • --:--</span>
         </div>
-        <button id="btnOpenWheelHud" type="button" class="absolute right-0 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-300 text-amber-900 hover:border-[#e05a17] transition-transform active:scale-95 shadow-sm">
+        <button id="btnOpenWheelHud" type="button" class="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-300 text-amber-900 hover:border-[#e05a17] transition-transform active:scale-95 shadow-sm">
           <img id="hudWheelIcon" alt="Çark" class="w-4 h-4 object-contain" />
           <span>Çark</span>
           <span id="wheelReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -755,15 +755,16 @@
         </div>
         <div class="card-light rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-slate-900">Servis & Modifiye Garajı</span>
+            <span class="text-xs font-black text-slate-900">Garaj & Bakım</span>
             <select id="selGarageVehicle" class="bg-white border border-slate-300 text-[11px] font-bold text-slate-800 rounded-lg px-2 py-1 max-w-[195px]"></select>
           </div>
+          <div id="garageBrandTag" class="hidden bg-white border border-slate-200 rounded-xl px-2.5 py-2 flex items-center gap-2 shadow-sm">
+            <img id="garageBrandLogo" class="w-6 h-6 object-contain shrink-0" alt="Marka" />
+            <div id="garageSpecsTxt" class="text-[10px] font-extrabold text-slate-900 flex-1 min-w-0"></div>
+          </div>
+          <div id="garageBusyBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 text-[10px] font-black text-amber-900 text-center">Bu araç şu an seferde — yakıt, tamir, modifiye ve satış kilitli.</div>
           <div class="relative w-full h-44 rounded-xl overflow-hidden border border-slate-300 bg-slate-200">
             <canvas id="garageCanvas" class="w-full h-full"></canvas>
-            <div id="garageBrandTag" class="hidden absolute top-2 left-2 bg-white/95 border border-slate-200 rounded-lg px-2 py-1 flex items-center gap-1.5 shadow-sm">
-              <img id="garageBrandLogo" class="w-5 h-5 object-contain" alt="Marka" />
-              <span id="garageSpecsTxt" class="text-[10px] font-extrabold text-slate-900"></span>
-            </div>
             <div id="garageEmptyMask" class="hidden absolute inset-0 bg-white/90 flex flex-col items-center justify-center p-4 text-center">
               <div class="text-xs font-black text-slate-900">Garajın Şu An Boş</div>
               <p class="text-[11px] text-slate-500 mt-1">Pazar sekmesinden ilk aracını sıfır ya da 2. el alabilirsin.</p>
@@ -844,7 +845,7 @@
         <div id="msub-used" class="msub-panel space-y-2">
           <div class="card-light rounded-xl p-2.5 space-y-2">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-extrabold text-slate-800">Canlı 2. El Pazarı</span>
+              <span class="font-extrabold text-slate-800">2. El Araç Pazarı</span>
               <span class="text-[10px] font-mono font-bold text-emerald-700">Yeni ilan: <b id="usedTimer">10s</b></span>
             </div>
             <div class="grid grid-cols-3 gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-black">
@@ -1002,16 +1003,16 @@
 
       <!-- VIEW 4: GELİŞİM (EHLİYET, ŞİRKET, BANKA, SIRALAMALAR, GÖREVLER, MALZEME, DESTEK) -->
       <section id="view-growth" class="main-view hidden view-anim space-y-3">
-        <div class="card-light rounded-2xl p-3 space-y-2">
+        <button type="button" id="btnGrowthProfileCard" class="w-full text-left card-light hover:border-[#e05a17] rounded-2xl p-3 space-y-2 transition active:scale-[0.99]">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs font-black text-slate-900">Gelişim & Operasyon Merkezi</div>
+              <div class="text-xs font-black text-slate-900">Kariyerim & Profil ›</div>
               <div class="text-[10px] text-slate-500 font-semibold" id="growthSub">0 XP • 0 Sefer</div>
             </div>
             <span id="growthLvl" class="text-xs font-black px-2 py-0.5 rounded-lg bg-orange-100 text-[#e05a17] border border-orange-200">Sv. 1</span>
           </div>
           <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div id="growthXpBar" class="h-full bg-[#e05a17]" style="width:8%"></div></div>
-        </div>
+        </button>
 
         <div class="grid grid-cols-2 gap-2">
           <button id="tileLicenses" data-sub="licenses" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
@@ -1023,8 +1024,16 @@
             <div class="text-[10px] text-slate-500 font-semibold" id="tileCompTxt">Kurulmadı</div>
           </button>
           <button data-sub="bank" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
-            <div class="text-xs font-black text-slate-900">Banka & Kredi</div>
+            <div class="text-xs font-black text-slate-900">Banka, Döviz & Borsa</div>
             <div class="text-[10px] text-slate-500 font-semibold" id="tileBankTxt">Puan: 540</div>
+          </button>
+          <button type="button" id="tileMentor" class="card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
+            <div class="text-xs font-black text-slate-900">Usta & Çırak</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Mentorluk Ödülleri</div>
+          </button>
+          <button type="button" id="tileInvite" class="card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
+            <div class="text-xs font-black text-slate-900">Davet Et & Kazan</div>
+            <div class="text-[10px] text-slate-500 font-semibold">Haftalık PRO Yarışı</div>
           </button>
           <button data-sub="rankings" class="sub-btn card-light hover:border-[#e05a17] rounded-xl p-3 text-left space-y-0.5">
             <div class="text-xs font-black text-slate-900">Sıralamalar</div>
@@ -1068,7 +1077,7 @@
           <div class="flex items-center gap-2.5">
             <img id="growthFunIcon" alt="Eğlence" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm" />
             <div>
-              <div class="text-xs font-black text-slate-900">Eğlence & Şans Oyunları</div>
+              <div class="text-xs font-black text-slate-900">Eğlence Salonu</div>
               <div class="text-[10px] text-slate-600 font-semibold">Ödüllü Çark • Kazı Kazan • Sayısal Loto • Blackjack</div>
             </div>
           </div>
@@ -3330,6 +3339,13 @@
             return true;
           } catch (e) { return false; }
         },
+        async cancelPushByTitle(targetUsername, title) {
+          if (!this.isOnline() || !targetUsername || !title) return false;
+          try {
+            await this.client.from('tonaj_scheduled_pushes').delete().eq('target_username', targetUsername).eq('title', title).eq('sent', false);
+            return true;
+          } catch (e) { return false; }
+        },
         async fetchOnlineCount() {
           if (!this.isOnline()) return 1;
           try {
@@ -4186,28 +4202,31 @@
 
       function toast(msg, type = 'info') {
         const wrap = $('toastWrap');
-        // Limit to max 2 visible notifications at once!
-        while (wrap.children.length >= 2) wrap.firstElementChild.remove();
+        wrap.innerHTML = '';
         const el = document.createElement('div');
         const txtCls = { info: 'text-slate-100', good: 'text-emerald-300', bad: 'text-rose-300', warn: 'text-amber-300' };
         const barCls = { info: 'bg-orange-400', good: 'bg-emerald-400', bad: 'bg-rose-400', warn: 'bg-amber-400' };
         el.className = 'tonaj-toast';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-4px)';
+        el.style.transition = 'opacity 140ms ease, transform 140ms ease';
         el.innerHTML = `<button type="button" class="tonaj-toast-close" aria-label="Kapat">×</button>
           <div class="text-[11px] font-extrabold text-center px-2 leading-snug drop-shadow-sm ${txtCls[type] || txtCls.info}">${msg}</div>
           <div class="absolute bottom-2.5 left-7 right-7 h-1 bg-slate-900/70 rounded-full overflow-hidden">
-            <div class="h-full toast-bar-fill ${barCls[type] || barCls.info}"></div>
+            <div class="h-full toast-bar-fill ${barCls[type] || barCls.info}" style="animation-duration:2.1s"></div>
           </div>`;
         let gone = false;
         const dismiss = () => {
           if (gone) return; gone = true;
-          el.style.opacity = '0'; el.style.transform = 'translateY(-6px)';
-          setTimeout(() => el.remove(), 200);
+          el.style.opacity = '0'; el.style.transform = 'translateY(-4px)';
+          setTimeout(() => el.remove(), 150);
         };
         el.addEventListener('click', (ev) => { ev.stopPropagation(); dismiss(); });
         const closeBtn = el.querySelector('.tonaj-toast-close');
         if (closeBtn) closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); dismiss(); });
         wrap.appendChild(el);
-        setTimeout(dismiss, 3000);
+        requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; });
+        setTimeout(dismiss, 2200);
       }
 
       function showModal(title, body, actions) {
@@ -4719,11 +4738,18 @@
                 }
                 car.t += effSpd;
                 if (car.t > 1.02) {
-                  // Pick a free lane (including center lane so dodging is fun and fair!)
+                  // Max 2 lanes occupied in any depth band so the player ALWAYS has an escape lane!
+                  const occupiedBand = new Set(activePhase.traffic.filter(o => o !== car && o.t > -0.15 && o.t < 0.45).map(o => o.lane));
                   const shuffled = allLanes.slice().sort(() => Math.random() - 0.5);
-                  const chosen = shuffled.find(ln => !activePhase.traffic.some(o => o !== car && o.lane === ln && o.t < 0.34));
-                  car.lane = (chosen !== undefined) ? chosen : shuffled[0];
-                  car.t = (chosen !== undefined) ? 0.03 : -0.22;
+                  if (occupiedBand.size >= 2) {
+                    const sameLn = shuffled.find(ln => occupiedBand.has(ln) && !activePhase.traffic.some(o => o !== car && o.lane === ln && o.t < 0.28));
+                    car.lane = (sameLn !== undefined) ? sameLn : shuffled[0];
+                    car.t = -0.35;
+                  } else {
+                    const chosen = shuffled.find(ln => !activePhase.traffic.some(o => o !== car && o.lane === ln && o.t < 0.38));
+                    car.lane = (chosen !== undefined) ? chosen : shuffled[0];
+                    car.t = (chosen !== undefined) ? 0.03 : -0.26;
+                  }
                   car.hitCooldown = false;
                 }
               });
@@ -4881,7 +4907,9 @@
             if (sImg) {
               ctx.save();
               ctx.translate(w * 0.225, h * 0.75);
-              ctx.rotate((activePhase.steerVis || 0) * 0.58);
+              const _steerVel = (activePhase.playerLane - (activePhase.steerVis || 0));
+              const _wheelAng = Math.max(-0.62, Math.min(0.62, _steerVel * 2.4));
+              ctx.rotate(_wheelAng);
               const sSize = Math.min(w * 0.28, h * 0.48);
               ctx.drawImage(sImg, -sSize / 2, -sSize / 2, sSize, sSize);
               ctx.restore();
@@ -5604,9 +5632,8 @@
           const txAmt = Math.max(120, Math.round(t.payout * 0.12));
           const drvLabel = t.assignedDriver ? `Çalışan: ${t.assignedDriver}` : 'Patron Seferi';
           state.company.taxes.push({ id: 'tx_' + Date.now(), source: `${drvLabel} (${t.routeName})`, baseAmt: t.payout, rate: 12, taxAmt: txAmt, date: 'Yeni' });
-          const needC = (state.company.level || 1) * 120;
-          if (state.company.xp >= needC) {
-            state.company.xp -= needC;
+          while (state.company.xp >= (state.company.level || 1) * 120) {
+            state.company.xp -= (state.company.level || 1) * 120;
             state.company.level = (state.company.level || 1) + 1;
             toast(`Şirketin Seviye ${state.company.level} oldu! Yeni filo lisansları açıldı.`, 'good');
           }
@@ -5718,7 +5745,8 @@
         // v1.2 Stamped Delivery Waybill (Teslimat İrsaliyesi)
         const _evDeltaSum = _evList.reduce((a, e) => a + Number(e.delta || 0), 0);
         const _waybillNo = 'IRS-' + String(Date.now()).slice(-6);
-        const _plateBadge = _usedVeh ? renderTrPlateHtml(_usedVeh.plate, true) : '';
+        const _exactPlate = t.vehPlate || (_usedVeh ? _usedVeh.plate : '');
+        const _plateBadge = _exactPlate ? renderTrPlateHtml(_exactPlate, true) : '';
         showModal('Teslimat İrsaliyesi', `
           <div class="space-y-2.5 text-xs">
             <div class="relative bg-[#fffdf8] border-2 border-dashed border-slate-300 rounded-xl p-3 space-y-2 shadow-inner overflow-hidden">
@@ -5907,6 +5935,9 @@
       function openSleepModal() {
         const now = Date.now();
         const sleeping = state.sleepUntil > now;
+        if (!sleeping && (state.activeTrips || []).length > 0) {
+          return toast('Seferdeyken dinlenemezsin! Önce aktif seferini tamamla.', 'warn');
+        }
         const remS = Math.max(0, Math.ceil((state.sleepUntil - now) / 1000));
         const sleepDiaCost = Math.max(1, Math.ceil((remS / 60) * 0.5)); // Kalan dakikaya göre dinamik elmas (60dk=30, 30dk=15, 10dk=5, 2dk=1)
         showModal('Dinlenme & Uyku', sleeping ? `
@@ -5956,11 +5987,12 @@
             state.diamonds -= cost;
             state.fatigue = Math.max(0, state.fatigue - (state.sleepCut || 0));
             state.sleepUntil = 0; state.sleepCut = 0;
+            Cloud.cancelPushByTitle(state.username, 'Dinlenme Tamamlandı!');
             addQuestProg('q_sleep', 1);
             saveAccounts(); renderAll(); hideModal(); AudioSys.play('good');
             toast(`${cost} elmas ile anında dinlendin!`, 'good');
           });
-          $('btnSlpWake').addEventListener('click', () => { state.sleepUntil = 0; state.sleepCut = 0; saveAccounts(); renderAll(); hideModal(); toast('Erken uyandın.', 'info'); });
+          $('btnSlpWake').addEventListener('click', () => { state.sleepUntil = 0; state.sleepCut = 0; Cloud.cancelPushByTitle(state.username, 'Dinlenme Tamamlandı!'); saveAccounts(); renderAll(); hideModal(); toast('Erken uyandın, dinlenme bildirimi iptal edildi.', 'info'); });
         } else {
           document.querySelectorAll('[data-slp]').forEach(b => b.addEventListener('click', () => {
             if (state.fatigue <= 0) return toast('Zaten dinçsin!', 'info');
@@ -7141,7 +7173,9 @@
           sel.value = state.selectedGarageUid;
         }
         const v = roleVehs.find(x => x.uid === state.selectedGarageUid);
-        if (v && (v.busy || isVehicleRentedOut(v))) $('garageControls').classList.add('opacity-45', 'pointer-events-none');
+        const _vOnTrip = !!(v && (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)));
+        if ($('garageBusyBanner')) $('garageBusyBanner').classList.toggle('hidden', !_vOnTrip);
+        if (v && (_vOnTrip || isVehicleRentedOut(v))) $('garageControls').classList.add('opacity-45', 'pointer-events-none');
         const curCity = CITIES[state.cityId], coopCut = 1 - getCoopBuffPct() / 100;
         if (v) {
           $('garageBrandTag').classList.remove('hidden');
@@ -7159,12 +7193,16 @@
               <button id="btnChangePlate" type="button" class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[9px] font-black text-sky-700">Plaka</button>
               <button id="btnVehCareer" type="button" class="px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200 text-[9px] font-black text-[#e05a17]">Karne</button>
               <button id="btnCabinCustom" type="button" class="px-1.5 py-0.5 rounded bg-purple-50 border border-purple-200 text-[9px] font-black text-purple-700">Kabin İçi</button>
+              <button id="btnWashVeh" type="button" class="px-1.5 py-0.5 rounded ${(v.dirt || 0) >= 50 ? 'bg-sky-600 text-white' : 'bg-cyan-50 border border-cyan-200 text-cyan-800'} text-[9px] font-black">${(v.waxUntil || 0) > Date.now() ? 'Cilalı ✨' : `Yıka (%${Math.round(v.dirt || 0)} Kir)`}</button>
+              <button id="btnPhotoCard" type="button" class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-[9px] font-black text-amber-800">Fotoğraf</button>
               <button id="btnPeriodicSvc" type="button" class="px-1.5 py-0.5 rounded ${_needSvc ? 'bg-rose-600 text-white animate-pulse' : 'bg-emerald-50 border border-emerald-200 text-emerald-700'} text-[9px] font-black">${_needSvc ? 'Yağ Bakımı!' : `Bakım ${fmt(10000 - _kmSinceSvc)}km`}</button>
             </div>
           </div>`;
-          if ($('btnChangePlate')) $('btnChangePlate').onclick = () => openChangePlateModal(v);
+          if ($('btnChangePlate')) $('btnChangePlate').onclick = () => { if (_vOnTrip) return toast('Seferdeki aracın plakası değiştirilemez!', 'warn'); openChangePlateModal(v); };
           if ($('btnVehCareer')) $('btnVehCareer').onclick = () => openVehicleCareerModal(v, state.username);
-          if ($('btnCabinCustom')) $('btnCabinCustom').onclick = () => openCabinCustomModal();
+          if ($('btnCabinCustom')) $('btnCabinCustom').onclick = () => { if (_vOnTrip) return toast('Seferdeki aracın kabini düzenlenemez!', 'warn'); openCabinCustomModal(); };
+          if ($('btnWashVeh')) $('btnWashVeh').onclick = () => { if (_vOnTrip) return toast('Seferdeki araç yıkanamaz!', 'warn'); window.washAndWaxVehicle(v); };
+          if ($('btnPhotoCard')) $('btnPhotoCard').onclick = () => window.openGaragePhotoCardModal(v);
           if ($('btnPeriodicSvc')) $('btnPeriodicSvc').onclick = () => {
             if (_kmSinceSvc < 8000) return toast(`Periyodik yağ/filtre bakımına daha ${fmt(10000 - _kmSinceSvc)} km var.`, 'info');
             const svcCost = 2200;
@@ -7177,8 +7215,9 @@
             });
           };
           $('gFuelPct').textContent = v.fuel + '%'; $('gFuelBar').style.width = v.fuel + '%';
-          const fc = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * coopCut);
-          $('btnRefuel').textContent = fc > 0 ? `Doldur (₺${fmt(fc)})` : 'Dolu';
+          const _isEmergFuel = (v.fuel || 0) <= 0;
+          const fc = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * coopCut * (_isEmergFuel ? 1.15 : 1));
+          $('btnRefuel').textContent = fc > 0 ? (_isEmergFuel ? `Acil Doldur +%15 (₺${fmt(fc)})` : `Doldur (₺${fmt(fc)})`) : 'Dolu';
           $('gCondPct').textContent = v.cond + '%'; $('gCondBar').style.width = v.cond + '%';
           const mechCut = 1 - getCompanyMechanicDiscountPct() / 100;
           const rc = Math.round((100 - v.cond) * 32 * coopCut * mechCut);
@@ -7838,6 +7877,9 @@
             const o = LEASE_OFFERS.find(x => x.id === b.dataset.rent);
             const m = o && VEHICLE_MODELS.find(x => x.id === o.modelId);
             if (!o || !m) return;
+            if (typeof hasLicenseForClass === 'function' ? !hasLicenseForClass(m.classId) : !(state.licenses || []).includes(m.classId)) {
+              return toast(`Bu aracı kiralamak için önce ${VEHICLE_CLASSES[m.classId].name} ehliyetini almalısın!`, 'bad');
+            }
             if (myLeased.some(x => x.modelId === o.modelId)) return toast('Bu araç zaten kiralık olarak garajında!', 'info');
             if (state.cash < o.daily) return toast(`₺${fmt(o.daily)} gerekli!`, 'bad');
             confirmBuy(`${m.brand} ${m.model} (24 Saat Stok Kiralama)`, `₺${fmt(o.daily)}`, () => {
@@ -8750,7 +8792,7 @@
           if (state.tutorialStep === 2) { state.tutorialStep = 3; saveAccounts(); syncTutorial(); }
 
         } else if (type === 'company') {
-          $('subTitle').textContent = 'Şirketler & Filo Lisansları';
+          $('subTitle').textContent = 'Şirketim & Filo';
           if (!state.company) {
             let pickLogo = 0;
             body.innerHTML = `<div class="card-solid rounded-2xl p-3.5 space-y-2.5">
@@ -9270,7 +9312,7 @@
           }
 
         } else if (type === 'bank') {
-          $('subTitle').textContent = 'Banka & Kredi';
+          $('subTitle').textContent = 'Banka, Döviz & Borsa';
           const curBankMax = () => Math.max(0, getCreditLimit(state.bank.selectedBank) - state.bank.debt);
           body.innerHTML = `<div class="card-solid rounded-2xl p-3.5 space-y-2.5">
             <div class="flex justify-between"><div><div class="text-[10px] text-slate-500 font-bold">KREDİ PUANI</div><div class="text-lg font-black text-emerald-600">${state.bank.score}</div></div>
@@ -9363,7 +9405,7 @@
           });
 
         } else if (type === 'rankings') {
-          $('subTitle').textContent = 'Canlı Sıralamalar';
+          $('subTitle').textContent = 'Liderlik Tablosu';
           let activeRankTab = 'personal';
           body.innerHTML = `
             <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-1.5 text-[10px] font-bold text-sky-900 text-center flex items-center justify-between">
@@ -9377,12 +9419,19 @@
             </div>
             <div id="rankListBox" class="space-y-1.5"></div>`;
 
-          const openGroupDetailModal = (kind, grpName, membersArr, metaTxt) => {
+          const openGroupDetailModal = (kind, grpName, membersArr, metaTxt, logoUrl, descTxt, tagTxt) => {
             const canJoinCoop = kind === 'coop' && !state.coop;
             const canJoinComp = kind === 'company' && !state.company && (!state.joinedCompany || state.joinedCompany.name !== grpName);
             showModal(kind === 'coop' ? `Birlik: ${grpName}` : `Şirket: ${grpName}`, `
               <div class="space-y-2.5 text-xs">
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-slate-700">${metaTxt}</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center gap-2.5">
+                  ${logoUrl ? `<img src="${logoUrl}" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />` : ''}
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="font-black text-slate-900 flex items-center gap-1.5">${grpName} ${tagTxt ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-orange-100 text-[#e05a17]">[${tagTxt}]</span>` : ''}</div>
+                    <div class="text-[10.5px] font-bold text-slate-700">${metaTxt}</div>
+                    ${descTxt ? `<div class="text-[10px] text-slate-500">${descTxt}</div>` : ''}
+                  </div>
+                </div>
                 <div class="text-[10px] font-black uppercase text-slate-500">Üyeler (${membersArr.length}) — Profil için tıkla</div>
                 <div class="space-y-1.5 max-h-56 overflow-y-auto scroll-clean">
                   ${membersArr.length === 0 ? '<div class="text-center text-slate-400 py-3">Üye kaydı bulunamadı.</div>' : membersArr.map(m => `
@@ -9507,8 +9556,12 @@
                 const row = document.createElement('button');
                 row.type = 'button';
                 row.className = `w-full text-left rounded-xl p-2.5 flex items-center justify-between ${podiumCls(i, false)}`;
-                row.innerHTML = `<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg font-black text-xs flex items-center justify-center ${rankBadge(i)}">${i + 1}</span><div><div class="text-xs font-extrabold text-slate-900">${c.name}</div><div class="text-[10px] text-slate-500 font-semibold">${c.members.length} Üye • Detay için tıkla ›</div></div></div><span class="font-mono text-xs font-black text-[#e05a17]">${fmt(c.score)}</span>`;
-                row.addEventListener('click', () => openGroupDetailModal('coop', c.name, c.members, `Toplam Puan: ${fmt(c.score)} • ${c.members.length} Aktif Üye`));
+                const _acObj = (state.availableCoops || []).find(x => x.name === c.name) || (state.coop && state.coop.name === c.name ? state.coop : null);
+                const _cLogo = window.getCoopLogoUrl ? window.getCoopLogoUrl(_acObj ? _acObj.logoIdx : i) : `assets/coop_logos/cl_${(i % 10) + 1}.webp`;
+                const _cTag = _acObj && _acObj.tag ? _acObj.tag : '';
+                const _cLv = _acObj && _acObj.level ? _acObj.level : 1;
+                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${rankBadge(i)}">${i + 1}</span><img src="${_cLogo}" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0" /><div class="min-w-0"><div class="text-xs font-extrabold text-slate-900 truncate">${c.name} ${_cTag ? `<span class="text-[9px] text-[#e05a17]">[${_cTag}]</span>` : ''}</div><div class="text-[10px] text-slate-500 font-semibold">Sv.${_cLv} • ${c.members.length} Üye • Detay ›</div></div></div><span class="font-mono text-xs font-black text-[#e05a17] shrink-0">${fmt(c.score)}</span>`;
+                row.addEventListener('click', () => openGroupDetailModal('coop', c.name, c.members, `Seviye ${_cLv} • Toplam Puan: ${fmt(c.score)} • ${c.members.length} Üye`, _cLogo, (_acObj && _acObj.desc) || 'Aktif lojistik birliği', _cTag));
                 box.appendChild(row);
               });
             } else {
@@ -9529,8 +9582,13 @@
                 const row = document.createElement('button');
                 row.type = 'button';
                 row.className = `w-full text-left rounded-xl p-2.5 flex items-center justify-between ${podiumCls(i, false)}`;
-                row.innerHTML = `<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg font-black text-xs flex items-center justify-center ${rankBadge(i)}">${i + 1}</span><div><div class="text-xs font-extrabold text-slate-900">${c.name}</div><div class="text-[10px] text-slate-500 font-semibold">Sahip: ${c.owner} • ${c.members.length} Üye ›</div></div></div><span class="font-mono text-xs font-black text-[#e05a17]">${fmt(c.score)}</span>`;
-                row.addEventListener('click', () => openGroupDetailModal('company', c.name, c.members, `Şirket Sahibi: ${c.owner} • Toplam Puan: ${fmt(c.score)}`));
+                const _lcObj = (Cloud.liveCompanies || []).find(x => x.name === c.name) || (state.company && state.company.name === c.name ? state.company : null);
+                const _compLogoIdx = Number((_lcObj && (_lcObj.logo_idx ?? _lcObj.logoIdx)) || (i % (ASSETS.companyLogos || [1]).length));
+                const _compLogo = (ASSETS.companyLogos && ASSETS.companyLogos[_compLogoIdx]) || ASSETS.logo;
+                const _compTag = (_lcObj && _lcObj.tag) || '';
+                const _compLv = (_lcObj && _lcObj.level) || 1;
+                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${rankBadge(i)}">${i + 1}</span><img src="${_compLogo}" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0" /><div class="min-w-0"><div class="text-xs font-extrabold text-slate-900 truncate">${c.name} ${_compTag ? `<span class="text-[9px] text-[#e05a17]">[${_compTag}]</span>` : ''}</div><div class="text-[10px] text-slate-500 font-semibold">Sv.${_compLv} • Patron: ${c.owner} • ${c.members.length} Üye ›</div></div></div><span class="font-mono text-xs font-black text-[#e05a17] shrink-0">${fmt(c.score)}</span>`;
+                row.addEventListener('click', () => openGroupDetailModal('company', c.name, c.members, `Seviye ${_compLv} • Patron: ${c.owner} • Puan: ${fmt(c.score)}`, _compLogo, (_lcObj && _lcObj.desc) || 'Kurumsal lojistik filosu', _compTag));
                 box.appendChild(row);
               });
             }
@@ -9552,7 +9610,7 @@
             refreshRankLive();
           }, 15000);
         } else if (type === 'quests') {
-          $('subTitle').textContent = 'Aşamalı Görevlerim';
+          $('subTitle').textContent = 'Görevlerim';
           state.quests.forEach(q => {
             const doneAll = q.stageIdx >= q.stages.length;
             const target = doneAll ? q.stages[q.stages.length - 1] : q.stages[q.stageIdx];
@@ -9982,14 +10040,17 @@
             </div>
 
             <!-- 8. Birlik Ortak Sandığı & Hafta Sonu Konvoy Yarışı -->
-            <div class="card-solid rounded-2xl p-3 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <div class="text-xs font-black text-slate-900">Birlik Ortak Sandığı & Hafta Sonu Konvoyu</div>
-                <span class="text-[10px] font-black text-[#e05a17]">${fmt(coopK)} / 50.000 km</span>
+            <button type="button" id="btnOpenConvoyBoard" class="w-full text-left card-solid hover:border-[#e05a17] rounded-2xl p-3 space-y-1.5 transition">
+              <div class="flex items-center justify-between gap-1">
+                <div class="text-xs font-black text-slate-900">Birlik Konvoy Yarışı</div>
+                <span class="text-[9.5px] font-black px-2 py-0.5 rounded-full ${[0,6].includes(new Date().getDay()) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${[0,6].includes(new Date().getDay()) ? '● CANLI (Hafta Sonu)' : 'Hafta Sonu Başlar'}</span>
               </div>
-              <div class="text-[10px] text-slate-600">Hafta Sonu Konvoy Rotası: <b>İstanbul → Münih</b> (İlk 3 birliğe hafta boyu +%10 navlun buff'ı!)</div>
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="text-slate-600">Rota: <b>İstanbul → Münih</b> • İlk 3 birliğe +%10 navlun</span>
+                <span class="font-black text-[#e05a17] shrink-0">${fmt(coopK)} / 50.000 km ›</span>
+              </div>
               <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#e05a17]" style="width:${Math.min(100, Math.round((coopK / 50000) * 100))}%"></div></div>
-            </div>
+            </button>
 
             <!-- 9. Pasaport Damgası & Şehir Koleksiyonu -->
             <div class="card-solid rounded-2xl p-3 space-y-2">
@@ -10067,7 +10128,7 @@
             const localAdd = Number(state.showcaseVoteCounts[String(r.username || '').toLowerCase()] || state.showcaseVoteCounts[r.username] || 0);
             return base + localAdd;
           };
-          const players = rawPlayers.slice().sort((a, b) => getVoteCount(b) - getVoteCount(a)).slice(0, 12);
+          const players = rawPlayers.filter(r => r && r.state && Array.isArray(r.state.vehicles) && r.state.vehicles.length > 0).sort((a, b) => getVoteCount(b) - getVoteCount(a)).slice(0, 12);
           body.innerHTML = `
             <div class="card-light rounded-xl p-2.5 text-[11px] font-semibold text-slate-600">Topluluk araç vitrinini oyla! Her benzersiz oyda <b>+₺500</b> topluluk ödülü kazanırsın.</div>
             <div class="space-y-2">
@@ -10075,7 +10136,7 @@
                 ? '<div class="card-solid rounded-xl p-4 text-center text-xs text-slate-500">Vitrin verisi yükleniyor...</div>'
                 : players.map((r, idx) => {
                     const ps = r.state || {};
-                    const fav = (ps.vehicles && ps.vehicles[0]) || { brand: 'Atlas', name: 'Standart Filo', hp: 180 };
+                    const fav = (ps.vehicles && ps.vehicles.find(x => x.uid === ps.showcaseVehUid)) || ps.vehicles[0];
                     const isMe = String(r.username || '').trim().toLowerCase() === String(state.username || '').trim().toLowerCase();
                     const voted = (state.votedShowcase || []).includes(r.username);
                     const totalVotes = getVoteCount(r);
@@ -10254,7 +10315,7 @@
           if ($('btnRpDm')) $('btnRpDm').addEventListener('click', () => openFriendDmModal(row.username));
 
         } else if (type === 'fun') {
-          $('subTitle').textContent = 'Eğlence & Şans Oyunları';
+          $('subTitle').textContent = 'Eğlence Salonu';
           renderFunSubscreen(body);
 
         } else if (type === 'support') {
@@ -10399,7 +10460,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.2</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.3</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -11053,12 +11114,18 @@
         $('selGarageVehicle').addEventListener('change', (e) => { state.selectedGarageUid = e.target.value; renderGarageView(); });
         $('btnRefuel').addEventListener('click', () => {
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v || v.fuel >= 100) return;
-          const cost = Math.round((100 - v.fuel) * (CITIES[state.cityId].fuel * 0.25) * (1 - getCoopBuffPct() / 100));
+          if (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)) return toast('Seferdeki araca müdahale edilemez!', 'warn');
+          const isEmerg = (v.fuel || 0) <= 0;
+          const cost = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * (1 - getCoopBuffPct() / 100) * (isEmerg ? 1.15 : 1));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
-          state.cash -= cost; v.fuel = 100; saveAccounts(); renderAll(); AudioSys.play('fuel_fill');
+          state.cash -= cost; v.fuel = 100;
+          logFinance('fuel', -cost, isEmerg ? `Acil Yakıt (+%15): ${v.name}` : `Yakıt: ${v.name}`);
+          saveAccounts(); renderAll(); AudioSys.play('fuel_fill');
+          if (isEmerg) toast('Depo tamamen boştu, %15 acil yakıt farkıyla dolduruldu.', 'warn');
         });
         $('btnRepair').addEventListener('click', () => {
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v || v.cond >= 100) return;
+          if (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)) return toast('Seferdeki araç tamir edilemez!', 'warn');
           const cost = Math.round((100 - v.cond) * 32 * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= cost; v.cond = 100; saveAccounts(); renderAll(); AudioSys.play('garage_upgrade');
@@ -11870,7 +11937,7 @@
         const c = (v.career && typeof v.career === 'object') ? v.career : { totalKm: 0, completedTrips: 0, totalEarnings: 0, longestKm: 0, longestRoute: '', firstOwner: ownerName || 'Kaptan', createdAt: Date.now() };
         const sUrl = getVehicleStudioUrl(v.modelId, v.classId, v.color || '#f1f5f9');
         const mods = v.mods || {};
-        showModal(`Araç Araç Karnesi`, `
+        showModal(`Araç Karnesi`, `
           <div class="space-y-2.5 text-xs">
             <div class="bg-gradient-to-b from-slate-100 to-slate-200/70 rounded-xl p-3 flex flex-col items-center border border-slate-200">
               <img src="${sUrl}" onerror="this.src='assets/veh_frod_tr_white.webp'" class="h-24 w-auto object-contain drop-shadow-md" />
@@ -12024,18 +12091,19 @@
         }));
       }
 
-      async function openLeagueStandingsModal() {
+      async function openLeagueStandingsModal(selectedTier) {
         ensureRetentionState(state);
         if (Cloud.online && (!Cloud.liveRankings || Cloud.liveRankings.length === 0)) {
           try { await Cloud.fetchRankings(); } catch (e) {}
         }
         const myTier = state.leagueState.tier || 'Bronz';
+        const viewTier = selectedTier || myTier;
         const myPts = Number(state.leagueState.weekPoints || 0);
         const tiers = ['Bronz', 'Gümüş', 'Altın', 'Platin', 'Efsane'];
         const tierRewards = { Bronz: '₺5.000 + 3 Elmas', Gümüş: '₺10.000 + 6 Elmas', Altın: '₺18.000 + 12 Elmas', Platin: '₺30.000 + 20 Elmas', Efsane: '₺50.000 + 35 Elmas' };
 
-        const raw = (Cloud.liveRankings || []).slice(0, 25).map(r => {
-          const ps = r.player_state || {};
+        const allPlayers = (Cloud.liveRankings || []).slice(0, 60).map(r => {
+          const ps = r.state || r.player_state || {};
           const ls = ps.leagueState || {};
           const pts = Number(ls.weekPoints || Math.round((Number(ps.xp || 0) % 600) * 0.8));
           return {
@@ -12045,44 +12113,46 @@
             isMe: r.username === state.username
           };
         });
-        if (!raw.some(x => x.isMe)) {
-          raw.push({ name: state.username, tier: myTier, pts: myPts, isMe: true });
+        if (!allPlayers.some(x => x.isMe)) {
+          allPlayers.push({ name: state.username, tier: myTier, pts: myPts, isMe: true });
         }
-        raw.sort((a, b) => b.pts - a.pts);
+        const raw = allPlayers.filter(x => x.tier === viewTier).sort((a, b) => b.pts - a.pts);
 
-        showModal(`Haftalık Lig Sıralaması (${myTier})`, `
+        showModal(`Haftalık Lig Sıralaması (${viewTier})`, `
           <div class="space-y-2.5 text-xs">
             <div class="flex items-center justify-between gap-1 bg-amber-50 border border-amber-200 rounded-xl p-2">
               <div>
-                <div class="text-[10px] font-black text-amber-900">Mevcut Ligin: ${myTier}</div>
-                <div class="text-[9.5px] text-amber-800 font-semibold">Hafta Sonu Ödülü: <b>${tierRewards[myTier] || '₺5.000'}</b></div>
+                <div class="text-[10px] font-black text-amber-900">${viewTier} Ligi Ödülü ${viewTier === myTier ? '• (Senin Ligin)' : ''}</div>
+                <div class="text-[9.5px] text-amber-800 font-semibold">Hafta Sonu Ödülü: <b>${tierRewards[viewTier] || '₺5.000'}</b></div>
               </div>
               <div class="text-right">
                 <div class="text-xs font-black text-[#e05a17]">${fmt(myPts)} Puan</div>
-                <div class="text-[9px] text-slate-500">Sefer yaptıkça artar</div>
+                <div class="text-[9px] text-slate-500">${raw.length} oyuncu</div>
               </div>
             </div>
             <div class="flex gap-1 justify-between">
-              ${tiers.map(t => `<span class="flex-1 text-center py-1 rounded-lg text-[9px] font-black border ${t === myTier ? 'bg-[#e05a17] text-white border-[#e05a17]' : 'bg-slate-50 text-slate-500 border-slate-200'}">${t}</span>`).join('')}
+              ${tiers.map(t => `<button type="button" data-ltier="${t}" class="flex-1 text-center py-1.5 rounded-lg text-[9.5px] font-black border transition ${t === viewTier ? 'bg-[#e05a17] text-white border-[#e05a17] shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#e05a17]'}">${t}</button>`).join('')}
             </div>
             <div class="max-h-[42vh] overflow-y-auto scroll-clean space-y-1 pr-0.5">
-              ${raw.map((p, idx) => {
+              ${raw.length === 0 ? `<div class="text-center py-6 text-[11px] font-bold text-slate-400">${viewTier} liginde henüz oyuncu bulunmuyor.</div>` : raw.map((p, idx) => {
                 const rank = idx + 1;
                 const zoneCls = rank <= 5 ? 'border-emerald-300 bg-emerald-50/50' : (rank > Math.max(5, raw.length - 5) && raw.length >= 10 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white');
                 const badge = rank <= 5 ? '<span class="text-[8px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white">YÜKSELİR</span>' : (rank > Math.max(5, raw.length - 5) && raw.length >= 10 ? '<span class="text-[8px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white">DÜŞER</span>' : '');
-                return `<div class="rounded-xl p-2 border flex items-center justify-between gap-2 ${p.isMe ? 'ring-2 ring-[#e05a17] bg-orange-50 border-[#e05a17]' : zoneCls}">
+                return `<button type="button" data-lprof="${p.name}" class="w-full text-left rounded-xl p-2 border flex items-center justify-between gap-2 hover:border-[#e05a17] ${p.isMe ? 'ring-2 ring-[#e05a17] bg-orange-50 border-[#e05a17]' : zoneCls}">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="w-6 text-center font-black text-slate-700">#${rank}</span>
                     <span class="font-extrabold text-slate-900 truncate">${p.name}</span>
                     ${badge}
                   </div>
                   <span class="font-black text-indigo-700 shrink-0">${fmt(p.pts)} P</span>
-                </div>`;
+                </button>`;
               }).join('')}
             </div>
           </div>`,
           `<button id="btnLgCls" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
         $('btnLgCls').onclick = hideModal;
+        document.querySelectorAll('[data-ltier]').forEach(b => b.addEventListener('click', () => openLeagueStandingsModal(b.dataset.ltier)));
+        document.querySelectorAll('[data-lprof]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.lprof)));
       }
 
       function setupV121SteeringAndComeback() {
@@ -12120,6 +12190,1151 @@
         }
       };
     })();
-  </script>
+  
+
+// ============================================================================
+// TONAJ ONLINE v1.2.3 — UNIFIED UPGRADE & 13 NEW FEATURES MODULE
+// ============================================================================
+(function initTonajV123() {
+  if (window._v123InitDone) return;
+  window._v123InitDone = true;
+
+  // 1. Union Logos (10 Neo Banana crests) + Login Wordmark binding
+  if (typeof ASSETS !== 'undefined') {
+    ASSETS.coopLogos = Array.from({ length: 10 }, (_, i) => `assets/coop_logos/cl_${i + 1}.webp`);
+    ASSETS.appLogo = 'assets/app_logo.webp';
+  }
+  window.getCoopLogoUrl = function (idx) {
+    const n = Math.abs(Number(idx) || 0) % 10;
+    return `assets/coop_logos/cl_${n + 1}.webp`;
+  };
+
+  function bindV123StaticAssets() {
+    const sl = $('splashLogoImg');
+    if (sl) sl.src = 'assets/app_logo.webp';
+    const sw = $('splashWordmarkImg');
+    if (sw && typeof ASSETS !== 'undefined' && ASSETS.wordmark) sw.src = ASSETS.wordmark;
+    if ($('btnGrowthProfileCard')) {
+      $('btnGrowthProfileCard').onclick = () => {
+        if (state && state.username) openRealPlayerProfile(state.username);
+      };
+    }
+    if ($('tileMentor')) $('tileMentor').onclick = () => window.openMentorModal();
+    if ($('tileInvite')) $('tileInvite').onclick = () => window.openInviteAndProRaceModal();
+  }
+  setTimeout(bindV123StaticAssets, 120);
+  setTimeout(bindV123StaticAssets, 800);
+
+  // Capture ?ref=USERNAME from URL for Davet Et & Kazan
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const refUser = (params.get('ref') || '').trim();
+    if (refUser) localStorage.setItem('tonaj_pending_ref', refUser);
+  } catch (e) {}
+
+  // Ensure v1.2.3 state fields
+  window.ensureV123State = function (s) {
+    if (!s) return;
+    if (typeof s.euroCash !== 'number') s.euroCash = 0;
+    if (!s.fxPortfolio) s.fxPortfolio = { EUR: 0, USD: 0, GBP: 0, GOLD: 0, SILVER: 0 };
+    if (!s.stockPortfolio) s.stockPortfolio = {};
+    if (!s.funStats) s.funStats = { won: 0, lost: 0, played: 0 };
+    if (!s.mentor) s.mentor = { code: '', mentorOf: [], myMentor: null, apprenticeTrips: 0, claimedMilestones: [] };
+    if (!s.mentor.code && s.username) s.mentor.code = 'USTA-' + String(s.username).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (!s.referral) s.referral = { invitedBy: null, invitedUsers: [], weekCount: 0, weekKey: '', claimedLvls: {} };
+    if (!s.referral.invitedBy) {
+      const pend = localStorage.getItem('tonaj_pending_ref');
+      if (pend && s.username && pend.toLowerCase() !== s.username.toLowerCase()) {
+        s.referral.invitedBy = pend;
+        localStorage.removeItem('tonaj_pending_ref');
+      }
+    }
+    if (!Array.isArray(s.usedOffers)) s.usedOffers = [];
+    if (!s.customsBoxWeek) s.customsBoxWeek = '';
+    if (s.company) {
+      while ((s.company.xp || 0) >= (s.company.level || 1) * 120) {
+        s.company.xp -= (s.company.level || 1) * 120;
+        s.company.level = (s.company.level || 1) + 1;
+      }
+      if (!s.company.bonusRule) s.company.bonusRule = { enabled: false, targetKm: 5000, rewardTl: 25000, paidThisWeek: [] };
+      if (typeof s.company.isPublic !== 'boolean') s.company.isPublic = false;
+      if (typeof s.company.sharePrice !== 'number') s.company.sharePrice = 250;
+    }
+    if (s.coop && typeof s.coop.logoIdx !== 'number') s.coop.logoIdx = 0;
+    (s.vehicles || []).forEach(v => {
+      if (typeof v.dirt !== 'number') v.dirt = 0;
+      if (typeof v.waxUntil !== 'number') v.waxUntil = 0;
+    });
+  };
+
+  // Live FX Rates (TCMB / Open ER API with instant realistic fallback)
+  window._liveFxRates = {
+    EUR: 38.45, USD: 36.20, GBP: 45.80, GOLD: 3420, SILVER: 41.50,
+    updatedAt: 'Hazır (Piyasa)', live: false
+  };
+  window.refreshLiveFxRates = async function (silent) {
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/TRY');
+      if (res.ok) {
+        const j = await res.json();
+        if (j && j.rates && j.rates.EUR && j.rates.USD && j.rates.GBP) {
+          const eur = +(1 / j.rates.EUR).toFixed(2);
+          const usd = +(1 / j.rates.USD).toFixed(2);
+          const gbp = +(1 / j.rates.GBP).toFixed(2);
+          window._liveFxRates = {
+            EUR: eur, USD: usd, GBP: gbp,
+            GOLD: Math.round(usd * 94.5),
+            SILVER: +(usd * 1.14).toFixed(2),
+            updatedAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' (Canlı)',
+            live: true
+          };
+          if (!silent) toast('Canlı döviz ve emtia kurları güncellendi!', 'good');
+          return window._liveFxRates;
+        }
+      }
+    } catch (e) {}
+    if (!silent) toast('Piyasa kurları senkronize edildi.', 'info');
+    return window._liveFxRates;
+  };
+  setTimeout(() => window.refreshLiveFxRates(true), 1500);
+
+  // Night Driving Helper (22:00 - 06:00 TR Time)
+  window.isNightDrivingTR = function () {
+    const tr = typeof getTRNow === 'function' ? getTRNow() : null;
+    let hr = new Date().getHours();
+    if (tr && tr.display) {
+      const m = tr.display.match(/(\d{2}):(\d{2})/);
+      if (m) hr = Number(m[1]);
+    }
+    return hr >= 22 || hr < 6;
+  };
+
+  // -------------------------------------------------------------------------
+  // FEATURE 8: ARAÇ YIKAMA & CİLA
+  // -------------------------------------------------------------------------
+  window.washAndWaxVehicle = function (v) {
+    if (!v || !state) return;
+    ensureV123State(state);
+    const cost = 1200;
+    if ((v.dirt || 0) <= 5 && (v.waxUntil || 0) > Date.now()) {
+      return toast('Bu araç zaten tertemiz ve cilalı!', 'info');
+    }
+    if (state.cash < cost) return toast('Yıkama & Cila için ₺1.200 gerekli!', 'bad');
+    confirmBuy(`${v.brand} ${v.name} — Detaylı Yıkama & Seramik Cila`, '₺1.200', () => {
+      state.cash -= cost;
+      v.dirt = 0;
+      v.waxUntil = Date.now() + 24 * 3600 * 1000;
+      logFinance('repair', -cost, `Yıkama & Cila: ${v.name}`);
+      saveAccounts(); renderAll(); AudioSys.play('good');
+      toast(`${v.brand} ${v.name} pırıl pırıl oldu! 24 saat cila koruması aktif.`, 'good');
+    });
+  };
+
+  // -------------------------------------------------------------------------
+  // FEATURE 1: GARAJ FOTOĞRAF MODU & PAYLAŞIM KARTI (1080x1080 PNG)
+  // -------------------------------------------------------------------------
+  window.openGaragePhotoCardModal = function (v) {
+    if (!v || !state) return;
+    ensureVehiclePlateAndCareer(v, state.username);
+    const km = fmt(Number((v.career && v.career.totalKm) || 0));
+    const trips = fmt(Number((v.career && v.career.trips) || 0));
+    const effHp = Math.round(v.hp * (1 + getModVal(v, 'motor') / 100));
+    showModal('Garaj Fotoğraf Kartı (1080×1080)', `
+      <div class="space-y-2.5 text-center">
+        <canvas id="shareCardCanvas" width="1080" height="1080" class="w-full max-w-[300px] mx-auto rounded-2xl border-2 border-amber-300 shadow-lg bg-slate-900"></canvas>
+        <div class="text-[10.5px] font-semibold text-slate-600">WhatsApp ve Instagram için yüksek çözünürlüklü paylaşım kartı hazır!</div>
+        <div class="flex gap-2">
+          <button id="btnDlShareCard" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">PNG İndir</button>
+          <button id="btnNativeShareCard" class="btn-soft flex-1 py-2 rounded-xl text-xs font-extrabold text-[#e05a17]">Paylaş</button>
+        </div>
+      </div>`,
+      `<button id="btnClsPhoto" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+    $('btnClsPhoto').onclick = hideModal;
+
+    const cv = $('shareCardCanvas');
+    const ctx = cv.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.55, '#1e293b'); bg.addColorStop(1, '#7c2d12');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1080);
+
+    // Subtle radial glow
+    const rad = ctx.createRadialGradient(540, 480, 60, 540, 480, 460);
+    rad.addColorStop(0, 'rgba(249,115,22,0.28)'); rad.addColorStop(1, 'rgba(15,23,42,0)');
+    ctx.fillStyle = rad; ctx.fillRect(0, 0, 1080, 1080);
+
+    // Frame border
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 10;
+    ctx.strokeRect(32, 32, 1016, 1016);
+
+    // Header
+    ctx.fillStyle = '#f8fafc'; ctx.font = '900 54px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('TONAJ ONLINE', 540, 118);
+    ctx.fillStyle = '#fb923c'; ctx.font = '700 28px Inter, sans-serif';
+    ctx.fillText(`${state.username} • ${v.brand} ${v.name}`, 540, 166);
+
+    // Plate Pill
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(350, 740, 380, 72, 14); ctx.fill();
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath(); ctx.roundRect(350, 740, 58, 72, [14, 0, 0, 14]); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 26px Inter, sans-serif'; ctx.fillText('TR', 379, 786);
+    ctx.fillStyle = '#0f172a'; ctx.font = '900 40px monospace'; ctx.fillText(v.plate || '34 TNJ 001', 565, 790);
+
+    // Stats Footer
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath(); ctx.roundRect(80, 850, 920, 140, 24); ctx.fill();
+    const cols = [
+      { l: 'MOTOR GÜCÜ', v: `${effHp} BG` },
+      { l: 'TOPLAM YOL', v: `${km} km` },
+      { l: 'SEFER SAYISI', v: `${trips} Sefer` }
+    ];
+    cols.forEach((c, idx) => {
+      const cx = 233 + idx * 307;
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 22px Inter, sans-serif'; ctx.fillText(c.l, cx, 902);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 38px Inter, sans-serif'; ctx.fillText(c.v, cx, 956);
+    });
+
+    // Draw studio truck image
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const maxW = 860, maxH = 480;
+      const sc = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+      const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+      ctx.drawImage(img, (1080 - dw) / 2, 220 + (maxH - dh) / 2, dw, dh);
+    };
+    img.src = getVehicleStudioUrl(v.modelId, v.classId, v.color);
+
+    $('btnDlShareCard').onclick = () => {
+      const a = document.createElement('a');
+      a.download = `tonaj_${(v.plate || 'arac').replace(/\s+/g, '_')}.png`;
+      a.href = cv.toDataURL('image/png');
+      a.click();
+      toast('Fotoğraf kartı PNG olarak indirildi!', 'good');
+    };
+    $('btnNativeShareCard').onclick = async () => {
+      try {
+        cv.toBlob(async (blob) => {
+          const file = new File([blob], 'tonaj_kart.png', { type: 'image/png' });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'TONAJ Online Garajım', text: `${v.brand} ${v.name} (${v.plate})`, files: [file] });
+          } else {
+            $('btnDlShareCard').click();
+          }
+        });
+      } catch (e) { $('btnDlShareCard').click(); }
+    };
+  };
+
+  // -------------------------------------------------------------------------
+  // FEATURE 3: USTA-ÇIRAK (MENTOR) SİSTEMİ
+  // -------------------------------------------------------------------------
+  window.openMentorModal = function () {
+    ensureV123State(state);
+    const m = state.mentor;
+    const isMaster = (state.level || 1) >= 20;
+    const doneTrips = Number(m.apprenticeTrips || 0);
+    showModal('Usta & Çırak Sistemi', `
+      <div class="space-y-3 text-xs">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1">
+          <div class="font-black text-amber-950">Nasıl Çalışır?</div>
+          <div class="text-[10.5px] text-amber-900">Sv.20+ oyuncular <b>Usta Kodu</b> paylaşır. Yeni başlayan çırak kodu girip ilk <b>10 seferini</b> tamamladığında hem Usta hem Çırak nakit, elmas ve özel rozet kazanır!</div>
+        </div>
+        ${isMaster ? `
+          <div class="card-solid rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[10px] font-black text-slate-500 uppercase">Senin Usta Kodun (Sv.20+)</div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 font-mono font-black text-center text-sm text-[#e05a17]">${m.code}</div>
+              <button id="btnCopyMentorCode" class="btn-brand px-3 py-2 rounded-lg text-[11px] font-extrabold">Kopyala</button>
+            </div>
+            <div class="text-[10px] text-slate-500">Bağlı Çırakların: <b>${(m.mentorOf || []).length}</b> • Her çırak 10 seferde +₺15.000 & +8 Elmas</div>
+          </div>` : `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[10.5px] text-slate-600">Usta Kodu oluşturabilmek için <b>Seviye 20</b> olmalısın (Şu an Sv.${state.level || 1}).</div>`}
+        <div class="card-solid rounded-xl p-2.5 space-y-2">
+          <div class="text-[10px] font-black text-slate-500 uppercase">Çırak Olarak Usta Bağla</div>
+          ${m.myMentor ? `
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>Ustan: <b class="text-[#e05a17]">${m.myMentor}</b></span>
+              <span class="text-emerald-700 font-black">${Math.min(10, doneTrips)} / 10 Sefer</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${Math.min(100, doneTrips * 10)}%"></div></div>
+            ${doneTrips >= 10 && !(m.claimedMilestones || []).includes('10trips') ? `<button id="btnClaimMentor10" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">10 Sefer Ödülünü Al (+₺15.000 + 8 Elmas)</button>` : `<div class="text-[10px] text-slate-500">${doneTrips >= 10 ? '10 sefer ödülünü aldın ve Usta-Çırak rozetini kazandın!' : 'İlk 10 seferini tamamlayınca ödül açılır.'}</div>`}
+          ` : `
+            <div class="flex gap-1.5">
+              <input id="inpMentorCode" type="text" placeholder="Örn: USTA-KAPTAN" class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold uppercase" />
+              <button id="btnBindMentor" class="btn-brand px-3 py-1.5 rounded-lg text-xs font-extrabold">Bağla</button>
+            </div>`}
+        </div>
+      </div>`,
+      `<button id="btnClsMentor" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+    $('btnClsMentor').onclick = hideModal;
+    if ($('btnCopyMentorCode')) $('btnCopyMentorCode').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(m.code).catch(() => {});
+      toast('Usta kodun kopyalandı: ' + m.code, 'good');
+    };
+    if ($('btnBindMentor')) $('btnBindMentor').onclick = () => {
+      const code = ($('inpMentorCode').value || '').trim().toUpperCase();
+      if (code.length < 5 || !code.startsWith('USTA-')) return toast('Geçerli bir USTA-... kodu gir!', 'bad');
+      if (code === m.code) return toast('Kendi kodunu giremezsin!', 'warn');
+      m.myMentor = code;
+      saveAccounts();
+      toast('Ustan bağlandı! İlk 10 seferin takip ediliyor.', 'good');
+      window.openMentorModal();
+    };
+    if ($('btnClaimMentor10')) $('btnClaimMentor10').onclick = () => {
+      m.claimedMilestones.push('10trips');
+      state.cash += 15000; state.diamonds += 8;
+      logFinance('other', 15000, 'Usta-Çırak 10 Sefer Ödülü');
+      saveAccounts(); renderAll(); AudioSys.play('event_success');
+      toast('+₺15.000 ve +8 Elmas hesabına eklendi!', 'good');
+      window.openMentorModal();
+    };
+  };
+
+  // -------------------------------------------------------------------------
+  // FEATURE 13: DAVET ET & BİRLİKTE KAZAN + HAFTALIK PRO YARIŞI
+  // -------------------------------------------------------------------------
+  window.openInviteAndProRaceModal = function () {
+    ensureV123State(state);
+    const refLink = `https://tonaj.online/?ref=${encodeURIComponent(state.username || 'oyuncu')}`;
+    const invited = state.referral.invitedUsers || [];
+    const board = (Cloud.liveRankings || []).map(r => {
+      const rs = (r.state && r.state.referral) || {};
+      return { user: r.username, cnt: Number(rs.weekCount || (r.username === state.username ? state.referral.weekCount : 0)) };
+    }).filter(x => x.cnt > 0).sort((a, b) => b.cnt - a.cnt).slice(0, 10);
+
+    showModal('Davet Et & Haftalık PRO Yarışı', `
+      <div class="space-y-3 text-xs">
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-xl p-2.5 space-y-1">
+          <div class="font-black text-amber-950">Arkadaşını Getir, Her Seviyesinde Kazan!</div>
+          <div class="text-[10.5px] text-amber-900">Davet ettiğin arkadaşın <b>Sv.2, Sv.5, Sv.10</b> oldukça hesabına otomatik nakit ve elmas yatar. Haftalık en çok davet yapan <b>#1 oyuncu 1 Haftalık PRO Üyelik</b> kazanır!</div>
+        </div>
+        <div class="card-solid rounded-xl p-2.5 space-y-1.5">
+          <div class="text-[10px] font-black text-slate-500 uppercase">Kişisel Davet Linkin</div>
+          <div class="flex gap-1.5">
+            <input readonly value="${refLink}" class="flex-1 bg-slate-100 border border-slate-300 rounded-lg px-2 py-1.5 text-[10.5px] font-mono font-bold text-slate-800" />
+            <button id="btnCopyRefLink" class="btn-brand px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0">Kopyala</button>
+          </div>
+          <div class="text-[10px] text-slate-500">Bu haftaki davetin: <b>${state.referral.weekCount || 0}</b> • Toplam davet: <b>${invited.length}</b></div>
+        </div>
+        <div class="card-solid rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-slate-900">Haftalık Davet Sıralaması</span>
+            <span class="text-[9.5px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-900">#1 = PRO ÜYELİK</span>
+          </div>
+          ${board.length === 0 ? '<div class="text-[10.5px] text-slate-400 text-center py-2">Bu hafta ilk daveti sen yap, liderliği kap!</div>' : board.map((b, idx) => `
+            <div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0 text-[11px]">
+              <span class="font-extrabold text-slate-800">#${idx + 1} ${b.user}</span>
+              <span class="font-black text-[#e05a17]">${b.cnt} Davet</span>
+            </div>`).join('')}
+        </div>
+      </div>`,
+      `<button id="btnClsInv" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+    $('btnClsInv').onclick = hideModal;
+    $('btnCopyRefLink').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(refLink).catch(() => {});
+      toast('Davet linkin kopyalandı! Arkadaşlarınla paylaşabilirsin.', 'good');
+    };
+  };
+
+  // -------------------------------------------------------------------------
+  // CONVOY RACE LEADERBOARD MODAL
+  // -------------------------------------------------------------------------
+  window.openConvoyLeaderboardModal = function () {
+    const coops = (state.availableCoops || []).slice();
+    if (state.coop && !coops.some(c => c.name === state.coop.name)) coops.push(state.coop);
+    const ranked = coops.map((c, idx) => ({
+      name: c.name,
+      tag: c.tag || '',
+      logo: window.getCoopLogoUrl(c.logoIdx ?? idx),
+      km: Number(c.convoyKm || (c.points || 0) * 180 + (c.level || 1) * 1200)
+    })).sort((a, b) => b.km - a.km).slice(0, 10);
+    const isWknd = [0, 6].includes(new Date().getDay());
+    showModal('Konvoy Liderlik Tablosu', `
+      <div class="space-y-2.5 text-xs">
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-[10.5px] text-orange-950 font-semibold">
+          Durum: <b>${isWknd ? 'Yarış Canlı!' : 'Hafta Sonu Başlıyor (Cumartesi 00:00)'}</b> • İlk 3 birliğe hafta boyu <b>+%10 Navlun Bonusu</b>!
+        </div>
+        <div class="space-y-1.5 max-h-60 overflow-y-auto scroll-clean">
+          ${ranked.length === 0 ? '<div class="text-center text-slate-400 py-4">Henüz birlik kaydı yok.</div>' : ranked.map((c, i) => `
+            <div class="rounded-xl p-2 border flex items-center justify-between gap-2 ${i < 3 ? 'bg-amber-50/70 border-amber-300' : 'bg-white border-slate-200'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 text-center font-black ${i < 3 ? 'text-[#e05a17]' : 'text-slate-500'}">#${i + 1}</span>
+                <img src="${c.logo}" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0" />
+                <span class="font-extrabold text-slate-900 truncate">${c.name} ${c.tag ? `[${c.tag}]` : ''}</span>
+              </div>
+              <span class="font-mono font-black text-emerald-700 shrink-0">${fmt(c.km)} km</span>
+            </div>`).join('')}
+        </div>
+      </div>`,
+      `<button id="btnClsConvoy" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+    $('btnClsConvoy').onclick = hideModal;
+  };
+
+  // -------------------------------------------------------------------------
+  // DEDICATED EDIT MODAL FOR COMPANY & UNION (PENCIL ICON)
+  // -------------------------------------------------------------------------
+  window.openGroupEditModal = function (kind) {
+    ensureV123State(state);
+    const isComp = kind === 'company';
+    const obj = isComp ? state.company : state.coop;
+    if (!obj) return;
+    const logos = isComp ? (ASSETS.companyLogos || []) : (ASSETS.coopLogos || []);
+    let selLogo = Number(obj.logoIdx || 0);
+    showModal(isComp ? 'Şirket Bilgilerini Düzenle' : 'Birlik Bilgilerini Düzenle', `
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="text-[10px] font-black text-slate-500 uppercase">${isComp ? 'Şirket Adı' : 'Birlik Adı'}</label>
+          <input id="edGrpName" type="text" maxlength="24" value="${obj.name || ''}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold mt-0.5" />
+        </div>
+        <div>
+          <label class="text-[10px] font-black text-slate-500 uppercase">Etiket (3-5 Harf)</label>
+          <input id="edGrpTag" type="text" minlength="3" maxlength="5" value="${obj.tag || ''}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold uppercase mt-0.5" />
+        </div>
+        <div>
+          <label class="text-[10px] font-black text-slate-500 uppercase">Açıklama</label>
+          <input id="edGrpDesc" type="text" maxlength="80" value="${obj.desc || ''}" placeholder="Kısa tanıtım yazısı..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs mt-0.5" />
+        </div>
+        <div>
+          <label class="text-[10px] font-black text-slate-500 uppercase">Logo Seçimi</label>
+          <div class="grid grid-cols-5 gap-1.5 mt-1">
+            ${logos.map((src, i) => `<button type="button" data-edlogo="${i}" class="p-1 rounded-xl border-2 ${i === selLogo ? 'border-[#e05a17] bg-orange-50' : 'border-slate-200 bg-white'}"><img src="${src}" class="w-full aspect-square object-contain" /></button>`).join('')}
+          </div>
+        </div>
+      </div>`,
+      `<button id="btnSaveGrpEd" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Kaydet</button>
+       <button id="btnClsGrpEd" class="btn-soft px-4 py-2 rounded-xl text-xs font-extrabold">İptal</button>`);
+    $('btnClsGrpEd').onclick = hideModal;
+    document.querySelectorAll('[data-edlogo]').forEach(b => b.addEventListener('click', () => {
+      selLogo = Number(b.dataset.edlogo);
+      document.querySelectorAll('[data-edlogo]').forEach(x => x.className = 'p-1 rounded-xl border-2 border-slate-200 bg-white');
+      b.className = 'p-1 rounded-xl border-2 border-[#e05a17] bg-orange-50';
+    }));
+    $('btnSaveGrpEd').onclick = async () => {
+      const nm = ($('edGrpName').value || '').trim();
+      const tg = ($('edGrpTag').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+      const ds = ($('edGrpDesc').value || '').trim();
+      if (nm.length < 3) return toast('Ad en az 3 karakter olmalı!', 'bad');
+      if (tg.length < 3) return toast('Etiket en az 3 karakter olmalı!', 'bad');
+      obj.name = nm; obj.tag = tg; obj.desc = ds; obj.logoIdx = selLogo;
+      saveAccounts();
+      if (isComp && Cloud.upsertCompany) await Cloud.upsertCompany(obj).catch(() => {});
+      if (!isComp && Cloud.createCoop) await Cloud.createCoop(obj).catch(() => {});
+      hideModal(); renderAll();
+      if (isComp && currentSubType === 'company') openSub('company');
+      if (!isComp) renderCoopView();
+      toast('Bilgiler güncellendi!', 'good');
+    };
+  };
+
+  // -------------------------------------------------------------------------
+  // FEATURE 2 & 9 & 10: SEFERLER EXTENSIONS (Şehir İçi Kamyonet, Parsiyel A->B->C, Gece Sürüşü)
+  // -------------------------------------------------------------------------
+  function injectJobsV123Bar() {
+    const jobsSec = $('view-jobs');
+    if (!jobsSec || $('v123JobsBar')) return;
+    const isNight = window.isNightDrivingTR();
+    const bar = document.createElement('div');
+    bar.id = 'v123JobsBar';
+    bar.className = 'card-light rounded-2xl p-2.5 space-y-2 border border-orange-200';
+    bar.innerHTML = `
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-black text-slate-900">Özel Sefer Modları</span>
+        <span class="text-[9.5px] font-black px-2 py-0.5 rounded-full ${isNight ? 'bg-indigo-900 text-amber-300' : 'bg-slate-100 text-slate-500'}">${isNight ? '🌙 Gece Sürüşü Aktif (-%10 Süre)' : '☀️ Gündüz Tarifesi (Gece: 22:00-06:00)'}</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" id="btnUrbanVanMode" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl p-2 text-left transition">
+          <div class="text-[10px] font-black text-emerald-900">Şehir İçi</div>
+          <div class="text-[8.5px] text-emerald-700 font-bold">Kamyonet • 5 Durak</div>
+        </button>
+        <button type="button" id="btnPartialRouteMode" class="bg-sky-50 hover:bg-sky-100 border border-sky-300 rounded-xl p-2 text-left transition">
+          <div class="text-[10px] font-black text-sky-900">Parsiyel A→B→C</div>
+          <div class="text-[8.5px] text-sky-700 font-bold">2 Durak • +%22 Kâr</div>
+        </button>
+        <button type="button" id="btnNightExpressMode" class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 rounded-xl p-2 text-left transition">
+          <div class="text-[10px] font-black text-indigo-900">Gece Ekspres</div>
+          <div class="text-[8.5px] text-indigo-700 font-bold">Taze Hal • Hızlı</div>
+        </button>
+      </div>`;
+    const firstCard = jobsSec.querySelector('.card-light, .card-solid');
+    if (firstCard) jobsSec.insertBefore(bar, firstCard);
+    else jobsSec.prepend(bar);
+
+    $('btnUrbanVanMode').onclick = () => {
+      const cId = state.cityId || 'ist';
+      const cName = (CITIES[cId] && CITIES[cId].name) || 'İstanbul';
+      openContractDetail({
+        id: 'urban_' + Date.now(), fromId: cId, toId: cId,
+        routeName: `${cName} Şehir İçi Dağıtım (5 Durak)`,
+        km: 85, classId: 'van', cargoLabel: '5 Durak Kargo & Market Dağıtımı',
+        basePay: 4200, xp: 45, weather: 'Açık', isUrbanExpress: true,
+        npcModel: VEHICLE_MODELS.find(m => m.classId === 'van') || VEHICLE_MODELS[0]
+      });
+    };
+    $('btnPartialRouteMode').onclick = () => {
+      const cId = state.cityId || 'ist';
+      const ids = Object.keys(CITIES).filter(x => x !== cId);
+      const midId = ids[Math.floor(Math.random() * Math.min(20, ids.length))] || 'ank';
+      const endId = ids.find(x => x !== midId) || 'izm';
+      const km1 = typeof getDistKm === 'function' ? getDistKm(cId, midId) : 320;
+      const km2 = typeof getDistKm === 'function' ? getDistKm(midId, endId) : 380;
+      const totalKm = Math.max(250, Math.round(km1 + km2));
+      const basePay = Math.round(totalKm * 18 * 1.22); // +22% parsiyel bonus!
+      openContractDetail({
+        id: 'partial_' + Date.now(), fromId: cId, toId: endId,
+        routeName: `${CITIES[cId].name} → ${CITIES[midId].name} → ${CITIES[endId].name}`,
+        km: totalKm, classId: (state.licenses || []).includes('semi') ? 'semi' : ((state.licenses || []).includes('truck') ? 'truck' : 'van'),
+        cargoLabel: 'Parsiyel 2 Müşteri (+%22 Bonus)',
+        basePay, xp: Math.round(totalKm * 0.14), weather: 'Açık', isPartialRoute: true,
+        npcModel: VEHICLE_MODELS.find(m => m.classId === 'truck') || VEHICLE_MODELS[0]
+      });
+    };
+    $('btnNightExpressMode').onclick = () => {
+      if (!window.isNightDrivingTR()) {
+        return toast('Taze Hal / Gece Ekspres seferleri Türkiye saatiyle 22:00 – 06:00 arasında açılır!', 'info');
+      }
+      const cId = state.cityId || 'ist';
+      const destId = cId === 'ist' ? 'ant' : 'ist';
+      const km = typeof getDistKm === 'function' ? getDistKm(cId, destId) : 540;
+      openContractDetail({
+        id: 'night_' + Date.now(), fromId: cId, toId: destId,
+        routeName: `${CITIES[cId].name} → ${CITIES[destId].name} (Gece Ekspres)`,
+        km, classId: (state.licenses || []).includes('truck') ? 'truck' : 'van',
+        cargoLabel: 'Taze Hal & Sebze Ekspres (-%10 Süre)',
+        basePay: Math.round(km * 23), xp: Math.round(km * 0.16), weather: 'Açık', isNightExpress: true,
+        npcModel: VEHICLE_MODELS.find(m => m.classId === 'truck') || VEHICLE_MODELS[0]
+      });
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // FEATURE 7: KARGO SİGORTASI (+5% TOGGLE IN CONTRACT MODAL)
+  // -------------------------------------------------------------------------
+  const _origOpenContractDetail = window.openContractDetail || openContractDetail;
+  if (typeof _origOpenContractDetail === 'function') {
+    const origOCD = _origOpenContractDetail;
+    openContractDetail = function (c) {
+      origOCD(c);
+      window._cargoInsSelected = false;
+      const box = $('contractModal');
+      if (!box) return;
+      let insWrap = $('v123CargoInsWrap');
+      const insFee = Math.max(150, Math.round((c.basePay || 2000) * 0.05));
+      if (!insWrap) {
+        insWrap = document.createElement('label');
+        insWrap.id = 'v123CargoInsWrap';
+        insWrap.className = 'flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2 text-[10.5px] font-bold text-emerald-950 cursor-pointer mt-2';
+        const btnStart = $('btnStartTrip') || box.querySelector('.btn-brand');
+        if (btnStart && btnStart.parentElement) btnStart.parentElement.insertBefore(insWrap, btnStart);
+      }
+      insWrap.innerHTML = `<span class="flex items-center gap-1.5"><input id="chkCargoIns" type="checkbox" class="accent-emerald-600 w-4 h-4" /><span>Kargo Sigortası (Kaza/hasar zararını karşılar)</span></span><b class="text-emerald-700 shrink-0">₺${fmt(insFee)}</b>`;
+      const chk = $('chkCargoIns');
+      if (chk) chk.onchange = () => { window._cargoInsSelected = !!chk.checked; };
+    };
+  }
+
+  // Hook startTripFromDetail to attach vehPlate, cargoInsurance, night speed bonus, and dirt
+  if (typeof startTripFromDetail === 'function') {
+    const origStart = startTripFromDetail;
+    startTripFromDetail = function () {
+      const beforeLen = (state && state.activeTrips) ? state.activeTrips.length : 0;
+      const selUid = $('selDispatchVehicle') ? $('selDispatchVehicle').value : null;
+      const selVeh = selUid && selUid !== 'npc' ? (state.vehicles || []).find(x => x.uid === selUid) : null;
+      const insChecked = !!window._cargoInsSelected;
+      const insCost = pendingContract ? Math.max(150, Math.round((pendingContract.basePay || 2000) * 0.05)) : 0;
+      if (insChecked && state.cash < insCost) return toast(`Kargo sigortası için ₺${fmt(insCost)} gerekli!`, 'bad');
+
+      origStart();
+
+      if (state && state.activeTrips && state.activeTrips.length > beforeLen) {
+        const nt = state.activeTrips[state.activeTrips.length - 1];
+        if (selVeh) {
+          nt.vehPlate = selVeh.plate;
+          selVeh.dirt = Math.min(100, (selVeh.dirt || 0) + Math.min(35, Math.round((nt.km || 200) / 35)));
+        }
+        if (insChecked) {
+          state.cash -= insCost;
+          nt.insured = true;
+          logFinance('other', -insCost, 'Kargo Sigortası');
+        }
+        if (window.isNightDrivingTR() && nt.endsAt && nt.startedAt) {
+          const dur = nt.endsAt - nt.startedAt;
+          nt.endsAt = nt.startedAt + Math.round(dur * 0.90);
+        }
+        // European destination -> Euro vault hint
+        const destCity = CITIES[nt.toId];
+        if (destCity && destCity.country && destCity.country !== 'Türkiye') {
+          nt.isEuroTrip = true;
+        }
+        if (state.mentor && state.mentor.myMentor) {
+          state.mentor.apprenticeTrips = (state.mentor.apprenticeTrips || 0) + 1;
+        }
+        saveAccounts();
+      }
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // FEATURE 4: GÜMRÜKTE UNUTULMUŞ GİZEMLİ KONTEYNER + FEATURE 5: 2. EL PAZARLIK
+  // -------------------------------------------------------------------------
+  window.openCustomsContainerModal = function () {
+    ensureV123State(state);
+    const wk = new Date().getFullYear() + '-W' + Math.ceil((new Date().getDate() + 6) / 7);
+    const already = state.customsBoxWeek === wk;
+    showModal('Gümrükte Unutulmuş Gizemli Konteyner', `
+      <div class="space-y-2.5 text-xs">
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-3 text-center space-y-1">
+          <div class="text-sm font-black text-amber-950">Mühürlü Haftalık Gümrük Konteyneri</div>
+          <div class="text-[10.5px] text-amber-900">İçinden nadir kabin eşyası, ₺8.000–₺45.000 nakit, 10–35 Elmas veya yakıt/bakım kuponları çıkabilir!</div>
+        </div>
+        <div class="text-[10px] text-slate-500 text-center">Haftada 1 kez açılabilir • Mühür Kırma Ücreti: <b>₺12.000</b></div>
+        <button id="btnOpenCustomsNow" ${already ? 'disabled' : ''} class="${already ? 'btn-soft opacity-60' : 'btn-brand'} w-full py-2.5 rounded-xl text-xs font-extrabold">${already ? 'Bu Haftaki Konteyner Açıldı ✓' : 'Mührü Kır & Aç (₺12.000)'}</button>
+      </div>`,
+      `<button id="btnClsCust" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+    $('btnClsCust').onclick = hideModal;
+    if ($('btnOpenCustomsNow') && !already) $('btnOpenCustomsNow').onclick = () => {
+      if (state.cash < 12000) return toast('₺12.000 gerekli!', 'bad');
+      state.cash -= 12000;
+      state.customsBoxWeek = wk;
+      logFinance('other', -12000, 'Gümrük Konteyneri Açılımı');
+      const roll = Math.random();
+      let msg = '';
+      if (roll < 0.25) { state.cash += 28000; logFinance('other', 28000, 'Gümrük Konteyneri Ödülü'); msg = 'Konteynerden ₺28.000 değerinde gümrük malı çıktı!'; }
+      else if (roll < 0.50) { state.diamonds += 22; msg = 'Konteynerden 22 Elmas çıktı!'; }
+      else if (roll < 0.75) { state.cash += 16500; state.diamonds += 10; msg = '₺16.500 Nakit + 10 Elmas kazandın!'; }
+      else { state.cash += 45000; logFinance('other', 45000, 'Gümrük Konteyneri Büyük Ödül'); msg = 'EFSANE! Konteynerden ₺45.000 nadir antika kargo çıktı!'; }
+      saveAccounts(); renderAll(); AudioSys.play('event_success'); launchConfettiBurst();
+      hideModal(); toast(msg, 'good');
+    };
+  };
+
+  // Inject Customs Container card in Pazar > Mağaza + Teklif Ver in 2. El
+  if (typeof renderMarketView === 'function') {
+    const origMarket = renderMarketView;
+    renderMarketView = function () {
+      origMarket();
+      const st = $('msub-store');
+      if (st && !$('v123CustomsCard')) {
+        const card = document.createElement('div');
+        card.id = 'v123CustomsCard';
+        card.className = 'card-light rounded-2xl p-3 border-2 border-amber-400 bg-amber-50/70 flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div>
+            <div class="text-xs font-black text-amber-950">Gümrükte Unutulmuş Konteyner</div>
+            <div class="text-[10px] text-amber-800 font-semibold">Haftalık mühürlü konteyner • Nadir ödüller</div>
+          </div>
+          <button type="button" id="btnTriggerCustoms" class="btn-brand px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">İncele</button>`;
+        st.prepend(card);
+        $('btnTriggerCustoms').onclick = window.openCustomsContainerModal;
+      }
+      // Inject 2. El Pazarlık (Teklif Ver) buttons on used listings
+      const ul = $('usedList');
+      if (ul) {
+        ul.querySelectorAll('.card-solid, .card-light').forEach((card, idx) => {
+          if (card.querySelector('.v123-bid-btn')) return;
+          const buyBtn = card.querySelector('button');
+          if (!buyBtn) return;
+          const bidBtn = document.createElement('button');
+          bidBtn.type = 'button';
+          bidBtn.className = 'v123-bid-btn btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-[#e05a17] mt-1';
+          bidBtn.textContent = 'Teklif Ver';
+          bidBtn.onclick = (e) => {
+            e.stopPropagation();
+            const titleTxt = (card.querySelector('.font-black, .font-extrabold') || {}).textContent || '2. El Araç';
+            showModal('2. El Pazarlık Teklifi', `
+              <div class="space-y-2 text-xs">
+                <div class="font-bold text-slate-800">${titleTxt}</div>
+                <input id="inpUsedOffer" type="number" min="1000" step="500" placeholder="Teklifin (₺)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+                <div class="text-[10px] text-slate-500">Satıcıya anlık pazarlık bildirimi gider; kabul ederse araç hesabına aktarılır.</div>
+              </div>`,
+              `<button id="btnSendUsedOffer" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Teklifi Gönder</button>
+               <button id="btnClsUsedOffer" class="btn-soft px-4 py-2 rounded-xl text-xs font-extrabold">Vazgeç</button>`);
+            $('btnClsUsedOffer').onclick = hideModal;
+            $('btnSendUsedOffer').onclick = () => {
+              const amt = Math.floor(Number($('inpUsedOffer').value || 0));
+              if (amt < 1000) return toast('Geçerli bir teklif tutarı gir!', 'bad');
+              if (amt > state.cash) return toast('Teklif tutarı bakiyenden fazla olamaz!', 'bad');
+              ensureV123State(state);
+              state.usedOffers.unshift({ id: 'uo_' + Date.now(), item: titleTxt, amount: amt, status: 'Bekliyor', at: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) });
+              saveAccounts(); hideModal();
+              toast(`₺${fmt(amt)} pazarlık teklifin iletildi!`, 'good');
+            };
+          };
+          buyBtn.parentElement.appendChild(bidBtn);
+        });
+      }
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // CRATES: SHOW FULL REWARD LIST & EXACT PROBABILITIES INSIDE MODAL
+  // -------------------------------------------------------------------------
+  if (typeof openCS2CrateModal === 'function') {
+    const origCrate = openCS2CrateModal;
+    openCS2CrateModal = function (crateId) {
+      origCrate(crateId);
+      const cr = (typeof MARKET_CRATES !== 'undefined' ? MARKET_CRATES : []).find(x => x.id === crateId);
+      const mb = $('mBody');
+      if (!mb || !cr || $('v123CrateOdds')) return;
+      const oddsBox = document.createElement('div');
+      oddsBox.id = 'v123CrateOdds';
+      oddsBox.className = 'mt-2 bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1.5 text-[10px]';
+      const tiers = [
+        { k: 'common', l: 'Sıradan', p: '%52', c: 'text-slate-600' },
+        { k: 'uncommon', l: 'Alışılmadık', p: '%28', c: 'text-emerald-700' },
+        { k: 'rare', l: 'Nadir', p: '%14', c: 'text-sky-700' },
+        { k: 'legendary', l: 'Efsanevi', p: '%4,5', c: 'text-purple-700' },
+        { k: 'gold', l: 'ALTIN', p: '%1,5', c: 'text-amber-600' }
+      ];
+      const pool = cr.pool || cr.rewards || [];
+      oddsBox.innerHTML = `
+        <div class="font-black text-slate-800">Kasa İçeriği & Çıkma Oranları</div>
+        <div class="flex flex-wrap gap-1">${tiers.map(t => `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-black ${t.c}">${t.l}: ${t.p}</span>`).join('')}</div>
+        ${pool.length > 0 ? `<div class="max-h-24 overflow-y-auto scroll-clean space-y-0.5 text-[9.5px] text-slate-600">${pool.map(r => `<div>• <b>${r.label || r.name || 'Ödül'}</b> (${r.rarity || 'standart'})</div>`).join('')}</div>` : ''}`;
+      mb.appendChild(oddsBox);
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // HOOK renderCoopView: UNION LOGO PICKER + PENCIL EDIT BUTTON
+  // -------------------------------------------------------------------------
+  if (typeof renderCoopView === 'function') {
+    const origCoop = renderCoopView;
+    renderCoopView = function () {
+      origCoop();
+      const box = $('coopContent');
+      if (!box) return;
+      if (state.coop) {
+        const hdr = box.querySelector('.card-light, .card-solid');
+        if (hdr && !$('btnEditCoopPencil')) {
+          const topBar = document.createElement('div');
+          topBar.className = 'flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200';
+          const logoUrl = window.getCoopLogoUrl(state.coop.logoIdx || 0);
+          topBar.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="${logoUrl}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-900 truncate">${state.coop.name} <span class="text-[#e05a17]">[${state.coop.tag || ''}]</span></div>
+                <div class="text-[10px] text-slate-500 truncate">${state.coop.desc || 'Birlik açıklaması eklemek için düzenle'}</div>
+              </div>
+            </div>
+            <button id="btnEditCoopPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#e05a17] shrink-0" title="Birliği Düzenle">✎ Düzenle</button>`;
+          hdr.prepend(topBar);
+          $('btnEditCoopPencil').onclick = () => window.openGroupEditModal('coop');
+        }
+      }
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // HOOK openSub: BANKA (YATIRIM & KURLAR + EURO + BORSA), COMPANY (EDIT + MEMBERS + AUTO BONUS), RETENTION HUB (CONVOY), FUN (7-DAY LOTTO + LEADERBOARD)
+  // -------------------------------------------------------------------------
+  if (typeof openSub === 'function') {
+    const origOpenSub = openSub;
+    openSub = function (type) {
+      ensureV123State(state);
+      origOpenSub(type);
+      const body = $('subBody');
+      if (!body) return;
+
+      // 1. Convoy Leaderboard click in retentionHub
+      if (type === 'retentionHub' && $('btnOpenConvoyBoard')) {
+        $('btnOpenConvoyBoard').onclick = window.openConvoyLeaderboardModal;
+      }
+
+      // 2. Company: Pencil Edit Button + Real-Time Members List + Automatic Bonus Rule + Go Public (IPO)
+      if (type === 'company' && state.company) {
+        const co = state.company;
+        const firstCard = body.querySelector('.card-solid, .card-light');
+        if (firstCard && !$('btnEditCompPencil')) {
+          const editRow = document.createElement('div');
+          editRow.className = 'flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200';
+          const cLogo = (ASSETS.companyLogos && ASSETS.companyLogos[co.logoIdx || 0]) || ASSETS.logo;
+          editRow.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="${cLogo}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-900 truncate">${co.name} <span class="text-[#e05a17]">[${co.tag || ''}]</span> • Sv.${co.level || 1}</div>
+                <div class="text-[10px] text-slate-500 truncate">${co.desc || 'Şirket tanıtımı için kalem simgesine tıkla'}</div>
+              </div>
+            </div>
+            <button id="btnEditCompPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#e05a17] shrink-0">✎ Düzenle</button>`;
+          firstCard.prepend(editRow);
+          $('btnEditCompPencil').onclick = () => window.openGroupEditModal('company');
+        }
+
+        // Real-Time Şirket Üyeleri + Otomatik Prim Kuralı + Halka Arz (Borsa)
+        if (!$('v123CompExtra')) {
+          const extra = document.createElement('div');
+          extra.id = 'v123CompExtra';
+          extra.className = 'space-y-2.5 mt-2.5';
+          const workers = co.workers || [];
+          const npcs = co.npcDrivers || [];
+          const rule = co.bonusRule || { enabled: false, targetKm: 5000, rewardTl: 25000 };
+          extra.innerHTML = `
+            <div class="card-solid rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-slate-900">Şirket Üyeleri (${1 + workers.length + npcs.length})</span>
+                <span class="text-[10px] font-bold text-slate-500">Patron + ${workers.length} Şoför + ${npcs.length} NPC</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+                  <span class="font-black text-slate-900">${state.username}</span>
+                  <span class="text-[9.5px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-900">Patron</span>
+                </div>
+                ${workers.map(w => `
+                  <button type="button" data-cmem="${w.name}" class="w-full flex items-center justify-between bg-white border border-slate-200 hover:border-[#e05a17] rounded-xl px-2.5 py-1.5 text-[11px]">
+                    <span class="font-extrabold text-slate-800">${w.name}</span>
+                    <span class="text-[9.5px] font-bold text-emerald-700">Şoför • ${w.trips || 0} Sefer ›</span>
+                  </button>`).join('')}
+                ${npcs.map(n => `
+                  <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+                    <span class="font-bold text-slate-700">${n.name}</span>
+                    <span class="text-[9.5px] font-bold text-slate-500">NPC Şoför</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div class="card-solid rounded-2xl p-3 space-y-2 border-emerald-200">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-slate-900">Otomatik Haftalık Prim Kuralı</span>
+                <label class="flex items-center gap-1 text-[10px] font-black text-emerald-700"><input id="chkBonusRule" type="checkbox" ${rule.enabled ? 'checked' : ''} class="accent-emerald-600" /> Aktif</label>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div><span class="text-[9.5px] text-slate-500 font-bold">Hedef KM</span><input id="inpBonusKm" type="number" min="500" step="500" value="${rule.targetKm}" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" /></div>
+                <div><span class="text-[9.5px] text-slate-500 font-bold">Prim Tutarı (₺)</span><input id="inpBonusTl" type="number" min="1000" step="1000" value="${rule.rewardTl}" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" /></div>
+              </div>
+              <button id="btnSaveBonusRule" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-700">Prim Kuralını Kaydet</button>
+            </div>
+            <div class="card-solid rounded-2xl p-3 flex items-center justify-between gap-2 border-indigo-200 bg-indigo-50/40">
+              <div>
+                <div class="text-xs font-black text-indigo-950">Lojistik Borsası (Halka Arz)</div>
+                <div class="text-[10px] text-indigo-800">${co.isPublic ? `Halka açık! Hisse: ₺${fmt(co.sharePrice || 250)}` : 'Şirketini borsaya aç, yatırımcılar hisse alsın!'}</div>
+              </div>
+              <button id="btnToggleIpo" class="${co.isPublic ? 'btn-soft text-emerald-700' : 'btn-brand'} px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">${co.isPublic ? 'Halka Açık ✓' : 'Halka Açıl'}</button>
+            </div>`;
+          body.appendChild(extra);
+          extra.querySelectorAll('[data-cmem]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.cmem)));
+          $('btnSaveBonusRule').onclick = () => {
+            co.bonusRule = {
+              enabled: !!$('chkBonusRule').checked,
+              targetKm: Math.max(500, Number($('inpBonusKm').value) || 5000),
+              rewardTl: Math.max(1000, Number($('inpBonusTl').value) || 25000),
+              paidThisWeek: co.bonusRule ? (co.bonusRule.paidThisWeek || []) : []
+            };
+            saveAccounts();
+            toast('Otomatik prim kuralı kaydedildi!', 'good');
+          };
+          $('btnToggleIpo').onclick = () => {
+            if (co.isPublic) return toast('Şirketin zaten Lojistik Borsasında işlem görüyor.', 'info');
+            co.isPublic = true;
+            co.sharePrice = Math.max(200, (co.level || 1) * 180 + Math.round((co.weeklyProfit || 0) / 200));
+            saveAccounts();
+            Cloud.upsertCompany && Cloud.upsertCompany(co).catch(() => {});
+            toast(`${co.name} halka açıldı! Hisse fiyatı: ₺${fmt(co.sharePrice)}`, 'good');
+            openSub('company');
+          };
+        }
+      }
+
+      // 3. Banka: Add 3-Tab Switcher (Kredi | Yatırım & Kurlar + Euro Kasası | Lojistik Borsası)
+      if (type === 'bank' && !$('v123BankTabs')) {
+        const creditHtml = body.innerHTML;
+        const wrap = document.createElement('div');
+        wrap.id = 'v123BankTabs';
+        wrap.className = 'space-y-2.5';
+        wrap.innerHTML = `
+          <div class="grid grid-cols-3 gap-1 bg-slate-200/80 p-1 rounded-xl text-[11px] font-extrabold">
+            <button type="button" data-btab="credit" class="btab-btn py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">Kredi</button>
+            <button type="button" data-btab="fx" class="btab-btn py-1.5 rounded-lg text-slate-500">Yatırım & Kurlar</button>
+            <button type="button" data-btab="borsa" class="btab-btn py-1.5 rounded-lg text-slate-500">Borsa</button>
+          </div>
+          <div id="bankTabCredit" class="space-y-2.5"></div>
+          <div id="bankTabFx" class="hidden space-y-2.5"></div>
+          <div id="bankTabBorsa" class="hidden space-y-2.5"></div>`;
+        const origNodes = Array.from(body.childNodes);
+        body.innerHTML = '';
+        body.appendChild(wrap);
+        const creditBox = $('bankTabCredit');
+        origNodes.forEach(n => creditBox.appendChild(n));
+
+        const renderFxTab = () => {
+          const fx = window._liveFxRates;
+          const pf = state.fxPortfolio || {};
+          const items = [
+            { k: 'EUR', n: 'Euro (€)', p: fx.EUR },
+            { k: 'USD', n: 'ABD Doları ($)', p: fx.USD },
+            { k: 'GBP', n: 'Sterlin (£)', p: fx.GBP },
+            { k: 'GOLD', n: 'Gram Altın', p: fx.GOLD },
+            { k: 'SILVER', n: 'Gram Gümüş', p: fx.SILVER }
+          ];
+          $('bankTabFx').innerHTML = `
+            <div class="card-solid rounded-2xl p-3 bg-gradient-to-r from-sky-50 to-indigo-50 border-sky-200 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-black text-sky-700 uppercase">Avrupa Euro Kasası</div>
+                <div class="text-base font-black text-slate-900">€${fmt(Math.round(state.euroCash || 0))}</div>
+                <div class="text-[9.5px] text-slate-600">Avrupa seferlerinden birikir • 1€ = ₺${fx.EUR}</div>
+              </div>
+              <button id="btnConvertEuro" class="btn-brand px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">TL'ye Çevir</button>
+            </div>
+            <div class="card-solid rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-black text-slate-900">Canlı Döviz & Emtia Kurları</div>
+                  <div class="text-[9.5px] text-slate-500">Son güncelleme: ${fx.updatedAt}</div>
+                </div>
+                <button id="btnRefreshFx" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-black text-[#e05a17]">↻ Yenile</button>
+              </div>
+              <div class="space-y-1.5">
+                ${items.map(it => `
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-black text-slate-900">${it.n} • <span class="text-[#e05a17]">₺${it.p}</span></div>
+                      <div class="text-[10px] text-slate-500">Portföy: <b>${pf[it.k] || 0}</b> adet (≈ ₺${fmt(Math.round((pf[it.k] || 0) * it.p))})</div>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button data-fxbuy="${it.k}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Al (+10)</button>
+                      <button data-fxsell="${it.k}" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Sat</button>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>`;
+          $('btnRefreshFx').onclick = async () => { await window.refreshLiveFxRates(false); renderFxTab(); };
+          $('btnConvertEuro').onclick = () => {
+            const eAmt = Math.floor(state.euroCash || 0);
+            if (eAmt <= 0) return toast('Euro kasanda çevrilecek bakiye yok.', 'info');
+            const tl = Math.round(eAmt * fx.EUR);
+            state.euroCash = 0; state.cash += tl;
+            logFinance('other', tl, `Euro Kasası Bozumu (€${eAmt})`);
+            saveAccounts(); renderAll(); renderFxTab();
+            toast(`€${fmt(eAmt)} bozuldu ve +₺${fmt(tl)} hesabına eklendi!`, 'good');
+          };
+          $('bankTabFx').querySelectorAll('[data-fxbuy]').forEach(b => b.addEventListener('click', () => {
+            const k = b.dataset.fxbuy;
+            const unit = items.find(x => x.k === k).p;
+            const qty = k === 'GOLD' ? 1 : 10;
+            const cost = Math.round(unit * qty);
+            if (state.cash < cost) return toast(`₺${fmt(cost)} gerekli!`, 'bad');
+            state.cash -= cost; state.fxPortfolio[k] = (state.fxPortfolio[k] || 0) + qty;
+            logFinance('other', -cost, `Yatırım Alım: ${qty} ${k}`);
+            saveAccounts(); renderHUD(); renderFxTab();
+            toast(`${qty} ${k} alındı (-₺${fmt(cost)}).`, 'good');
+          }));
+          $('bankTabFx').querySelectorAll('[data-fxsell]').forEach(b => b.addEventListener('click', () => {
+            const k = b.dataset.fxsell;
+            const have = state.fxPortfolio[k] || 0;
+            if (have <= 0) return toast('Portföyünde satılacak bakiye yok!', 'info');
+            const unit = items.find(x => x.k === k).p;
+            const rev = Math.round(unit * have);
+            state.fxPortfolio[k] = 0; state.cash += rev;
+            logFinance('other', rev, `Yatırım Satış: ${have} ${k}`);
+            saveAccounts(); renderHUD(); renderFxTab();
+            toast(`${have} ${k} satıldı (+₺${fmt(rev)}).`, 'good');
+          }));
+        };
+
+        const renderBorsaTab = () => {
+          const comps = (Cloud.liveCompanies || []).slice(0, 10);
+          if (state.company && !comps.some(c => c.name === state.company.name)) comps.unshift(state.company);
+          const sp = state.stockPortfolio || {};
+          $('bankTabBorsa').innerHTML = `
+            <div class="card-solid rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-black text-slate-900">Lojistik Borsası (İlk 10 Şirket)</div>
+                  <div class="text-[10px] text-slate-500">Hisse al, şirketler kâr ettikçe haftalık temettü topla!</div>
+                </div>
+                <button id="btnCollectDiv" class="btn-brand px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold shrink-0">Temettü Al</button>
+              </div>
+              <div class="space-y-1.5">
+                ${comps.length === 0 ? '<div class="text-center text-slate-400 text-xs py-4">Henüz borsada şirket yok.</div>' : comps.map((c, idx) => {
+                  const px = Math.max(180, Number(c.sharePrice || ((c.level || 1) * 180 + 120)));
+                  const owned = Number(sp[c.name] || 0);
+                  return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-black text-slate-900 truncate">${c.name} <span class="text-[#e05a17]">₺${fmt(px)}</span></div>
+                      <div class="text-[10px] text-slate-500">Hissen: <b>${owned} lot</b> • Haftalık Temettü ≈ ₺${fmt(Math.round(owned * px * 0.06))}</div>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button data-stbuy="${c.name}" data-stpx="${px}" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">+5 Lot</button>
+                      <button data-stsell="${c.name}" data-stpx="${px}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Sat</button>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+          $('btnCollectDiv').onclick = () => {
+            const todayWk = new Date().getFullYear() + '-W' + Math.ceil((new Date().getDate() + 6) / 7);
+            if (state._lastDivWk === todayWk) return toast('Bu haftaki temettü ödemeni zaten aldın!', 'info');
+            let totalDiv = 0;
+            Object.entries(state.stockPortfolio || {}).forEach(([nm, qty]) => {
+              if (qty > 0) totalDiv += Math.round(qty * 220 * 0.06);
+            });
+            if (totalDiv <= 0) return toast('Temettü almak için önce şirket hissesi satın almalısın.', 'info');
+            state._lastDivWk = todayWk;
+            state.cash += totalDiv;
+            logFinance('other', totalDiv, 'Lojistik Borsası Haftalık Temettü');
+            saveAccounts(); renderHUD();
+            toast(`Haftalık +₺${fmt(totalDiv)} temettü hesabına yattı!`, 'good');
+          };
+          $('bankTabBorsa').querySelectorAll('[data-stbuy]').forEach(b => b.addEventListener('click', () => {
+            const nm = b.dataset.stbuy, px = Number(b.dataset.stpx);
+            const cost = px * 5;
+            if (state.cash < cost) return toast(`5 lot için ₺${fmt(cost)} gerekli!`, 'bad');
+            state.cash -= cost; state.stockPortfolio[nm] = (state.stockPortfolio[nm] || 0) + 5;
+            logFinance('other', -cost, `Hisse Alım: 5 Lot ${nm}`);
+            saveAccounts(); renderHUD(); renderBorsaTab();
+            toast(`${nm} — 5 lot hisse alındı!`, 'good');
+          }));
+          $('bankTabBorsa').querySelectorAll('[data-stsell]').forEach(b => b.addEventListener('click', () => {
+            const nm = b.dataset.stsell, px = Number(b.dataset.stpx);
+            const have = state.stockPortfolio[nm] || 0;
+            if (have <= 0) return toast('Satılacak hissen yok!', 'info');
+            const rev = have * px;
+            state.stockPortfolio[nm] = 0; state.cash += rev;
+            logFinance('other', rev, `Hisse Satış: ${have} Lot ${nm}`);
+            saveAccounts(); renderHUD(); renderBorsaTab();
+            toast(`${nm} hisseleri satıldı (+₺${fmt(rev)}).`, 'good');
+          }));
+        };
+
+        wrap.querySelectorAll('.btab-btn').forEach(b => b.addEventListener('click', () => {
+          const t = b.dataset.btab;
+          wrap.querySelectorAll('.btab-btn').forEach(x => x.className = x.dataset.btab === t ? 'btab-btn py-1.5 rounded-lg bg-white text-slate-900 shadow-sm' : 'btab-btn py-1.5 rounded-lg text-slate-500');
+          $('bankTabCredit').classList.toggle('hidden', t !== 'credit');
+          $('bankTabFx').classList.toggle('hidden', t !== 'fx');
+          $('bankTabBorsa').classList.toggle('hidden', t !== 'borsa');
+          if (t === 'fx') renderFxTab();
+          if (t === 'borsa') renderBorsaTab();
+        }));
+      }
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // FUN SUBSCREEN: 7-DAY LOTTO HISTORY WITH DATE SELECTOR + EĞLENCE SIRALAMASI
+  // -------------------------------------------------------------------------
+  if (typeof renderFunSubscreen === 'function') {
+    const origFun = renderFunSubscreen;
+    renderFunSubscreen = function (body) {
+      ensureV123State(state);
+      origFun(body);
+      const tabRow = body.querySelector('.grid.grid-cols-3');
+      if (tabRow && !tabRow.querySelector('[data-ftab="rank"]')) {
+        tabRow.className = 'grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-xl text-[10.5px] font-extrabold';
+        const rBtn = document.createElement('button');
+        rBtn.dataset.ftab = 'rank';
+        rBtn.className = `ftab-btn py-1.5 rounded-lg ${activeFunTab === 'rank' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
+        rBtn.textContent = 'Sıralama';
+        rBtn.onclick = () => { activeFunTab = 'rank'; renderFunSubscreen(body); };
+        tabRow.appendChild(rBtn);
+      }
+      const fb = $('funTabBody');
+      if (!fb) return;
+
+      // 7-day Lotto date selector
+      if (activeFunTab === 'lotto' && !$('v123LottoHist')) {
+        const dates = [];
+        for (let d = 1; d <= 7; d++) {
+          const dt = new Date(Date.now() - d * 86400000);
+          dates.push(dt.toISOString().slice(0, 10));
+        }
+        const hBox = document.createElement('div');
+        hBox.id = 'v123LottoHist';
+        hBox.className = 'card-solid rounded-2xl p-3 space-y-2';
+        hBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-slate-900">Son 7 Gün Çekiliş Sonuçları</span>
+            <select id="selLottoHistDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold">
+              ${dates.map(d => `<option value="${d}">${d}</option>`).join('')}
+            </select>
+          </div>
+          <div id="lottoHistRes" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5">Tarih seçildiğinde sonuç yüklenir...</div>`;
+        fb.appendChild(hBox);
+        const loadDay = async (dStr) => {
+          const out = $('lottoHistRes');
+          if (!out) return;
+          out.innerHTML = 'Yükleniyor...';
+          try {
+            if (Cloud.isOnline()) {
+              const { data } = await Cloud.client.from('tonaj_lotto').select('*').eq('draw_date', dStr).maybeSingle();
+              if (data && Array.isArray(data.winning_nums) && data.winning_nums.length > 0) {
+                const wins = Array.isArray(data.winners) ? data.winners : [];
+                out.innerHTML = `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-1 flex-wrap">${data.winning_nums.map(n => `<span class="w-7 h-7 rounded-full bg-[#e05a17] text-white font-black text-xs flex items-center justify-center">${n}</span>`).join('')}</div>
+                    <div class="text-[10.5px]">Büyük İkramiye: <b>₺${fmt(Number(data.jackpot || 50000))}</b></div>
+                    <div class="text-[10.5px]">Kazananlar: <b>${wins.length > 0 ? wins.join(', ') : 'Devretti (Kazanan Çıkmadı)'}</b></div>
+                  </div>`;
+                return;
+              }
+            }
+          } catch (e) {}
+          out.innerHTML = `<span class="text-slate-500">${dStr} tarihine ait çekiliş kaydı bulunamadı.</span>`;
+        };
+        $('selLottoHistDate').onchange = (e) => loadDay(e.target.value);
+        loadDay(dates[0]);
+      }
+
+      // Eğlence Sıralaması Tab
+      if (activeFunTab === 'rank') {
+        let mode = window._funRankMode || 'won';
+        const drawFunBoard = () => {
+          const rows = (Cloud.liveRankings || []).map(r => {
+            const fs = (r.state && r.state.funStats) || {};
+            const isMe = r.username === state.username;
+            const src = isMe ? state.funStats : fs;
+            return { user: r.username, won: Number(src.won || 0), lost: Number(src.lost || 0), played: Number(src.played || 0) };
+          });
+          if (!rows.some(x => x.user === state.username)) {
+            rows.push({ user: state.username, won: state.funStats.won || 0, lost: state.funStats.lost || 0, played: state.funStats.played || 0 });
+          }
+          rows.sort((a, b) => b[mode] - a[mode]);
+          fb.innerHTML = `
+            <div class="card-solid rounded-2xl p-3 space-y-2.5">
+              <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-[10px] font-extrabold">
+                <button data-frm="won" class="py-1 rounded-lg ${mode === 'won' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">En Çok Kazanan</button>
+                <button data-frm="lost" class="py-1 rounded-lg ${mode === 'lost' ? 'bg-rose-600 text-white' : 'text-slate-600'}">En Çok Kaybeden</button>
+                <button data-frm="played" class="py-1 rounded-lg ${mode === 'played' ? 'bg-[#e05a17] text-white' : 'text-slate-600'}">En Çok Oynayan</button>
+              </div>
+              <div class="space-y-1.5 max-h-64 overflow-y-auto scroll-clean">
+                ${rows.slice(0, 15).map((r, i) => `
+                  <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+                    <span class="font-extrabold text-slate-900">#${i + 1} ${r.user}</span>
+                    <span class="font-mono font-black ${mode === 'lost' ? 'text-rose-600' : (mode === 'won' ? 'text-emerald-700' : 'text-[#e05a17]')}">${mode === 'played' ? r.played + ' Oyun' : '₺' + fmt(r[mode])}</span>
+                  </div>`).join('')}
+              </div>
+            </div>`;
+          fb.querySelectorAll('[data-frm]').forEach(b => b.addEventListener('click', () => { window._funRankMode = b.dataset.frm; mode = b.dataset.frm; drawFunBoard(); }));
+        };
+        drawFunBoard();
+      }
+    };
+  }
+
+  // Track fun stats cleanly whenever logFinance('fun', ...) runs
+  if (typeof logFinance === 'function') {
+    const origLogFin = logFinance;
+    logFinance = function (cat, amt, label) {
+      origLogFin(cat, amt, label);
+      if (cat === 'fun' && state) {
+        ensureV123State(state);
+        if (amt > 0) state.funStats.won += Math.round(amt);
+        else if (amt < 0) { state.funStats.lost += Math.round(Math.abs(amt)); state.funStats.played += 1; }
+      }
+    };
+  }
+
+  // Inject Jobs Bar whenever renderAll runs
+  if (typeof renderAll === 'function') {
+    const origRenderAll = renderAll;
+    renderAll = function () {
+      if (state) ensureV123State(state);
+      origRenderAll();
+      injectJobsV123Bar();
+      bindV123StaticAssets();
+    };
+  }
+})();
+
+</script>
 </body>
 </html>
