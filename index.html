@@ -142,7 +142,8 @@
       background-position: center;
       background-repeat: no-repeat;
       filter: drop-shadow(0 8px 18px rgba(15,23,42,0.34));
-      pointer-events: none !important;
+      pointer-events: auto !important;
+      cursor: pointer;
       overflow: hidden;
       border-radius: 14px;
       transition: opacity 0.22s ease, transform 0.22s ease;
@@ -226,16 +227,16 @@
     .hud-cash-glow { animation: hudCashPulse 0.75s ease-out; }
     .quick-chip-bar::-webkit-scrollbar { display: none; }
     .quick-chip-bar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* v1.2.1 CS2 Crate Unboxing Reel */
+    /* v1.2.2 CS2 Crate Unboxing Reel */
     .cs2-reel-window {
       position: relative;
       width: 100%;
       height: 112px;
       overflow: hidden;
-      background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-      border: 2px solid #334155;
+      background: linear-gradient(180deg, #f5efe2 0%, #fffaf0 50%, #efe6d5 100%);
+      border: 2px solid #e05a17;
       border-radius: 14px;
-      box-shadow: inset 0 0 24px rgba(0,0,0,0.75);
+      box-shadow: inset 0 2px 14px rgba(120, 82, 42, 0.16);
     }
     .cs2-reel-pointer {
       position: absolute;
@@ -387,9 +388,13 @@
     }
     #toastWrap {
       position: fixed !important;
+      top: 62px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: min(356px, 92vw) !important;
       z-index: 10000 !important;
-      max-width: 406px;
-      margin: 0 auto;
+      align-items: center !important;
     }
 
     /* Strict Tutorial Spotlight */
@@ -634,7 +639,7 @@
       </div>
 
       <div class="pt-3 text-center">
-        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2.1</span></div>
+        <div class="text-[10px] font-mono font-extrabold text-slate-400">TONAJ Online • <span id="authVersionTxt">v1.2.2</span></div>
       </div>
     </div>
 
@@ -1038,7 +1043,7 @@
             <div class="text-[10px] text-emerald-700 font-semibold">Kâr-Zarar & Grafik</div>
           </button>
           <button data-sub="worldMap" class="sub-btn card-light hover:border-sky-500 rounded-xl p-3 text-left space-y-0.5 border-sky-200 bg-sky-50/30">
-            <div class="text-xs font-black text-slate-900">Lojistik Haritası</div>
+            <div class="text-xs font-black text-slate-900">Yol Haritası</div>
             <div class="text-[10px] text-sky-700 font-semibold">Hava, Mazot & Rota</div>
           </button>
           <button data-sub="tenders" class="sub-btn card-light hover:border-amber-500 rounded-xl p-3 text-left space-y-0.5 border-amber-200 bg-amber-50/30">
@@ -1046,15 +1051,15 @@
             <div class="text-[10px] text-amber-700 font-semibold">Günlük Kontrat (00:00)</div>
           </button>
           <button data-sub="showcase" class="sub-btn card-light hover:border-purple-500 rounded-xl p-3 text-left space-y-0.5 border-purple-200 bg-purple-50/30">
-            <div class="text-xs font-black text-slate-900">Araç Vitrini</div>
+            <div class="text-xs font-black text-slate-900">Garaj Vitrini</div>
             <div class="text-[10px] text-purple-700 font-semibold">Topluluk Oylaması</div>
           </button>
         </div>
 
         <button data-sub="retentionHub" class="sub-btn card-light hover:border-[#e05a17] w-full rounded-xl p-3 flex items-center justify-between text-left bg-gradient-to-r from-orange-50 via-amber-50/70 to-emerald-50/70 border-2 border-orange-300 shadow-sm">
           <div class="min-w-0">
-            <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">Günlük Seri, Ligler & Pasaport Merkezi <span id="retHubDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span></div>
-            <div class="text-[10px] text-slate-600 font-semibold">7 Günlük Seri • 3'lü Görev • Ligler • Flaş Yük • Pasaport • Idle Kasa • Meydan Okuma</div>
+            <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">Günlük Ödüller & Ligler <span id="retHubDot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span></div>
+            <div class="text-[10px] text-slate-600 font-semibold">Giriş Ödülleri • Günlük Görev • Lig Sıralaması • Flaş Yük • Pasaport</div>
           </div>
           <span class="text-xs font-extrabold text-[#e05a17] shrink-0 ml-2">Aç ›</span>
         </button>
@@ -1133,7 +1138,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
         <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div id="cdTitle" class="text-xs font-black text-slate-900">Sefer Detayı</div>
-          <button id="btnCloseCD" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+          <button id="btnCloseCD" class="text-slate-400 hover:text-slate-700 font-bold"><img src="assets/icons/ic_cross.webp" class="nb-ic nb-ic-sm" alt="" /></button>
         </div>
         <canvas id="routeMapCanvas" class="w-full h-44 bg-sky-100 border-b border-slate-200"></canvas>
         <div class="px-3.5 pt-2.5 space-y-1.5 bg-slate-50/70 border-b border-slate-200 pb-2.5">
@@ -1308,7 +1313,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto scroll-clean">
         <div class="flex items-center justify-between">
           <h3 id="mTitle" class="text-sm font-black text-slate-900">Bilgi</h3>
-          <button id="mClose" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+          <button id="mClose" class="text-slate-400 hover:text-slate-700 font-bold"><img src="assets/icons/ic_cross.webp" class="nb-ic nb-ic-sm" alt="" /></button>
         </div>
         <div id="mBody" class="text-xs text-slate-600 space-y-2"></div>
         <div id="mActions" class="flex justify-end gap-2 pt-1"></div>
@@ -1316,7 +1321,7 @@
     </div>
 
     <!-- TOAST (v19: Üst barın altında, logo ve kaynak satırına binmez) -->
-    <div id="toastWrap" class="absolute top-[126px] left-3 right-3 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
+    <div id="toastWrap" class="fixed top-[62px] left-1/2 -translate-x-1/2 z-[10000] flex flex-col items-center gap-1.5 pointer-events-none w-[min(356px,92vw)]"></div>
   </div>
 
   <script>
@@ -2382,25 +2387,54 @@
       }
 
       // ==========================================
-      // v1.2.1 CABIN CUSTOMIZATION, CS2 CRATES & 12 RETENTION SYSTEMS
+      // v1.2.2 CABIN CUSTOMIZATION, CS2 CRATES & 12 RETENTION SYSTEMS
       // ==========================================
       const CABIN_ITEMS = {
+        cockpit: [
+          { id: 'cockpit_std', name: 'Standart Siyah Kabin', price: 0, cur: 'cash', img: 'assets/cockpit_frame.webp', desc: 'Fabrika çıkışı koyu antrasit konsol' },
+          { id: 'cockpit_leather', name: 'Taba Deri Kaplama', price: 12000, cur: 'cash', img: 'assets/cockpit_leather.webp', desc: 'Baklava dikişli sıcak taba deri kabin' },
+          { id: 'cockpit_wood', name: 'Ceviz Ahşap Konsol', price: 15000, cur: 'cash', img: 'assets/cockpit_wood.webp', desc: 'Parlak ceviz kaplama klasik uzun yol kabini' },
+          { id: 'cockpit_carbon', name: 'Karbon Fiber Yarış', price: 22000, cur: 'cash', img: 'assets/cockpit_carbon.webp', desc: 'Turuncu dikişli spor karbon konsol' },
+          { id: 'cockpit_cream', name: 'Krem & Bej Lüks', price: 18000, cur: 'cash', img: 'assets/cockpit_cream.webp', desc: 'Ferah fildişi krem deri VIP döşeme' },
+          { id: 'cockpit_red', name: 'Bordo Spor Deri', price: 20000, cur: 'cash', img: 'assets/cockpit_red.webp', desc: 'Bordo kapitone deri ve piyano siyah detay' },
+          { id: 'cockpit_navy', name: 'Lacivert Kaptan Kabini', price: 16500, cur: 'cash', img: 'assets/cockpit_navy.webp', desc: 'Gece mavisi deri ve fırçalanmış alüminyum' },
+          { id: 'cockpit_camo', name: 'Askeri Haki Arazi', price: 14500, cur: 'cash', img: 'assets/cockpit_camo.webp', desc: 'Mat haki ağır hizmet tipi arazi konsolu' },
+          { id: 'cockpit_retro', name: '90lar Kamyoncu Peluş', price: 19000, cur: 'cash', img: 'assets/cockpit_retro.webp', desc: 'Kırmızı püsküllü nostaljik Maşallah kabini' },
+          { id: 'cockpit_gold', name: 'Altın Detaylı VIP', price: 25, cur: 'dia', img: 'assets/cockpit_gold.webp', desc: '24 ayar altın çerçeveli özel seri kabin' }
+        ],
         steering: [
-          { id: 'steer_std', name: 'Standart Deri Direksiyon', price: 0, cur: 'cash', img: 'assets/steer_std.webp', desc: 'Fabrika çıkışı ergonomik direksiyon' },
-          { id: 'steer_wood', name: 'Maun Ahşap & Krom', price: 9500, cur: 'cash', img: 'assets/steer_wood.webp', desc: 'Klasik uzun yol maun kaplama' },
-          { id: 'steer_sport', name: 'Karbon Alcantara Spor', price: 18, cur: 'dia', img: 'assets/steer_sport.webp', desc: 'Turuncu dikişli yarış serisi direksiyon' }
+          { id: 'steer_std', name: 'Standart Deri', price: 0, cur: 'cash', img: 'assets/steer_std.webp', desc: 'Fabrika çıkışı ergonomik direksiyon' },
+          { id: 'steer_leather', name: 'Taba Deri Dikişli', price: 5500, cur: 'cash', img: 'assets/steer_leather.webp', desc: 'El dikişli taba deri ve krom kollar' },
+          { id: 'steer_wood', name: 'Maun Ahşap & Krom', price: 7500, cur: 'cash', img: 'assets/steer_wood.webp', desc: 'Klasik uzun yol maun ahşap simit' },
+          { id: 'steer_chrome', name: 'Krom Kamyoncu', price: 8500, cur: 'cash', img: 'assets/steer_chrome.webp', desc: 'Parlak üç kollu klasik tır direksiyonu' },
+          { id: 'steer_retro', name: 'Klasik Beyaz Kemik', price: 9000, cur: 'cash', img: 'assets/steer_retro.webp', desc: '60lar nostalji fildişi kemik direksiyon' },
+          { id: 'steer_plush', name: 'Bordo Peluş Kılıflı', price: 6500, cur: 'cash', img: 'assets/steer_plush.webp', desc: 'Yumuşak bordo peluş kışlık kılıf' },
+          { id: 'steer_blue', name: 'Mavi Yarış Serisi', price: 11000, cur: 'cash', img: 'assets/steer_blue.webp', desc: 'Delikli mavi-siyah deri spor direksiyon' },
+          { id: 'steer_red', name: 'Kırmızı Alcantara', price: 12500, cur: 'cash', img: 'assets/steer_red.webp', desc: 'Motorsport düğmeli kırmızı alcantara' },
+          { id: 'steer_sport', name: 'Karbon Turuncu Spor', price: 14, cur: 'dia', img: 'assets/steer_sport.webp', desc: 'Turuncu dikişli karbon yarış serisi' },
+          { id: 'steer_gold', name: 'Altın VIP İmza', price: 20, cur: 'dia', img: 'assets/steer_gold.webp', desc: 'Kabartmalı altın göbekli VIP direksiyon' }
         ],
         mirror: [
           { id: 'none', name: 'Ayna Süsü Yok', price: 0, cur: 'cash', img: '', desc: 'Sade ön cam görünümü' },
-          { id: 'mirror_pine', name: 'Çam Ağacı Kokusu', price: 2500, cur: 'cash', img: 'assets/mirror_pine.webp', desc: 'Klasik ferah çam kokusu' },
-          { id: 'mirror_nazar', name: 'Nazar Boncuğu', price: 5500, cur: 'cash', img: 'assets/mirror_nazar.webp', desc: 'Kem gözlere karşı şans tılsımı' },
-          { id: 'mirror_dice', name: 'Peluş Kırmızı Zar', price: 12, cur: 'dia', img: 'assets/mirror_dice.webp', desc: 'Efsanevi kamyoncu peluş zarları' }
+          { id: 'mirror_pine', name: 'Çam Ağacı Kokusu', price: 1800, cur: 'cash', img: 'assets/mirror_pine.webp', desc: 'Klasik ferah çam kokusu' },
+          { id: 'mirror_nazar', name: 'Nazar Boncuğu', price: 3200, cur: 'cash', img: 'assets/mirror_nazar.webp', desc: 'Kem gözlere karşı şans tılsımı' },
+          { id: 'mirror_cd', name: 'Parlak Retro CD', price: 2500, cur: 'cash', img: 'assets/mirror_cd.webp', desc: '90ların efsane parlak ayna CDsi' },
+          { id: 'mirror_tesbih', name: 'Kehribar Tesbih', price: 4500, cur: 'cash', img: 'assets/mirror_tesbih.webp', desc: 'Altın püsküllü kehribar şoför tesbihi' },
+          { id: 'mirror_gloves', name: 'Mini Boks Eldiveni', price: 5200, cur: 'cash', img: 'assets/mirror_gloves.webp', desc: 'Kırmızı deri mini boks eldivenleri' },
+          { id: 'mirror_horseshoe', name: 'Şanslı At Nalı', price: 6000, cur: 'cash', img: 'assets/mirror_horseshoe.webp', desc: 'Nazar boncuklu pirinç at nalı' },
+          { id: 'mirror_crescent', name: 'Ay-Yıldız Madalyon', price: 7500, cur: 'cash', img: 'assets/mirror_crescent.webp', desc: 'Parlak altın ay-yıldız kolye süsü' },
+          { id: 'mirror_dice', name: 'Peluş Kırmızı Zar', price: 8, cur: 'dia', img: 'assets/mirror_dice.webp', desc: 'Efsanevi kamyoncu peluş zarları' }
         ],
         dash: [
           { id: 'none', name: 'Torpido Süsü Yok', price: 0, cur: 'cash', img: '', desc: 'Boş ön konsol' },
-          { id: 'dash_flag', name: 'Masaüstü Türk Bayrağı', price: 4500, cur: 'cash', img: 'assets/dash_flag.webp', desc: 'Krom ayaklı dalgalanan bayrak' },
-          { id: 'dash_dog', name: 'Sallanan Kafa Bulldog', price: 7500, cur: 'cash', img: 'assets/dash_dog.webp', desc: 'Yolda kafasını sallayan sevimli dost' },
-          { id: 'dash_coffee', name: 'Çelik Termos & Kahve', price: 10, cur: 'dia', img: 'assets/dash_coffee.webp', desc: 'Gece seferlerinin vazgeçilmezi' }
+          { id: 'dash_flag', name: 'Türk Bayrağı', price: 3000, cur: 'cash', img: 'assets/dash_flag.webp', desc: 'Krom ayaklı dalgalanan bayrak' },
+          { id: 'dash_tea', name: 'İnce Belli Çay', price: 3500, cur: 'cash', img: 'assets/dash_tea.webp', desc: 'Gümüş tabaklı demli yol çayı' },
+          { id: 'dash_cactus', name: 'Mini Saksı Kaktüs', price: 4000, cur: 'cash', img: 'assets/dash_cactus.webp', desc: 'Çiçekli sevimli torpido kaktüsü' },
+          { id: 'dash_clock', name: 'Klasik Masa Saati', price: 4800, cur: 'cash', img: 'assets/dash_clock.webp', desc: 'Pirinç gövdeli retro çalar saat' },
+          { id: 'dash_dog', name: 'Sallanan Kafa Köpek', price: 5500, cur: 'cash', img: 'assets/dash_dog.webp', desc: 'Yolda kafasını sallayan sevimli dost' },
+          { id: 'dash_model', name: 'Mini Maket Tır', price: 6800, cur: 'cash', img: 'assets/dash_model.webp', desc: 'Turuncu koleksiyonluk metal tır maketi' },
+          { id: 'dash_coffee', name: 'Çelik Termos & Kahve', price: 7500, cur: 'cash', img: 'assets/dash_coffee.webp', desc: 'Gece seferlerinin vazgeçilmezi' },
+          { id: 'dash_skull', name: 'Gözlüklü Krom Biblo', price: 10, cur: 'dia', img: 'assets/dash_skull.webp', desc: 'Krom kaplama asi şoför biblosu' }
         ]
       };
 
@@ -2417,8 +2451,10 @@
 
       function ensureCabinState(s) {
         if (!s) return;
-        if (!s.cabinOwned) s.cabinOwned = ['steer_std'];
-        if (!s.cabinEquipped) s.cabinEquipped = { steering: 'steer_std', mirror: 'none', dash: 'none' };
+        if (!s.cabinOwned) s.cabinOwned = ['cockpit_std', 'steer_std'];
+        if (!s.cabinEquipped) s.cabinEquipped = { cockpit: 'cockpit_std', steering: 'steer_std', mirror: 'none', dash: 'none' };
+        if (!s.cabinEquipped.cockpit) s.cabinEquipped.cockpit = 'cockpit_std';
+        if (!s.cabinOwned.includes('cockpit_std')) s.cabinOwned.push('cockpit_std');
         if (!s.cabinOwned.includes('steer_std')) s.cabinOwned.push('steer_std');
       }
 
@@ -2433,44 +2469,44 @@
 
       const MARKET_CRATES = [
         {
-          id: 'crate_cash', name: 'Şoför Sandığı', cur: 'cash', price: 12000, img: 'assets/crate_cash.webp',
-          desc: 'Nakit, bakım kitleri, kabin süsleri ve düşük ihtimalle ALTIN ödül!',
+          id: 'crate_cash', name: 'Şoför Sandığı', cur: 'cash', price: 3500, img: 'assets/crate_cash.webp',
+          desc: 'Uygun fiyatlı sandık: nakit, bakım kitleri, kabin süsleri ve ALTIN şansı!',
+          pool: [
+            { tier: 'common',   label: '₺2.200 Nakit',       type: 'cash', amt: 2200 },
+            { tier: 'common',   label: '2x Kahve',           type: 'inv',  item: 'inv_coffee', qty: 2 },
+            { tier: 'uncommon', label: '₺5.500 Nakit',       type: 'cash', amt: 5500 },
+            { tier: 'uncommon', label: '2x Tamir Kiti',      type: 'inv',  item: 'inv_repair', qty: 2 },
+            { tier: 'rare',     label: '₺12.000 Nakit',      type: 'cash', amt: 12000 },
+            { tier: 'rare',     label: 'Nazar Boncuğu',      type: 'cabin', slot: 'mirror', itemId: 'mirror_nazar', fallbackCash: 9000 },
+            { tier: 'mythic',   label: '₺25.000 + 6 Elmas',  type: 'bundle', cash: 25000, dia: 6 },
+            { tier: 'gold',     label: '₺75.000 + 18 Elmas', type: 'bundle', cash: 75000, dia: 18 }
+          ]
+        },
+        {
+          id: 'crate_dia', name: 'Usta Kaptan Kasası', cur: 'cash', price: 9500, img: 'assets/crate_dia.webp',
+          desc: 'Nakit ile açılır! Büyük nakit, elmas ve özel kabin parçaları.',
           pool: [
             { tier: 'common',   label: '₺6.500 Nakit',       type: 'cash', amt: 6500 },
-            { tier: 'common',   label: '2x Kahve',           type: 'inv',  item: 'inv_coffee', qty: 2 },
-            { tier: 'uncommon', label: '₺14.500 Nakit',      type: 'cash', amt: 14500 },
-            { tier: 'uncommon', label: '2x Tamir Kiti',      type: 'inv',  item: 'inv_repair', qty: 2 },
-            { tier: 'rare',     label: '₺24.000 Nakit',      type: 'cash', amt: 24000 },
-            { tier: 'rare',     label: 'Nazar Boncuğu',      type: 'cabin', slot: 'mirror', itemId: 'mirror_nazar', fallbackCash: 16000 },
-            { tier: 'mythic',   label: '₺45.000 + 8 Elmas',  type: 'bundle', cash: 45000, dia: 8 },
-            { tier: 'gold',     label: '₺120.000 + 25 Elmas',type: 'bundle', cash: 120000, dia: 25 }
+            { tier: 'common',   label: '3x Soğuk Kahve',     type: 'inv',  item: 'inv_iced_coffee', qty: 3 },
+            { tier: 'uncommon', label: '₺14.000 Nakit',      type: 'cash', amt: 14000 },
+            { tier: 'uncommon', label: '10 Elmas',           type: 'dia',  amt: 10 },
+            { tier: 'rare',     label: 'Maun Direksiyon',    type: 'cabin', slot: 'steering', itemId: 'steer_wood', fallbackCash: 18000 },
+            { tier: 'rare',     label: '₺26.000 Nakit',      type: 'cash', amt: 26000 },
+            { tier: 'mythic',   label: 'Taba Deri Kabin',    type: 'cabin', slot: 'cockpit', itemId: 'cockpit_leather', fallbackCash: 35000 },
+            { tier: 'gold',     label: '₺150.000 + 40 Elmas',type: 'bundle', cash: 150000, dia: 40 }
           ]
         },
         {
-          id: 'crate_dia', name: 'Elmas Kaptan Kasası', cur: 'dia', price: 25, img: 'assets/crate_dia.webp',
-          desc: 'Yüksek nakit, elmas iadesi, özel kabin aksesuarları ve ALTIN jackpot!',
+          id: 'crate_gold', name: 'Efsanevi Altın Kasa', cur: 'dia', price: 20, img: 'assets/crate_gold.webp',
+          desc: 'Yalnızca 20 Elmas! Özel VIP kabin, karbon direksiyon ve dev ALTIN ödül.',
           pool: [
             { tier: 'common',   label: '₺18.000 Nakit',      type: 'cash', amt: 18000 },
-            { tier: 'common',   label: '3x Soğuk Kahve',     type: 'inv',  item: 'inv_iced_coffee', qty: 3 },
-            { tier: 'uncommon', label: '₺32.000 Nakit',      type: 'cash', amt: 32000 },
-            { tier: 'uncommon', label: '15 Elmas',           type: 'dia',  amt: 15 },
-            { tier: 'rare',     label: 'Maun Direksiyon',    type: 'cabin', slot: 'steering', itemId: 'steer_wood', fallbackCash: 35000 },
-            { tier: 'rare',     label: '₺55.000 Nakit',      type: 'cash', amt: 55000 },
-            { tier: 'mythic',   label: 'Karbon Direksiyon',  type: 'cabin', slot: 'steering', itemId: 'steer_sport', fallbackCash: 75000 },
-            { tier: 'gold',     label: '₺220.000 + 70 Elmas',type: 'bundle', cash: 220000, dia: 70 }
-          ]
-        },
-        {
-          id: 'crate_gold', name: 'Efsanevi Altın Kasa', cur: 'dia', price: 60, img: 'assets/crate_gold.webp',
-          desc: 'En yüksek Efsanevi & ALTIN şansı! Dev nakit ve elmas ikramiyeleri.',
-          pool: [
-            { tier: 'common',   label: '₺45.000 Nakit',      type: 'cash', amt: 45000 },
-            { tier: 'uncommon', label: '₺75.000 Nakit',      type: 'cash', amt: 75000 },
-            { tier: 'uncommon', label: '35 Elmas',           type: 'dia',  amt: 35 },
-            { tier: 'rare',     label: 'Peluş Zar + ₺40K',   type: 'cabin', slot: 'mirror', itemId: 'mirror_dice', fallbackCash: 95000 },
-            { tier: 'rare',     label: '₺125.000 Nakit',     type: 'cash', amt: 125000 },
-            { tier: 'mythic',   label: '₺210.000 + 45 Elmas',type: 'bundle', cash: 210000, dia: 45 },
-            { tier: 'gold',     label: '₺500.000 + 150 Elmas',type: 'bundle', cash: 500000, dia: 150 }
+            { tier: 'uncommon', label: '₺34.000 Nakit',      type: 'cash', amt: 34000 },
+            { tier: 'uncommon', label: '18 Elmas',           type: 'dia',  amt: 18 },
+            { tier: 'rare',     label: 'Karbon Direksiyon',  type: 'cabin', slot: 'steering', itemId: 'steer_sport', fallbackCash: 45000 },
+            { tier: 'rare',     label: '₺65.000 Nakit',      type: 'cash', amt: 65000 },
+            { tier: 'mythic',   label: 'Altın VIP Kabin',    type: 'cabin', slot: 'cockpit', itemId: 'cockpit_gold', fallbackCash: 90000 },
+            { tier: 'gold',     label: '₺320.000 + 100 Elmas',type: 'bundle', cash: 320000, dia: 100 }
           ]
         }
       ];
@@ -2547,7 +2583,7 @@
                   const t = CRATE_TIERS[it.tier] || CRATE_TIERS.common;
                   return `<div class="cs2-item-card" style="--rc:${t.color}; border-color:${t.color}; background:${t.bg};">
                     <div class="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded mb-1 text-white" style="background:${t.color};">${t.name}</div>
-                    <div class="text-[10px] font-black text-white leading-tight">${it.label}</div>
+                    <div class="text-[10px] font-black text-slate-900 leading-tight">${it.label}</div>
                   </div>`;
                 }).join('')}
               </div>
@@ -3065,7 +3101,7 @@
           { id: 'q_friends', title: 'Yol Arkadaşları (Arkadaş)',    stages: [1, 3, 6],     rewards: [3, 8, 20],  stageIdx: 0, progress: s.friends.length, badgeKey: 'badge_emerald' },
           { id: 'q_sleep',   title: 'Dinç Kaptan (Dinlenme)',       stages: [1, 5, 15],    rewards: [3, 8, 18],  stageIdx: 0, progress: 0, badgeKey: 'badge_platinum' },
           { id: 'q_pool',    title: 'Havuz Ustası (İlan & Eşleşme)',stages: [1, 5, 15],    rewards: [4, 10, 24], stageIdx: 0, progress: 0, badgeKey: 'badge_gold' },
-          { id: 'q_chat',    title: 'Telsiz İletişimi (Sohbet)',    stages: [1, 10, 30],   rewards: [3, 8, 18],  stageIdx: 0, progress: 0, badgeKey: 'badge_emerald' },
+          { id: 'q_chat',    title: 'Telsiz (Sohbet)',    stages: [1, 10, 30],   rewards: [3, 8, 18],  stageIdx: 0, progress: 0, badgeKey: 'badge_emerald' },
           { id: 'q_inv',     title: 'Hazırlıklı Şoför (Eşya)',      stages: [1, 5, 15],    rewards: [3, 9, 20],  stageIdx: 0, progress: 0, badgeKey: 'badge_gold' },
           { id: 'q_buy',     title: 'Galeri Tutkunu (Araç Alımı)',  stages: [1, 3, 6],     rewards: [5, 14, 30], stageIdx: 0, progress: s.vehicles ? s.vehicles.length : 0, badgeKey: 'badge_platinum' },
           { id: 'q_tax',     title: 'Dürüst Mükellef (Vergi)',      stages: [1, 3, 8],     rewards: [4, 10, 25], stageIdx: 0, progress: 0, badgeKey: 'badge_gold' },
@@ -4167,6 +4203,7 @@
           el.style.opacity = '0'; el.style.transform = 'translateY(-6px)';
           setTimeout(() => el.remove(), 200);
         };
+        el.addEventListener('click', (ev) => { ev.stopPropagation(); dismiss(); });
         const closeBtn = el.querySelector('.tonaj-toast-close');
         if (closeBtn) closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); dismiss(); });
         wrap.appendChild(el);
@@ -4282,7 +4319,7 @@
         '🌧️': 'rain', '🌧': 'rain', '🌫️': 'fog', '🌫': 'fog', '❄️': 'snow', '❄': 'snow',
         '🧭': 'compass', '📍': 'pin', '🏷️': 'tag', '🏷': 'tag', '⚠️': 'warn', '⚠': 'warn',
         '🌍': 'globe', '⚖️': 'scale', '⚖': 'scale', '★': 'star', '⭐': 'star',
-        '👍': 'thumb', '😎': 'cool', '👋': 'wave', '🍎': 'ios', '🤖': 'android',
+        '👍': 'thumb', '😎': 'cool', '👋': 'wave', '🍎': 'ios', '🤖': 'robot', '🔒': 'lock', '✓': 'check', '✕': 'cross',
         '🇪🇺': 'eu', '🇹🇷': 'tr'
       };
       function nbIconize(str) {
@@ -4591,8 +4628,17 @@
             if (c.width !== Math.floor(r.width * dpr)) { c.width = Math.floor(r.width * dpr); c.height = Math.floor(r.height * dpr); }
             const ctx = c.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr);
             const w = r.width, h = r.height;
-            const hz = h * 0.36; // horizon line
-            if (!activePhase.paused) activePhase.z = (activePhase.z + 1.05) % 100;
+            const hz = h * 0.24; // horizon line inside windshield
+            const roadEndY = h * 0.68; // bottom of visible windshield above dashboard!
+            if (typeof activePhase.playerLane !== 'number') activePhase.playerLane = 0;
+            if (typeof activePhase.steerVis !== 'number') activePhase.steerVis = 0;
+            activePhase.steerVis += (activePhase.playerLane - activePhase.steerVis) * 0.18;
+            if (!activePhase.paused) activePhase.z = (activePhase.z + 1.15) % 100;
+
+            // Perspective 3-Lane Highway with TRUE lateral camera shift when changing lanes!
+            const roadTopW = 24, roadBotW = w * 1.18;
+            const laneShiftMax = roadBotW * 0.34;
+            const roadCenterAt = (p) => (w / 2) - (activePhase.steerVis * p * laneShiftMax);
 
             // Sky
             const sky = ctx.createLinearGradient(0, 0, 0, hz);
@@ -4603,94 +4649,126 @@
             }
             ctx.fillStyle = sky; ctx.fillRect(0, 0, w, hz);
 
-            // Distant mountains
+            // Distant mountains (subtle parallax)
+            const mShift = -activePhase.steerVis * 14;
             ctx.fillStyle = activePhase.activeVisual === 'storm' ? '#475569' : '#7dd3fc';
-            ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(w * 0.22, hz - 24); ctx.lineTo(w * 0.45, hz - 8); ctx.lineTo(w * 0.72, hz - 28); ctx.lineTo(w, hz - 6); ctx.lineTo(w, hz); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(w * 0.22 + mShift, hz - 20); ctx.lineTo(w * 0.45 + mShift, hz - 7); ctx.lineTo(w * 0.72 + mShift, hz - 24); ctx.lineTo(w, hz - 6); ctx.lineTo(w, hz); ctx.closePath(); ctx.fill();
 
             // Green grass ground
-            ctx.fillStyle = '#4ade80'; ctx.fillRect(0, hz, w, h - hz);
             const grassG = ctx.createLinearGradient(0, hz, 0, h);
             grassG.addColorStop(0, '#86efac'); grassG.addColorStop(1, '#15803d');
             ctx.fillStyle = grassG; ctx.fillRect(0, hz, w, h - hz);
 
-            // Perspective 3-Lane Highway Trapezoid
-            const roadTopW = 28, roadBotW = w * 0.94;
+            // Perspective 3-Lane Highway Trapezoid (shifts with player lane!)
+            const topCx = roadCenterAt(0), botCx = roadCenterAt(1.35);
+            const fullBotW = roadTopW + 1.35 * (roadBotW - roadTopW);
             ctx.fillStyle = '#334155';
             ctx.beginPath();
-            ctx.moveTo(w / 2 - roadTopW / 2, hz); ctx.lineTo(w / 2 + roadTopW / 2, hz);
-            ctx.lineTo(w / 2 + roadBotW / 2, h); ctx.lineTo(w / 2 - roadBotW / 2, h); ctx.closePath(); ctx.fill();
+            ctx.moveTo(topCx - roadTopW / 2, hz); ctx.lineTo(topCx + roadTopW / 2, hz);
+            ctx.lineTo(botCx + fullBotW / 2, h); ctx.lineTo(botCx - fullBotW / 2, h); ctx.closePath(); ctx.fill();
+
+            // Subtle asphalt highlight on player's current lane
+            const pLaneIdx = activePhase.playerLane < -0.2 ? -0.66 : (activePhase.playerLane > 0.2 ? 0.66 : 0);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.beginPath();
+            ctx.moveTo(topCx + (pLaneIdx - 0.33) * (roadTopW / 2), hz);
+            ctx.lineTo(topCx + (pLaneIdx + 0.33) * (roadTopW / 2), hz);
+            ctx.lineTo(botCx + (pLaneIdx + 0.33) * (fullBotW / 2), h);
+            ctx.lineTo(botCx + (pLaneIdx - 0.33) * (fullBotW / 2), h);
+            ctx.closePath(); ctx.fill();
 
             // Metal Guardrails
             ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(w / 2 - roadTopW / 2 - 2, hz); ctx.lineTo(w / 2 - roadBotW / 2 - 6, h); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(w / 2 + roadTopW / 2 + 2, hz); ctx.lineTo(w / 2 + roadBotW / 2 + 6, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(topCx - roadTopW / 2 - 2, hz); ctx.lineTo(botCx - fullBotW / 2 - 6, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(topCx + roadTopW / 2 + 2, hz); ctx.lineTo(botCx + fullBotW / 2 + 6, h); ctx.stroke();
 
             // Scrolling dashed lane dividers & roadside trees
-            for (let i = 0; i < 8; i++) {
-              const t = ((i * 12.5 + activePhase.z) % 100) / 100;
-              const p = t * t; // perspective foreshortening!
-              const y = hz + p * (h - hz);
-              const halfW = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
+            for (let i = 0; i < 9; i++) {
+              const t = ((i * 11.11 + activePhase.z) % 100) / 100;
+              const p = t * t;
+              const y = hz + p * (roadEndY - hz) * 1.35;
+              const rCx = roadCenterAt(p * 1.35);
+              const halfW = (roadTopW / 2) + p * 1.35 * ((roadBotW - roadTopW) / 2);
 
-              // Lane lines
-              ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1, p * 3.5);
-              ctx.beginPath(); ctx.moveTo(w / 2 - halfW * 0.33, y); ctx.lineTo(w / 2 - halfW * 0.33, y + 4 + p * 14); ctx.stroke();
-              ctx.beginPath(); ctx.moveTo(w / 2 + halfW * 0.33, y); ctx.lineTo(w / 2 + halfW * 0.33, y + 4 + p * 14); ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(1.2, p * 4);
+              ctx.beginPath(); ctx.moveTo(rCx - halfW * 0.33, y); ctx.lineTo(rCx - halfW * 0.33, y + 4 + p * 16); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(rCx + halfW * 0.33, y); ctx.lineTo(rCx + halfW * 0.33, y + 4 + p * 16); ctx.stroke();
 
-              // Trees rushing past on left & right
-              const treeH = 8 + p * 38;
-              const treeR = 4 + p * 16;
+              const treeH = 7 + p * 34;
+              const treeR = 4 + p * 14;
               [-1, 1].forEach(side => {
-                const tx = w / 2 + side * (halfW + 14 + p * 42);
-                ctx.fillStyle = '#78350f'; ctx.fillRect(tx - p * 2, y - treeH * 0.4, Math.max(2, p * 5), treeH * 0.45);
+                const tx = rCx + side * (halfW + 12 + p * 38);
+                ctx.fillStyle = '#78350f'; ctx.fillRect(tx - p * 2, y - treeH * 0.4, Math.max(2, p * 4.5), treeH * 0.45);
                 ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(tx, y - treeH * 0.55, treeR, 0, Math.PI * 2); ctx.fill();
               });
             }
 
-            // Moving AI Traffic Cars in Left & Right Lanes (v1.2 anti-overlap & speed matching)
+            // Moving AI Traffic Cars across ALL 3 Lanes — clearly visible through the windshield!
+            const allLanes = [-0.62, 0, 0.62];
             if (!activePhase.paused) {
-              const minGap = 0.24;
+              const minGap = 0.28;
               activePhase.traffic.forEach((car, idx) => {
-                let effSpd = car.spd;
+                let effSpd = Math.min(car.spd, 0.0085);
                 for (let j = 0; j < activePhase.traffic.length; j++) {
                   if (j === idx) continue;
                   const other = activePhase.traffic[j];
                   if (other.lane === car.lane && other.t > car.t && (other.t - car.t) < minGap) {
-                    effSpd = Math.min(effSpd, other.spd * 0.92);
+                    effSpd = Math.min(effSpd, Math.min(other.spd, 0.0085) * 0.9);
                     if ((other.t - car.t) < minGap * 0.65) effSpd = 0;
                   }
                 }
                 car.t += effSpd;
-                if (car.t > 1.05) {
-                  const candLane = Math.random() < 0.5 ? -0.62 : 0.62;
-                  const altLane = candLane > 0 ? -0.62 : 0.62;
-                  const blockedCand = activePhase.traffic.some(o => o !== car && o.lane === candLane && o.t < 0.28);
-                  const blockedAlt = activePhase.traffic.some(o => o !== car && o.lane === altLane && o.t < 0.28);
-                  car.lane = !blockedCand ? candLane : (!blockedAlt ? altLane : candLane);
-                  car.t = (blockedCand && blockedAlt) ? -0.18 : 0.04;
+                if (car.t > 1.02) {
+                  // Pick a free lane (including center lane so dodging is fun and fair!)
+                  const shuffled = allLanes.slice().sort(() => Math.random() - 0.5);
+                  const chosen = shuffled.find(ln => !activePhase.traffic.some(o => o !== car && o.lane === ln && o.t < 0.34));
+                  car.lane = (chosen !== undefined) ? chosen : shuffled[0];
+                  car.t = (chosen !== undefined) ? 0.03 : -0.22;
+                  car.hitCooldown = false;
                 }
               });
             }
+
+            // Draw NPC cars inside windshield (0..roadEndY) so they are NEVER hidden behind dashboard!
             activePhase.traffic.slice().sort((a, b) => a.t - b.t).forEach(car => {
-              if (car.t < 0.01) return;
+              if (car.t < 0.02 || car.t > 0.98) return;
               const p = car.t * car.t;
-              const cy = hz + p * (h - hz);
+              const cy = hz + p * (roadEndY - hz);
+              const rCx = roadCenterAt(p);
               const halfW = (roadTopW / 2) + p * ((roadBotW - roadTopW) / 2);
-              const cx = w / 2 + car.lane * halfW;
-              const cw = 8 + p * 38, ch = 5 + p * 22;
-              ctx.fillStyle = car.col; ctx.beginPath(); ctx.roundRect(cx - cw / 2, cy - ch, cw, ch, 2); ctx.fill();
-              ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - cw * 0.35, cy - ch * 0.85, cw * 0.7, ch * 0.35);
-              ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - cw * 0.42, cy - ch * 0.3, cw * 0.18, ch * 0.18);
-              ctx.fillRect(cx + cw * 0.24, cy - ch * 0.3, cw * 0.18, ch * 0.18);
+              const cx = rCx + car.lane * halfW * 1.04;
+              const cw = 12 + p * 68, ch = 8 + p * 40;
+              const danger = car.t > 0.48 && Math.abs(car.lane - activePhase.playerLane) < 0.35;
+
+              // Ground shadow
+              ctx.fillStyle = 'rgba(15,23,42,0.42)';
+              ctx.beginPath(); ctx.ellipse(cx, cy + 1, cw * 0.54, Math.max(2, ch * 0.14), 0, 0, Math.PI * 2); ctx.fill();
+
+              // Danger highlight ring when approaching in player's lane
+              if (danger) {
+                const blink = Math.floor(Date.now() / 160) % 2 === 0;
+                ctx.strokeStyle = blink ? '#ef4444' : '#facc15';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.roundRect(cx - cw / 2 - 3, cy - ch - 3, cw + 6, ch + 6, 5); ctx.stroke();
+              }
+
+              // Car body + cabin roof + rear window + glowing taillights + plate
+              ctx.fillStyle = car.col || '#e11d48';
+              ctx.beginPath(); ctx.roundRect(cx - cw / 2, cy - ch * 0.65, cw, ch * 0.65, 3); ctx.fill();
+              ctx.beginPath(); ctx.roundRect(cx - cw * 0.38, cy - ch, cw * 0.76, ch * 0.45, 3); ctx.fill();
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(cx - cw * 0.31, cy - ch * 0.92, cw * 0.62, ch * 0.28);
+              ctx.fillStyle = '#ff1e1e';
+              ctx.fillRect(cx - cw * 0.44, cy - ch * 0.48, cw * 0.20, ch * 0.16);
+              ctx.fillRect(cx + cw * 0.24, cy - ch * 0.48, cw * 0.20, ch * 0.16);
+              ctx.fillStyle = '#f8fafc';
+              ctx.fillRect(cx - cw * 0.14, cy - ch * 0.34, cw * 0.28, ch * 0.12);
             });
 
-            // v1.2.1 ACTIVE STEERING COLLISION CHECK (Player Lane vs NPC Traffic)
-            if (typeof activePhase.playerLane !== 'number') activePhase.playerLane = 0;
-            if (typeof activePhase.steerVis !== 'number') activePhase.steerVis = 0;
-            activePhase.steerVis += (activePhase.playerLane - activePhase.steerVis) * 0.16;
+            // Collision triggers right when the car is HUGE in front of the windshield (t: 0.80..0.93)
             if (!activePhase.paused) {
               activePhase.traffic.forEach(car => {
-                if (car.t > 0.86 && car.t < 0.99 && !car.hitCooldown && Math.abs(car.lane - activePhase.playerLane) < 0.36) {
+                if (car.t > 0.80 && car.t < 0.93 && !car.hitCooldown && Math.abs(car.lane - activePhase.playerLane) < 0.35) {
                   car.hitCooldown = true;
                   activePhase.cargoHp = Math.max(40, (activePhase.cargoHp || 100) - 5);
                   activePhase.hadCrash = true;
@@ -4698,7 +4776,7 @@
                   AudioSys.play('horn_warn');
                   const cvEl = $('tripCanvas');
                   if (cvEl) { cvEl.classList.remove('cockpit-shake'); void cvEl.offsetWidth; cvEl.classList.add('cockpit-shake'); }
-                  toast('Dikkat! Şeritteki araca sürttün (-%5 Kargo). Sol/Sağ dokunarak şerit değiştir!', 'warn');
+                  toast('Dikkat! Önündeki araca sürttün (-%5 Kargo). Sol/Sağ dokunarak şerit değiştir!', 'warn');
                 }
                 if (car.t < 0.2) car.hitCooldown = false;
               });
@@ -4758,7 +4836,7 @@
               }
             }
 
-            // v1.2.1 FIRST-PERSON TRUCK COCKPIT OVERLAY + CUSTOMIZED CABIN ACCESSORIES
+            // v1.2.2 FIRST-PERSON TRUCK COCKPIT OVERLAY + CUSTOMIZED CABIN ACCESSORIES
             ensureCabinState(state);
             const _cab = (state && state.cabinEquipped) || { steering: 'steer_std', mirror: 'none', dash: 'none' };
             const _sway = Math.sin(performance.now() / 420) * 0.08 - (activePhase.steerVis || 0) * 0.16;
@@ -4779,8 +4857,9 @@
               }
             }
 
-            // 2. Cockpit Windshield & Dashboard PNG Frame (transparent windshield!)
-            const _cockpitImg = getCockpitImg('assets/cockpit_frame.webp');
+            // 2. Equipped Cockpit Windshield & Dashboard PNG Frame (10 styles!)
+            const cDef = (CABIN_ITEMS.cockpit || []).find(x => x.id === (_cab.cockpit || 'cockpit_std')) || CABIN_ITEMS.cockpit[0];
+            const _cockpitImg = getCockpitImg(cDef ? cDef.img : 'assets/cockpit_frame.webp');
             if (_cockpitImg) {
               ctx.drawImage(_cockpitImg, 0, 0, w, h);
             }
@@ -4790,29 +4869,41 @@
               const dDef = CABIN_ITEMS.dash.find(x => x.id === _cab.dash);
               const dImg = dDef && getCockpitImg(dDef.img);
               if (dImg) {
-                const dh = h * 0.24;
+                const dh = h * 0.22;
                 const dw = dh * (dImg.naturalWidth / Math.max(1, dImg.naturalHeight));
-                ctx.drawImage(dImg, w * 0.72 - dw / 2, h * 0.44 + _bob, dw, dh);
+                ctx.drawImage(dImg, w * 0.72 - dw / 2, h * 0.45 + _bob, dw, dh);
               }
             }
 
-            // 4. Steering Wheel (rotates smoothly with left/right lane steering!)
+            // 4. Steering Wheel (always visible & centered on hub, rotates smoothly with steering!)
             const sDef = CABIN_ITEMS.steering.find(x => x.id === (_cab.steering || 'steer_std')) || CABIN_ITEMS.steering[0];
             const sImg = sDef && getCockpitImg(sDef.img);
             if (sImg) {
               ctx.save();
-              ctx.translate(w * 0.23, h * 0.80);
-              ctx.rotate((activePhase.steerVis || 0) * 0.48);
-              const sSize = h * 0.50;
+              ctx.translate(w * 0.225, h * 0.75);
+              ctx.rotate((activePhase.steerVis || 0) * 0.58);
+              const sSize = Math.min(w * 0.28, h * 0.48);
               ctx.drawImage(sImg, -sSize / 2, -sSize / 2, sSize, sSize);
               ctx.restore();
             }
 
-            // Subtle Lane Indicator Hint at bottom-center of windshield
-            ctx.fillStyle = 'rgba(15,23,42,0.55)';
-            ctx.beginPath(); ctx.roundRect(w / 2 - 58, h - 22, 116, 16, 8); ctx.fill();
-            ctx.fillStyle = '#e2e8f0'; ctx.font = '800 9px Inter, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('◀ Şerit Değiştir (Dokun) ▶', w / 2, h - 11);
+            // Active Lane Indicator Pill (SOL | ORTA | SAĞ) at bottom-center
+            const curLaneIdx = activePhase.playerLane < -0.2 ? 0 : (activePhase.playerLane > 0.2 ? 2 : 1);
+            const pillW = 132, pillH = 18, pillX = w / 2 - pillW / 2, pillY = h - 22;
+            ctx.fillStyle = 'rgba(15,23,42,0.72)';
+            ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 9); ctx.fill();
+            ['SOL', 'ORTA', 'SAĞ'].forEach((lbl, idx) => {
+              const segW = pillW / 3;
+              const sx = pillX + idx * segW;
+              if (idx === curLaneIdx) {
+                ctx.fillStyle = '#e05a17';
+                ctx.beginPath(); ctx.roundRect(sx + 2, pillY + 2, segW - 4, pillH - 4, 7); ctx.fill();
+              }
+              ctx.fillStyle = idx === curLaneIdx ? '#ffffff' : '#cbd5e1';
+              ctx.font = '800 8.5px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(lbl, sx + segW / 2, pillY + 12);
+            });
             ctx.textAlign = 'left';
 
             ctx.restore();
@@ -5637,7 +5728,7 @@
                   <div class="text-sm font-black text-slate-900">${t.routeName}</div>
                   <div class="text-[10px] text-slate-600 font-semibold flex items-center gap-1.5 mt-0.5">${t.vehLabel || 'Araç'} ${_plateBadge}</div>
                 </div>
-                <div class="irsaliye-stamp text-[10px] shrink-0">TESLİM EDİLDİ ✓</div>
+                <div class="irsaliye-stamp text-[10px] shrink-0">TESLİM EDİLDİ <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" /></div>
               </div>
               <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                 <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5"><span class="text-slate-400 block">Mesafe & Yük</span><b class="text-slate-900">${fmt(_tripKm)} km • ${t.cargoLabel || 'Standart'}</b></div>
@@ -7857,23 +7948,23 @@
           });
         }
 
-        // Store (v1.2.1: CS2 Sandıklar + PRO + Reklamsız + Elmas & Nakit Paketleri)
+        // Store (v1.2.2: CS2 Sandıklar + PRO + Reklamsız + Elmas & Nakit Paketleri)
         const st = $('msub-store');
         st.innerHTML = `
-          <div class="card-light rounded-2xl p-3 space-y-2 border-2 border-indigo-300 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white shadow-md">
+          <div class="card-light rounded-2xl p-3 space-y-2 border-2 border-amber-300 bg-gradient-to-br from-[#fffaf0] via-[#fdf3e1] to-[#faebd1] text-slate-900 shadow-sm">
             <div class="flex items-center justify-between">
               <div>
-                <div class="text-xs font-black text-amber-400 tracking-wide">TONAJ SANDIK & KASA AÇILIMI</div>
-                <div class="text-[9.5px] text-slate-300 font-semibold">Sıradan • Alışılmadık • Nadir • Efsanevi • <b class="text-amber-400">ALTIN (%1.5)</b></div>
+                <div class="text-xs font-black text-[#c2410c] tracking-wide">Şans Sandıkları</div>
+                <div class="text-[9.5px] text-slate-600 font-semibold">Sıradan • Alışılmadık • Nadir • Efsanevi • <b class="text-amber-700">ALTIN (%1.5)</b></div>
               </div>
-              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">YENİ</span>
+              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#e05a17] text-white">YENİ</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
               ${MARKET_CRATES.map(cr => `
-                <button type="button" data-opencrate="${cr.id}" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 hover:border-amber-400 rounded-xl p-2 flex flex-col items-center text-center gap-1 transition active:scale-95">
-                  <img src="${cr.img}" alt="${cr.name}" class="w-14 h-14 object-contain drop-shadow-md" />
-                  <div class="text-[10px] font-black text-white leading-tight line-clamp-2">${cr.name}</div>
-                  <div class="text-[10px] font-black px-2 py-0.5 rounded-lg w-full ${cr.cur === 'cash' ? 'bg-emerald-500 text-slate-950' : 'bg-cyan-400 text-slate-950'}">${cr.cur === 'cash' ? '₺' + fmt(cr.price) : cr.price + ' Elmas'}</div>
+                <button type="button" data-opencrate="${cr.id}" class="bg-white/95 hover:bg-amber-50 border border-amber-200 hover:border-[#e05a17] rounded-xl p-2 flex flex-col items-center text-center gap-1 transition active:scale-95 shadow-sm">
+                  <img src="${cr.img}" alt="${cr.name}" class="w-14 h-14 object-contain drop-shadow-sm" />
+                  <div class="text-[10px] font-black text-slate-900 leading-tight line-clamp-2">${cr.name}</div>
+                  <div class="text-[10px] font-black px-2 py-0.5 rounded-lg w-full ${cr.cur === 'cash' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">${cr.cur === 'cash' ? '₺' + fmt(cr.price) : cr.price + ' Elmas'}</div>
                 </button>`).join('')}
             </div>
           </div>
@@ -8297,7 +8388,7 @@
               <div class="space-y-2.5 text-[11px] text-slate-700 leading-relaxed">
                 <div><b class="text-slate-900">1. Başlangıç & Ehliyetler:</b> İlk girişte <b>Gelişim → Ehliyetler</b> sekmesinden 1 adet ücretsiz başlangıç ehliyeti (Kamyonet, Kamyon veya Tır) seç.</div>
                 <div><b class="text-slate-900">2. Seferler & 60sn Yol Olayları:</b> <b>Seferler</b> ekranından yük seçip yola çık. 60 saniyelik sürüşte <b>15 saniyelik</b> stratejik yol olayları çıkar; garaj modifiyelerin ve yeteneklerin ihtimalleri canlı iyileştirir. Envanterindeki <i>Tamir Kiti / Yakıt Katkısı / Kahve</i> ile <b>%100 Hasarsız Joker</b> kullanabilir, art arda 3 temiz kararla <b>Usta Şoför Serisi (+%5 prim)</b> kazanabilirsin.</div>
-                <div><b class="text-slate-900">3. Lojistik Haritası, İhaleler & Zincirleme Sefer:</b> Haritadan şehirlerin canlı hava durumunu ve mazot fiyatlarını takip et. Son vardığın şehirden boş hareket etmeden üst üste sefer alarak <b>+%25'e kadar Zincirleme Sefer Bonusu</b> kazan.</div>
+                <div><b class="text-slate-900">3. Yol Haritası, İhaleler & Zincirleme Sefer:</b> Haritadan şehirlerin canlı hava durumunu ve mazot fiyatlarını takip et. Son vardığın şehirden boş hareket etmeden üst üste sefer alarak <b>+%25'e kadar Zincirleme Sefer Bonusu</b> kazan.</div>
                 <div><b class="text-slate-900">4. Garaj, 2. El Ekspertiz & Kiralama:</b> Yakıtını ucuz şehirde <b>Yedek Depo</b>'ya stokla, aracını modifiye et. 2. El araç alırken ekspertiz yaptırıp hasarına göre pazarlık et veya <b>Kiralama</b> sekmesinden 24 saatlik tır kirala.</div>
                 <div><b class="text-slate-900">5. Şirket, Birlik & Ses/Bildirimler:</b> Patron olarak şirket kurup şoför alabilir, muhasebeciyle vergi cezalarından korunabilirsin. <b>Ayarlar</b>'dan Push Bildirimleri, Telsiz Konuşmaları ve Arka Plan Müziğini yönetebilirsin.</div>
               </div>`,
@@ -8332,7 +8423,7 @@
             <!-- Visual Modified Vehicle Showcase + Company + Badges -->
             <div class="card-solid rounded-2xl p-3 space-y-2.5">
               <div class="flex items-center justify-between">
-                <div class="text-xs font-black text-slate-900">Araç Vitrini</div>
+                <div class="text-xs font-black text-slate-900">Garaj Vitrini</div>
                 ${state.vehicles.length > 1 ? `<select id="selShowcaseVeh" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5 text-[10px] font-bold">${state.vehicles.map(v => `<option value="${v.uid}" ${showVeh && v.uid === showVeh.uid ? 'selected' : ''}>${v.brand} ${v.name}</option>`).join('')}</select>` : ''}
               </div>
               <div class="relative rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-900 h-28 shadow-inner">
@@ -8363,7 +8454,7 @@
               </div>
               <div class="bg-gradient-to-br from-slate-50 to-orange-50/40 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-black text-slate-700 uppercase">Kişisel Rekorlarım</span>
+                  <span class="text-[10px] font-black text-slate-700 uppercase">Rekorlarım</span>
                   <span class="text-[10px] font-black text-[#e05a17]">Toplam: ${fmt(getTotalPlayerKm(state))} km</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5 text-[10px]">
@@ -8381,7 +8472,7 @@
                 <div class="grid grid-cols-5 gap-1 text-center">
                   ${KM_MILESTONES.map(ms => {
                     const done = getTotalPlayerKm(state) >= ms.km;
-                    return `<div class="rounded-lg p-1 border text-[9px] font-black ${done ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : 'bg-white border-slate-200 text-slate-400'}">${Math.round(ms.km / 1000)}K<span class="block text-[8px]">${done ? '✓' : '🔒'}</span></div>`;
+                    return `<div class="rounded-lg p-1 border text-[9px] font-black ${done ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : 'bg-white border-slate-200 text-slate-400'}">${Math.round(ms.km / 1000)}K<span class="block text-[8px]">${done ? '<img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : '<img src="assets/icons/ic_lock.webp" class="nb-ic nb-ic-sm" alt="" />'}</span></div>`;
                   }).join('')}
                 </div>
               </div>
@@ -8838,7 +8929,7 @@
                   ${(c.internalJobs || []).length === 0 ? '<div class="text-[11px] text-slate-400">Henüz şirket içi iş ilanı açılmadı.</div>' : c.internalJobs.map(j => `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between text-[11px]">
                       <div><b>${CITIES[j.fromId].name} → ${CITIES[j.toId].name}</b> <span class="text-slate-500">• ${VEHICLE_CLASSES[j.classId].name}</span></div>
-                      <div class="flex items-center gap-2"><b class="text-emerald-700">₺${fmt(j.pay)}</b><button data-delcj="${j.id}" class="text-rose-600 font-black">✕</button></div>
+                      <div class="flex items-center gap-2"><b class="text-emerald-700">₺${fmt(j.pay)}</b><button data-delcj="${j.id}" class="text-rose-600 font-black"><img src="assets/icons/ic_cross.webp" class="nb-ic nb-ic-sm" alt="" /></button></div>
                     </div>`).join('')}
                 </div>
               </div>
@@ -9461,7 +9552,7 @@
             refreshRankLive();
           }, 15000);
         } else if (type === 'quests') {
-          $('subTitle').textContent = 'Aşamalı Görevler & Rozetler';
+          $('subTitle').textContent = 'Aşamalı Görevlerim';
           state.quests.forEach(q => {
             const doneAll = q.stageIdx >= q.stages.length;
             const target = doneAll ? q.stages[q.stages.length - 1] : q.stages[q.stageIdx];
@@ -9535,7 +9626,7 @@
                   </div>`).join('')}
             </div>`;
         } else if (type === 'worldMap') {
-          $('subTitle').textContent = 'İnteraktif Lojistik Haritası';
+          $('subTitle').textContent = 'İnteraktif Yol Haritası';
           const citiesArr = Object.values(CITIES).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
           const minLat = 34.0, maxLat = 62.5, minLon = -13.5, maxLon = 49.5;
           const projPt = (lat, lon) => [
@@ -9800,7 +9891,7 @@
           }));
 
         } else if (type === 'retentionHub') {
-          $('subTitle').textContent = 'Süreklilik & Etkinlik Merkezi';
+          $('subTitle').textContent = 'Günlük Ödüller & Ligler';
           ensureRetentionState(state);
           const today = getTodayKey();
           const canStreak = state.dailyStreak.lastClaimDate !== today;
@@ -9817,37 +9908,43 @@
             <!-- 1. 7 Günlük Giriş Serisi -->
             <div class="card-solid rounded-2xl p-3 space-y-2 border-orange-200">
               <div class="flex items-center justify-between">
-                <div class="text-xs font-black text-slate-900">1. 7 Günlük Kesintisiz Giriş Serisi</div>
+                <div class="text-xs font-black text-slate-900">7 Günlük Giriş Ödülleri</div>
                 <span class="text-[10px] font-black text-[#e05a17]">Seri: ${state.dailyStreak.count} Gün</span>
               </div>
               <div class="grid grid-cols-7 gap-1 text-center">
                 ${DAILY_STREAK_REWARDS.map(r => {
                   const done = (state.dailyStreak.count % 7) >= r.day || (state.dailyStreak.count > 0 && state.dailyStreak.count % 7 === 0);
                   const cur = canStreak && r.day === nextDay;
-                  return `<div class="rounded-lg p-1 border text-[8.5px] font-black ${cur ? 'bg-orange-100 border-[#e05a17] text-[#e05a17]' : (done ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-500')}">G${r.day}<span class="block text-[7.5px] truncate">${done ? '✓' : (cur ? 'AL' : '🔒')}</span></div>`;
+                  const shortRw = r.day === 1 ? '₺2.5K' : r.day === 2 ? '₺4K' : r.day === 3 ? '2 Kahve' : r.day === 4 ? '₺6.5K' : r.day === 5 ? '2 Tamir' : r.day === 6 ? '₺10K+5E' : '₺15K+15E';
+                  const stIc = done ? '<img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm mx-auto" alt="" />' : (cur ? '<span class="text-[8px] font-black text-[#e05a17]">AL</span>' : '<img src="assets/icons/ic_lock.webp" class="nb-ic nb-ic-sm mx-auto opacity-60" alt="" />');
+                  return `<div class="rounded-lg p-1 border flex flex-col items-center justify-between gap-0.5 ${cur ? 'bg-orange-100 border-[#e05a17] text-[#e05a17]' : (done ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600')}">
+                    <span class="text-[8.5px] font-black">Gün ${r.day}</span>
+                    <span class="h-3.5 flex items-center justify-center">${stIc}</span>
+                    <span class="text-[7.2px] font-extrabold leading-tight tracking-tighter">${shortRw}</span>
+                  </div>`;
                 }).join('')}
               </div>
-              <button id="btnClaimStreak" ${!canStreak ? 'disabled' : ''} class="${canStreak ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${canStreak ? `Gün ${nextDay} Ödülünü Al (${DAILY_STREAK_REWARDS[nextDay - 1].label})` : 'Bugünkü Seri Ödülü Alındı ✓'}</button>
+              <button id="btnClaimStreak" ${!canStreak ? 'disabled' : ''} class="${canStreak ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${canStreak ? `Gün ${nextDay} Ödülünü Al (${DAILY_STREAK_REWARDS[nextDay - 1].label})` : 'Bugünkü Seri Ödülü Alındı <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />'}</button>
             </div>
 
             <!-- 2. Günlük 3'lü Hızlı Görev -->
             <div class="card-solid rounded-2xl p-3 space-y-2">
               <div class="flex items-center justify-between">
-                <div class="text-xs font-black text-slate-900">2. Günlük 3'lü Hızlı Görev (00:00)</div>
+                <div class="text-xs font-black text-slate-900">Günlük Görevler (00:00)</div>
                 <span class="text-[10px] font-bold text-slate-500">${[dq1,dq2,dq3].filter(Boolean).length}/3</span>
               </div>
               <div class="space-y-1 text-[10.5px] font-bold">
-                <div class="flex justify-between ${dq1 ? 'text-emerald-700' : 'text-slate-700'}"><span>• 1.500 km sür</span><span>${fmt(dq.km)}/1.500 km ${dq1 ? '✓' : ''}</span></div>
-                <div class="flex justify-between ${dq2 ? 'text-emerald-700' : 'text-slate-700'}"><span>• 60sn oyunda hatasız sefer bitir</span><span>${dq.cleanMini}/1 ${dq2 ? '✓' : ''}</span></div>
-                <div class="flex justify-between ${dq3 ? 'text-emerald-700' : 'text-slate-700'}"><span>• 2 farklı şehre yük bırak</span><span>${(dq.cities || []).length}/2 ${dq3 ? '✓' : ''}</span></div>
+                <div class="flex justify-between ${dq1 ? 'text-emerald-700' : 'text-slate-700'}"><span>• 1.500 km sür</span><span>${fmt(dq.km)}/1.500 km ${dq1 ? '<img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : ''}</span></div>
+                <div class="flex justify-between ${dq2 ? 'text-emerald-700' : 'text-slate-700'}"><span>• 60sn oyunda hatasız sefer bitir</span><span>${dq.cleanMini}/1 ${dq2 ? '<img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : ''}</span></div>
+                <div class="flex justify-between ${dq3 ? 'text-emerald-700' : 'text-slate-700'}"><span>• 2 farklı şehre yük bırak</span><span>${(dq.cities || []).length}/2 ${dq3 ? '<img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : ''}</span></div>
               </div>
-              <button id="btnClaimDQ" ${(!dqAll || dq.chestClaimed) ? 'disabled' : ''} class="${(dqAll && !dq.chestClaimed) ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${dq.chestClaimed ? 'Günlük Kaptan Sandığı Alındı ✓' : 'Günlük Kaptan Sandığını Aç (₺8.000 + 5 Elmas)'}</button>
+              <button id="btnClaimDQ" ${(!dqAll || dq.chestClaimed) ? 'disabled' : ''} class="${(dqAll && !dq.chestClaimed) ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${dq.chestClaimed ? 'Günlük Kaptan Sandığı Alındı <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : 'Günlük Kaptan Sandığını Aç (₺8.000 + 5 Elmas)'}</button>
             </div>
 
             <!-- 3. Pasif Gelir Toplama Kasası (Idle Kasa) & 4. Günün Şanslı Şehri -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div class="card-solid rounded-2xl p-3 space-y-1.5 border-emerald-200 bg-emerald-50/40">
-                <div class="text-xs font-black text-emerald-950">Pasif Gelir Kasası (12s)</div>
+                <div class="text-xs font-black text-emerald-950">Biriken Gelir Kasası (12s)</div>
                 <div class="text-lg font-black text-emerald-700">₺${fmt(state.idleVault.storedCash || 0)}</div>
                 <div class="text-[9.5px] text-slate-600">Şirket, filo ve kiralama gelirlerin 12 saatlik kasada birikir.</div>
                 <button id="btnCollectIdleVault" ${(state.idleVault.storedCash || 0) < 50 ? 'disabled' : ''} class="${(state.idleVault.storedCash || 0) >= 50 ? 'btn-brand' : 'btn-soft opacity-50'} w-full py-1.5 rounded-xl text-[10px] font-extrabold">Kasayı Topla</button>
@@ -9855,7 +9952,7 @@
               <div class="card-solid rounded-2xl p-3 space-y-1.5 border-amber-200 bg-amber-50/40">
                 <div class="text-xs font-black text-amber-950">Günün Şanslı Şehri</div>
                 <div class="text-base font-black text-[#e05a17]">${luckyC.name}</div>
-                <div class="text-[9.5px] text-slate-600">${state.luckyCity.claimed ? 'Bugünkü şanslı şehir bonusunu aldın ✓' : 'Bugün bu şehre 1 teslimat yap: anında +₺6.000 & +3 Elmas!'}</div>
+                <div class="text-[9.5px] text-slate-600">${state.luckyCity.claimed ? 'Bugünkü şanslı şehir bonusunu aldın <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : 'Bugün bu şehre 1 teslimat yap: anında +₺6.000 & +3 Elmas!'}</div>
               </div>
             </div>
 
@@ -9866,18 +9963,19 @@
                 <span class="text-[10px] font-mono font-black text-rose-600">${fl.isActive ? 'Kalan: ' + fmtSec(fl.remSec) : 'Sonraki: ' + fmtSec(fl.remSec)}</span>
               </div>
               <div class="text-[10.5px] font-bold text-slate-700">${CITIES[fl.fromId].name} → ${CITIES[fl.toId].name} (${fmt(fl.km)} km) • <b>₺${fmt(fl.basePay)}</b> • Kontenjan: <b>${fl.slotsLeft}/10</b></div>
-              <button id="btnTakeFlashLoad" ${(!fl.isActive || fl.claimed) ? 'disabled' : ''} class="${(fl.isActive && !fl.claimed) ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${fl.claimed ? 'Bu Flaş Yükü Aldın ✓' : (fl.isActive ? 'Flaş Yükü Kap (+%50 Prim)' : 'Sonraki Flaş Yükü Bekle')}</button>
+              <button id="btnTakeFlashLoad" ${(!fl.isActive || fl.claimed) ? 'disabled' : ''} class="${(fl.isActive && !fl.claimed) ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${fl.claimed ? 'Bu Flaş Yükü Aldın <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : (fl.isActive ? 'Flaş Yükü Kap (+%50 Prim)' : 'Sonraki Flaş Yükü Bekle')}</button>
             </div>
 
-            <!-- 6. Haftalık Lojistik Ligi & 7. Haftalık Mikro Meydan Okuma -->
+            <!-- 6. Haftalık Lojistik Ligi & 7. Haftalık Yarış -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="card-solid rounded-2xl p-3 space-y-1.5">
-                <div class="flex justify-between items-center"><span class="text-xs font-black text-slate-900">Haftalık Lig: ${state.leagueState.tier}</span><span class="text-[10px] font-black text-indigo-700">${fmt(state.leagueState.weekPoints)} Puan</span></div>
+              <button type="button" id="btnOpenLeagueBoard" class="card-solid hover:border-indigo-400 active:scale-[0.99] transition rounded-2xl p-3 space-y-1.5 text-left w-full">
+                <div class="flex justify-between items-center"><span class="text-xs font-black text-slate-900">Haftalık Lig: ${state.leagueState.tier}</span><span class="text-[10px] font-black text-indigo-700">${fmt(state.leagueState.weekPoints)} Puan ›</span></div>
                 <div class="text-[9.5px] text-slate-500">İlk 5 üst lige çıkar (Bronz → Gümüş → Altın → Platin → Efsane), son 5 düşer.</div>
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${Math.min(100, Math.round((state.leagueState.weekPoints / 500) * 100))}%"></div></div>
-              </div>
+                <div class="text-[9.5px] font-extrabold text-indigo-700">Lig Sıralamasını Gör ›</div>
+              </button>
               <div class="card-solid rounded-2xl p-3 space-y-1.5">
-                <div class="text-xs font-black text-slate-900">Haftalık Mikro Meydan Okuma</div>
+                <div class="text-xs font-black text-slate-900">Haftalık Yarış</div>
                 <div class="text-[10px] text-slate-600 font-semibold">Bu hafta: <b>En Uzun Hasarsız Seri</b> • Mevcut Serin: <b>${(state.profileRecords && state.profileRecords.bestCleanStreak) || 0}</b></div>
                 <div class="text-[9.5px] text-emerald-700 font-bold">İlk 10 Ödülü: ₺12.000 + 10 Elmas</div>
               </div>
@@ -9905,7 +10003,7 @@
                   const got = valid.filter(id => (state.visitedCities || []).includes(id)).length;
                   const done = got >= valid.length && valid.length > 0;
                   return `<div class="rounded-xl p-2 border text-[10px] ${done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
-                    <div class="font-black text-slate-900">${reg.name} ${done ? '✓' : ''}</div>
+                    <div class="font-black text-slate-900">${reg.name} ${done ? '<img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : ''}</div>
                     <div class="text-[9px] text-slate-500">${got}/${valid.length} Damga • +${reg.bonus}% Navlun</div>
                   </div>`;
                 }).join('')}
@@ -9945,6 +10043,7 @@
             toast(`Pasif Gelir Kasası toplandı: +₺${fmt(amt)}!`, 'good');
             openSub('retentionHub');
           };
+          if ($('btnOpenLeagueBoard')) $('btnOpenLeagueBoard').onclick = () => openLeagueStandingsModal();
           if ($('btnTakeFlashLoad')) $('btnTakeFlashLoad').onclick = () => {
             if (!fl.isActive || fl.claimed) return;
             state.lastFlashClaimedId = fl.id;
@@ -9959,7 +10058,7 @@
           };
 
         } else if (type === 'showcase') {
-          $('subTitle').textContent = 'Haftalık Araç Vitrini & Oylama';
+          $('subTitle').textContent = 'Garaj Vitrini';
           const rawPlayers = (Cloud.liveRankings || []).slice(0, 20);
           if (!state.showcaseVoteCounts) state.showcaseVoteCounts = {};
           const getVoteCount = (r) => {
@@ -10014,7 +10113,7 @@
             if (!state.showcaseVoteCounts) state.showcaseVoteCounts = {};
             const tk = String(target || '').toLowerCase(); state.showcaseVoteCounts[tk] = (state.showcaseVoteCounts[tk] || 0) + 1;
             state.cash += 500;
-            Cloud.sendNotification(target, 'Araç Vitrinine Oy Geldi!', `${state.username} vitrinindeki aracını beğendi ve oy verdi.`, 'good');
+            Cloud.sendNotification(target, 'Garaj Vitrinine Oy Geldi!', `${state.username} vitrinindeki aracını beğendi ve oy verdi.`, 'good');
             saveAccounts(); renderHUD(); openSub('showcase'); AudioSys.play('event_success');
             toast(`${target} aracına oy verdin! +₺500 ödül hesabında.`, 'good');
           }));
@@ -10300,7 +10399,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.1</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.2</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -10620,7 +10719,7 @@
         CHAT_EMOJIS.forEach(em => {
           const eb = document.createElement('button'); eb.type = 'button';
           eb.className = 'w-8 h-8 rounded-lg bg-slate-100 hover:bg-orange-100 text-base flex items-center justify-center';
-          eb.textContent = em;
+          eb.innerHTML = nbIconize(em);
           eb.addEventListener('click', () => {
             if ($('chatInput').disabled) return;
             $('chatInput').value += em; $('chatInput').focus();
@@ -10726,7 +10825,7 @@
             $('fpStep2').classList.remove('hidden');
             $('fpMsg').className = 'text-[11px] font-bold text-center text-emerald-700';
             $('fpMsg').textContent = 'Doğrulama kodu e-postana gönderildi! (Spam klasörünü de kontrol et)';
-            $('fpSendBtn').textContent = 'Kod Gönderildi ✓';
+            $('fpSendBtn').textContent = 'Kod Gönderildi';
           } catch (err) {
             $('fpMsg').className = 'text-[11px] font-bold text-center text-rose-600';
             $('fpMsg').textContent = 'Kod gönderilemedi: ' + (err.message || err);
@@ -11738,7 +11837,7 @@
               <div class="text-[10px] text-slate-500">Sadece büyük harf, rakam, boşluk ve tire (-) kullanılabilir.</div>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button id="btnPlatePayCash" type="button" class="btn-brand py-2 rounded-xl text-[11px] font-extrabold">₺15.000 ile Değiştir</button>
+              <button id="btnPlatePayCash" type="button" class="btn-brand py-2 rounded-xl text-[11px] font-extrabold">₺3.000 ile Değiştir</button>
               <button id="btnPlatePayDia" type="button" class="btn-soft border-cyan-300 text-cyan-800 py-2 rounded-xl text-[11px] font-extrabold">15 Elmas ile Değiştir</button>
             </div>
           </div>`,
@@ -11751,9 +11850,9 @@
           if (BAD_PLATE_WORDS.some(w => compact.includes(w))) return toast('Bu plaka uygunsuz kelime içeriyor!', 'bad');
           if ((state.vehicles || []).some(x => x.uid !== v.uid && String(x.plate || '').toUpperCase() === raw)) return toast('Bu plaka zaten başka bir aracında takılı!', 'bad');
           if (payType === 'cash') {
-            if (state.cash < 15000) return toast('₺15.000 gerekli!', 'bad');
-            state.cash -= 15000;
-            logFinance('other', -15000, `Özel Plaka: ${raw}`);
+            if (state.cash < 3000) return toast('₺3.000 gerekli!', 'bad');
+            state.cash -= 3000;
+            logFinance('other', -3000, `Özel Plaka: ${raw}`);
           } else {
             if (state.diamonds < 15) return toast('15 Elmas gerekli!', 'bad');
             state.diamonds -= 15;
@@ -11771,7 +11870,7 @@
         const c = (v.career && typeof v.career === 'object') ? v.career : { totalKm: 0, completedTrips: 0, totalEarnings: 0, longestKm: 0, longestRoute: '', firstOwner: ownerName || 'Kaptan', createdAt: Date.now() };
         const sUrl = getVehicleStudioUrl(v.modelId, v.classId, v.color || '#f1f5f9');
         const mods = v.mods || {};
-        showModal(`Araç Kariyer Karnesi`, `
+        showModal(`Araç Araç Karnesi`, `
           <div class="space-y-2.5 text-xs">
             <div class="bg-gradient-to-b from-slate-100 to-slate-200/70 rounded-xl p-3 flex flex-col items-center border border-slate-200">
               <img src="${sUrl}" onerror="this.src='assets/veh_frod_tr_white.webp'" class="h-24 w-auto object-contain drop-shadow-md" />
@@ -11858,40 +11957,50 @@
         });
       }
 
-      function openCabinCustomModal() {
-        if (!state) return;
+      let _activeCabinTab = 'cockpit';
+      function openCabinCustomModal(tabOverride) {
         ensureCabinState(state);
-        const renderSlot = (slotKey, title) => `
-          <div class="space-y-1.5">
-            <div class="text-[10px] font-black text-slate-500 uppercase">${title}</div>
-            <div class="grid grid-cols-2 gap-1.5">
-              ${CABIN_ITEMS[slotKey].map(it => {
+        if (tabOverride) _activeCabinTab = tabOverride;
+        const eqCockpit = CABIN_ITEMS.cockpit.find(x => x.id === state.cabinEquipped.cockpit) || CABIN_ITEMS.cockpit[0];
+        const eqSteer = CABIN_ITEMS.steering.find(x => x.id === state.cabinEquipped.steering) || CABIN_ITEMS.steering[0];
+        const eqMirror = CABIN_ITEMS.mirror.find(x => x.id === state.cabinEquipped.mirror);
+        const eqDash = CABIN_ITEMS.dash.find(x => x.id === state.cabinEquipped.dash);
+        const tabs = [
+          { k: 'cockpit', lbl: 'Kabin (10)' },
+          { k: 'steering', lbl: 'Direksiyon (10)' },
+          { k: 'mirror', lbl: 'Ayna (8)' },
+          { k: 'dash', lbl: 'Torpido (8)' }
+        ];
+        const list = CABIN_ITEMS[_activeCabinTab] || [];
+        showModal('Kabin Aksesuarları', `
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-600 rounded-xl overflow-hidden relative aspect-video w-full border border-slate-300 shadow-inner">
+              ${eqMirror && eqMirror.img ? `<img src="${eqMirror.img}" class="absolute top-[11%] left-1/2 -translate-x-1/2 h-[24%] object-contain z-10 drop-shadow" />` : ''}
+              <img src="${eqCockpit.img}" class="w-full h-full object-cover relative z-20" />
+              ${eqDash && eqDash.img ? `<img src="${eqDash.img}" class="absolute top-[44%] right-[16%] h-[23%] object-contain z-30 drop-shadow" />` : ''}
+              <img src="${eqSteer.img}" class="absolute bottom-[3%] left-[9%] w-[27%] aspect-square object-contain z-30 drop-shadow-md" />
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              ${tabs.map(t => `<button type="button" data-cabtab="${t.k}" class="py-1.5 rounded-lg text-[10px] font-black transition ${_activeCabinTab === t.k ? 'btn-brand' : 'btn-soft'}">${t.lbl}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 max-h-[38vh] overflow-y-auto scroll-clean pr-0.5">
+              ${list.map(it => {
                 const owned = it.price === 0 || state.cabinOwned.includes(it.id);
-                const eq = (state.cabinEquipped[slotKey] || 'none') === it.id;
-                return `<button type="button" data-cab="${slotKey}:${it.id}" class="p-2 rounded-xl border text-left flex items-center gap-2 transition ${eq ? 'bg-orange-50 border-[#e05a17] shadow-sm' : 'bg-white border-slate-200 hover:border-orange-300'}">
-                  ${it.img ? `<img src="${it.img}" class="w-10 h-10 object-contain shrink-0 bg-slate-100 rounded-lg p-1" />` : `<div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 shrink-0">YOK</div>`}
+                const eq = (state.cabinEquipped[_activeCabinTab] || 'none') === it.id;
+                return `<button type="button" data-cab="${_activeCabinTab}:${it.id}" class="p-2 rounded-xl border text-left flex items-center gap-2 transition ${eq ? 'bg-orange-50 border-[#e05a17] shadow-sm' : 'bg-white border-slate-200 hover:border-orange-300'}">
+                  ${it.img ? `<img src="${it.img}" class="w-11 h-11 object-contain shrink-0 bg-slate-100 rounded-lg p-0.5" />` : `<div class="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 shrink-0">YOK</div>`}
                   <div class="min-w-0 flex-1">
                     <div class="text-[10px] font-black text-slate-900 leading-tight truncate">${it.name}</div>
-                    <div class="text-[9px] font-bold ${eq ? 'text-emerald-700' : (owned ? 'text-sky-700' : 'text-[#e05a17]')}">${eq ? 'Takılı ✓' : (owned ? 'Tak' : (it.cur === 'dia' ? it.price + ' Elmas' : '₺' + fmt(it.price)))}</div>
+                    <div class="text-[8.5px] text-slate-500 truncate">${it.desc || ''}</div>
+                    <div class="text-[9px] font-bold mt-0.5 ${eq ? 'text-emerald-700' : (owned ? 'text-sky-700' : 'text-[#e05a17]')}">${eq ? 'Takılı <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : (owned ? 'Tak' : (it.cur === 'dia' ? it.price + ' Elmas' : '₺' + fmt(it.price)))}</div>
                   </div>
                 </button>`;
               }).join('')}
             </div>
-          </div>`;
-        showModal('Araç İçi Kabin Özelleştirme', `
-          <div class="space-y-3 text-xs max-h-[62vh] overflow-y-auto scroll-clean pr-0.5">
-            <div class="bg-slate-900 rounded-xl overflow-hidden relative h-28 border border-slate-700">
-              <img src="assets/cockpit_frame.webp" class="w-full h-full object-cover relative z-10" />
-              ${state.cabinEquipped.mirror && state.cabinEquipped.mirror !== 'none' ? `<img src="${(CABIN_ITEMS.mirror.find(x=>x.id===state.cabinEquipped.mirror)||{}).img||''}" class="absolute top-2 left-1/2 -translate-x-1/2 h-8 object-contain z-0" />` : ''}
-              ${state.cabinEquipped.dash && state.cabinEquipped.dash !== 'none' ? `<img src="${(CABIN_ITEMS.dash.find(x=>x.id===state.cabinEquipped.dash)||{}).img||''}" class="absolute top-11 right-8 h-9 object-contain z-20" />` : ''}
-              <img src="${(CABIN_ITEMS.steering.find(x=>x.id===state.cabinEquipped.steering)||CABIN_ITEMS.steering[0]).img}" class="absolute bottom-1 left-6 h-14 object-contain z-20" />
-            </div>
-            ${renderSlot('steering', 'Direksiyon Simidi')}
-            ${renderSlot('mirror', 'Ayna Süsü & Koku')}
-            ${renderSlot('dash', 'Torpido & Konsol Süsü')}
           </div>`,
           `<button id="btnCabCls" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Tamam</button>`);
         $('btnCabCls').onclick = hideModal;
+        document.querySelectorAll('[data-cabtab]').forEach(tb => tb.addEventListener('click', () => openCabinCustomModal(tb.dataset.cabtab)));
         document.querySelectorAll('[data-cab]').forEach(b => b.addEventListener('click', () => {
           const [slotKey, itemId] = b.dataset.cab.split(':');
           const it = CABIN_ITEMS[slotKey].find(x => x.id === itemId);
@@ -11910,8 +12019,70 @@
             toast(`${it.name} seçildi!`, 'info');
           }
           state.cabinEquipped[slotKey] = it.id;
-          saveAccounts(); renderHUD(); openCabinCustomModal();
+          getCockpitImg(it.img);
+          saveAccounts(); renderHUD(); openCabinCustomModal(slotKey);
         }));
+      }
+
+      async function openLeagueStandingsModal() {
+        ensureRetentionState(state);
+        if (Cloud.online && (!Cloud.liveRankings || Cloud.liveRankings.length === 0)) {
+          try { await Cloud.fetchRankings(); } catch (e) {}
+        }
+        const myTier = state.leagueState.tier || 'Bronz';
+        const myPts = Number(state.leagueState.weekPoints || 0);
+        const tiers = ['Bronz', 'Gümüş', 'Altın', 'Platin', 'Efsane'];
+        const tierRewards = { Bronz: '₺5.000 + 3 Elmas', Gümüş: '₺10.000 + 6 Elmas', Altın: '₺18.000 + 12 Elmas', Platin: '₺30.000 + 20 Elmas', Efsane: '₺50.000 + 35 Elmas' };
+
+        const raw = (Cloud.liveRankings || []).slice(0, 25).map(r => {
+          const ps = r.player_state || {};
+          const ls = ps.leagueState || {};
+          const pts = Number(ls.weekPoints || Math.round((Number(ps.xp || 0) % 600) * 0.8));
+          return {
+            name: r.username,
+            tier: ls.tier || 'Bronz',
+            pts: r.username === state.username ? myPts : pts,
+            isMe: r.username === state.username
+          };
+        });
+        if (!raw.some(x => x.isMe)) {
+          raw.push({ name: state.username, tier: myTier, pts: myPts, isMe: true });
+        }
+        raw.sort((a, b) => b.pts - a.pts);
+
+        showModal(`Haftalık Lig Sıralaması (${myTier})`, `
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-1 bg-amber-50 border border-amber-200 rounded-xl p-2">
+              <div>
+                <div class="text-[10px] font-black text-amber-900">Mevcut Ligin: ${myTier}</div>
+                <div class="text-[9.5px] text-amber-800 font-semibold">Hafta Sonu Ödülü: <b>${tierRewards[myTier] || '₺5.000'}</b></div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-black text-[#e05a17]">${fmt(myPts)} Puan</div>
+                <div class="text-[9px] text-slate-500">Sefer yaptıkça artar</div>
+              </div>
+            </div>
+            <div class="flex gap-1 justify-between">
+              ${tiers.map(t => `<span class="flex-1 text-center py-1 rounded-lg text-[9px] font-black border ${t === myTier ? 'bg-[#e05a17] text-white border-[#e05a17]' : 'bg-slate-50 text-slate-500 border-slate-200'}">${t}</span>`).join('')}
+            </div>
+            <div class="max-h-[42vh] overflow-y-auto scroll-clean space-y-1 pr-0.5">
+              ${raw.map((p, idx) => {
+                const rank = idx + 1;
+                const zoneCls = rank <= 5 ? 'border-emerald-300 bg-emerald-50/50' : (rank > Math.max(5, raw.length - 5) && raw.length >= 10 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white');
+                const badge = rank <= 5 ? '<span class="text-[8px] font-black px-1.5 py-0.5 rounded bg-emerald-600 text-white">YÜKSELİR</span>' : (rank > Math.max(5, raw.length - 5) && raw.length >= 10 ? '<span class="text-[8px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white">DÜŞER</span>' : '');
+                return `<div class="rounded-xl p-2 border flex items-center justify-between gap-2 ${p.isMe ? 'ring-2 ring-[#e05a17] bg-orange-50 border-[#e05a17]' : zoneCls}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-6 text-center font-black text-slate-700">#${rank}</span>
+                    <span class="font-extrabold text-slate-900 truncate">${p.name}</span>
+                    ${badge}
+                  </div>
+                  <span class="font-black text-indigo-700 shrink-0">${fmt(p.pts)} P</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`,
+          `<button id="btnLgCls" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        $('btnLgCls').onclick = hideModal;
       }
 
       function setupV121SteeringAndComeback() {

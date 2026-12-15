@@ -1,4 +1,4 @@
-// TONAJ Online PWA Service Worker (v1.2.1 — iOS & Android Web Push Ready)
+// TONAJ Online PWA Service Worker (v1.2.2 — iOS & Android Web Push Ready)
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
