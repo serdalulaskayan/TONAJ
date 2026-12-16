@@ -190,12 +190,28 @@
       text-overflow: ellipsis !important;
     }
 
-    .dummy-v124-rule {
-      background: #dbe6f0;
-      color: var(--ink);
-      overflow: hidden;
-      user-select: none;
-      font-variant-numeric: tabular-nums;
+    /* v1.2.17: Özel select görünümü & masaüstü temiz yatay kaydırma */
+    select:not([multiple]) {
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23475569'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.45rem center;
+      background-size: 1rem 1rem;
+      padding-right: 1.65rem !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:not([multiple]):focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.18);
+    }
+    .scroll-clean {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .scroll-clean::-webkit-scrollbar {
+      display: none;
     }
     #appShell {
       width: 100%; max-width: 440px;
@@ -982,8 +998,8 @@
         </div>
         <div class="card-light rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-slate-900">Garaj & Bakım</span>
-            <select id="selGarageVehicle" class="bg-white border border-slate-300 text-[11px] font-bold text-slate-800 rounded-lg px-2 py-1 max-w-[195px]"></select>
+            <span class="text-xs font-black text-slate-900 whitespace-nowrap shrink-0">Garaj & Bakım</span>
+            <select id="selGarageVehicle" class="bg-white border border-slate-300 text-[11px] font-bold text-slate-800 rounded-lg px-2 py-1 flex-1 min-w-0 max-w-[220px] truncate"></select>
           </div>
           <div id="garageBrandTag" class="hidden bg-white border border-slate-200 rounded-xl px-2.5 py-2 flex items-center gap-2 shadow-sm">
             <img id="garageBrandLogo" class="w-6 h-6 object-contain shrink-0" alt="Marka" />
@@ -999,7 +1015,7 @@
           </div>
 
           <!-- Garage Background Theme Selector (Buyable Tiers) -->
-          <div id="garageBgShop" class="flex items-center gap-1.5 overflow-x-auto scroll-clean pb-0.5"></div>
+          <div id="garageBgShop" class="flex flex-wrap items-center gap-1.5 pb-0.5"></div>
           <div id="garageControls" class="space-y-2">
             <!-- v1.7 Dorse Bağlantısı (Yalnızca Çekiciler İçin) -->
             <div id="garageTrailerCard" class="hidden card-solid rounded-xl p-2.5 space-y-2 border border-orange-200 bg-orange-50/40">
@@ -1566,9 +1582,7 @@
           
         </div>
         <div id="chatList" class="flex-1 overflow-y-auto scroll-clean p-3 space-y-2.5 text-xs"></div>
-        <div id="chatEmojiTray" class="hidden px-3 py-1.5 bg-white border-t border-slate-200 flex flex-wrap gap-1.5">
-          ${''}
-        </div>
+        <div id="chatEmojiTray" class="hidden px-3 py-1.5 bg-white border-t border-slate-200 flex flex-wrap gap-1.5"></div>
         <div id="chatQuickBar" class="quick-chip-bar px-2.5 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
           <button type="button" data-qchip="Yoldayım, herkese iyi seferler!" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#f97316] active:scale-95 shrink-0">Yoldayım</button>
           <button type="button" data-qchip="Moladayım, çay kahve zamanı." class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:border-[#f97316] active:scale-95 shrink-0">Moladayım</button>
@@ -2598,6 +2612,7 @@
       function getRoleVehicles() { return state ? (state.vehicles || []).filter(v => (v.ownerRole || 'driver') === state.role) : []; }
       function getRoleTrailers() { return state ? (state.trailers || []).filter(t => (t.ownerRole || 'driver') === state.role) : []; }
       function isVehicleRentedOut(v) { return !!(v && v.rentedOutUntil && v.rentedOutUntil > Date.now()); }
+      function isVehicleLeased(v) { return !!(v && (v.leaseEndsAt || String(v.uid || '').startsWith('lease_') || /\(Kiralık\)/i.test(String(v.name || '')))); }
 
       // ==========================================
       // v1.2 CORE SYSTEMS: DYNAMIC ROUTE ECONOMY,
@@ -3579,10 +3594,28 @@
           if (this.online) this.refreshOnlineCount();
         },
 
+        getAuthCreds() {
+          try {
+            const raw = localStorage.getItem(CLOUD_SESS_KEY) || sessionStorage.getItem(CLOUD_SESS_KEY);
+            const sess = raw ? JSON.parse(raw) : {};
+            return {
+              token: window._cloudSessionToken || sess.sessionToken || null,
+              pwHash: sess.pwHash || null
+            };
+          } catch (e) {
+            return { token: window._cloudSessionToken || null, pwHash: null };
+          }
+        },
+        storeAuthCreds(key, pwHash, sessionToken, rememberMe) {
+          if (sessionToken) window._cloudSessionToken = sessionToken;
+          const sessStr = JSON.stringify({ key, pwHash: pwHash || '', sessionToken: sessionToken || '', remember: !!rememberMe });
+          if (rememberMe) { localStorage.setItem(CLOUD_SESS_KEY, sessStr); sessionStorage.removeItem(CLOUD_SESS_KEY); }
+          else { sessionStorage.setItem(CLOUD_SESS_KEY, sessStr); localStorage.removeItem(CLOUD_SESS_KEY); }
+        },
         async refreshOnlineCount() {
           try {
             const cutoff = new Date(Date.now() - 120000).toISOString();
-            const { count } = await this.client.from('tonaj_players').select('*', { count: 'exact', head: true }).gte('last_seen', cutoff);
+            const { count } = await this.client.from('public_players').select('username_key', { count: 'exact', head: true }).gte('last_seen', cutoff);
             this.onlineCount = Math.max(1, count || 1);
             if ($('splashOnline')) $('splashOnline').textContent = `${this.onlineCount} Çevrimiçi Oyuncu`;
           } catch (e) {}
@@ -3608,10 +3641,10 @@
 
         async startEmailRegister(email, username, password, avatarIdx) {
           const key = username.toLowerCase();
-          const { data: existing } = await this.client.from('tonaj_players').select('username_key').eq('username_key', key).maybeSingle();
+          const { data: existing } = await this.client.from('public_players').select('username_key').eq('username_key', key).maybeSingle();
           if (existing) throw new Error('Bu kullanıcı adı zaten alınmış!');
-          const { data: existingMail } = await this.client.from('tonaj_players').select('username_key').eq('email', email.toLowerCase()).maybeSingle();
-          if (existingMail) throw new Error('Bu e-posta ile zaten bir hesap kayıtlı!');
+          const { data: mailExists } = await this.client.rpc('rpc_check_email_exists', { p_email: email.toLowerCase() });
+          if (mailExists) throw new Error('Bu e-posta ile zaten bir hesap kayıtlı!');
           const { error: authErr } = await this.client.auth.signUp({ email: email.toLowerCase(), password });
           if (authErr) throw new Error(authErr.message);
           this.pendingReg = { email: email.toLowerCase(), username, key, password, avatarIdx };
@@ -3622,43 +3655,23 @@
           const { email, username, key, password, avatarIdx } = this.pendingReg;
           const { error: vErr } = await this.client.auth.verifyOtp({ email, token: code.trim(), type: 'signup' });
           if (vErr) throw new Error('Onay kodu hatalı veya süresi dolmuş: ' + vErr.message);
-          const pwHash = await this.hashPw(password);
-          const acc = newAccount(username, 'cloud_auth', avatarIdx);
-          acc.isAdmin = false; acc.email = email; acc.chatTagPref = 'company';
-          const row = {
-            username_key: key, username, email, pass_hash: pwHash,
-            is_admin: false, is_pro: false, level: 1, score: this.calcScore(acc),
-            company_name: null, coop_name: null, state: acc,
-            last_seen: new Date().toISOString(), updated_at: new Date().toISOString()
-          };
-          const { error: insErr } = await this.client.from('tonaj_players').insert(row);
-          if (insErr) throw new Error('Profil oluşturulamadı: ' + insErr.message);
-          accounts[key] = acc;
-          localStorage.setItem(CLOUD_SESS_KEY, JSON.stringify({ key, pwHash, remember: true }));
-          this.pendingReg = null;
-          return key;
+          return await this.completeDirectRegister(email, username, password, avatarIdx);
         },
 
         async completeDirectRegister(email, username, password, avatarIdx) {
           const cleanEmail = String(email || '').trim().toLowerCase();
           const key = String(username || '').trim().toLowerCase();
-          const { data: existing } = await this.client.from('tonaj_players').select('username_key').eq('username_key', key).maybeSingle();
-          if (existing) throw new Error('Bu kullanıcı adı zaten alınmış!');
-          const { data: existingMail } = await this.client.from('tonaj_players').select('username_key').ilike('email', cleanEmail).limit(1);
-          if (Array.isArray(existingMail) && existingMail.length > 0) throw new Error('Bu e-posta ile zaten bir hesap kayıtlı!');
           const pwHash = await this.hashPw(password);
           const acc = newAccount(username.trim(), 'cloud_auth', avatarIdx);
           acc.isAdmin = false; acc.email = cleanEmail; acc.chatTagPref = 'company';
-          const row = {
-            username_key: key, username: username.trim(), email: cleanEmail, pass_hash: pwHash,
-            is_admin: false, is_pro: false, level: 1, score: this.calcScore(acc),
-            company_name: null, coop_name: null, state: acc,
-            last_seen: new Date().toISOString(), updated_at: new Date().toISOString()
-          };
-          const { error: insErr } = await this.client.from('tonaj_players').insert(row);
-          if (insErr) throw new Error('Profil oluşturulamadı: ' + insErr.message);
+          const { data: res, error: rpcErr } = await this.client.rpc('rpc_register_player', {
+            p_email: cleanEmail, p_username: username.trim(), p_pass_hash: pwHash,
+            p_state: acc, p_level: 1, p_score: this.calcScore(acc)
+          });
+          if (rpcErr || !res || !res.ok) throw new Error((res && res.error) || (rpcErr && rpcErr.message) || 'Profil oluşturulamadı!');
+          window._lastCloudUpdatedAt = res.updated_at ? new Date(res.updated_at).getTime() : Date.now();
           accounts[key] = acc;
-          localStorage.setItem(CLOUD_SESS_KEY, JSON.stringify({ key, pwHash, remember: true }));
+          this.storeAuthCreds(key, pwHash, res.session_token, true);
           this.pendingReg = null;
           return key;
         },
@@ -3666,14 +3679,12 @@
         async login(idInput, password, rememberMe) {
           const clean = idInput.trim().toLowerCase();
           const pwHash = await this.hashPw(password);
-          let query = this.client.from('tonaj_players').select('*');
-          if (clean.includes('@')) query = query.eq('email', clean);
-          else query = query.eq('username_key', clean);
-          const { data, error } = await query.maybeSingle();
+          const { data, error } = await this.client.rpc('rpc_login', { p_identifier: clean, p_pass_hash: pwHash });
           if (error) throw new Error('Sunucu hatası: ' + error.message);
-          if (!data || data.pass_hash !== pwHash) throw new Error('E-posta/kullanıcı adı veya şifre hatalı!');
+          if (!data || !data.ok) throw new Error((data && data.error) || 'E-posta/kullanıcı adı veya şifre hatalı!');
           const acc = data.state || newAccount(data.username, 'cloud_auth', 0);
           acc.isAdmin = !!data.is_admin;
+          acc.pro = !!data.is_pro;
           acc.username = data.username;
           acc.email = data.email || '';
           if (data.cash !== null && data.cash !== undefined && Number(data.cash) !== Number(acc._dbCash)) {
@@ -3684,9 +3695,7 @@
           }
           window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
           accounts[data.username_key] = acc;
-          const sessStr = JSON.stringify({ key: data.username_key, pwHash, remember: !!rememberMe });
-          if (rememberMe) { localStorage.setItem(CLOUD_SESS_KEY, sessStr); sessionStorage.removeItem(CLOUD_SESS_KEY); }
-          else { sessionStorage.setItem(CLOUD_SESS_KEY, sessStr); localStorage.removeItem(CLOUD_SESS_KEY); }
+          this.storeAuthCreds(data.username_key, pwHash, data.session_token, !!rememberMe);
           return data.username_key;
         },
 
@@ -3696,11 +3705,16 @@
             const raw = localStorage.getItem(CLOUD_SESS_KEY) || sessionStorage.getItem(CLOUD_SESS_KEY);
             if (!raw) return null;
             const sess = JSON.parse(raw);
-            if (!sess || !sess.key || !sess.pwHash) return null;
-            const { data, error } = await this.client.from('tonaj_players').select('*').eq('username_key', sess.key).maybeSingle();
-            if (error || !data || data.pass_hash !== sess.pwHash) return null;
+            if (!sess || !sess.key || (!sess.sessionToken && !sess.pwHash)) return null;
+            const { data, error } = await this.client.rpc('rpc_auto_login', {
+              p_username_key: sess.key,
+              p_session_token: sess.sessionToken || null,
+              p_pass_hash: sess.pwHash || null
+            });
+            if (error || !data || !data.ok) return null;
             const acc = data.state || newAccount(data.username, 'cloud_auth', 0);
             acc.isAdmin = !!data.is_admin;
+            acc.pro = !!data.is_pro;
             acc.username = data.username;
             acc.email = data.email || '';
             if (data.cash !== null && data.cash !== undefined && Number(data.cash) !== Number(acc._dbCash)) {
@@ -3711,6 +3725,7 @@
             }
             window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
             accounts[sess.key] = acc;
+            this.storeAuthCreds(sess.key, sess.pwHash || '', data.session_token || sess.sessionToken || '', !!sess.remember);
             return sess.key;
           } catch (e) { return null; }
         },
@@ -3794,8 +3809,8 @@
           try {
             const sinceIso = new Date(Date.now() - 3 * 60 * 1000).toISOString();
             const { count, error } = await this.client
-              .from('tonaj_players')
-              .select('username', { count: 'exact', head: true })
+              .from('public_players')
+              .select('username_key', { count: 'exact', head: true })
               .gte('last_seen', sinceIso);
             const n = (!error && typeof count === 'number') ? Math.max(1, count) : 1;
             if ($('chatOnlineCnt')) $('chatOnlineCnt').textContent = String(n);
@@ -3803,18 +3818,24 @@
           } catch (e) { return 1; }
         },
         async checkSingleSession() {
-          if (!this.isOnline() || !state || !window._mySessionToken || window._kickedBySession) return;
+          if (!this.isOnline() || !state || !currentKey || !window._mySessionToken || window._kickedBySession) return;
           try {
-            const { data } = await this.client.from('tonaj_players').select('state').eq('username', state.username).maybeSingle();
-            const remoteSid = data && data.state && data.state._activeSessionId;
+            const creds = this.getAuthCreds();
+            const { data } = await this.client.rpc('rpc_pull_player_state', {
+              p_username_key: currentKey, p_session_token: creds.token, p_pass_hash: creds.pwHash
+            });
+            const remoteSid = data && data.ok && data.state && data.state._activeSessionId;
             if (remoteSid) enforceSingleSession(remoteSid);
           } catch (e) {}
         },
         async pullManualBalances() {
           if (!this.isOnline() || !currentKey || !state) return;
           try {
-            const { data } = await this.client.from('tonaj_players').select('cash, diamonds').eq('username_key', currentKey).maybeSingle();
-            if (!data) return;
+            const creds = this.getAuthCreds();
+            const { data } = await this.client.rpc('rpc_pull_player_state', {
+              p_username_key: currentKey, p_session_token: creds.token, p_pass_hash: creds.pwHash
+            });
+            if (!data || !data.ok) return;
             let ch = false;
             if (data.cash !== null && data.cash !== undefined && Number(data.cash) !== Number(state._dbCash)) {
               state.cash = Number(data.cash); state._dbCash = Number(data.cash); ch = true;
@@ -3830,13 +3851,17 @@
           if (!this.online || !currentKey || !state || this._pullingFresh) return false;
           this._pullingFresh = true;
           try {
-            const { data } = await this.client.from('tonaj_players').select('state, cash, diamonds, updated_at, is_admin').eq('username_key', currentKey).maybeSingle();
-            if (!data || !data.state) return false;
+            const creds = this.getAuthCreds();
+            const { data } = await this.client.rpc('rpc_pull_player_state', {
+              p_username_key: currentKey, p_session_token: creds.token, p_pass_hash: creds.pwHash
+            });
+            if (!data || !data.ok || !data.state) return false;
             const remoteTs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
             const localTs = Number(window._lastCloudUpdatedAt || 0);
             if (remoteTs > localTs + 2500) {
               const acc = data.state;
               acc.isAdmin = !!data.is_admin;
+              acc.pro = !!data.is_pro;
               if (data.cash !== null && data.cash !== undefined) { acc.cash = Number(data.cash); acc._dbCash = Number(data.cash); }
               if (data.diamonds !== null && data.diamonds !== undefined) { acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds); }
               state = acc;
@@ -3854,32 +3879,42 @@
         async pushState() {
           if (!this.online || !currentKey || !state) return;
           try {
-            // Başka cihazda daha yeni kayıt varsa eski sekmeyle üzerine YAZMA, önce günceli çek!
-            const pulledNewer = await this.pullFreshStateIfNewer(false);
-            if (pulledNewer) return;
+            const creds = this.getAuthCreds();
             const curCash = Math.round(Number(state.cash || 0));
             const curDia = Math.round(Number(state.diamonds || 0));
-            const nowIso = new Date().toISOString();
             state._dbCash = curCash;
             state._dbDiamonds = curDia;
-            const payload = {
-              level: getPlayerLevel(),
-              score: this.calcScore(state),
-              is_pro: !!state.pro,
-              cash: curCash,
-              diamonds: curDia,
-              company_name: state.company ? state.company.name : (state.joinedCompany ? state.joinedCompany.name : null),
-              coop_name: state.coop ? state.coop.name : null,
-              state: state,
-              last_seen: nowIso,
-              updated_at: nowIso
-            };
-            const { error } = await this.client.from('tonaj_players').update(payload).eq('username_key', currentKey);
-            if (error && /cash|diamonds/i.test(error.message || '')) {
-              delete payload.cash; delete payload.diamonds;
-              await this.client.from('tonaj_players').update(payload).eq('username_key', currentKey);
+            const clientUpdatedIso = window._lastCloudUpdatedAt ? new Date(window._lastCloudUpdatedAt).toISOString() : null;
+            const { data: res, error } = await this.client.rpc('rpc_save_player_state', {
+              p_username_key: currentKey,
+              p_session_token: creds.token,
+              p_pass_hash: creds.pwHash,
+              p_state: state,
+              p_level: getPlayerLevel(),
+              p_score: this.calcScore(state),
+              p_cash: curCash,
+              p_diamonds: curDia,
+              p_company_name: state.company ? state.company.name : (state.joinedCompany ? state.joinedCompany.name : null),
+              p_coop_name: state.coop ? state.coop.name : null,
+              p_client_updated_at: clientUpdatedIso
+            });
+            if (!error && res && res.conflict && res.state) {
+              const acc = res.state;
+              acc.isAdmin = !!res.is_admin;
+              acc.pro = !!res.is_pro;
+              if (res.cash !== null && res.cash !== undefined) { acc.cash = Number(res.cash); acc._dbCash = Number(res.cash); }
+              if (res.diamonds !== null && res.diamonds !== undefined) { acc.diamonds = Number(res.diamonds); acc._dbDiamonds = Number(res.diamonds); }
+              state = acc;
+              accounts[currentKey] = acc;
+              window._lastCloudUpdatedAt = res.updated_at ? new Date(res.updated_at).getTime() : Date.now();
+              try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (le) {}
+              if (typeof renderAll === 'function') renderAll();
+              toast('Diğer cihazdaki güncel kaydın senkronize edildi!', 'info');
+              return;
             }
-            window._lastCloudUpdatedAt = new Date(nowIso).getTime();
+            if (!error && res && res.ok && res.updated_at) {
+              window._lastCloudUpdatedAt = new Date(res.updated_at).getTime();
+            }
             if (state.company) { this.upsertCompany(state.company).catch(() => {}); }
           } catch (e) {}
         },
@@ -3887,7 +3922,10 @@
         async heartbeat() {
           if (!this.online || !currentKey) return;
           try {
-            await this.client.from('tonaj_players').update({ last_seen: new Date().toISOString() }).eq('username_key', currentKey);
+            const creds = this.getAuthCreds();
+            await this.client.rpc('rpc_heartbeat', {
+              p_username_key: currentKey, p_session_token: creds.token, p_pass_hash: creds.pwHash
+            });
           } catch (e) {}
         },
 
@@ -4074,7 +4112,7 @@
 
         async isUserOnline(username) {
           if (!this.online) return true;
-          const { data } = await this.client.from('tonaj_players').select('last_seen').eq('username_key', username.toLowerCase()).maybeSingle();
+          const { data } = await this.client.from('public_players').select('last_seen').eq('username_key', username.toLowerCase()).maybeSingle();
           if (!data || !data.last_seen) return false;
           return (Date.now() - new Date(data.last_seen).getTime()) < 120000;
         },
@@ -4100,15 +4138,18 @@
           if (!force && this.rankingsUpdatedHour === curHour && this.liveRankings.length > 0) return;
           try {
             const { data } = await this.client
-              .from('tonaj_players').select('username, level, score, is_pro, is_admin, company_name, coop_name, state')
+              .from('public_players').select('username, username_key, level, score, is_pro, is_admin, company_name, coop_name, avatar_idx, last_seen')
               .order('score', { ascending: false }).limit(30);
-            if (data) { this.liveRankings = data; this.rankingsUpdatedHour = curHour; }
+            if (data) {
+              this.liveRankings = data.map(r => ({ ...r, state: { avatarIdx: r.avatar_idx || 0 } }));
+              this.rankingsUpdatedHour = curHour;
+            }
           } catch (e) {}
         },
 
         async fetchPlayer(username) {
           if (!this.online) return null;
-          const { data } = await this.client.from('tonaj_players').select('*').eq('username_key', username.toLowerCase()).maybeSingle();
+          const { data } = await this.client.rpc('rpc_get_player_public_profile', { p_username_key: String(username || '').toLowerCase() });
           return data || null;
         },
 
@@ -4359,17 +4400,16 @@
         },
         async fetchWorkersStatus(usernames) {
           if (!this.isOnline() || !usernames || usernames.length === 0) return {};
-          const { data } = await this.client.from('tonaj_players').select('username, last_seen, state').in('username', usernames);
+          const { data } = await this.client.rpc('rpc_get_workers_status', { p_usernames: usernames });
           const out = {};
           const now = Date.now();
-          (data || []).forEach(r => {
+          (Array.isArray(data) ? data : []).forEach(r => {
             const seenMs = r.last_seen ? new Date(r.last_seen).getTime() : 0;
             const online = (now - seenMs) <= 3 * 60 * 1000;
-            const st = r.state || {};
-            const onTrip = Array.isArray(st.activeTrips) && st.activeTrips.length > 0;
-            const sleeping = (st.sleepUntil || 0) > now;
-            const reloc = st.relocateTrip && st.relocateTrip.endsAt > now;
-            out[r.username] = { online, cityId: st.cityId || 'ist', available: online && !onTrip && !sleeping && !reloc, reason: !online ? 'Çevrimdışı' : (onTrip ? 'Seferde' : (sleeping ? 'Uyuyor' : (reloc ? 'Transferde' : 'Müsait'))) };
+            const onTrip = !!r.onTrip;
+            const sleeping = Number(r.sleepUntil || 0) > now;
+            const reloc = Number(r.relocateEndsAt || 0) > now;
+            out[r.username] = { online, cityId: r.cityId || 'ist', available: online && !onTrip && !sleeping && !reloc, reason: !online ? 'Çevrimdışı' : (onTrip ? 'Seferde' : (sleeping ? 'Uyuyor' : (reloc ? 'Transferde' : 'Müsait'))) };
           });
           return out;
         },
@@ -4658,8 +4698,8 @@
             ${msgs.length === 0 ? '<div class="text-center text-[11px] text-slate-400 py-4">Henüz mesaj yok. İlk mesajı gönder!</div>' : msgs.map(m => {
               const mine = m.from_user === state.username;
               return `<div class="p-2 rounded-xl text-xs ${mine ? 'bg-orange-100 ml-8 text-slate-900' : 'bg-slate-100 mr-8 text-slate-900'}">
-                <div class="text-[9px] font-bold text-slate-500">${mine ? 'Sen' : m.from_user}</div>
-                <div class="break-words">${m.message}</div>
+                <div class="text-[9px] font-bold text-slate-500">${mine ? 'Sen' : escHtml(m.from_user)}</div>
+                <div class="break-words">${escHtml(m.message)}</div>
               </div>`;
             }).join('')}
           </div>
@@ -4842,9 +4882,18 @@
         '👍': 'thumb', '😎': 'cool', '👋': 'wave', '🍎': 'ios', '🤖': 'robot', '🔒': 'lock', '✓': 'check', '✕': 'cross',
         '🇪🇺': 'eu', '🇹🇷': 'tr'
       };
+      function escHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
       function nbIconize(str) {
         if (!str) return '';
-        let out = String(str);
+        let out = escHtml(String(str));
         for (const [em, key] of Object.entries(NB_EMOJI_MAP)) {
           if (out.includes(em)) out = out.split(em).join(nbIc(key));
         }
@@ -6201,22 +6250,15 @@
         if (t.isPoolAd && t.poolEmployerName && t.poolEmployerShare > 0 && t.poolEmployerName !== state.username && Cloud.isOnline()) {
           (async () => {
             try {
-              const empKey = t.poolEmployerName.toLowerCase();
-              const { data: empRow } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', empKey).maybeSingle();
-              if (empRow && empRow.state) {
-                const es = empRow.state;
-                es.cash = Number(es.cash || 0) + t.poolEmployerShare;
-                if (es.company) es.company.weeklyProfit = Number(es.company.weeklyProfit || 0) + t.poolEmployerShare;
-                if (!Array.isArray(es.notifications)) es.notifications = [];
-                es.notifications.unshift({
-                  id: 'nt_' + Date.now(),
-                  title: 'Havuz İşveren Kârı',
-                  body: `${state.username} (${t.routeName}) havuz seferini tamamladı: +₺${fmt(t.poolEmployerShare)} hesabına yattı!`,
-                  kind: 'good', read: false, at: Date.now()
-                });
-                if (es.notifications.length > 40) es.notifications = es.notifications.slice(0, 40);
-                await Cloud.client.from('tonaj_players').update({ state: es, updated_at: new Date().toISOString() }).eq('username_key', empKey);
-              }
+              const creds = Cloud.getAuthCreds();
+              await Cloud.client.rpc('rpc_apply_player_event', {
+                p_actor_key: currentKey, p_actor_token: creds.token, p_actor_pass_hash: creds.pwHash,
+                p_target_key: t.poolEmployerName.toLowerCase(),
+                p_action: 'pool_employer_share',
+                p_amount: Math.round(Number(t.poolEmployerShare || 0)),
+                p_notif_title: 'Havuz İşveren Kârı',
+                p_notif_body: `${state.username} (${t.routeName}) havuz seferini tamamladı: +₺${fmt(t.poolEmployerShare)} hesabına yattı!`
+              });
             } catch (e) {}
           })();
         }
@@ -7377,10 +7419,30 @@
           hzPins[c2.id] = { c: c2, p: p2 };
         });
         if (hzMap) {
-          const hzNodesSvg = Object.values(hzPins).map(({ c, p }) =>
-            `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#e05a17" stroke="#fff" stroke-width="1.3" />
-             <text x="${p.x}" y="${p.y - 6.5}" text-anchor="middle" font-size="8.2" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" paint-order="stroke">${c.name}</text>`
-          ).join('');
+          const _placedLbls = [];
+          const _sortedPins = Object.values(hzPins).sort((a, b) => a.p.x - b.p.x);
+          const hzNodesSvg = _sortedPins.map(({ c, p }) => {
+            const candidates = [
+              { dx: 0, dy: -6.5 },
+              { dx: 0, dy: 12.5 },
+              { dx: -16, dy: -12 },
+              { dx: 18, dy: 13 },
+              { dx: 0, dy: -16.5 },
+              { dx: 0, dy: 21 }
+            ];
+            let best = candidates[0];
+            for (const cand of candidates) {
+              const lx = Math.max(24, Math.min(416, p.x + cand.dx));
+              const ly = Math.max(11, Math.min(214, p.y + cand.dy));
+              const hits = _placedLbls.some(o => Math.abs(o.x - lx) < 42 && Math.abs(o.y - ly) < 11.5);
+              if (!hits) { best = { dx: lx - p.x, dy: ly - p.y }; break; }
+            }
+            const lx = +(Math.max(24, Math.min(416, p.x + best.dx))).toFixed(1);
+            const ly = +(Math.max(11, Math.min(214, p.y + best.dy))).toFixed(1);
+            _placedLbls.push({ x: lx, y: ly });
+            return `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#e05a17" stroke="#fff" stroke-width="1.3" />
+             <text x="${lx}" y="${ly}" text-anchor="middle" font-size="8.0" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" paint-order="stroke">${c.name}</text>`;
+          }).join('');
           hzMap.innerHTML = `<svg viewBox="0 0 440 220" class="w-full h-36 object-cover block" style="background:#174775;">
             <image href="assets/map_bg_europe_turkey.webp" x="0" y="0" width="440" height="220" preserveAspectRatio="none" />
             ${hzArcsSvg}${hzNodesSvg}
@@ -7844,6 +7906,16 @@
         const _vOnTrip = !!(v && (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)));
         if ($('garageBusyBanner')) $('garageBusyBanner').classList.toggle('hidden', !_vOnTrip);
         if (v && (_vOnTrip || isVehicleRentedOut(v))) $('garageControls').classList.add('opacity-45', 'pointer-events-none');
+        const _sellBtn = $('btnSellVeh');
+        if (_sellBtn) {
+          const _cannotSellLease = !!(v && isVehicleLeased(v));
+          const _cannotSellOut = !!(v && isVehicleRentedOut(v));
+          _sellBtn.disabled = _cannotSellLease || _cannotSellOut;
+          _sellBtn.textContent = _cannotSellLease ? 'Kiralık (Satılamaz)' : (_cannotSellOut ? 'Kirada (Satılamaz)' : 'Aracı Sat');
+          _sellBtn.className = (_cannotSellLease || _cannotSellOut)
+            ? 'btn-soft py-1.5 rounded-lg text-[10px] font-extrabold text-slate-400 border-slate-200 opacity-60 cursor-not-allowed'
+            : 'btn-soft py-1.5 rounded-lg text-[10px] font-extrabold text-rose-600 border-rose-200';
+        }
         const curCity = CITIES[state.cityId], coopCut = 1 - getCoopBuffPct() / 100;
         if (v) {
           $('garageBrandTag').classList.remove('hidden');
@@ -8687,16 +8759,15 @@
               // Pay real owner in Supabase
               if (Cloud.isOnline() && ad.posterName && ad.posterName !== state.username) {
                 try {
-                  const oKey = ad.posterName.toLowerCase();
-                  const { data: oRow } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', oKey).maybeSingle();
-                  if (oRow && oRow.state) {
-                    const os = oRow.state;
-                    os.cash = Number(os.cash || 0) + price;
-                    if (!Array.isArray(os.notifications)) os.notifications = [];
-                    os.notifications.unshift({ id: 'nt_' + Date.now(), title: 'Aracın Kiralandı!', body: `${state.username} adlı oyuncu ${ad.vehLabel} aracını 24 saatliğine kiraladı: +₺${fmt(price)} hesabına yattı!`, kind: 'good', read: false, at: Date.now() });
-                    if (os.notifications.length > 40) os.notifications = os.notifications.slice(0, 40);
-                    await Cloud.client.from('tonaj_players').update({ state: os, updated_at: new Date().toISOString() }).eq('username_key', oKey);
-                  }
+                  const creds = Cloud.getAuthCreds();
+                  await Cloud.client.rpc('rpc_apply_player_event', {
+                    p_actor_key: currentKey, p_actor_token: creds.token, p_actor_pass_hash: creds.pwHash,
+                    p_target_key: ad.posterName.toLowerCase(),
+                    p_action: 'rental_payout',
+                    p_amount: Math.round(Number(price || 0)),
+                    p_notif_title: 'Aracın Kiralandı!',
+                    p_notif_body: `${state.username} adlı oyuncu ${ad.vehLabel} aracını 24 saatliğine kiraladı: +₺${fmt(price)} hesabına yattı!`
+                  });
                 } catch (e) {}
               }
               saveAccounts(); renderAll(); AudioSys.play('vehicle_buy');
@@ -8955,7 +9026,7 @@
             $('lcYes').addEventListener('click', async () => {
               state.coop.membersList = (state.coop.membersList || []).filter(m => m.name !== state.username && m.id !== state.username);
               await Cloud.updateCoopRow(state.coop);
-              if (Cloud.isOnline()) try { await Cloud.client.from('tonaj_players').update({ coop_name: null }).eq('username_key', state.username.toLowerCase()); } catch (e) {}
+              if (Cloud.isOnline()) try { const cr = Cloud.getAuthCreds(); await Cloud.client.rpc('rpc_apply_player_event', { p_actor_key: currentKey, p_actor_token: cr.token, p_actor_pass_hash: cr.pwHash, p_target_key: currentKey, p_action: 'coop_clear_self' }); } catch (e) {}
               state.coop = null; saveAccounts(); hideModal(); renderAll(); toast('Birlikten ayrıldın.', 'info');
             });
           });
@@ -8967,7 +9038,7 @@
               const cid = state.coop.id;
               if (Cloud.isOnline()) {
                 try { await Cloud.client.from('tonaj_coops').delete().eq('id', cid); } catch (e) {}
-                try { await Cloud.client.from('tonaj_players').update({ coop_name: null }).eq('username_key', state.username.toLowerCase()); } catch (e) {}
+                try { const cr = Cloud.getAuthCreds(); await Cloud.client.rpc('rpc_apply_player_event', { p_actor_key: currentKey, p_actor_token: cr.token, p_actor_pass_hash: cr.pwHash, p_target_key: currentKey, p_action: 'coop_clear_self' }); } catch (e) {}
               }
               state.coop = null; state.availableCoops = (state.availableCoops || []).filter(x => x.id !== cid);
               saveAccounts(); hideModal(); renderAll(); toast('Birlik silindi.', 'info');
@@ -9039,7 +9110,11 @@
               await Cloud.updateCoopRow(state.coop);
               if (Cloud.isOnline()) {
                 try {
-                  await Cloud.client.from('tonaj_players').update({ coop_name: state.coop.name }).eq('username_key', uname.toLowerCase());
+                  const cr = Cloud.getAuthCreds();
+                  await Cloud.client.rpc('rpc_apply_player_event', {
+                    p_actor_key: currentKey, p_actor_token: cr.token, p_actor_pass_hash: cr.pwHash,
+                    p_target_key: uname.toLowerCase(), p_action: 'coop_assign'
+                  });
                 } catch (e) {}
               }
               saveAccounts(); renderCoopView(); AudioSys.play('good');
@@ -9252,7 +9327,7 @@
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] font-black text-slate-700 uppercase">Kilometre Taşları</span>
-                  <span class="text-[10px] font-bold text-emerald-700">${(state.claimedKmMilestones || []).length} / ${KM_MILESTONES.length} Tamamlandı</span>
+                  <span class="text-[10px] font-bold text-emerald-700">${KM_MILESTONES.filter(ms => getTotalPlayerKm(state) >= ms.km).length} / ${KM_MILESTONES.length} Tamamlandı</span>
                 </div>
                 <div class="grid grid-cols-5 gap-1 text-center">
                   ${KM_MILESTONES.map(ms => {
@@ -10060,14 +10135,15 @@
               // Update applicant's joinedCompany in tonaj_players
               if (Cloud.isOnline()) {
                 try {
-                  const { data: pr } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', uname.toLowerCase()).maybeSingle();
-                  if (pr && pr.state) {
-                    const ps = pr.state;
-                    ps.joinedCompany = { id: state.company.id, name: state.company.name, tag: state.company.tag, logoIdx: state.company.logoIdx || 0 };
-                    if (!Array.isArray(ps.notifications)) ps.notifications = [];
-                    ps.notifications.unshift({ id: 'nt_' + Date.now(), title: 'Şirket Başvurun Onaylandı!', body: `${state.company.name} şirketine kabul edildin!`, kind: 'good', read: false, at: Date.now() });
-                    await Cloud.client.from('tonaj_players').update({ company_name: state.company.name, state: ps }).eq('username_key', uname.toLowerCase());
-                  }
+                  const cr = Cloud.getAuthCreds();
+                  await Cloud.client.rpc('rpc_apply_player_event', {
+                    p_actor_key: currentKey, p_actor_token: cr.token, p_actor_pass_hash: cr.pwHash,
+                    p_target_key: uname.toLowerCase(),
+                    p_action: 'company_hire',
+                    p_notif_title: 'Şirket Başvurun Onaylandı!',
+                    p_notif_body: `${state.company.name} şirketine kabul edildin!`,
+                    p_extra: { id: state.company.id, name: state.company.name, tag: state.company.tag, logoIdx: state.company.logoIdx || 0 }
+                  });
                 } catch (e) {}
               }
               await Cloud.loadCompanies(); saveAccounts(); openSub('company'); toast(`${uname} şirkete kabul edildi!`, 'good');
@@ -11244,15 +11320,15 @@
                 const bugs = rows.filter(x => String(x.ticket_id || '').startsWith('bug_') || /HATA|ÖNERİ|BUG/i.test(String(x.message || '')));
                 tb.innerHTML = bugs.length ? `<div class="space-y-1 max-h-40 overflow-y-auto scroll-clean">${bugs.map(b => `<div class="bg-white border border-slate-200 rounded-xl p-2">
                   <div class="flex items-center justify-between gap-1">
-                    <b>${b.player_username || b.sender_name || 'Oyuncu'}</b>
+                    <b>${escHtml(b.player_username || b.sender_name || 'Oyuncu')}</b>
                     <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-black">${b.status === 'closed' ? 'KAPALI' : 'AÇIK'}</span>
                   </div>
-                  <div class="text-[11px] text-slate-700 mt-0.5">${b.message || ''}</div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">${escHtml(b.message || '')}</div>
                 </div>`).join('')}</div>` : '<div class="text-slate-500 py-1.5">Henüz öneri/hata kaydı yok. Gelişim → Hata Bildir üzerinden gelen kayıtlar burada görünür.</div>';
               } else if (tab === 'online') {
                 const now = Date.now();
                 const onl = (Cloud.liveRankings || []).filter(r => r.last_seen && (now - new Date(r.last_seen).getTime()) < 180000);
-                tb.innerHTML = `<div class="font-bold text-emerald-700 mb-1">Son 3 dk Aktif: ${onl.length} Oyuncu</div>` + (onl.map(o => `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 mr-1 mb-1 text-[10.5px] font-bold">${o.username}</span>`).join('') || '<div class="text-slate-500">Şu an aktif başka oyuncu yok.</div>');
+                tb.innerHTML = `<div class="font-bold text-emerald-700 mb-1">Son 3 dk Aktif: ${onl.length} Oyuncu</div>` + (onl.map(o => `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 mr-1 mb-1 text-[10.5px] font-bold">${escHtml(o.username)}</span>`).join('') || '<div class="text-slate-500">Şu an aktif başka oyuncu yok.</div>');
               } else if (tab === 'news') {
                 tb.innerHTML = `<div class="space-y-1.5"><input id="admNewsTxt" type="text" maxlength="180" placeholder="Haberler ve Genel Telsize duyuru yaz..." class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" /><button id="btnAdmSendNews" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Haberler Kanalında Yayınla</button></div>`;
                 $('btnAdmSendNews').onclick = async () => {
@@ -11606,8 +11682,8 @@
           feed.forEach(item => {
             const el = document.createElement('div');
             el.className = 'card-solid rounded-2xl p-2.5 space-y-1 border-orange-200';
-            el.innerHTML = `<div class="flex justify-between items-center text-[10px]"><b class="text-[#ea580c]">${item.sender}</b><span class="text-slate-400 font-bold">${item.time}</span></div>
-              <div class="text-[11px] font-semibold text-slate-800 leading-snug">${item.text}</div>`;
+            el.innerHTML = `<div class="flex justify-between items-center text-[10px]"><b class="text-[#ea580c]">${escHtml(item.sender)}</b><span class="text-slate-400 font-bold">${escHtml(item.time)}</span></div>
+              <div class="text-[11px] font-semibold text-slate-800 leading-snug">${escHtml(item.text)}</div>`;
             list.appendChild(el);
           });
           return;
@@ -11633,15 +11709,15 @@
           const el = document.createElement('div');
           el.className = `flex items-start gap-2 ${isMe ? 'flex-row-reverse' : ''}`;
           el.innerHTML = `
-            <button type="button" data-chatp="${m.sender}" class="av-wrap w-8 h-8 shrink-0 ${isPro ? 'is-pro' : ''}">
+            <button type="button" data-chatp="${escHtml(m.sender)}" class="av-wrap w-8 h-8 shrink-0 ${isPro ? 'is-pro' : ''}">
               <img src="${avSrc}" class="av-photo w-8 h-8 rounded-lg avatar-img border border-slate-300" />
               ${isPro ? `<img src="${ASSETS.proFrame}" class="av-frame" />` : ''}
             </button>
             <div class="chat-bub ${isPro ? 'chat-bub-pro' : ''} max-w-[76%]">
               <div class="flex items-center justify-between gap-2 text-[10px] mb-0.5">
-                <button type="button" data-chatp="${m.sender}" class="font-black text-slate-900 flex items-center gap-1 hover:underline truncate">
-                  ${m.tag ? `<span class="text-[#ea580c]">[${m.tag}]</span>` : ''}
-                  <span>${m.sender}</span>
+                <button type="button" data-chatp="${escHtml(m.sender)}" class="font-black text-slate-900 flex items-center gap-1 hover:underline truncate">
+                  ${m.tag ? `<span class="text-[#ea580c]">[${escHtml(m.tag)}]</span>` : ''}
+                  <span>${escHtml(m.sender)}</span>
                   ${adminBadgeHtml(isAdm)}
                 </button>
                 <span class="text-[9px] text-slate-400 font-bold shrink-0">${m.time || ''}</span>
@@ -12038,7 +12114,7 @@
           if (!Cloud.isOnline()) { $('fpMsg').textContent = 'Sunucu bağlantısı yok.'; return; }
           $('fpSendBtn').disabled = true; $('fpSendBtn').textContent = 'Gönderiliyor...';
           try {
-            const { data: ex } = await Cloud.client.from('tonaj_players').select('username').eq('email', em).maybeSingle();
+            const { data: ex } = await Cloud.client.rpc('rpc_check_email_exists', { p_email: em });
             if (!ex) { $('fpMsg').className = 'text-[11px] font-bold text-center text-rose-600'; $('fpMsg').textContent = 'Bu e-posta ile kayıtlı hesap bulunamadı.'; $('fpSendBtn').disabled = false; $('fpSendBtn').textContent = 'Doğrulama Kodu Gönder'; return; }
             const { error } = await Cloud.client.auth.signInWithOtp({ email: em });
             if (error) throw error;
@@ -12061,9 +12137,9 @@
           try {
             const { error: vErr } = await Cloud.client.auth.verifyOtp({ email: em, token: code, type: 'email' });
             if (vErr) throw vErr;
-            const nh = await hashPass(npw);
-            const { error: uErr } = await Cloud.client.from('tonaj_players').update({ pass_hash: nh }).eq('email', em);
-            if (uErr) throw uErr;
+            const nh = await Cloud.hashPw(npw);
+            const { data: rRes, error: uErr } = await Cloud.client.rpc('rpc_reset_password', { p_email: em, p_new_pass_hash: nh });
+            if (uErr || !rRes || !rRes.ok) throw new Error((rRes && rRes.error) || (uErr && uErr.message) || 'Şifre güncellenemedi.');
             hideModal();
             toast('Şifren başarıyla güncellendi! Yeni şifrenle giriş yapabilirsin.', 'good');
             $('loginId').value = em;
@@ -12211,35 +12287,6 @@
         $('chatForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           let txt = $('chatInput').value.trim(); if (!txt) return;
-          if (false && activeChatCh === 'dm') {
-            if (!window._dmActivePeer) return toast('Önce mesaj göndermek istediğin arkadaşını seç!', 'warn');
-            if (!Cloud.isOnline()) return toast('Sunucu bağlantısı yok!', 'bad');
-            try {
-              const { data, error } = await Cloud.client
-                .from('direct_messages')
-                .insert({
-                  sender_username: state.username,
-                  receiver_username: window._dmActivePeer,
-                  message: txt,
-                  is_read: false
-                })
-                .select()
-                .single();
-              if (error) return toast('DM gönderilemedi: ' + error.message, 'bad');
-              window._dmAllMsgs = window._dmAllMsgs || [];
-              window._dmDirectRows = window._dmDirectRows || [];
-              if (data) {
-                window._dmAllMsgs.push(data);
-                window._dmDirectRows.push(data);
-              }
-              $('chatInput').value = '';
-              if ($('chatCharCnt')) $('chatCharCnt').textContent = '0/90';
-              renderDmViewInChat();
-            } catch (dmErr) {
-              toast('DM gönderilirken hata oluştu.', 'bad');
-            }
-            return;
-          }
           if (!state.isAdmin) {
             const nowM = Date.now();
             const remMs = 5000 - (nowM - window._chatModState.lastAt);
@@ -12326,6 +12373,8 @@
         });
         $('btnSellVeh').addEventListener('click', () => {
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v) return;
+          if (isVehicleLeased(v)) return toast('Kiralanan araç satılamaz veya 2. el ilanına koyulamaz!', 'bad');
+          if (isVehicleRentedOut(v)) return toast('Kiradaki araç satılamaz!', 'bad');
           if (v.busy) return toast('Yoldaki araç satılamaz!', 'bad');
           const base = (VEHICLE_MODELS.find(m => m.id === v.modelId) || { price: 15000 }).price;
           const marketVal = Math.round(base * (0.60 + (v.cond / 100) * 0.25));
@@ -12338,6 +12387,7 @@
             </div>
             <button id="btnSellDealer" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold text-rose-600">2) Galeriye Anında Sat (-%20 • ₺${fmt(dealerInstant)})</button>`, '');
           $('btnListCustom').addEventListener('click', () => {
+            if (isVehicleLeased(v) || isVehicleRentedOut(v)) return toast('Kiralık araç 2. el ilanına koyulamaz!', 'bad');
             const p = Math.max(1000, Math.floor(Number($('customSellPrice').value) || marketVal));
             state.vehicles = state.vehicles.filter(x => x.uid !== v.uid);
             const uItem = { id: 'uv_' + Date.now(), isTrailer: false, modelId: v.modelId, classId: v.classId, brand: v.brand, name: `${v.brand} ${v.name}`, hp: v.hp, plate: v.plate || '', ownerRole: v.ownerRole || state.role, vehSnapshot: JSON.parse(JSON.stringify(v)), seller: state.username, sellerId: state.username, km: Math.round((v.career && v.career.totalKm) || 0), price: p, origPrice: p, inspectCost: 900, inspected: true, bargained: false, realCond: v.cond, tramer: 'Sahibinden', color: v.color };
@@ -12346,8 +12396,9 @@
             saveAccounts(); Cloud.pushState(); hideModal(); renderAll(); toast(`₺${fmt(p)} fiyatla 2. el pazarına eklendi!`, 'good');
           });
           $('btnSellDealer').addEventListener('click', () => {
+            if (isVehicleLeased(v) || isVehicleRentedOut(v)) return toast('Kiralık araç galeriye satılamaz!', 'bad');
             state.vehicles = state.vehicles.filter(x => x.uid !== v.uid); state.cash += dealerInstant;
-            saveAccounts(); hideModal(); renderAll(); AudioSys.play('cash'); toast(`Galeriye ₺${fmt(dealerInstant)} nakit satıldı!`, 'good');
+            saveAccounts(); Cloud.pushState(); hideModal(); renderAll(); AudioSys.play('cash'); toast(`Galeriye ₺${fmt(dealerInstant)} nakit satıldı!`, 'good');
           });
         });
 
@@ -12591,8 +12642,9 @@
           // Çift cihaz koruması (PWA + Safari): Çevirmeden önce buluttaki güncel wheelNextAt değerini kontrol et
           if (Cloud.isOnline() && currentKey) {
             try {
-              const { data: freshRow } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', currentKey).maybeSingle();
-              const remoteWheelAt = Number((freshRow && freshRow.state && freshRow.state.wheelNextAt) || 0);
+              const cr = Cloud.getAuthCreds();
+              const { data: freshRow } = await Cloud.client.rpc('rpc_pull_player_state', { p_username_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash });
+              const remoteWheelAt = Number((freshRow && freshRow.ok && freshRow.state && freshRow.state.wheelNextAt) || 0);
               if (remoteWheelAt > Date.now()) {
                 state.wheelNextAt = remoteWheelAt;
                 saveAccounts();
@@ -12669,22 +12721,10 @@
         let rolloverJackpot = 50000;
         if (Cloud.isOnline()) {
           try {
-            const { data: prevRow } = await Cloud.client.from('tonaj_lotto').select('*').eq('draw_date', yesterday).maybeSingle();
-            if (prevRow && !prevRow.settled) {
-              const tks = Array.isArray(prevRow.tickets) ? prevRow.tickets : [];
-              const sixWinners = tks.filter(t => (t.nums || []).filter(n => yNums.includes(n)).length === 6);
-              await Cloud.client.from('tonaj_lotto').update({ winning_nums: yNums, winners: sixWinners.map(w => w.user), settled: true }).eq('draw_date', yesterday);
-              rolloverJackpot = sixWinners.length > 0 ? 50000 : Number(prevRow.jackpot || 50000) + 15000;
-            } else if (prevRow) {
-              const hasW = Array.isArray(prevRow.winners) && prevRow.winners.length > 0;
-              rolloverJackpot = hasW ? 50000 : Number(prevRow.jackpot || 50000) + 15000;
-            }
-            const { data: todayRow } = await Cloud.client.from('tonaj_lotto').select('*').eq('draw_date', today).maybeSingle();
-            if (!todayRow) {
-              await Cloud.client.from('tonaj_lotto').upsert({ draw_date: today, jackpot: rolloverJackpot, tickets: [], winners: [], settled: false });
-            } else {
-              rolloverJackpot = Number(todayRow.jackpot || rolloverJackpot);
-            }
+            const { data: lRes } = await Cloud.client.rpc('rpc_lotto_sync_and_settle', {
+              p_today: today, p_yesterday: yesterday, p_yesterday_nums: yNums
+            });
+            if (lRes && lRes.ok && lRes.jackpot) rolloverJackpot = Number(lRes.jackpot);
           } catch (e) {}
         }
         window._lottoState = { todayDate: today, jackpot: rolloverJackpot, lastNums: yNums, lastDate: yesterday };
@@ -12874,10 +12914,11 @@
             window._lottoPick = [];
             if (Cloud.isOnline()) {
               try {
-                const { data: row } = await Cloud.client.from('tonaj_lotto').select('tickets, jackpot').eq('draw_date', tr.isoDate).maybeSingle();
-                const tks = Array.isArray(row && row.tickets) ? row.tickets : [];
-                tks.push({ user: state.username, nums: tk.nums });
-                await Cloud.client.from('tonaj_lotto').upsert({ draw_date: tr.isoDate, jackpot: (row && row.jackpot) || ls.jackpot, tickets: tks, settled: false });
+                const cr = Cloud.getAuthCreds();
+                await Cloud.client.rpc('rpc_lotto_buy_ticket', {
+                  p_username_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash,
+                  p_draw_date: tr.isoDate, p_nums: tk.nums, p_default_jackpot: ls.jackpot || 50000
+                });
               } catch (e) {}
             }
             saveAccounts(); renderHUD(); renderFunSubscreen(body); AudioSys.play('cash');
@@ -14311,22 +14352,6 @@
           if (type === 'company' && state.company) {
             const co = state.company;
             const firstCard = body.querySelector('.card-solid, .card-light');
-            if (false && firstCard && !$('btnEditCompPencil')) {
-              const editRow = document.createElement('div');
-              editRow.className = 'flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200';
-              const cLogo = (ASSETS.companyLogos && ASSETS.companyLogos[co.logoIdx || 0]) || ASSETS.logo;
-              editRow.innerHTML = `
-                <div class="flex items-center gap-2 min-w-0">
-                  <img src="${cLogo}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />
-                  <div class="min-w-0">
-                    <div class="text-xs font-black text-slate-900 truncate">${co.name} <span class="text-[#ea580c]">[${co.tag || ''}]</span> • Sv.${co.level || 1}</div>
-                    <div class="text-[10px] text-slate-500 truncate">${co.desc || 'Şirket tanıtımı için kalem simgesine tıkla'}</div>
-                  </div>
-                </div>
-                <button id="btnEditCompPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#ea580c] shrink-0"><svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Düzenle</span></button>`;
-              firstCard.prepend(editRow);
-              $('btnEditCompPencil').onclick = () => openGroupEditModal('company');
-            }
 
             if (!$('v123CompExtra')) {
               const extra = document.createElement('div');
@@ -14754,7 +14779,9 @@
         const gc = $('garageControls');
         if (!gc || !state) return;
         const cap = getGarageCapacity(state);
-        const used = (state.vehicles || []).length;
+        const ownedCnt = (state.vehicles || []).filter(v => !isVehicleLeased(v)).length;
+        const leasedCnt = (state.vehicles || []).length - ownedCnt;
+        const used = ownedCnt;
         const cost = getNextGarageSlotCost(state);
         let box = $('v124GarageCapCard');
         if (!box) {
@@ -14765,7 +14792,7 @@
         }
         box.innerHTML = `
           <div>
-            <div class="text-[11px] font-black text-slate-900">Garaj Kapasitesi: <span class="text-[#ea580c]">${used} / ${cap} Araç</span></div>
+            <div class="text-[11px] font-black text-slate-900">Garaj Kapasitesi: <span class="${used > cap ? 'text-rose-600' : 'text-[#ea580c]'}">${used} / ${cap} Araç</span>${leasedCnt > 0 ? ` <span class="text-[9.5px] font-bold text-sky-700">(+${leasedCnt} Kiralık)</span>` : ''}</div>
             <div class="text-[9.5px] text-slate-500 font-semibold">Her yükseltmede +1 park yeri açılır</div>
           </div>
           <button type="button" id="btnExpandGarage" class="btn-brand px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold shrink-0">+1 Yer (₺${fmt(cost)})</button>`;
@@ -14888,11 +14915,11 @@
                 const pRow = (Cloud.liveRankings || []).find(r => String(r.username || '').toLowerCase() === c.peerLow);
                 const avIdx = Number((pRow && pRow.state && pRow.state.avatarIdx) || 0) % AVATARS.length;
                 const unread = Number((window._dmUnreadMap || {})[c.peerLow] || 0);
-                return `<button type="button" data-opendm="${c.name}" class="w-full text-left bg-white border border-slate-200 hover:border-[#f97316] rounded-xl p-2 flex items-center gap-2.5 relative">
+                return `<button type="button" data-opendm="${escHtml(c.name)}" class="w-full text-left bg-white border border-slate-200 hover:border-[#f97316] rounded-xl p-2 flex items-center gap-2.5 relative">
                   <img src="${AVATARS[avIdx]}" class="w-9 h-9 rounded-xl object-cover border border-slate-300 shrink-0" />
                   <div class="min-w-0 flex-1">
-                    <div class="text-xs font-black text-slate-900 truncate">${c.name}</div>
-                    <div class="text-[10px] text-slate-500 truncate">${c.lastMsg}</div>
+                    <div class="text-xs font-black text-slate-900 truncate">${escHtml(c.name)}</div>
+                    <div class="text-[10px] text-slate-500 truncate">${escHtml(c.lastMsg)}</div>
                   </div>
                   ${unread > 0 ? `<span class="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">${unread}</span>` : ''}
                 </button>`;
@@ -15160,7 +15187,7 @@
         let topTruckOwner = topDriver;
         try {
           if (Cloud.isOnline()) {
-            const { data: pls } = await Cloud.client.from('tonaj_players').select('username, state').limit(30);
+            const { data: pls } = await Cloud.client.from('public_players').select('username, score, level').order('score', { ascending: false }).limit(30);
             if (pls && pls.length) {
               const getPlayerRealKm = (st) => {
                 if (!st) return 0;
@@ -15793,56 +15820,8 @@
         };
 
         // Handled directly inside primary #chatForm submit listener (v1.2.8)
-        if (false && $('chatForm')) {
-          $('chatForm').addEventListener('submit', async (ev) => {
-            const isDm = (typeof activeChatTab !== 'undefined' && activeChatTab === 'dm') || !!window._dmActivePeer;
-            if (!isDm || !window._dmActivePeer) return;
-            ev.preventDefault();
-            ev.stopImmediatePropagation();
-            const inp = $('chatIn') || $('chatInput');
-            const msg = inp ? inp.value.trim() : '';
-            if (!msg) return;
-            inp.value = '';
-            const ok = await sendDirectMessageV127(window._dmActivePeer, msg);
-            if (ok) renderDmViewInChat();
-            else toast('Mesaj gönderilemedi, bağlantını kontrol et.', 'bad');
-          }, true);
-        }
 
         // Realtime subscription: supabase.channel('dm_live') on public.direct_messages
-        if (false && Cloud.isOnline() && Cloud.client) {
-          Cloud.client.channel('dm_live')
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages' }, (payload) => {
-              const r = payload.new;
-              if (!r || !state || !state.username) return;
-              const meLow = state.username.toLowerCase();
-              const isToMe = String(r.receiver_username || '').toLowerCase() === meLow;
-              const isFromMe = String(r.sender_username || '').toLowerCase() === meLow;
-              if (!isToMe && !isFromMe) return;
-              if (!(window._dmDirectRows || []).some(x => x.id === r.id)) {
-                window._dmDirectRows = [...(window._dmDirectRows || []), r]; window._dmAllMsgs = window._dmDirectRows;
-              }
-              if (isToMe) {
-                const sLow = String(r.sender_username || '').toLowerCase();
-                if (window._dmActivePeer && window._dmActivePeer.toLowerCase() === sLow && !$('chatDrawer').classList.contains('hidden')) {
-                  markDmThreadReadV127(r.sender_username);
-                } else {
-                  window._dmUnreadMap = window._dmUnreadMap || {};
-                  window._dmUnreadMap[sLow] = (window._dmUnreadMap[sLow] || 0) + 1;
-                  if (typeof updateDmBadges === 'function') updateDmBadges();
-                  if (!state.settings || !state.settings.pushPrefs || state.settings.pushPrefs.dm !== false) {
-                    if (typeof playRogerBeep === 'function') playRogerBeep();
-                    toast(`Yeni DM (${r.sender_username}): ${String(r.message || '').slice(0, 40)}`, 'good');
-                  }
-                }
-              }
-              if ($('chatDrawer') && !$('chatDrawer').classList.contains('hidden') && (window._dmActivePeer || (typeof activeChatTab !== 'undefined' && activeChatTab === 'dm'))) {
-                renderDmViewInChat();
-              }
-            })
-            .subscribe();
-          setTimeout(loadDirectMessagesV127, 800);
-        }
 
         // -----------------------------------------------------------------------
         // [F3 + F10] SEFER ÖNİZLEME HARİTA SIFIRLAMA + SÜRE EŞİTLEME
@@ -16074,7 +16053,10 @@
               const newTok = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2);
               try {
                 if (Cloud.isOnline() && state.username) {
-                  await Cloud.client.from('tonaj_players').update({ session_token: newTok }).eq('username_key', state.username.toLowerCase());
+                  const cr = Cloud.getAuthCreds();
+                  await Cloud.client.rpc('rpc_logout_all_devices', {
+                    p_username_key: state.username.toLowerCase(), p_session_token: cr.token, p_pass_hash: cr.pwHash
+                  });
                 }
                 localStorage.removeItem(SESS_KEY);
                 localStorage.removeItem(CLOUD_SESS_KEY);
@@ -16212,13 +16194,13 @@
             fbar.className = 'card-light rounded-xl p-2 grid grid-cols-3 gap-1.5 text-[10px] font-bold items-center';
             fbar.innerHTML = `
               <select id="selUsedCondRng" class="w-full h-8 bg-white border border-slate-300 rounded-lg px-1.5 text-[10px] font-bold text-slate-800">
-                <option value="all">Tüm Kondisyon</option>
+                <option value="all">Kondisyon</option>
                 <option value="0-50">%0 – %50</option>
                 <option value="50-80">%50 – %80</option>
                 <option value="80-100">%80 – %100</option>
               </select>
               <select id="selUsedPriceRng" class="w-full h-8 bg-white border border-slate-300 rounded-lg px-1.5 text-[10px] font-bold text-slate-800">
-                <option value="all">Tüm Fiyatlar</option>
+                <option value="all">Fiyat</option>
                 <option value="0-100000">₺0 – ₺100K</option>
                 <option value="100000-350000">₺100K – ₺350K</option>
                 <option value="350000-99999999">₺350K+</option>
@@ -16268,6 +16250,8 @@
                 saveAccounts();
                 applyUsedFiltersV126();
               };
+              fb.style.marginBottom = '4px';
+              fb.style.marginLeft = '8px';
               card.prepend(fb);
             }
             const isFav = state.usedFavs.includes(uid);
@@ -16444,123 +16428,6 @@
 
             // M31: Quest rarity & progress % now rendered directly in openSub('quests')
 
-            // M19 + M21: Tek Merkezli Admin Kontrol Paneli + Test Talep Sekmesi
-            if (false && type === 'support' && state.isAdmin && !$('v126AdminCenter')) {
-              const adm = document.createElement('div');
-              adm.id = 'v126AdminCenter';
-              adm.className = 'card-solid rounded-2xl p-3 space-y-2.5 mb-3 border-indigo-300 bg-indigo-50/40';
-              adm.innerHTML = `
-                <div class="text-xs font-black text-indigo-950">Tek Merkezli Admin Kontrol Paneli</div>
-                <div class="flex flex-wrap gap-1 text-[10px] font-extrabold">
-                  <button type="button" data-admtab="bugs" class="btn-brand px-2.5 py-1 rounded-lg">Öneri & Hata</button>
-                  <button type="button" data-admtab="online" class="btn-soft px-2.5 py-1 rounded-lg">Canlı Online</button>
-                  <button type="button" data-admtab="news" class="btn-soft px-2.5 py-1 rounded-lg">Haber Yayınla</button>
-                  <button type="button" data-admtab="event" class="btn-soft px-2.5 py-1 rounded-lg">Etkinlik Başlat</button>
-                  <button type="button" data-admtab="testticket" class="btn-soft px-2.5 py-1 rounded-lg text-emerald-700">+ Test Talebi</button>
-                </div>
-                <div id="v126AdminTabBody" class="text-xs"></div>`;
-              body.prepend(adm);
-
-              const renderAdmTab = async (tab) => {
-                const tb = $('v126AdminTabBody');
-                if (!tb) return;
-                if (tab === 'bugs') {
-                  tb.innerHTML = '<div class="tonaj-skeleton h-10 w-full"></div>';
-                  let rows = [];
-                  if (Cloud.isOnline()) {
-                    const { data } = await Cloud.client.from('tonaj_support').select('*').order('created_at', { ascending: false }).limit(50);
-                    rows = data || [];
-                  } else {
-                    rows = Cloud.supportMsgs || [];
-                  }
-                  const bugs = rows.filter(x => String(x.ticket_id || '').startsWith('bug_') || /HATA|ÖNERİ|BUG/i.test(String(x.message || x.text || '')));
-                  tb.innerHTML = bugs.length ? bugs.map(b => `<div class="bg-white border border-slate-200 rounded-xl p-2 mb-1">
-                    <div class="flex items-center justify-between gap-1">
-                      <b>${b.player_username || b.sender_name || 'Oyuncu'}</b>
-                      <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-black">${b.status === 'closed' ? 'KAPALI' : 'AÇIK'}</span>
-                    </div>
-                    <div class="text-[11px] text-slate-700 mt-0.5">${b.message || b.text || ''}</div>
-                  </div>`).join('') : '<div class="text-slate-500 py-2">Henüz öneri/hata kaydı yok.</div>';
-                } else if (tab === 'online') {
-                  const now = Date.now();
-                  const onl = (Cloud.liveRankings || []).filter(r => r.last_seen && (now - new Date(r.last_seen).getTime()) < 180000);
-                  tb.innerHTML = `<div class="font-bold text-emerald-700 mb-1">Son 3 dk Aktif: ${onl.length} Oyuncu</div>` + (onl.map(o => `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 mr-1 mb-1 text-[10.5px] font-bold">${o.username}</span>`).join('') || '<div class="text-slate-500">Şu an aktif başka oyuncu yok.</div>');
-                } else if (tab === 'news') {
-                  tb.innerHTML = `<div class="space-y-1.5"><input id="admNewsTxt" type="text" maxlength="180" placeholder="Haberler ve Genel Telsize duyuru yaz..." class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" /><button id="btnAdmSendNews" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Haber & Duyuru Yayınla</button></div>`;
-                  $('btnAdmSendNews').onclick = async () => {
-                    const t = ($('admNewsTxt').value || '').trim();
-                    if (!t) return toast('Lütfen duyuru metni yaz.', 'warn');
-                    if (Cloud.isOnline()) {
-                      const { error } = await Cloud.client.from('tonaj_chat').insert({
-                        channel: 'general', sender: 'TONAJ HABER', tag: 'DUYURU',
-                        avatar_idx: state.avatarIdx || 0, is_pro: true, is_admin: true, text: '[DUYURU] ' + t
-                      });
-                      if (error) return toast('Duyuru gönderilemedi: ' + error.message, 'bad');
-                    }
-                    if (!state.marketNews) state.marketNews = { feed: [], nextResetAt: Date.now() + 3 * 3600 * 1000 };
-                    if (!Array.isArray(state.marketNews.feed)) state.marketNews.feed = [];
-                    state.marketNews.feed.unshift({ sender: 'TONAJ HABER (ADMİN)', time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), text: t });
-                    pushNotification('TONAJ Duyuru', t, 'info');
-                    saveAccounts();
-                    $('admNewsTxt').value = '';
-                    toast('Duyuru Genel Telsiz ve Haberler kanalında yayınlandı!', 'good');
-                  };
-                } else if (tab === 'event') {
-                  const evActive = (state.adminEventUntil || 0) > Date.now();
-                  const evRemMin = evActive ? Math.ceil((state.adminEventUntil - Date.now()) / 60000) : 0;
-                  tb.innerHTML = `<div class="space-y-1.5">
-                    <div class="text-[11px] text-slate-700 font-semibold">${evActive ? `Aktif +%25 Etkinlik devam ediyor (Kalan: <b>${evRemMin} dk</b>)` : 'Tüm oyunculara 2 saatlik +%25 Navlun & XP etkinliği başlat:'}</div>
-                    <button id="btnAdmStartEv" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">${evActive ? 'Etkinliği Yenile (+2 Saat)' : 'Anlık +%25 Etkinlik Başlat'}</button>
-                  </div>`;
-                  $('btnAdmStartEv').onclick = async () => {
-                    const evMsg = 'ANLIK ETKİNLİK BAŞLADI! 2 saat boyunca tüm seferlerde +%25 ekstra Navlun ve XP aktif!';
-                    if (Cloud.isOnline()) {
-                      const { error } = await Cloud.client.from('tonaj_chat').insert({
-                        channel: 'general', sender: 'TONAJ ETKİNLİK', tag: 'ETKİNLİK',
-                        avatar_idx: state.avatarIdx || 0, is_pro: true, is_admin: true, text: evMsg
-                      });
-                      if (error) return toast('Etkinlik duyurulamadı: ' + error.message, 'bad');
-                    }
-                    state.adminEventUntil = Date.now() + 2 * 3600 * 1000;
-                    if (!state.marketNews) state.marketNews = { feed: [], nextResetAt: Date.now() + 3 * 3600 * 1000 };
-                    if (!Array.isArray(state.marketNews.feed)) state.marketNews.feed = [];
-                    state.marketNews.feed.unshift({ sender: 'TONAJ ETKİNLİK', time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), text: evMsg });
-                    pushNotification('+%25 Anlık Etkinlik!', evMsg, 'good');
-                    saveAccounts();
-                    toast('Anlık +%25 etkinlik başlatıldı ve duyuruldu!', 'good');
-                    renderAdmTab('event');
-                  };
-                } else if (tab === 'testticket') {
-                  tb.innerHTML = `<div class="space-y-1.5"><textarea id="admTestTkt" rows="2" placeholder="Test destek talebi mesajı..." class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs"></textarea><button id="btnAdmSendTest" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Test Talebi Gönder</button></div>`;
-                  $('btnAdmSendTest').onclick = async () => {
-                    const m = ($('admTestTkt').value || '').trim();
-                    if (!m) return toast('Lütfen test mesajı yaz.', 'warn');
-                    if (!Cloud.isOnline()) return toast('Çevrimdışı modda test talebi gönderilemez.', 'warn');
-                    const tid = 'tst_' + Date.now();
-                    const { error } = await Cloud.client.from('tonaj_support').insert({
-                      player_username: state.username,
-                      sender_role: 'user',
-                      sender_name: state.username,
-                      message: '[ADMIN TEST] ' + m,
-                      ticket_id: tid,
-                      status: 'open'
-                    });
-                    if (error) return toast('Test talebi gönderilemedi: ' + error.message, 'bad');
-                    $('admTestTkt').value = '';
-                    await Cloud.loadSupport();
-                    Cloud.adminSupportTab = 'open';
-                    toast('Test destek talebi oluşturuldu!', 'good');
-                    openSub('support');
-                  };
-                }
-              };
-              adm.querySelectorAll('[data-admtab]').forEach(b => b.addEventListener('click', () => {
-                adm.querySelectorAll('[data-admtab]').forEach(x => { x.classList.remove('btn-brand'); x.classList.add('btn-soft'); });
-                b.classList.remove('btn-soft'); b.classList.add('btn-brand');
-                renderAdmTab(b.dataset.admtab);
-              }));
-              renderAdmTab('bugs');
-            }
           };
           applySub126();
           setTimeout(applySub126, 180);
@@ -16616,12 +16483,8 @@
 
           try {
             toast('Google hesabı kontrol ediliyor...', 'info');
-            const { data: rows, error } = await Cloud.client
-              .from('tonaj_players')
-              .select('*')
-              .ilike('email', gEmail)
-              .limit(1);
-            const data = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+            const { data: gRes, error } = await Cloud.client.rpc('rpc_login_google');
+            const data = (gRes && gRes.ok) ? gRes : null;
 
             try {
               if ((window.location.hash || '').includes('access_token') || (window.location.search || '').includes('code=')) {
@@ -16643,8 +16506,7 @@
               window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
               accounts[data.username_key] = acc;
               try {
-                const sessStr = JSON.stringify({ key: data.username_key, pwHash: data.pass_hash || 'google_oauth', remember: true });
-                localStorage.setItem(CLOUD_SESS_KEY, sessStr);
+                Cloud.storeAuthCreds(data.username_key, 'google_oauth', data.session_token || '', true);
                 sessionStorage.setItem(CLOUD_SESS_KEY, sessStr);
               } catch (se) {}
               enterGame(data.username_key);
@@ -17307,11 +17169,6 @@
         // Hook renderChat & chatForm for Telsiz DM Kutusu
         const _origRenderChat = renderChat;
         renderChat = function () {
-          if (false && activeChatCh === 'dm') {
-            loadDmMessages().then(renderDmViewInChat);
-            renderDmViewInChat();
-            return;
-          }
           const form = $('chatForm');
           if (form) form.classList.remove('opacity-50', 'pointer-events-none');
           _origRenderChat();
