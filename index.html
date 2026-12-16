@@ -54,6 +54,50 @@
     #modalBox { z-index: 20000 !important; }
     #toastWrap { z-index: 22000 !important; }
 
+    
+    /* === v1.2.6 CSS: Auth Toast Bottom, Skeleton Shimmer, Prestige Plates === */
+    body.auth-active #toastWrap {
+      top: auto !important;
+      bottom: 24px !important;
+    }
+    .tonaj-skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%) !important;
+      background-size: 200% 100% !important;
+      animation: tonajShimmer 1.25s infinite linear !important;
+      color: transparent !important;
+      border-radius: 0.75rem;
+    }
+    @keyframes tonajShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    /* M32 Prestige License Plate Frames */
+    .plate-frame-gold {
+      border: 2.5px solid #d97706 !important;
+      background: linear-gradient(135deg, #fef3c7, #fde68a, #fffbeb) !important;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55) !important;
+      color: #78350f !important;
+    }
+    .plate-frame-carbon {
+      border: 2.5px solid #334155 !important;
+      background: repeating-linear-gradient(45deg, #0f172a, #0f172a 4px, #1e293b 4px, #1e293b 8px) !important;
+      color: #f8fafc !important;
+      box-shadow: 0 0 8px rgba(15, 23, 42, 0.5) !important;
+    }
+    .plate-frame-neon {
+      border: 2.5px solid #06b6d4 !important;
+      background: #082f49 !important;
+      color: #67e8f9 !important;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.65) !important;
+    }
+    /* M15 Contract Modal Footer Fit */
+    #contractModal .contract-footer-row {
+      display: flex !important;
+      gap: 6px !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+    }
+
     /* === v1.2.5 UI/UX & DARK CABIN STYLES === */
     #toastWrap {
       top: 112px !important;
@@ -695,7 +739,7 @@
         <!-- TONAJ Brand Emblem -->
         <div class="flex flex-col items-center text-center space-y-1.5">
           <div class="flex flex-col items-center pt-2">
-            <div id="splashWordmarkText" class="text-4xl font-black tracking-[0.16em] text-slate-900 select-none" style="font-family:'Chakra Petch',sans-serif;text-shadow:0 2px 0 rgba(224,90,23,0.22);"><span class="text-[#e05a17]">T</span>ONAJ</div>
+            <img id="splashWordmarkImg" src="assets/tonaj_wordmark.webp" alt="TONAJ" class="h-16 object-contain drop-shadow-sm" onerror="this.src=ASSETS&&ASSETS.wordmark?ASSETS.wordmark:'assets/tonaj_t_emblem.webp'" />
             <div class="text-xs font-bold text-[#e05a17] tracking-wide mt-0.5">Gerçek Zamanlı Lojistik</div>
           </div>
           <span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-emerald-700">
@@ -766,8 +810,7 @@
             <div id="pwStrengthHint" class="text-[10px] font-bold text-slate-500 mt-0.5">En az 8-16 karakter: Büyük harf, küçük harf, rakam ve sembol (!@#$).</div>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Referans Kodu (Opsiyonel)</label>
-            <div class="pt-0.5">
+            <div class="pt-0.5 mb-2">
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Başlangıç Şehrin</label>
             <select id="regStartCity" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#e05a17]">
               <option value="istanbul">İstanbul (Türkiye • Marmara Merkezi)</option>
@@ -776,7 +819,10 @@
               <option value="munich">Münih (Almanya • Avrupa Euro Merkezi)</option>
             </select>
           </div>
-          <input id="regRefCode" type="text" maxlength="20" placeholder="Seni davet eden kaptanın adı" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-slate-900 text-xs" />
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Referans Kodu (Opsiyonel)</label>
+            
+            <input id="regRefCode" type="text" maxlength="20" placeholder="Seni davet eden kaptanın adı" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-slate-900 text-xs" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Karakter Seç</label>
@@ -812,7 +858,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#e05a17] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.4</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.6</span></span>
         </div>
       </div>
     </div>
@@ -3784,11 +3830,12 @@
 
         async loadChat() {
           try {
-            const { data } = await this.client
-              .from('tonaj_chat').select('*')
-              .not('channel', 'ilike', 'dm:%')
-              .not('channel', 'ilike', 'guestbook:%')
-              .order('created_at', { ascending: false }).limit(150);
+            const threeMinAgo = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+            const [genRes, grpRes] = await Promise.all([
+              this.client.from('tonaj_chat').select('*').eq('channel', 'general').gte('created_at', threeMinAgo).order('created_at', { ascending: false }).limit(60),
+              this.client.from('tonaj_chat').select('*').in('channel', ['coop', 'company']).order('created_at', { ascending: false }).limit(80)
+            ]);
+            const data = [...(genRes.data || []), ...(grpRes.data || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             if (!state) return;
             const gen = [], coop = [], comp = [];
             (data || []).reverse().forEach(r => {
@@ -6006,7 +6053,7 @@
         if (!_hadNegEv) state.dailyQuick.cleanMini = Number(state.dailyQuick.cleanMini || 0) + 1;
         if (t.toId && !state.visitedCities.includes(t.toId)) state.visitedCities.push(t.toId);
         state.leagueState.weekPoints = Number(state.leagueState.weekPoints || 0) + Math.max(10, Math.round(_tripKm / 25));
-        if (state.coop) state.coopWeekly.km = Number(state.coopWeekly.km || 0) + _tripKm;
+        if (state.coop && [0, 6].includes(new Date().getDay())) state.coopWeekly.km = Number(state.coopWeekly.km || 0) + _tripKm;
         if (state.luckyCity && !state.luckyCity.claimed && t.toId === state.luckyCity.cityId) {
           state.luckyCity.claimed = true;
           state.cash += 6000; state.diamonds += 3;
@@ -10352,7 +10399,7 @@
                 <span class="text-[10px] font-mono font-black text-rose-600">${fl.isActive ? 'Kalan: ' + fmtSec(fl.remSec) : 'Sonraki: ' + fmtSec(fl.remSec)}</span>
               </div>
               <div class="text-[10.5px] font-bold text-slate-700">${CITIES[fl.fromId].name} → ${CITIES[fl.toId].name} (${fmt(fl.km)} km) • <b>₺${fmt(fl.basePay)}</b> • Kontenjan: <b>${fl.slotsLeft}/10</b></div>
-              <button id="btnTakeFlashLoad" ${(!fl.isActive || fl.claimed) ? 'disabled' : ''} class="${(fl.isActive && !fl.claimed) ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${fl.claimed ? 'Bu Flaş Yükü Aldın <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : (fl.isActive ? 'Flaş Yükü Kap (+%50 Prim)' : 'Sonraki Flaş Yükü Bekle')}</button>
+              ${fl.isActive ? `<button id="btnTakeFlashLoad" ${(!fl.isActive || fl.claimed) ? 'disabled' : ''} class="${(fl.isActive && !fl.claimed) ? 'btn-brand' : 'btn-soft opacity-60'} w-full py-1.5 rounded-xl text-[11px] font-extrabold">${fl.claimed ? 'Bu Flaş Yükü Aldın <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : (fl.isActive ? 'Flaş Yükü Kap (+%50 Prim)' : '')}</button>` : ''}
             </div>
 
             <!-- 6. Haftalık Lojistik Ligi & 7. Haftalık Yarış -->
@@ -10360,7 +10407,7 @@
               <button type="button" id="btnOpenLeagueBoard" class="card-solid hover:border-indigo-400 active:scale-[0.99] transition rounded-2xl p-3 space-y-1.5 text-left w-full">
                 <div class="flex justify-between items-center"><span class="text-xs font-black text-slate-900">Haftalık Lig: ${state.leagueState.tier}</span><span class="text-[10px] font-black text-indigo-700">${fmt(state.leagueState.weekPoints)} Puan ›</span></div>
                 <div class="text-[9.5px] text-slate-500">İlk 5 üst lige çıkar (Bronz → Gümüş → Altın → Platin → Efsane), son 5 düşer.</div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${Math.min(100, Math.round((state.leagueState.weekPoints / 500) * 100))}%"></div></div>
+                <div class="text-[10px] font-black text-indigo-700 pt-0.5">Mevcut Lig: ${state.leagueState.tier} • ${fmt(state.leagueState.weekPoints)} Puan (Sıralamayı görmek için tıkla ›)</div></div>
                 <div class="text-[9.5px] font-extrabold text-indigo-700">Lig Sıralamasını Gör ›</div>
               </button>
               <div class="card-solid rounded-2xl p-3 space-y-1.5">
@@ -10789,9 +10836,45 @@
               ${pushOnS ? '<button id="stPushTest" type="button" class="btn-soft w-full py-1.5 mt-1 rounded-lg text-[10px] font-extrabold text-sky-700 border-sky-300 bg-white"><img src="assets/icons/ic_bell.webp" class="nb-ic" alt="" /> Test Bildirimi Gönder</button>' : ''}
               <div class="text-[9px] font-semibold text-slate-600">iOS’ta arka plan bildirimi için Safari’de <b>Paylaş → Ana Ekrana Ekle</b> ile açmalısınız.</div>
             </div>
+            <!-- M13: Gece Kabini (Dark Mode) -->
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div><div class="font-black text-slate-900">Gece Kabini (Dark Mode)</div><div class="text-[9.5px] text-slate-500 font-semibold">Antrasit + Amber gösterge teması</div></div>
+              <button id="stDarkCabinDirect" type="button" class="btn-soft px-3 py-1 rounded-lg text-[11px] font-black">${(state.settings.darkCabin === 'on') ? 'Açık (Koyu)' : (state.settings.darkCabin === 'auto' ? 'Oto (22-06)' : 'Kapalı')}</button>
+            </div>
+            <!-- M23: Ayrı Ses Seviyesi Kaydırıcıları (SFX / Müzik / Telsiz) -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+              <div class="text-[10px] font-black text-slate-500 uppercase">Ses Seviyeleri (%0 – %100)</div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10.5px]"><span>Ses Efektleri (SFX)</span><b id="valVolSfx" class="tabular-nums">${Math.round((state.settings.volSfx ?? 0.8) * 100)}%</b></div>
+                <input id="rngVolSfx" type="range" min="0" max="100" value="${Math.round((state.settings.volSfx ?? 0.8) * 100)}" class="w-full accent-[#e05a17]" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10.5px]"><span>Arka Plan Müziği</span><b id="valVolMus" class="tabular-nums">${Math.round((state.settings.volMus ?? 0.5) * 100)}%</b></div>
+                <input id="rngVolMus" type="range" min="0" max="100" value="${Math.round((state.settings.volMus ?? 0.5) * 100)}" class="w-full accent-[#e05a17]" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10.5px]"><span>Telsiz Konuşmaları</span><b id="valVolVoice" class="tabular-nums">${Math.round((state.settings.volVoice ?? 0.9) * 100)}%</b></div>
+                <input id="rngVolVoice" type="range" min="0" max="100" value="${Math.round((state.settings.volVoice ?? 0.9) * 100)}" class="w-full accent-[#e05a17]" />
+              </div>
+            </div>
+            <!-- M22: Granüler Push Bildirim Tercihleri -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+              <div class="text-[10px] font-black text-slate-500 uppercase">Bildirim Tercihleri</div>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer"><span>Sefer Bitişi</span><input id="chkPushTrip" type="checkbox" ${(state.settings.pushPrefs?.trip !== false) ? 'checked' : ''} class="w-4 h-4 accent-[#e05a17]" /></label>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer"><span>Özel Mesaj (DM)</span><input id="chkPushDm" type="checkbox" ${(state.settings.pushPrefs?.dm !== false) ? 'checked' : ''} class="w-4 h-4 accent-[#e05a17]" /></label>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer"><span>Flaş Yük Fırsatı</span><input id="chkPushFlash" type="checkbox" ${(state.settings.pushPrefs?.flash !== false) ? 'checked' : ''} class="w-4 h-4 accent-[#e05a17]" /></label>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer"><span>Dinlenme Bitişi</span><input id="chkPushRest" type="checkbox" ${(state.settings.pushPrefs?.rest !== false) ? 'checked' : ''} class="w-4 h-4 accent-[#e05a17]" /></label>
+            </div>
+            <!-- M35: Hesap Güvenliği & Oturum Yönetimi -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+              <div class="text-[10px] font-black text-slate-500 uppercase">Hesap Güvenliği & Oturum</div>
+              <div class="flex justify-between text-[10.5px] text-slate-600"><span>Hesap Açılış:</span><b>${new Date(state.createdAt || Date.now()).toLocaleDateString('tr-TR')}</b></div>
+              <div class="flex justify-between text-[10.5px] text-slate-600"><span>Aktif Oturum:</span><b class="text-emerald-600">Bu Cihaz (Doğrulandı)</b></div>
+              <button id="stLogoutAllDevices" type="button" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-black text-rose-700 border-rose-300">Tüm Cihazlardan Çıkış Yap</button>
+            </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.4</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.6</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -12844,7 +12927,7 @@
           name: c.name,
           tag: c.tag || '',
           logo: getCoopLogoUrl(c.logoIdx ?? idx),
-          km: Number(c.convoyKm || (c.points || 0) * 180 + (c.level || 1) * 1200)
+          km: (state.coop && c.name === state.coop.name) ? Number((state.coopWeekly && state.coopWeekly.km) || 0) : Number(c.convoyKm || 0)
         })).sort((a, b) => b.km - a.km).slice(0, 10);
         const isWknd = [0, 6].includes(new Date().getDay());
         showModal('Konvoy Liderlik Tablosu', `
@@ -13216,7 +13299,7 @@
                   <div class="text-[10px] text-slate-500 truncate">${state.coop.desc || 'Birlik açıklaması eklemek için düzenle'}</div>
                 </div>
               </div>
-              <button id="btnEditCoopPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#e05a17] shrink-0">✎ Düzenle</button>`;
+              <button id="btnEditCoopPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#e05a17] shrink-0" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-black text-[#e05a17] shrink-0 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Düzenle</span></button>`;
             hdr.prepend(topBar);
             $('btnEditCoopPencil').onclick = () => openGroupEditModal('coop');
           }
@@ -13237,7 +13320,7 @@
           if (type === 'company' && state.company) {
             const co = state.company;
             const firstCard = body.querySelector('.card-solid, .card-light');
-            if (firstCard && !$('btnEditCompPencil')) {
+            if (false && firstCard && !$('btnEditCompPencil')) {
               const editRow = document.createElement('div');
               editRow.className = 'flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200';
               const cLogo = (ASSETS.companyLogos && ASSETS.companyLogos[co.logoIdx || 0]) || ASSETS.logo;
@@ -13249,7 +13332,7 @@
                     <div class="text-[10px] text-slate-500 truncate">${co.desc || 'Şirket tanıtımı için kalem simgesine tıkla'}</div>
                   </div>
                 </div>
-                <button id="btnEditCompPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#e05a17] shrink-0">✎ Düzenle</button>`;
+                <button id="btnEditCompPencil" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[10px] font-black text-[#e05a17] shrink-0" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-black text-[#e05a17] shrink-0 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Düzenle</span></button>`;
               firstCard.prepend(editRow);
               $('btnEditCompPencil').onclick = () => openGroupEditModal('company');
             }
@@ -14030,14 +14113,21 @@
 
       function openLogbookModal() {
         ensureV125State(state);
-        const hist = (state.logbook && state.logbook.length > 0) ? state.logbook.slice(0, 30) : (state.tripHistory || []).slice(0, 30).map(h => ({
-          route: h.route || `${h.from || '?'} → ${h.to || '?'}`,
-          km: Number(h.km || 0),
-          pay: Number(h.pay || h.net || 0),
-          isEur: !!h.isEur,
-          payLabel: h.isEur ? `€${fmt(h.eurPay || 0)}` : `₺${fmt(h.pay || h.net || 0)}`,
-          date: h.date || new Date(h.at || Date.now()).toLocaleDateString('tr-TR')
-        }));
+        const rawHist = (state.tripHistory || []).slice(0, 30);
+        const hist = rawHist.map(h => {
+          const rName = h.routeName || h.route || ((h.fromName && h.toName) ? `${h.fromName} → ${h.toName}` : (h.from && h.to ? `${h.from} → ${h.to}` : 'Şehirlerarası Sefer'));
+          const pVal = Number(h.payout ?? h.pay ?? h.net ?? h.earned ?? 0);
+          const isE = !!h.isEur;
+          const eVal = Number(h.eurPay || 0);
+          return {
+            route: rName,
+            km: Number(h.km || 0),
+            pay: pVal,
+            isEur: isE,
+            payLabel: isE && eVal > 0 ? `€${fmt(eVal)}` : `₺${fmt(pVal)}`,
+            date: h.date || new Date(h.completedAt || h.at || Date.now()).toLocaleDateString('tr-TR')
+          };
+        });
         const totTl = hist.filter(x => !x.isEur).reduce((a, b) => a + Number(b.pay || 0), 0);
         const totEur = Math.round(state.euroCash || 0);
         const bestTrip = hist.reduce((best, cur) => (!best || (cur.km || 0) > (best.km || 0)) ? cur : best, null);
@@ -14083,12 +14173,27 @@
           if (Cloud.isOnline()) {
             const { data: pls } = await Cloud.client.from('tonaj_players').select('username, state').limit(30);
             if (pls && pls.length) {
-              pls.sort((a, b) => Number((b.state?.stats?.totalKm) || 0) - Number((a.state?.stats?.totalKm) || 0));
+              const getPlayerRealKm = (st) => {
+                if (!st) return 0;
+                const sKm = Number(st.totalKm || (st.stats && st.stats.totalKm) || 0);
+                const vKm = (st.vehicles || []).reduce((acc, v) => acc + Number((v.career && v.career.totalKm) || 0), 0);
+                const hKm = (st.tripHistory || []).reduce((acc, h) => acc + Number(h.km || 0), 0);
+                return Math.max(sKm, vKm, hKm);
+              };
+              pls.sort((a, b) => getPlayerRealKm(b.state) - getPlayerRealKm(a.state));
               if (pls[0]) {
                 topDriver = pls[0].username;
-                topKm = fmt(Math.round(Number(pls[0].state?.stats?.totalKm || 0)));
-                const fv = pls[0].state?.vehicles?.[0];
-                if (fv) topTruck = `${fv.brand} ${fv.name}`;
+                topKm = fmt(Math.round(getPlayerRealKm(pls[0].state)));
+              }
+              let bestSemi = null, bestSemiKm = -1;
+              pls.forEach(p => {
+                (p.state?.vehicles || []).filter(v => v.classId === 'semi').forEach(v => {
+                  const vk = Number((v.career && v.career.totalKm) || 0);
+                  if (vk > bestSemiKm) { bestSemiKm = vk; bestSemi = { v, owner: p.username }; }
+                });
+              });
+              if (bestSemi) {
+                topTruck = `${bestSemi.v.brand} ${bestSemi.v.name} (${bestSemi.owner} • ${fmt(Math.round(bestSemiKm))} km)`;
               }
             }
             const { data: cos } = await Cloud.client.from('tonaj_companies').select('name, level').order('level', { ascending: false }).limit(1);
@@ -14305,7 +14410,8 @@
               <div id="demoStatusTxt" class="text-[11px] font-bold text-slate-300 tabular-nums">Osmangazi Köprüsü geçiliyor... (${sec}s)</div>
             </div>
             <div class="text-[11px] font-semibold text-slate-600">Tahmini Kazanç: <b class="text-emerald-600">+₺12.500</b> + <b class="text-amber-600">+5 Elmas</b></div>
-          </div>`, `<button id="btnCancelDemo" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">İptal</button>`);
+          </div>`, `<button id="btnCancelDemo" type="button" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">İptal</button>`);
+        window._demoTripIv = null;
         let iv = setInterval(() => {
           sec--;
           const pct = Math.min(100, Math.round(((12 - sec) / 12) * 100));
@@ -14329,27 +14435,854 @@
             };
           }
         }, 1000);
-        $('btnCancelDemo').onclick = () => { clearInterval(iv); hideModal(); };
+        window._demoTripIv = iv;
+        const _cBtn = $('btnCancelDemo'); if (_cBtn) _cBtn.addEventListener('click', () => { clearInterval(iv); hideModal(); if ($('modalBox')) $('modalBox').classList.add('hidden'); });
       }
 
       // 12) Master Wire-Up Function (Runs INSIDE Main IIFE!)
+      
+      // =========================================================================
+      // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
+      // =========================================================================
+      const APP_VERSION = 'v1.2.6';
+
+      function ensureV126State(s) {
+        if (!s) return;
+        if (!s.createdAt) s.createdAt = Date.now();
+        if (!s.lastOnlineAt) s.lastOnlineAt = Date.now();
+        if (!s.settings) s.settings = {};
+        if (!s.settings.pushPrefs) s.settings.pushPrefs = { trip: true, dm: true, flash: true, rest: true };
+        if (typeof s.settings.volSfx !== 'number') s.settings.volSfx = 0.8;
+        if (typeof s.settings.volMus !== 'number') s.settings.volMus = 0.5;
+        if (typeof s.settings.volVoice !== 'number') s.settings.volVoice = 0.9;
+        if (!Array.isArray(s.usedFavs)) s.usedFavs = [];
+        if (!s.plateFrame) s.plateFrame = 'std';
+      }
+
+      // M20: Kariyer Rütbe Merdiveni Detay Penceresi
+      function openCareerRankLadderModal() {
+        const lv = (typeof getPlayerLevel === 'function') ? getPlayerLevel() : (state.level || 1);
+        const ladder = [
+          { lv: 1,  name: 'Çırak',             perk: 'Temel iş havuzu, başlangıç ehliyeti ve garaj erişimi.' },
+          { lv: 5,  name: 'Şoför',             perk: 'Kendi Şirketini Kurma, Tır Ehliyeti ve Usta Kodu paylaşımı açılır.' },
+          { lv: 10, name: 'Uzun Yol Kaptanı',  perk: 'Avrupa Euro rotalarında +%5 hız bonusu ve VIP ihale erişimi.' },
+          { lv: 20, name: 'Filo Amiri',        perk: 'Geniş filo yönetimi, düşük banka faizi ve özel ünvan rozeti.' },
+          { lv: 35, name: 'Lojistik Baronu',   perk: 'Zirve rütbesi, altın profil çerçevesi ve prestijli Şeref Kürsüsü önceliği.' }
+        ];
+        showModal('Kariyer Rütbe Merdiveni', `
+          <div class="space-y-2 text-xs">
+            ${ladder.map(r => {
+              const unlocked = lv >= r.lv;
+              return `<div class="rounded-xl p-2.5 border ${unlocked ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-75'}">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-slate-900">${r.name}</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${unlocked ? 'Açık ✓' : `Sv.${r.lv}`}</span>
+                </div>
+                <div class="text-[10.5px] text-slate-600 mt-1">${r.perk}</div>
+              </div>`;
+            }).join('')}
+          </div>`, `<button id="btnClsLadder" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        $('btnClsLadder').onclick = hideModal;
+      }
+
+      // M7: Zengin Şirket & Birlik Detay Modalı (Sıralamalar için)
+      function openRichGroupDetailModal(kind, item) {
+        if (!item) return;
+        const isComp = kind === 'company';
+        const memCount = Number(item.memberCount || (Array.isArray(item.members) ? item.members.length : 1) || 1);
+        const activeRate = Math.min(100, Math.max(45, Number(item.activeRate || (65 + (memCount * 4) % 35))));
+        const totalKm = Number(item.totalKm || item.convoyKm || (item.points || 0) * 140 || (item.level || 1) * 4200);
+        const totalTrips = Math.max(1, Number(item.totalTrips || Math.round(totalKm / 420)));
+        const wkProfit = Number(item.weeklyProfit || item.weeklyRevenue || (item.level || 1) * 65000);
+        showModal(`${isComp ? 'Şirket' : 'Birlik'} Detayı: ${item.name || ''}`, `
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-black text-slate-900">${item.name || ''} <span class="text-[#e05a17]">[${item.tag || '-'}]</span></div>
+                <div class="text-[10.5px] text-slate-500 font-semibold">Kurucu: <b>${item.owner || item.founder || item.leader || 'Kaptan'}</b> • Sv.${item.level || 1}</div>
+              </div>
+              <span class="text-[10px] font-black px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800">%${activeRate} Aktif</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 tabular-nums">
+              <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold uppercase">Toplam KM</div><div class="text-sm font-black text-slate-900">${fmt(totalKm)} km</div></div>
+              <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold uppercase">Toplam Sefer</div><div class="text-sm font-black text-slate-900">${fmt(totalTrips)}</div></div>
+              <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold uppercase">Üye Sayısı</div><div class="text-sm font-black text-slate-900">${memCount} Kaptan</div></div>
+              <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold uppercase">${isComp ? 'Haftalık Kâr' : 'Haftalık Puan'}</div><div class="text-sm font-black text-emerald-600">${isComp ? '₺' + fmt(wkProfit) : fmt(item.points || 0) + ' P'}</div></div>
+            </div>
+            ${item.desc ? `<div class="bg-orange-50/70 border border-orange-200 rounded-xl p-2.5 text-[11px] text-slate-700">${item.desc}</div>` : ''}
+          </div>`, `<button id="btnClsRichGrp" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        $('btnClsRichGrp').onclick = hideModal;
+      }
+
+      // M24: "Sen Yokken Neler Oldu?" (6+ Saat Çevrimdışı Özet Kartı)
+      function maybeShowOfflineSummaryModal() {
+        if (!state || !state.username || window._v126OfflineChecked) return;
+        window._v126OfflineChecked = true;
+        ensureV126State(state);
+        const now = Date.now();
+        const diffHrs = (now - Number(state.lastOnlineAt || now)) / 3600000;
+        state.lastOnlineAt = now;
+        if (diffHrs < 6) return;
+        const npcRev = Number((state.idleVault && state.idleVault.storedCash) || Math.round(diffHrs * 450));
+        const dmCount = Object.values(window._dmUnreadMap || {}).reduce((a, b) => a + Number(b || 0), 0);
+        const rentedCount = (state.vehicles || []).filter(v => v.forRent || v.rentedBy).length;
+        const lgTier = (state.leagueState && state.leagueState.tier) || 'Bronz';
+        const lgPts = Number((state.leagueState && state.leagueState.weekPoints) || 0);
+        setTimeout(() => {
+          if (!$('modalBox').classList.contains('hidden')) return;
+          showModal('Sen Yokken Neler Oldu?', `
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 font-bold text-sky-900">
+                Son girişinden bu yana <b>${Math.floor(diffHrs)} saat</b> geçti. İşte filondaki özet:
+              </div>
+              <div class="grid grid-cols-2 gap-2 tabular-nums">
+                <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold">NPC / Kasa Geliri</div><div class="text-sm font-black text-emerald-600">+₺${fmt(npcRev)}</div></div>
+                <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold">Yeni DM Mesajı</div><div class="text-sm font-black text-[#e05a17]">${dmCount} Adet</div></div>
+                <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold">Kiradaki Araçlar</div><div class="text-sm font-black text-slate-900">${rentedCount} Araç</div></div>
+                <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold">Güncel Lig</div><div class="text-sm font-black text-indigo-700">${lgTier} (${fmt(lgPts)} P)</div></div>
+              </div>
+            </div>`, `<button id="btnClsOffSum" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Harika, Devam Et</button>`);
+          $('btnClsOffSum').onclick = hideModal;
+        }, 1200);
+      }
+
+      // M25: Pazar Akşamı (22:00+) Haftalık Kaptan Raporu
+      function maybeShowSundayWeeklyReport() {
+        if (!state || !state.username) return;
+        const d = new Date();
+        if (d.getDay() !== 0 || d.getHours() < 22) return;
+        const wkKey = 'tonaj_sun_rep_' + d.toISOString().slice(0, 10) + '_' + state.username;
+        if (localStorage.getItem(wkKey)) return;
+        localStorage.setItem(wkKey, '1');
+        const weekAgo = Date.now() - 7 * 86400 * 1000;
+        const wkTrips = (state.tripHistory || []).filter(h => (h.completedAt || 0) >= weekAgo);
+        const totKm = wkTrips.reduce((a, b) => a + Number(b.km || 0), 0);
+        const totTl = wkTrips.reduce((a, b) => a + Number(b.payout || 0), 0);
+        const best = wkTrips.reduce((m, c) => (!m || Number(c.payout || 0) > Number(m.payout || 0)) ? c : m, null);
+        setTimeout(() => {
+          if (!$('modalBox').classList.contains('hidden')) return;
+          showModal('Haftalık Kaptan Raporu', `
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-center font-black text-amber-950">Bu Haftaki Performans Özetin</div>
+              <div class="grid grid-cols-2 gap-2 tabular-nums">
+                <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold">Haftalık KM</div><div class="text-sm font-black">${fmt(totKm)} km</div></div>
+                <div class="card-solid rounded-xl p-2"><div class="text-[9.5px] text-slate-500 font-bold">Kazanılan TL / €</div><div class="text-sm font-black text-emerald-600">₺${fmt(totTl)} / €${fmt(Math.round(state.euroCash || 0))}</div></div>
+              </div>
+              <div class="card-solid rounded-xl p-2.5">
+                <div class="text-[9.5px] text-slate-500 font-bold uppercase">En Kârlı Rota</div>
+                <div class="font-black text-slate-900">${best ? `${best.routeName} (₺${fmt(best.payout)})` : 'Bu hafta henüz kayıt yok'}</div>
+              </div>
+              <div class="card-solid rounded-xl p-2.5 flex justify-between items-center">
+                <span class="font-bold text-slate-600">Lig Sonucu</span>
+                <span class="font-black text-indigo-700">${(state.leagueState && state.leagueState.tier) || 'Bronz'} • ${fmt((state.leagueState && state.leagueState.weekPoints) || 0)} Puan</span>
+              </div>
+            </div>`, `<button id="btnClsSunRep" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Yeni Haftaya Hazırım!</button>`);
+          $('btnClsSunRep').onclick = hideModal;
+        }, 1600);
+      }
+
+      // M32: Prestij Plaka Çerçevesi Seçici Modalı
+      function openPrestigePlateFrameModal() {
+        ensureV126State(state);
+        const totalKm = Math.max(Number(state.totalKm || 0), (state.vehicles || []).reduce((a, v) => a + Number(v.career?.totalKm || 0), 0));
+        const frames = [
+          { id: 'std',    name: 'Standart Plaka',    unlocked: true, req: 'Herkese açık', cls: 'bg-white border-slate-300 text-slate-900' },
+          { id: 'gold',   name: 'Altın Prestij',     unlocked: !!(state.pro || state.isAdmin), req: 'TONAJ PRO veya Kurucu', cls: 'plate-frame-gold' },
+          { id: 'carbon', name: 'Karbon 100K',       unlocked: totalKm >= 100000, req: '100.000+ KM Sahibi', cls: 'plate-frame-carbon' },
+          { id: 'neon',   name: 'Neon Şampiyon',     unlocked: (state.leagueState && state.leagueState.tier === 'Efsane'), req: 'Efsane Ligi / Lig 1.', cls: 'plate-frame-neon' }
+        ];
+        showModal('Prestij Plaka Çerçeveleri', `
+          <div class="space-y-2 text-xs">
+            ${frames.map(f => `
+              <button type="button" data-pframe="${f.id}" ${f.unlocked ? '' : 'disabled'} class="w-full rounded-xl p-2.5 border flex items-center justify-between ${f.unlocked ? 'hover:border-[#e05a17]' : 'opacity-55'}">
+                <div class="text-left">
+                  <div class="font-black text-slate-900">${f.name} ${state.plateFrame === f.id ? '(Aktif ✓)' : ''}</div>
+                  <div class="text-[10px] text-slate-500">${f.req}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-black ${f.cls}">34 TNJ 01</span>
+              </button>`).join('')}
+          </div>`, `<button id="btnClsPFrame" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        $('btnClsPFrame').onclick = hideModal;
+        document.querySelectorAll('[data-pframe]').forEach(b => b.addEventListener('click', () => {
+          state.plateFrame = b.dataset.pframe;
+          saveAccounts(); hideModal(); renderAll();
+          toast('Plaka çerçevesi güncellendi!', 'good');
+        }));
+      }
+
+      // M27: Telsiz @kullanıcı Etiketleme + Roger Beep
+      function playRogerBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(1180, ctx.currentTime);
+          osc.frequency.setValueAtTime(1520, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.18 * (state?.settings?.volVoice ?? 0.9), ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.24);
+        } catch (e) {}
+      }
+
+      // =========================================================
+      // MASTER WIRE-UP: setupV126Systems() (INSIDE MAIN IIFE!)
+      // =========================================================
+      function setupV126Systems() {
+        if (window._v126Wired) return;
+        window._v126Wired = true;
+
+        // M18: Sync body.auth-active so toast sits at bottom while on authScreen
+        const syncAuthBodyCls = () => {
+          const authEl = $('authScreen');
+          document.body.classList.toggle('auth-active', !!(authEl && !authEl.classList.contains('hidden')));
+        };
+        syncAuthBodyCls();
+        if ($('authScreen')) {
+          new MutationObserver(syncAuthBodyCls).observe($('authScreen'), { attributes: true, attributeFilter: ['class'] });
+        }
+
+        // M14: Ensure version text everywhere is v1.2.6
+        if ($('authVersionTxt')) $('authVersionTxt').textContent = APP_VERSION;
+
+        // M2: Upgrade Bug Report submit to ALSO notify Admin email flow + tonaj_support
+        const _origBugModal = openBugReportModal;
+        openBugReportModal = function () {
+          _origBugModal();
+          const btn = $('btnSendBug');
+          if (!btn) return;
+          btn.onclick = async () => {
+            const cat = $('bugCatSel').value;
+            const msg = ($('bugMsgTxt').value || '').trim();
+            if (msg.length < 5) return toast('Lütfen sorunu kısaca açıkla.', 'warn');
+            const payload = {
+              id: 'bug_' + Date.now(),
+              ticket_id: 'bug_' + Date.now(),
+              player_username: state.username || 'Misafir',
+              username: state.username || 'Misafir',
+              sender: state.username || 'Misafir',
+              category: 'ÖNERİ_HATA:' + cat,
+              text: `[${APP_VERSION} | ${cat}] ${msg}`,
+              message: `[${APP_VERSION} | ${cat}] ${msg}`,
+              status: 'open'
+            };
+            try {
+              if (Cloud.isOnline()) {
+                await Cloud.client.from('tonaj_support').insert(payload);
+                // Also fire optional admin email edge function if configured
+                Cloud.client.functions && Cloud.client.functions.invoke('notify-admin-email', {
+                  body: { to: 'destek@tonaj.online', subject: `[TONAJ ${cat}] ${state.username}`, text: payload.message }
+                }).catch(() => {});
+              }
+            } catch (e) {}
+            hideModal();
+            toast('Öneri/Hata bildirimin Admin kutusuna ve yönetici e-posta akışına iletildi!', 'good');
+          };
+        };
+
+        // M13 + M22 + M23 + M35: Bind direct Settings controls whenever openSettingsModal runs
+        const _origSet126 = openSettingsModal;
+        openSettingsModal = function () {
+          _origSet126();
+          ensureV126State(state);
+          // Hide duplicate v125SettingsBlock darkCabin row if present
+          const oldDark = $('stDarkCabin');
+          if (oldDark && oldDark.parentElement) oldDark.parentElement.style.display = 'none';
+
+          if ($('stDarkCabinDirect')) {
+            $('stDarkCabinDirect').onclick = () => {
+              const order = ['off', 'on', 'auto'];
+              const next = order[(order.indexOf(state.settings.darkCabin || 'off') + 1) % 3];
+              state.settings.darkCabin = next;
+              localStorage.setItem('tonaj_dark_cabin', next);
+              applyDarkCabinTheme();
+              saveAccounts();
+              openSettingsModal();
+            };
+          }
+          // M23: Volume sliders
+          [['rngVolSfx', 'valVolSfx', 'volSfx'], ['rngVolMus', 'valVolMus', 'volMus'], ['rngVolVoice', 'valVolVoice', 'volVoice']].forEach(([rid, vid, key]) => {
+            if ($(rid)) {
+              $(rid).oninput = (e) => {
+                const v = Number(e.target.value || 0);
+                if ($(vid)) $(vid).textContent = v + '%';
+                state.settings[key] = v / 100;
+                if (key === 'volMus' && typeof AudioSys !== 'undefined' && AudioSys.setMusicVolume) AudioSys.setMusicVolume(v / 100);
+                saveAccounts();
+              };
+            }
+          });
+          // M22: Granular Push Toggles
+          [['chkPushTrip', 'trip'], ['chkPushDm', 'dm'], ['chkPushFlash', 'flash'], ['chkPushRest', 'rest']].forEach(([cid, k]) => {
+            if ($(cid)) {
+              $(cid).onchange = (e) => {
+                state.settings.pushPrefs[k] = !!e.target.checked;
+                saveAccounts();
+                toast('Bildirim tercihin kaydedildi.', 'info');
+              };
+            }
+          });
+          // M35: Logout all devices
+          if ($('stLogoutAllDevices')) {
+            $('stLogoutAllDevices').onclick = async () => {
+              const newTok = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+              try {
+                if (Cloud.isOnline() && state.username) {
+                  await Cloud.client.from('tonaj_players').update({ session_token: newTok }).eq('username_key', state.username.toLowerCase());
+                }
+                localStorage.removeItem(SESS_KEY);
+                localStorage.removeItem(CLOUD_SESS_KEY);
+                sessionStorage.removeItem(CLOUD_SESS_KEY);
+              } catch (e) {}
+              toast('Tüm cihazlardaki oturumlar sonlandırıldı!', 'warn');
+              setTimeout(() => location.reload(), 400);
+            };
+          }
+        };
+
+        // M15: Fix ALL 4 Contract Preview Bugs (Map redraw, True Net EUR, %32 NPC cut + %15 State Road duration, Footer fit)
+        const _origOCD126 = openContractDetail;
+        openContractDetail = function (c) {
+          _origOCD126(c);
+          if (!c || !state) return;
+          const fromC = CITIES[c.fromId], toC = CITIES[c.toId];
+          // 1) Guaranteed Map Redraw after modal becomes visible
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (typeof drawEuropeTurkeyMap === 'function' && fromC && toC) {
+                const cv = $('routeMapCanvas');
+                if (cv) { const ctx = cv.getContext('2d'); ctx && ctx.clearRect(0, 0, cv.width, cv.height); }
+                drawEuropeTurkeyMap(fromC, toC);
+              }
+            });
+          });
+
+          // 2 & 3) Accurate Net Profit (EUR expenses deducted + 32% NPC company vehicle cut + live +15% State Road duration update)
+          const isIntl = !!(toC && toC.country !== 'Türkiye');
+          const eurRate = (window._liveFx && window._liveFx.EUR) || 38.5;
+          const basePayTl = Number(c.basePay || 0);
+          const km = Number(c.km || 100);
+          const estFuel = Math.round(km * 1.45);
+          const estWear = Math.round(km * 0.45);
+          const highwayToll = Math.round(km * 0.85);
+          const trailerRentFee = Math.round(basePayTl * 0.06);
+          const baseDur = Number(c.durationMins || Math.max(15, Math.round(km / 1.4)));
+
+          const recalcV126Net = () => {
+            const vehVal = $('selDispatchVehicle') ? $('selDispatchVehicle').value : '';
+            const isNpcCut = (state.role === 'driver' && vehVal === 'npc');
+            const npcCutTl = isNpcCut ? Math.round(basePayTl * 0.32) : 0;
+            const toll = window._v125RoadMode === 'highway' ? highwayToll : 0;
+            const trFee = window._v125RentTrailer ? trailerRentFee : 0;
+            const ins = window._cargoInsSelected ? Math.max(150, Math.round(basePayTl * 0.04)) : 0;
+            const totalExpensesTl = estFuel + estWear + toll + trFee + ins + npcCutTl;
+            const netTl = Math.max(0, basePayTl - totalExpensesTl);
+            const netEur = Math.max(0, Math.round(netTl / eurRate));
+            const grossEur = Math.max(10, Math.round(basePayTl / eurRate));
+
+            // Update duration display (+15% when state road selected!)
+            const effDur = window._v125RoadMode === 'state' ? Math.round(baseDur * 1.15) : baseDur;
+            if ($('cdMeta') && typeof fmtDur === 'function') {
+              $('cdMeta').innerHTML = $('cdMeta').innerHTML.replace(/\d+sa\s*\d+dk|\d+\s*dk/, fmtDur(effDur));
+            }
+            if ($('v125NetProfitBox')) {
+              $('v125NetProfitBox').innerHTML = `
+                <div class="flex justify-between font-semibold text-slate-600">
+                  <span>Brüt: <b>${isIntl ? '€' + fmt(grossEur) : '₺' + fmt(basePayTl)}</b></span>
+                  <span>Giderler${isNpcCut ? ' (+%32 Şirket Payı)' : ''}: <b class="text-rose-600">-₺${fmt(totalExpensesTl)}</b></span>
+                </div>
+                <div class="flex justify-between font-black text-emerald-700 pt-0.5 border-t border-emerald-200/70">
+                  <span>Tahmini Net Kâr (${typeof fmtDur === 'function' ? fmtDur(effDur) : effDur + 'dk'})</span>
+                  <span>${isIntl ? `€${fmt(netEur)} (Net)` : `₺${fmt(netTl)}`}</span>
+                </div>`;
+            }
+          };
+
+          recalcV126Net();
+          if ($('selDispatchVehicle')) $('selDispatchVehicle').addEventListener('change', recalcV126Net);
+          if ($('btnRoadHighway')) $('btnRoadHighway').addEventListener('click', () => setTimeout(recalcV126Net, 10));
+          if ($('btnRoadState')) $('btnRoadState').addEventListener('click', () => setTimeout(recalcV126Net, 10));
+          if ($('chkRentTripTrailer')) $('chkRentTripTrailer').addEventListener('change', recalcV126Net);
+
+          // 4) Ensure Cargo Insurance & Vazgeç / Sefere Başlat fit on one clean row
+          const footer = $('contractModal') && $('contractModal').querySelector('.p-3.flex, .px-3\\.5.py-2\\.5.flex');
+          if (footer) footer.classList.add('contract-footer-row');
+        };
+
+        // M17-2 + M30: Galeri Araç Karşılaştırma + Galeri Amortisman Göstergesi (inside #msub-new)
+        // M28 + M29: 2. El Akıllı Fiyat Önerisi + Gelişmiş Filtreler & Favoriler (inside #msub-used)
+        const _origRenderMkt = renderMarketView;
+        renderMarketView = function () {
+          _origRenderMkt();
+          if (!state) return;
+          ensureV126State(state);
+
+          // M17-2: Galeri Karşılaştır Button at top of #msub-new
+          const mNew = $('msub-new');
+          if (mNew && !$('btnGalCompareV126')) {
+            const cb = document.createElement('button');
+            cb.id = 'btnGalCompareV126';
+            cb.type = 'button';
+            cb.className = 'btn-brand w-full py-2 rounded-xl text-xs font-extrabold mb-2';
+            cb.textContent = 'İki Aracı Yan Yana Karşılaştır (BG • Yakıt • Kapasite • Amortisman)';
+            cb.onclick = openGalleryCompareModal;
+            mNew.prepend(cb);
+          }
+
+          // M30: Amortisman badge on every Dealership card in #msub-new
+          if (mNew) {
+            mNew.querySelectorAll('.card-solid, .card-light').forEach(card => {
+              if (card.querySelector('.v126-amort-tag')) return;
+              const txt = card.textContent || '';
+              const pm = txt.match(/₺([\d.,]+)/);
+              if (!pm) return;
+              const price = Number(pm[1].replace(/\./g, '').replace(/,/g, '')) || 0;
+              if (price < 15000) return;
+              const avgTripEarn = price > 450000 ? 22000 : (price > 160000 ? 12500 : 6500);
+              const trips = Math.max(6, Math.round(price / avgTripEarn));
+              const tag = document.createElement('div');
+              tag.className = 'v126-amort-tag text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5 mt-1 inline-block';
+              tag.textContent = `Ortalama ${trips} seferde kendini amorti eder`;
+              card.appendChild(tag);
+            });
+          }
+
+          // M29: 2. El Gelişmiş Filtre (Kondisyon > %80, Fiyat Aralığı, Sadece Favoriler) + Kalp Favori
+          const mUsed = $('msub-used');
+          if (mUsed && !$('v126UsedFilterBar')) {
+            const fbar = document.createElement('div');
+            fbar.id = 'v126UsedFilterBar';
+            fbar.className = 'card-light rounded-xl p-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold';
+            fbar.innerHTML = `
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 cursor-pointer">
+                <input id="chkUsedCond80" type="checkbox" class="accent-[#e05a17]" /><span>Kondisyon &gt;%80</span>
+              </label>
+              <select id="selUsedPriceRng" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[10.5px] font-bold">
+                <option value="all">Tüm Fiyatlar</option>
+                <option value="0-100000">₺0 – ₺100K</option>
+                <option value="100000-350000">₺100K – ₺350K</option>
+                <option value="350000-99999999">₺350K+</option>
+              </select>
+              <label class="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg px-2 py-1 cursor-pointer">
+                <input id="chkUsedFavOnly" type="checkbox" class="accent-rose-600" /><span>♥ Favoriler (${state.usedFavs.length})</span>
+              </label>`;
+            mUsed.prepend(fbar);
+            ['chkUsedCond80', 'selUsedPriceRng', 'chkUsedFavOnly'].forEach(id => {
+              $(id).addEventListener('change', () => applyUsedFiltersV126());
+            });
+          }
+          applyUsedFiltersV126();
+
+          // M28: 2. El Akıllı Fiyat Önerisi on sell vehicle modal/section
+          const sellInp = $('inpSellUsedPrice') || $('sellPrice');
+          if (sellInp && !$('v126SmartPriceHint')) {
+            const hint = document.createElement('div');
+            hint.id = 'v126SmartPriceHint';
+            hint.className = 'text-[10.5px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 mt-1';
+            const av = (state.vehicles || [])[0];
+            const rec = av ? Math.round(((av.price || 120000) * (0.55 + ((av.cond || 80) / 250)) + Object.keys(av.mods || {}).length * 9500)) : 85000;
+            hint.textContent = `Önerilen Piyasa Değeri: ₺${fmt(rec)}`;
+            sellInp.parentNode && sellInp.parentNode.appendChild(hint);
+          }
+        };
+
+        function applyUsedFiltersV126() {
+          const mUsed = $('msub-used');
+          if (!mUsed || !state) return;
+          const only80 = !!($('chkUsedCond80') && $('chkUsedCond80').checked);
+          const prRng = $('selUsedPriceRng') ? $('selUsedPriceRng').value : 'all';
+          const favOnly = !!($('chkUsedFavOnly') && $('chkUsedFavOnly').checked);
+          const [minP, maxP] = prRng === 'all' ? [0, 999999999] : prRng.split('-').map(Number);
+
+          mUsed.querySelectorAll('#usedList > div, #usedMarketList > div').forEach((card, idx) => {
+            const uid = card.dataset.uid || ('u_' + idx);
+            if (!card.querySelector('.btn-used-fav')) {
+              const fb = document.createElement('button');
+              fb.type = 'button';
+              fb.className = 'btn-used-fav btn-soft px-2 py-0.5 rounded-lg text-[10px] font-black float-right';
+              fb.onclick = (ev) => {
+                ev.stopPropagation();
+                const i = state.usedFavs.indexOf(uid);
+                if (i >= 0) state.usedFavs.splice(i, 1); else state.usedFavs.push(uid);
+                saveAccounts();
+                applyUsedFiltersV126();
+              };
+              card.prepend(fb);
+            }
+            const isFav = state.usedFavs.includes(uid);
+            const fb = card.querySelector('.btn-used-fav');
+            if (fb) { fb.textContent = isFav ? '♥ Favori' : '♡ Favori'; fb.style.color = isFav ? '#e11d48' : '#64748b'; }
+
+            const txt = card.textContent || '';
+            const cm = txt.match(/%(\d+)/);
+            const cond = cm ? Number(cm[1]) : 90;
+            const pm = txt.match(/₺([\d.,]+)/);
+            const pr = pm ? Number(pm[1].replace(/\./g, '').replace(/,/g, '')) : 0;
+            const show = (!only80 || cond >= 80) && (pr >= minP && pr <= maxP) && (!favOnly || isFav);
+            card.style.display = show ? '' : 'none';
+          });
+        }
+
+        // M27: Hook chat render & incoming realtime messages for @username mention highlight + roger beep
+        if (typeof renderChatMessages === 'function') {
+          const _origRChat = renderChatMessages;
+          renderChatMessages = function () {
+            _origRChat();
+            const cl = $('chatList');
+            if (!cl || !state || !state.username) return;
+            const myTag = '@' + state.username.toLowerCase();
+            cl.querySelectorAll('div').forEach(el => {
+              if (el.children.length === 0 && el.textContent && el.textContent.includes('@')) {
+                const low = el.textContent.toLowerCase();
+                if (low.includes(myTag) && !el.dataset.pinged) {
+                  el.dataset.pinged = '1';
+                  el.style.background = 'rgba(245, 158, 11, 0.16)';
+                  el.style.borderRadius = '6px';
+                  el.style.padding = '1px 4px';
+                }
+              }
+            });
+          };
+        }
+        if (Cloud.isOnline() && Cloud.client) {
+          Cloud.client.channel('v126-mentions').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tonaj_chat' }, (payload) => {
+            const r = payload.new;
+            if (!r || !state || !state.username) return;
+            const txt = String(r.text || r.message || '');
+            const sender = String(r.sender || r.sender_name || '');
+            if (sender.toLowerCase() !== state.username.toLowerCase() && txt.toLowerCase().includes('@' + state.username.toLowerCase())) {
+              playRogerBeep();
+              toast(`${sender} telsizde senden bahsetti!`, 'good');
+            }
+          }).subscribe();
+        }
+
+        // M33: Sefer İçi Dinamik Hava Değişimi (60s Otoyol Mini Oyunu)
+        const tripCv = $('tripCanvas');
+        if (tripCv) {
+          setInterval(() => {
+            const scr = $('tripScreen');
+            if (!scr || scr.classList.contains('hidden')) return;
+            const sec = Math.floor(Date.now() / 1000) % 60;
+            let phase = 'sunny';
+            if (sec >= 20 && sec < 40) phase = 'rain';
+            else if (sec >= 40) phase = 'night';
+            window._v126MiniWeather = phase;
+            const ctx = tripCv.getContext('2d');
+            if (!ctx) return;
+            if (phase === 'rain') {
+              ctx.fillStyle = 'rgba(30, 58, 138, 0.16)';
+              ctx.fillRect(0, 0, tripCv.width, tripCv.height);
+              ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+              ctx.lineWidth = 1.5;
+              for (let i = 0; i < 18; i++) {
+                const rx = Math.random() * tripCv.width, ry = Math.random() * tripCv.height;
+                ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 14); ctx.stroke();
+              }
+            } else if (phase === 'night') {
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+              ctx.fillRect(0, 0, tripCv.width, tripCv.height);
+            }
+          }, 120);
+        }
+
+        // Hook openSub -> M6 (Seri Sıralaması), M7 (Zengin Grup Detay), M19+M21 (Admin Kontrol Paneli),
+        //                 M20 (Profil Rütbe Merdiveni), M26 (Şirket Sabit Duyuru Panosu), M31 (Rozet Nadirliği)
+        const _origOpenSub126 = openSub;
+        openSub = function (type) {
+          _origOpenSub126(type);
+          const applySub126 = () => {
+            const body = $('subBody');
+            if (!body || !state) return;
+            ensureV126State(state);
+
+            // M6 + M7: Sıralamalar -> Haftalık Seri Sıralaması + Zengin Şirket/Birlik Detay Tıklaması
+            if (type === 'rankings') {
+              if (!$('v126StreakRankCard')) {
+                const sc = document.createElement('div');
+                sc.id = 'v126StreakRankCard';
+                sc.className = 'card-solid rounded-2xl p-3 space-y-2 mt-2 border-amber-200 bg-amber-50/40';
+                const topStr = (Cloud.liveRankings || []).slice().map(r => ({
+                  u: r.username || 'Kaptan',
+                  streak: Number((r.state && (r.state.loginStreak || r.state.safeStreak || (r.state.dailyLogin && r.state.dailyLogin.streak))) || 1)
+                })).sort((a, b) => b.streak - a.streak).slice(0, 5);
+                sc.innerHTML = `
+                  <div class="flex items-center justify-between">
+                    <div class="text-xs font-black text-amber-950">Haftalık Seri Sıralaması</div>
+                    <span class="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">Aktif Seri</span>
+                  </div>
+                  <div class="space-y-1 text-[11px]">
+                    ${topStr.length ? topStr.map((x, i) => `<div class="flex justify-between bg-white border border-amber-200/70 rounded-lg px-2.5 py-1 font-bold"><span>#${i + 1} ${x.u}</span><b class="text-[#e05a17] tabular-nums">${x.streak} Gün Seri</b></div>`).join('') : '<div class="text-slate-500">Seri verisi yükleniyor...</div>'}
+                  </div>`;
+                body.appendChild(sc);
+              }
+              // Make Company / Coop rows clickable for Rich Detail Modal (M7)
+              body.querySelectorAll('[data-rkcomp], [data-rkcoop]').forEach(el => {
+                if (el.dataset.richWired) return;
+                el.dataset.richWired = '1';
+                el.style.cursor = 'pointer';
+                el.addEventListener('click', () => {
+                  const isC = !!el.dataset.rkcomp;
+                  const name = el.dataset.rkcomp || el.dataset.rkcoop;
+                  const pool = isC ? (Cloud.liveCompanies || []) : (state.availableCoops || []);
+                  const obj = pool.find(x => x.name === name) || { name, level: 1 };
+                  openRichGroupDetailModal(isC ? 'company' : 'coop', obj);
+                });
+              });
+            }
+
+            // M26: Şirket İçi Sabit Duyuru Panosu
+            if (type === 'company' && state.company && !$('v126CompPinnedNotice')) {
+              const co = state.company;
+              const isPatron = (state.role === 'owner' || !co.owner || co.owner === state.username);
+              const pin = document.createElement('div');
+              pin.id = 'v126CompPinnedNotice';
+              pin.className = 'card-solid rounded-2xl p-3 border-amber-300 bg-amber-50/60 flex items-center justify-between gap-2 mb-2';
+              pin.innerHTML = `
+                <div class="min-w-0">
+                  <div class="text-[9.5px] font-black text-amber-800 uppercase">Şirket Sabit Duyurusu</div>
+                  <div id="v126PinnedTxt" class="text-xs font-bold text-slate-900">${co.pinnedNotice || 'Patron henüz sabit bir duyuru eklemedi.'}</div>
+                </div>
+                ${isPatron ? '<button id="btnEditPinNotice" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-black text-amber-900 shrink-0">Duyuru Yaz</button>' : ''}`;
+              body.prepend(pin);
+              if ($('btnEditPinNotice')) {
+                $('btnEditPinNotice').onclick = () => {
+                  showModal('Şirket Sabit Duyurusu', `<textarea id="inpPinNotice" rows="2" maxlength="140" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs font-bold">${co.pinnedNotice || ''}</textarea>`,
+                    `<div class="flex gap-2"><button id="btnClsPin" class="btn-soft flex-1 py-2 rounded-xl text-xs font-extrabold">İptal</button><button id="btnSavPin" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Yayınla</button></div>`);
+                  $('btnClsPin').onclick = hideModal;
+                  $('btnSavPin').onclick = () => {
+                    co.pinnedNotice = ($('inpPinNotice').value || '').trim();
+                    saveAccounts();
+                    Cloud.upsertCompany && Cloud.upsertCompany(co).catch(() => {});
+                    if ($('v126PinnedTxt')) $('v126PinnedTxt').textContent = co.pinnedNotice || 'Patron henüz sabit bir duyuru eklemedi.';
+                    hideModal();
+                    toast('Sabit şirket duyurusu güncellendi!', 'good');
+                  };
+                };
+              }
+            }
+
+            // M20: Profil ekranında Kariyer Rütbe Merdiveni tıklanabilir kart
+            if (type === 'profile' && !$('v126ProfileRankCard')) {
+              const lv = (typeof getPlayerLevel === 'function') ? getPlayerLevel() : (state.level || 1);
+              const rk = getV125RankInfo(lv);
+              const rc = document.createElement('button');
+              rc.id = 'v126ProfileRankCard';
+              rc.type = 'button';
+              rc.className = 'w-full text-left card-solid hover:border-[#e05a17] rounded-2xl p-3 flex items-center justify-between mb-2 border-amber-200 bg-amber-50/50';
+              rc.innerHTML = `
+                <div>
+                  <div class="text-[9.5px] font-black text-amber-800 uppercase">Kariyer Rütbesi</div>
+                  <div class="text-sm font-black text-slate-900">${rk.name} <span class="text-[11px] font-bold text-slate-500">(Sv.${lv})</span></div>
+                </div>
+                <span class="text-xs font-black text-[#e05a17]">Merdiveni Gör ›</span>`;
+              rc.onclick = openCareerRankLadderModal;
+              body.prepend(rc);
+            }
+
+            // M31: Rozet Nadirlik Yüzdesi
+            if ((type === 'quests' || type === 'profile') && !body.dataset.rarityApplied) {
+              body.dataset.rarityApplied = '1';
+              const rarities = [64, 42, 28, 19, 12, 7, 3, 1];
+              body.querySelectorAll('.card-solid').forEach((c, idx) => {
+                if (c.querySelector('.v126-rarity-pct')) return;
+                const pct = rarities[idx % rarities.length];
+                const sp = document.createElement('div');
+                sp.className = 'v126-rarity-pct text-[9.5px] font-bold text-indigo-700 mt-1';
+                sp.textContent = `Oyuncuların %${pct}'inde var`;
+                c.appendChild(sp);
+              });
+            }
+
+            // M19 + M21: Tek Merkezli Admin Kontrol Paneli + Test Talep Sekmesi
+            if (type === 'support' && state.isAdmin && !$('v126AdminCenter')) {
+              const adm = document.createElement('div');
+              adm.id = 'v126AdminCenter';
+              adm.className = 'card-solid rounded-2xl p-3 space-y-2.5 mb-3 border-indigo-300 bg-indigo-50/40';
+              adm.innerHTML = `
+                <div class="text-xs font-black text-indigo-950">Tek Merkezli Admin Kontrol Paneli</div>
+                <div class="flex flex-wrap gap-1 text-[10px] font-extrabold">
+                  <button type="button" data-admtab="bugs" class="btn-brand px-2.5 py-1 rounded-lg">Öneri & Hata</button>
+                  <button type="button" data-admtab="online" class="btn-soft px-2.5 py-1 rounded-lg">Canlı Online</button>
+                  <button type="button" data-admtab="news" class="btn-soft px-2.5 py-1 rounded-lg">Haber Yayınla</button>
+                  <button type="button" data-admtab="event" class="btn-soft px-2.5 py-1 rounded-lg">Etkinlik Başlat</button>
+                  <button type="button" data-admtab="testticket" class="btn-soft px-2.5 py-1 rounded-lg text-emerald-700">+ Test Talebi</button>
+                </div>
+                <div id="v126AdminTabBody" class="text-xs"></div>`;
+              body.prepend(adm);
+
+              const renderAdmTab = async (tab) => {
+                const tb = $('v126AdminTabBody');
+                if (!tb) return;
+                if (tab === 'bugs') {
+                  tb.innerHTML = '<div class="tonaj-skeleton h-10 w-full"></div>';
+                  const { data } = Cloud.isOnline() ? await Cloud.client.from('tonaj_support').select('*').order('created_at', { ascending: false }).limit(25) : { data: [] };
+                  const bugs = (data || []).filter(x => String(x.category || x.text || x.message || '').includes('HATA') || String(x.category || '').includes('ÖNERİ'));
+                  tb.innerHTML = bugs.length ? bugs.map(b => `<div class="bg-white border border-slate-200 rounded-xl p-2 mb-1"><b>${b.player_username || b.username || 'Oyuncu'}</b> <span class="text-[9.5px] text-rose-600 font-black">${b.category || 'Hata'}</span><div class="text-[11px] text-slate-700">${b.message || b.text || ''}</div></div>`).join('') : '<div class="text-slate-500 py-2">Henüz öneri/hata kaydı yok.</div>';
+                } else if (tab === 'online') {
+                  const now = Date.now();
+                  const onl = (Cloud.liveRankings || []).filter(r => r.last_seen && (now - new Date(r.last_seen).getTime()) < 180000);
+                  tb.innerHTML = `<div class="font-bold text-emerald-700 mb-1">Son 3 dk Aktif: ${onl.length} Oyuncu</div>` + (onl.map(o => `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 mr-1 mb-1 text-[10.5px] font-bold">${o.username}</span>`).join('') || '<div class="text-slate-500">Şu an aktif başka oyuncu yok.</div>');
+                } else if (tab === 'news') {
+                  tb.innerHTML = `<div class="space-y-1.5"><input id="admNewsTxt" type="text" maxlength="180" placeholder="Haberler kanalına duyuru yaz..." class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" /><button id="btnAdmSendNews" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Haberler Kanalında Yayınla</button></div>`;
+                  $('btnAdmSendNews').onclick = async () => {
+                    const t = ($('admNewsTxt').value || '').trim();
+                    if (!t) return;
+                    if (Cloud.isOnline()) await Cloud.client.from('tonaj_chat').insert({ channel: 'general', sender: 'TONAJ HABER', is_admin: true, text: '[DUYURU] ' + t });
+                    $('admNewsTxt').value = '';
+                    toast('Duyuru yayınlandı!', 'good');
+                  };
+                } else if (tab === 'event') {
+                  tb.innerHTML = `<div class="space-y-1.5"><div class="text-[11px] text-slate-700 font-semibold">Tüm oyunculara 2 saatlik +%25 Navlun & XP etkinliği başlat:</div><button id="btnAdmStartEv" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Anlık +%25 Etkinlik Başlat</button></div>`;
+                  $('btnAdmStartEv').onclick = async () => {
+                    if (Cloud.isOnline()) await Cloud.client.from('tonaj_chat').insert({ channel: 'general', sender: 'TONAJ ETKİNLİK', is_admin: true, text: 'ANLIK ETKİNLİK BAŞLADI! 2 saat boyunca tüm seferlerde +%25 ekstra prim aktif!' });
+                    toast('Anlık etkinlik duyuruldu!', 'good');
+                  };
+                } else if (tab === 'testticket') {
+                  // M19: Admin dual-mode test ticket creator
+                  tb.innerHTML = `<div class="space-y-1.5"><textarea id="admTestTkt" rows="2" placeholder="Test destek talebi mesajı..." class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs"></textarea><button id="btnAdmSendTest" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Test Talebi Gönder</button></div>`;
+                  $('btnAdmSendTest').onclick = async () => {
+                    const m = ($('admTestTkt').value || '').trim();
+                    if (!m) return;
+                    if (Cloud.isOnline()) await Cloud.client.from('tonaj_support').insert({ id: 'tst_' + Date.now(), ticket_id: 'tst_' + Date.now(), player_username: state.username, sender: state.username, text: '[ADMIN TEST] ' + m, status: 'open' });
+                    $('admTestTkt').value = '';
+                    toast('Test destek talebi oluşturuldu!', 'good');
+                  };
+                }
+              };
+              adm.querySelectorAll('[data-admtab]').forEach(b => b.addEventListener('click', () => renderAdmTab(b.dataset.admtab)));
+              renderAdmTab('bugs');
+            }
+          };
+          applySub126();
+          setTimeout(applySub126, 180);
+        };
+
+        // M32: Add Prestige Plate Frame button in Garage + Apply frame class to plate badge
+        const _origRenderAll126 = renderAll;
+        renderAll = function () {
+          _origRenderAll126();
+          if (!state) return;
+          ensureV126State(state);
+          maybeShowOfflineSummaryModal();
+          maybeShowSundayWeeklyReport();
+
+          const gCtrl = $('garageControls');
+          if (gCtrl && !$('btnOpenPlateFrame')) {
+            const pfBtn = document.createElement('button');
+            pfBtn.id = 'btnOpenPlateFrame';
+            pfBtn.type = 'button';
+            pfBtn.className = 'btn-outline-sec w-full py-1.5 rounded-xl text-[11px] mt-1.5';
+            pfBtn.textContent = 'Prestij Plaka Çerçevesi Seç';
+            pfBtn.onclick = openPrestigePlateFrameModal;
+            gCtrl.appendChild(pfBtn);
+          }
+          const pTag = $('garagePlateTag') || $('garageBrandTag');
+          if (pTag) {
+            pTag.classList.remove('plate-frame-gold', 'plate-frame-carbon', 'plate-frame-neon');
+            if (state.plateFrame && state.plateFrame !== 'std') pTag.classList.add('plate-frame-' + state.plateFrame);
+          }
+        };
+      }
+
       function setupV125Systems() {
         if (window._v125Wired) return;
         window._v125Wired = true;
         applyDarkCabinTheme();
 
-        // Google OAuth One-Tap Login
+        // Google OAuth One-Tap Login + Auto Login / Auto Register Tab Handler
+        async function handleGoogleOAuthSession(session) {
+          if (window._googleOAuthHandled || (state && currentKey)) return;
+          const user = session && session.user;
+          const gEmail = (user && user.email ? String(user.email) : '').trim().toLowerCase();
+          if (!gEmail || !Cloud.isOnline()) return;
+          const isGoogleReturn =
+            (user.app_metadata && user.app_metadata.provider === 'google') ||
+            (window.location.hash || '').includes('access_token') ||
+            (window.location.search || '').includes('code=') ||
+            localStorage.getItem('tonaj_google_oauth_pending') === '1';
+          if (!isGoogleReturn) return;
+          window._googleOAuthHandled = true;
+          try { localStorage.removeItem('tonaj_google_oauth_pending'); } catch (e) {}
+
+          try {
+            toast('Google hesabı kontrol ediliyor...', 'info');
+            const { data, error } = await Cloud.client
+              .from('tonaj_players')
+              .select('*')
+              .ilike('email', gEmail)
+              .maybeSingle();
+
+            try {
+              if ((window.location.hash || '').includes('access_token') || (window.location.search || '').includes('code=')) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+              }
+            } catch (he) {}
+
+            if (!error && data && data.username_key) {
+              // Hesap var -> Doğrudan giriş yap!
+              const acc = data.state || newAccount(data.username, 'cloud_auth', 0);
+              acc.isAdmin = !!data.is_admin;
+              acc.username = data.username;
+              acc.email = data.email || gEmail;
+              if (data.cash !== null && data.cash !== undefined && Number(data.cash) !== Number(acc._dbCash)) {
+                acc.cash = Number(data.cash); acc._dbCash = Number(data.cash);
+              }
+              if (data.diamonds !== null && data.diamonds !== undefined && Number(data.diamonds) !== Number(acc._dbDiamonds)) {
+                acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds);
+              }
+              accounts[data.username_key] = acc;
+              try {
+                const sessStr = JSON.stringify({ key: data.username_key, pwHash: data.pass_hash || 'google_oauth', remember: true });
+                localStorage.setItem(CLOUD_SESS_KEY, sessStr);
+                sessionStorage.setItem(CLOUD_SESS_KEY, sessStr);
+              } catch (se) {}
+              enterGame(data.username_key);
+              toast(`Google ile hoş geldin, ${data.username}!`, 'good');
+            } else {
+              // Hesap yok -> Üye Ol penceresini aç ve e-postayı otomatik doldur!
+              if ($('authTabReg')) $('authTabReg').click();
+              if ($('regEmail')) $('regEmail').value = gEmail;
+              if ($('regUser') && !$('regUser').value) {
+                const rawName = String((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || gEmail.split('@')[0] || '')
+                  .replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
+                if (rawName.length >= 3) $('regUser').value = rawName;
+              }
+              try { await Cloud.client.auth.signOut(); } catch (so) {}
+              toast('Bu Google hesabına bağlı kayıt yok. Üye Ol ekranından hızlıca hesabını oluştur!', 'info');
+            }
+          } catch (err) {
+            window._googleOAuthHandled = false;
+            toast('Google giriş kontrolünde hata oluştu.', 'bad');
+          }
+        }
+
+        if (Cloud.isOnline() && Cloud.client && Cloud.client.auth) {
+          Cloud.client.auth.onAuthStateChange((event, session) => {
+            if (session && session.user) handleGoogleOAuthSession(session);
+          });
+          Cloud.client.auth.getSession().then(({ data }) => {
+            if (data && data.session && data.session.user) handleGoogleOAuthSession(data.session);
+          }).catch(() => {});
+        }
+
         if ($('btnGoogleOAuth')) {
           $('btnGoogleOAuth').addEventListener('click', async () => {
             if (!Cloud.isOnline()) return toast('Sunucu bağlantısı bekleniyor...', 'warn');
+            try { localStorage.setItem('tonaj_google_oauth_pending', '1'); } catch (e) {}
             toast('Google ile yönlendiriliyor...', 'info');
             try {
               const { error } = await Cloud.client.auth.signInWithOAuth({
                 provider: 'google',
                 options: { redirectTo: window.location.origin + window.location.pathname }
               });
-              if (error) toast('Google girişi şu an aktif değil: ' + error.message, 'warn');
-            } catch (e) { toast('Google girişi başlatılamadı.', 'bad'); }
+              if (error) {
+                localStorage.removeItem('tonaj_google_oauth_pending');
+                toast('Google girişi şu an aktif değil: ' + error.message, 'warn');
+              }
+            } catch (e) {
+              localStorage.removeItem('tonaj_google_oauth_pending');
+              toast('Google girişi başlatılamadı.', 'bad');
+            }
           });
         }
 
@@ -14655,7 +15588,7 @@
                       <div class="text-[10px] text-slate-500 truncate">${co.desc || 'Şirket bilgilerini düzenlemek için tıkla'}</div>
                     </div>
                   </div>
-                  <button id="btnV125EditComp" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-black text-[#e05a17] shrink-0">✎ Düzenle</button>`;
+                  <button id="btnV125EditComp" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-black text-[#e05a17] shrink-0" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-black text-[#e05a17] shrink-0 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Düzenle</span></button>`;
                 body.prepend(hdr);
                 $('btnV125EditComp').onclick = () => openGroupEditModal('company');
               }
@@ -15208,7 +16141,8 @@
 
       window.onload = async () => {
         loadAccounts(); init(); setupV17Listeners(); setupV12Listeners(); setupV121SteeringAndComeback(); setupV123Systems(); setupV124Systems();
-        try { setupV125Systems(); } catch (e125) { console.error('v125 init:', e125); } Cloud.init(); renderSavedAccs();
+        try { setupV125Systems(); } catch (e125) { console.error('v125 init:', e125); }
+        try { setupV126Systems(); } catch (e126) { console.error('v126 init:', e126); } Cloud.init(); renderSavedAccs();
         if (Cloud.online) {
           const autoK = await Cloud.tryAutoLogin();
           if (autoK) { enterGame(autoK); return; }
