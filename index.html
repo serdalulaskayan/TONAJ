@@ -846,7 +846,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#ea580c] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.12</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.13</span></span>
         </div>
       </div>
     </div>
@@ -1219,7 +1219,7 @@
         <div id="coopContent" class="space-y-2.5"></div>
       </section>
 
-      <!-- VIEW 4: GELİŞİM (v1.2.12 — Doğal Açıklamalar & Eşit Buton Stili) -->
+      <!-- VIEW 4: GELİŞİM (v1.2.13 — Doğal Açıklamalar & Eşit Buton Stili) -->
       <section id="view-growth" class="main-view hidden view-anim space-y-3">
         <button type="button" id="btnGrowthProfileCard" class="w-full text-left card-light hover:border-[#f97316] rounded-2xl p-3 space-y-2 transition active:scale-[0.99]">
           <div class="flex items-center justify-between">
@@ -11334,7 +11334,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.12</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.13</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -13970,7 +13970,7 @@
           }
         };
 
-        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.12)
+        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.13)
 
         // Hook renderCoopView -> Union logo + Pencil Edit button
         const _origCoop = renderCoopView;
@@ -14069,13 +14069,6 @@
                     <div><span class="text-[9.5px] text-slate-500 font-bold">Prim Tutarı (₺)</span><input id="inpBonusTl" type="number" min="1000" step="1000" value="${rule.rewardTl}" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" /></div>
                   </div>
                   <button id="btnSaveBonusRule" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-700">Prim Kuralını Kaydet</button>
-                </div>
-                <div class="card-solid rounded-2xl p-3 flex items-center justify-between gap-2 border-indigo-200 bg-indigo-50/40">
-                  <div>
-                    <div class="text-xs font-black text-indigo-950">Lojistik Borsası (Halka Arz)</div>
-                    <div class="text-[10px] text-indigo-800">${co.isPublic ? `Halka açık! Hisse: ₺${fmt(co.sharePrice || 250)}` : 'Şirketini borsaya aç, yatırımcılar hisse alsın!'}</div>
-                  </div>
-                  <button id="btnToggleIpo" class="${co.isPublic ? 'btn-soft text-emerald-700' : 'btn-brand'} px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">${co.isPublic ? 'Halka Açık ✓' : 'Halka Açıl'}</button>
                 </div>`;
               body.appendChild(extra);
               extra.querySelectorAll('[data-cmem]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.cmem)));
@@ -14089,15 +14082,7 @@
                 saveAccounts();
                 toast('Otomatik prim kuralı kaydedildi!', 'good');
               };
-              $('btnToggleIpo').onclick = () => {
-                if (co.isPublic) return toast('Şirketin zaten Lojistik Borsasında işlem görüyor.', 'info');
-                co.isPublic = true;
-                co.sharePrice = Math.max(200, (co.level || 1) * 180 + Math.round((co.weeklyProfit || 0) / 200));
-                saveAccounts();
-                Cloud.upsertCompany && Cloud.upsertCompany(co).catch(() => {});
-                toast(`${co.name} halka açıldı! Hisse fiyatı: ₺${fmt(co.sharePrice)}`, 'good');
-                openSub('company');
-              };
+
             }
           }
 
@@ -14501,6 +14486,9 @@
       function openSellCompanyModal() {
         if (!state || !state.company) return;
         const co = state.company;
+        if (Number(co.level || 1) < 3 && !co.forSale) {
+          return toast('Şirketi satışa çıkarabilmek için şirketinin en az Seviye 3 olması gerekir!', 'warn');
+        }
         const val = calcCompanyValuation(co);
         const minP = Math.round(val * 0.85);
         const maxP = Math.round(val * 1.25);
@@ -15149,7 +15137,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.12';
+      const APP_VERSION = 'v1.2.13';
 
       function ensureV126State(s) {
         if (!s) return;
@@ -15908,7 +15896,7 @@
             });
           }
 
-          // M29 (v1.2.12): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
+          // M29 (v1.2.13): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
           const mUsed = $('msub-used');
           if (mUsed && !$('v126UsedFilterBar')) {
             const fbar = document.createElement('div');
@@ -17109,6 +17097,7 @@
             const extra = $('v123CompExtra');
             if (extra && !$('v124CompValCard')) {
               const val = calcCompanyValuation(co);
+              const canSellCo = Number(co.level || 1) >= 3 || !!co.forSale;
               const holders = co.shareHolders || {};
               const hList = Object.entries(holders).filter(([, qty]) => qty > 0);
               const valCard = document.createElement('div');
@@ -17118,9 +17107,9 @@
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <div class="text-xs font-black text-slate-900">Şirket Değeri & Devir</div>
-                    <div class="text-[10px] text-slate-600">Piyasa Değeri: <b class="text-emerald-700">₺${fmt(val)}</b> • Lot: <b>₺${fmt(co.sharePrice)}</b></div>
+                    <div class="text-[10px] text-slate-600">Piyasa Değeri: <b class="text-emerald-700">₺${fmt(val)}</b> • Lot: <b>₺${fmt(co.sharePrice)}</b>${!canSellCo ? ' • <span class="text-rose-600 font-bold">Devir Sv.3+ açılır</span>' : ''}</div>
                   </div>
-                  <button type="button" id="btnOpenSellComp" class="btn-brand px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">${co.forSale ? 'Satışta (Düzenle)' : 'Şirketi Sat'}</button>
+                  <button type="button" id="btnOpenSellComp" class="${canSellCo ? 'btn-brand' : 'btn-soft opacity-60 text-slate-600'} px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">${co.forSale ? 'Satışta (Düzenle)' : (canSellCo ? 'Şirketi Sat' : 'Kilitli (Sv.3+)')}</button>
                 </div>
                 ${co.isPublic ? `<div class="pt-1.5 border-t border-amber-200 space-y-1">
                   <div class="text-[10px] font-black text-indigo-900">Halka Arz Hissedarları (${hList.length})</div>
