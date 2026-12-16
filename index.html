@@ -846,7 +846,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#ea580c] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.11</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.12</span></span>
         </div>
       </div>
     </div>
@@ -1219,7 +1219,7 @@
         <div id="coopContent" class="space-y-2.5"></div>
       </section>
 
-      <!-- VIEW 4: GELİŞİM (v1.2.11 — Doğal Açıklamalar & Eşit Buton Stili) -->
+      <!-- VIEW 4: GELİŞİM (v1.2.12 — Doğal Açıklamalar & Eşit Buton Stili) -->
       <section id="view-growth" class="main-view hidden view-anim space-y-3">
         <button type="button" id="btnGrowthProfileCard" class="w-full text-left card-light hover:border-[#f97316] rounded-2xl p-3 space-y-2 transition active:scale-[0.99]">
           <div class="flex items-center justify-between">
@@ -3546,6 +3546,9 @@
             if (url && key && url.startsWith('http') && !url.includes('BURAYA_') && !key.includes('BURAYA_') && window.supabase) {
               this.client = window.supabase.createClient(url, key);
               this.online = true;
+              if (typeof window._bindGoogleOAuthListener === 'function') {
+                window._bindGoogleOAuthListener();
+              }
             }
           } catch (e) { this.online = false; }
           const pill = document.getElementById('cloudStatusPill');
@@ -3912,10 +3915,31 @@
         async loadChat() {
           try {
             const threeMinAgo = new Date(Date.now() - 3 * 60 * 1000).toISOString();
-            const [genRes, grpRes] = await Promise.all([
+            const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+            const [genRes, grpRes, newsRes, evRes] = await Promise.all([
               this.client.from('tonaj_chat').select('*').eq('channel', 'general').gte('created_at', threeMinAgo).order('created_at', { ascending: false }).limit(60),
-              this.client.from('tonaj_chat').select('*').in('channel', ['coop', 'company']).order('created_at', { ascending: false }).limit(80)
+              this.client.from('tonaj_chat').select('*').in('channel', ['coop', 'company']).order('created_at', { ascending: false }).limit(80),
+              this.client.from('tonaj_chat').select('*').eq('channel', 'news').gte('created_at', dayAgo).order('created_at', { ascending: false }).limit(20),
+              this.client.from('tonaj_chat').select('*').eq('channel', 'event').order('created_at', { ascending: false }).limit(1)
             ]);
+            this.adminNewsFeed = (newsRes.data || []).map(r => ({
+              id: r.id,
+              sender: r.sender || 'TONAJ HABER (ADMİN)',
+              text: r.text,
+              isAdminNews: true,
+              time: new Date(r.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            }));
+            if (evRes.data && evRes.data[0] && evRes.data[0].text) {
+              try {
+                const parsedEv = JSON.parse(evRes.data[0].text);
+                if (parsedEv && parsedEv.active && Number(parsedEv.endsAt || 0) > Date.now()) {
+                  window._globalAdminEvent = parsedEv;
+                } else {
+                  window._globalAdminEvent = null;
+                }
+              } catch (pe) {}
+            }
+            if (typeof renderGlobalEventBanner === 'function') renderGlobalEventBanner();
             const data = [...(genRes.data || []), ...(grpRes.data || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             if (!state) return;
             const gen = [], coop = [], comp = [];
@@ -6012,7 +6036,8 @@
         const _destCityObj = CITIES[t.toId];
         const _isEurTrip = !!(t.isEuroTrip || (_destCityObj && _destCityObj.country && _destCityObj.country !== 'Türkiye'));
         const _fxEurRate = (window._liveFxRates && window._liveFxRates.EUR) || (window._liveFx && window._liveFx.EUR) || 38.45;
-        const _evBoostMult = (state.adminEventUntil || 0) > Date.now() ? 1.25 : 1.0;
+        const _globalEvActive = (window._globalAdminEvent && Number(window._globalAdminEvent.endsAt || 0) > Date.now()) || (state.adminEventUntil || 0) > Date.now();
+        const _evBoostMult = _globalEvActive ? 1.25 : 1.0;
         if (_evBoostMult > 1) {
           t.payout = Math.round((t.payout || 0) * _evBoostMult);
           t.xp = Math.round((t.xp || 0) * _evBoostMult);
@@ -7099,7 +7124,35 @@
         }));
       }
 
+      function getActiveGlobalEvent() {
+        const g = window._globalAdminEvent;
+        if (g && g.active && Number(g.endsAt || 0) > Date.now()) return g;
+        if (state && Number(state.adminEventUntil || 0) > Date.now()) {
+          return { active: true, pct: 25, endsAt: state.adminEventUntil, label: 'Anlık +%25 Navlun & XP Etkinliği' };
+        }
+        return null;
+      }
+
+      function renderGlobalEventBanner() {
+        const ev = getActiveGlobalEvent();
+        const jobsView = $('view-jobs');
+        if (!jobsView) return;
+        let el = $('globalAdminEventBanner');
+        if (!ev) { if (el) el.remove(); return; }
+        const remSec = Math.max(0, Math.ceil((ev.endsAt - Date.now()) / 1000));
+        const h = Math.floor(remSec / 3600), m = Math.floor((remSec % 3600) / 60), s = remSec % 60;
+        const timeStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'globalAdminEventBanner';
+          el.className = 'bg-gradient-to-r from-[#f97316] to-amber-500 text-white rounded-2xl px-3 py-2 shadow-md flex items-center justify-between gap-2 text-[11px] font-black mb-2';
+          jobsView.prepend(el);
+        }
+        el.innerHTML = `<div class="min-w-0 truncate">ANLIK ETKİNLİK: Tüm Seferlerde +%${ev.pct || 25} Navlun & XP!</div><span class="font-mono bg-slate-900/25 px-2 py-0.5 rounded-lg shrink-0">${timeStr}</span>`;
+      }
+
       function renderJobsView() {
+        renderGlobalEventBanner();
         const cur = CITIES[state.cityId];
         const jobsWrapEl = $('jobsBrowseWrap');
         if (jobsWrapEl) {
@@ -10995,7 +11048,19 @@
             const tList = Object.values(activeMap).sort((a, b) => new Date(b.msgs[b.msgs.length - 1].created_at || 0) - new Date(a.msgs[a.msgs.length - 1].created_at || 0));
             if (!Cloud.adminSelectedTicket || !activeMap[Cloud.adminSelectedTicket]) Cloud.adminSelectedTicket = tList[0] ? tList[0].key : null;
             const curT = Cloud.adminSelectedTicket ? activeMap[Cloud.adminSelectedTicket] : null;
+            if (!window._admPanelTab) window._admPanelTab = 'bugs';
             body.innerHTML = `
+              <div id="v126AdminCenter" class="card-solid rounded-2xl p-3 space-y-2.5 mb-2 border-indigo-300 bg-indigo-50/40">
+                <div class="text-xs font-black text-indigo-950">Tek Merkezli Admin Kontrol Paneli</div>
+                <div class="flex flex-wrap gap-1 text-[10px] font-extrabold">
+                  <button type="button" data-admtab="bugs" class="${window._admPanelTab === 'bugs' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg">Öneri & Hata</button>
+                  <button type="button" data-admtab="online" class="${window._admPanelTab === 'online' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg">Canlı Online</button>
+                  <button type="button" data-admtab="news" class="${window._admPanelTab === 'news' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg">Haber Yayınla</button>
+                  <button type="button" data-admtab="event" class="${window._admPanelTab === 'event' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg">Etkinlik Başlat</button>
+                  <button type="button" data-admtab="testticket" class="${window._admPanelTab === 'testticket' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg text-emerald-700">+ Test Talebi</button>
+                </div>
+                <div id="v126AdminTabBody" class="text-xs"></div>
+              </div>
               <div class="card-solid rounded-xl p-2 flex items-center justify-between gap-2 text-[11px] border-emerald-200 bg-emerald-50/70">
                 <span class="font-extrabold text-emerald-800 flex items-center gap-1">${adminBadgeHtml(true)} Destek</span>
                 <div class="flex gap-1">
@@ -11034,6 +11099,123 @@
               await Cloud.loadSupport();
               openSub('support');
             });
+            const renderAdmTabDirect = async (tab) => {
+              window._admPanelTab = tab;
+              const tb = $('v126AdminTabBody');
+              if (!tb) return;
+              if (tab === 'bugs') {
+                tb.innerHTML = '<div class="text-slate-400 text-[11px] py-1">Yükleniyor...</div>';
+                let rows = Cloud.supportMsgs || [];
+                if (Cloud.isOnline()) {
+                  const { data } = await Cloud.client.from('tonaj_support').select('*').order('created_at', { ascending: false }).limit(60);
+                  if (data) rows = data;
+                }
+                const bugs = rows.filter(x => String(x.ticket_id || '').startsWith('bug_') || /HATA|ÖNERİ|BUG/i.test(String(x.message || '')));
+                tb.innerHTML = bugs.length ? `<div class="space-y-1 max-h-40 overflow-y-auto scroll-clean">${bugs.map(b => `<div class="bg-white border border-slate-200 rounded-xl p-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <b>${b.player_username || b.sender_name || 'Oyuncu'}</b>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-black">${b.status === 'closed' ? 'KAPALI' : 'AÇIK'}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">${b.message || ''}</div>
+                </div>`).join('')}</div>` : '<div class="text-slate-500 py-1.5">Henüz öneri/hata kaydı yok. Gelişim → Hata Bildir üzerinden gelen kayıtlar burada görünür.</div>';
+              } else if (tab === 'online') {
+                const now = Date.now();
+                const onl = (Cloud.liveRankings || []).filter(r => r.last_seen && (now - new Date(r.last_seen).getTime()) < 180000);
+                tb.innerHTML = `<div class="font-bold text-emerald-700 mb-1">Son 3 dk Aktif: ${onl.length} Oyuncu</div>` + (onl.map(o => `<span class="inline-block bg-white border border-emerald-200 rounded-lg px-2 py-0.5 mr-1 mb-1 text-[10.5px] font-bold">${o.username}</span>`).join('') || '<div class="text-slate-500">Şu an aktif başka oyuncu yok.</div>');
+              } else if (tab === 'news') {
+                tb.innerHTML = `<div class="space-y-1.5"><input id="admNewsTxt" type="text" maxlength="180" placeholder="Haberler ve Genel Telsize duyuru yaz..." class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" /><button id="btnAdmSendNews" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Haberler Kanalında Yayınla</button></div>`;
+                $('btnAdmSendNews').onclick = async () => {
+                  const t = ($('admNewsTxt').value || '').trim();
+                  if (!t) return toast('Lütfen duyuru metni yaz.', 'warn');
+                  if (!Cloud.isOnline()) return toast('Sunucu bağlantısı yok.', 'bad');
+                  const rowNews = { channel: 'news', sender: 'TONAJ HABER (ADMİN)', tag: 'DUYURU', avatar_idx: state.avatarIdx || 0, is_pro: true, is_admin: true, text: t };
+                  const rowGen = { channel: 'general', sender: 'TONAJ HABER', tag: 'DUYURU', avatar_idx: state.avatarIdx || 0, is_pro: true, is_admin: true, text: '[DUYURU] ' + t };
+                  const [r1, r2] = await Promise.all([
+                    Cloud.client.from('tonaj_chat').insert(rowNews),
+                    Cloud.client.from('tonaj_chat').insert(rowGen)
+                  ]);
+                  if (r1.error && r2.error) return toast('Duyuru gönderilemedi: ' + r1.error.message, 'bad');
+                  await Cloud.loadChat();
+                  pushNotification('TONAJ Haber', t, 'info');
+                  $('admNewsTxt').value = '';
+                  toast('Haberler ve Genel Telsiz kanalında yayınlandı!', 'good');
+                };
+              } else if (tab === 'event') {
+                const ev = getActiveGlobalEvent();
+                const evRemMin = ev ? Math.max(1, Math.ceil((ev.endsAt - Date.now()) / 60000)) : 0;
+                tb.innerHTML = `<div class="space-y-1.5">
+                  <div class="text-[11px] font-semibold ${ev ? 'text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2' : 'text-slate-700'}">
+                    ${ev ? `AKTİF ETKİNLİK: Tüm seferlerde <b>+%${ev.pct || 25} Navlun & XP</b> aktif! (Kalan: <b>${evRemMin} dk</b> — Seferler ekranının en üstünde görünür.)` : 'Tüm oyunculara 2 saatlik +%25 Navlun & XP etkinliği başlat (Seferler ekranının üstünde canlı banner açılır):'}
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button id="btnAdmStartEv" type="button" class="btn-brand flex-1 py-1.5 rounded-xl text-xs font-extrabold">${ev ? 'Süreyi Yenile (+2 Saat)' : 'Anlık +%25 Etkinlik Başlat'}</button>
+                    ${ev ? '<button id="btnAdmStopEv" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-700">Bitir</button>' : ''}
+                  </div>
+                </div>`;
+                $('btnAdmStartEv').onclick = async () => {
+                  if (!Cloud.isOnline()) return toast('Sunucu bağlantısı yok.', 'bad');
+                  const endsAt = Date.now() + 2 * 3600 * 1000;
+                  const evPayload = JSON.stringify({ active: true, pct: 25, endsAt, label: 'Anlık +%25 Navlun & XP Etkinliği', startedBy: state.username });
+                  const evMsg = 'ANLIK ETKİNLİK BAŞLADI! 2 saat boyunca tüm seferlerde +%25 ekstra Navlun ve XP aktif!';
+                  const { error } = await Cloud.client.from('tonaj_chat').insert([
+                    { channel: 'event', sender: 'TONAJ ETKİNLİK', tag: 'ETKİNLİK', avatar_idx: 0, is_pro: true, is_admin: true, text: evPayload },
+                    { channel: 'news', sender: 'TONAJ ETKİNLİK', tag: 'ETKİNLİK', avatar_idx: 0, is_pro: true, is_admin: true, text: evMsg },
+                    { channel: 'general', sender: 'TONAJ ETKİNLİK', tag: 'ETKİNLİK', avatar_idx: 0, is_pro: true, is_admin: true, text: evMsg }
+                  ]);
+                  if (error) return toast('Etkinlik başlatılamadı: ' + error.message, 'bad');
+                  window._globalAdminEvent = { active: true, pct: 25, endsAt, label: 'Anlık +%25 Navlun & XP Etkinliği' };
+                  state.adminEventUntil = endsAt;
+                  saveAccounts();
+                  renderGlobalEventBanner();
+                  await Cloud.loadChat();
+                  pushNotification('+%25 Anlık Etkinlik!', evMsg, 'good');
+                  toast('+%25 Etkinlik başlatıldı! Seferler ekranının en üstünde aktif.', 'good');
+                  renderAdmTabDirect('event');
+                };
+                if ($('btnAdmStopEv')) $('btnAdmStopEv').onclick = async () => {
+                  if (Cloud.isOnline()) {
+                    await Cloud.client.from('tonaj_chat').insert({ channel: 'event', sender: 'TONAJ ETKİNLİK', tag: 'ETKİNLİK', avatar_idx: 0, is_pro: true, is_admin: true, text: JSON.stringify({ active: false, endsAt: 0 }) });
+                  }
+                  window._globalAdminEvent = null;
+                  state.adminEventUntil = 0;
+                  saveAccounts();
+                  renderGlobalEventBanner();
+                  toast('Anlık etkinlik sonlandırıldı.', 'info');
+                  renderAdmTabDirect('event');
+                };
+              } else if (tab === 'testticket') {
+                tb.innerHTML = `<div class="space-y-1.5"><textarea id="admTestTkt" rows="2" placeholder="Test destek talebi mesajı..." class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs"></textarea><button id="btnAdmSendTest" type="button" class="btn-brand w-full py-1.5 rounded-xl text-xs font-extrabold">Test Talebi Gönder</button></div>`;
+                $('btnAdmSendTest').onclick = async () => {
+                  const m = ($('admTestTkt').value || '').trim();
+                  if (!m) return toast('Lütfen test mesajı yaz.', 'warn');
+                  if (!Cloud.isOnline()) return toast('Çevrimdışı modda test talebi gönderilemez.', 'warn');
+                  const tid = 'tst_' + Date.now();
+                  const { error } = await Cloud.client.from('tonaj_support').insert({
+                    player_username: state.username,
+                    sender_role: 'user',
+                    sender_name: state.username,
+                    message: '[ADMIN TEST] ' + m,
+                    ticket_id: tid,
+                    status: 'open'
+                  });
+                  if (error) return toast('Test talebi gönderilemedi: ' + error.message, 'bad');
+                  $('admTestTkt').value = '';
+                  await Cloud.loadSupport();
+                  Cloud.adminSupportTab = 'open';
+                  toast('Test destek talebi oluşturuldu!', 'good');
+                  openSub('support');
+                };
+              }
+            };
+            const admBox = $('v126AdminCenter');
+            if (admBox) {
+              admBox.querySelectorAll('[data-admtab]').forEach(b => b.addEventListener('click', () => {
+                admBox.querySelectorAll('[data-admtab]').forEach(x => { x.classList.remove('btn-brand'); x.classList.add('btn-soft'); });
+                b.classList.remove('btn-soft'); b.classList.add('btn-brand');
+                renderAdmTabDirect(b.dataset.admtab);
+              }));
+              renderAdmTabDirect(window._admPanelTab || 'bugs');
+            }
           } else {
             $('subTitle').textContent = 'Canlı Destek (7/24)';
             const myAll = Cloud.supportMsgs.filter(m => m.player_username === state.username);
@@ -11152,7 +11334,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.11</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.12</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -11236,10 +11418,13 @@
 
         if (isNews) {
           generateDailyNews(state);
-          const feed = (state.marketNews && state.marketNews.feed) || [];
+          const cloudNews = Array.isArray(Cloud.adminNewsFeed) ? Cloud.adminNewsFeed : [];
+          const localFeed = (state.marketNews && state.marketNews.feed) || [];
+          const seenTexts = new Set(cloudNews.map(x => x.text));
+          const feed = [...cloudNews, ...localFeed.filter(x => !seenTexts.has(x.text))];
           const remNewsSec = Math.max(0, Math.ceil(((state.marketNews && state.marketNews.nextResetAt) - Date.now()) / 1000));
           list.innerHTML = `<div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-[10px] font-bold text-sky-900 text-center space-y-0.5">
-            <div>3 Saatlik Ekonomi, Akaryakıt, Banka ve Galeri Haberleri (Salt Okunur)</div>
+            <div>3 Saatlik Ekonomi, Akaryakıt, Banka, Galeri ve Admin Duyuruları</div>
             <div class="text-[#ea580c] font-mono font-black">Yeni haberlere kalan: <span id="newsCountdown">${fmtSec(remNewsSec)}</span></div>
           </div>`;
           feed.forEach(item => {
@@ -13785,7 +13970,7 @@
           }
         };
 
-        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.11)
+        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.12)
 
         // Hook renderCoopView -> Union logo + Pencil Edit button
         const _origCoop = renderCoopView;
@@ -14787,19 +14972,21 @@
           const cat = $('bugCatSel').value;
           const msg = ($('bugMsgTxt').value || '').trim();
           if (msg.length < 5) return toast('Lütfen sorunu kısaca açıkla.', 'warn');
-          try {
-            if (Cloud.isOnline()) {
-              await Cloud.client.from('tonaj_support').insert({
-                id: 'bug_' + Date.now(),
-                username: state.username || 'Misafir',
-                category: 'HATA: ' + cat,
-                message: `[v1.2.5 | ${cat}] ${msg}`,
-                status: 'open'
-              });
-            }
-          } catch (e) {}
+          if (!Cloud.isOnline()) return toast('Çevrimdışı modda bildirim gönderilemez.', 'warn');
+          const tid = 'bug_' + Date.now();
+          const fullMsg = `[ÖNERİ/HATA | ${cat} | ${APP_VERSION}] ${msg}`;
+          const { error } = await Cloud.client.from('tonaj_support').insert({
+            player_username: state.username || 'Misafir',
+            sender_role: 'user',
+            sender_name: state.username || 'Misafir',
+            message: fullMsg,
+            ticket_id: tid,
+            status: 'open'
+          });
+          if (error) return toast('Bildirim gönderilemedi: ' + error.message, 'bad');
+          await Cloud.loadSupport();
           hideModal();
-          toast('Hata bildirimin Admin kutusuna iletildi. Teşekkürler!', 'good');
+          toast('Öneri/Hata bildirimin Admin destek kutusuna iletildi!', 'good');
         };
       }
 
@@ -14962,7 +15149,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.11';
+      const APP_VERSION = 'v1.2.12';
 
       function ensureV126State(s) {
         if (!s) return;
@@ -15721,7 +15908,7 @@
             });
           }
 
-          // M29 (v1.2.11): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
+          // M29 (v1.2.12): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
           const mUsed = $('msub-used');
           if (mUsed && !$('v126UsedFilterBar')) {
             const fbar = document.createElement('div');
@@ -15962,7 +16149,7 @@
             // M31: Quest rarity & progress % now rendered directly in openSub('quests')
 
             // M19 + M21: Tek Merkezli Admin Kontrol Paneli + Test Talep Sekmesi
-            if (type === 'support' && state.isAdmin && !$('v126AdminCenter')) {
+            if (false && type === 'support' && state.isAdmin && !$('v126AdminCenter')) {
               const adm = document.createElement('div');
               adm.id = 'v126AdminCenter';
               adm.className = 'card-solid rounded-2xl p-3 space-y-2.5 mb-3 border-indigo-300 bg-indigo-50/40';
@@ -16123,6 +16310,7 @@
           if (!gEmail || !Cloud.isOnline()) return;
           const isGoogleReturn =
             (user.app_metadata && user.app_metadata.provider === 'google') ||
+            (Array.isArray(user.identities) && user.identities.some(i => i.provider === 'google')) ||
             (window.location.hash || '').includes('access_token') ||
             (window.location.search || '').includes('code=') ||
             localStorage.getItem('tonaj_google_oauth_pending') === '1';
@@ -16132,11 +16320,12 @@
 
           try {
             toast('Google hesabı kontrol ediliyor...', 'info');
-            const { data, error } = await Cloud.client
+            const { data: rows, error } = await Cloud.client
               .from('tonaj_players')
               .select('*')
               .ilike('email', gEmail)
-              .maybeSingle();
+              .limit(1);
+            const data = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 
             try {
               if ((window.location.hash || '').includes('access_token') || (window.location.search || '').includes('code=')) {
@@ -16145,7 +16334,6 @@
             } catch (he) {}
 
             if (!error && data && data.username_key) {
-              // Hesap var -> Doğrudan giriş yap!
               const acc = data.state || newAccount(data.username, 'cloud_auth', 0);
               acc.isAdmin = !!data.is_admin;
               acc.username = data.username;
@@ -16165,16 +16353,31 @@
               enterGame(data.username_key);
               toast(`Google ile hoş geldin, ${data.username}!`, 'good');
             } else {
-              // Hesap yok -> Üye Ol penceresini aç ve e-postayı otomatik doldur!
-              if ($('authTabReg')) $('authTabReg').click();
+              // Kayıtlı hesap yok -> Üye Ol sekmesini aç, e-postayı & adı doldur, net bilgi bandı göster
+              if ($('loginForm')) $('loginForm').classList.add('hidden');
+              if ($('regForm')) $('regForm').classList.remove('hidden');
+              if ($('authTabReg')) $('authTabReg').className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm';
+              if ($('authTabLogin')) $('authTabLogin').className = 'py-2 rounded-lg text-xs font-extrabold text-slate-500';
               if ($('regEmail')) $('regEmail').value = gEmail;
               if ($('regUser') && !$('regUser').value) {
                 const rawName = String((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || gEmail.split('@')[0] || '')
                   .replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
                 if (rawName.length >= 3) $('regUser').value = rawName;
               }
+              if ($('regForm')) {
+                let gBanner = $('googleRegBanner');
+                if (!gBanner) {
+                  gBanner = document.createElement('div');
+                  gBanner.id = 'googleRegBanner';
+                  gBanner.className = 'bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-[11px] font-bold text-amber-950 leading-snug';
+                  $('regForm').prepend(gBanner);
+                }
+                gBanner.innerHTML = `Google hesabın (<b>${gEmail}</b>) ile kayıtlı bir profil bulunamadı. E-posta adresin dolduruldu — şifreni belirleyip hızlıca üye olabilirsin!`;
+              }
+              if ($('regPw')) setTimeout(() => $('regPw').focus(), 120);
               try { await Cloud.client.auth.signOut(); } catch (so) {}
-              toast('Bu Google hesabına bağlı kayıt yok. Üye Ol ekranından hızlıca hesabını oluştur!', 'info');
+              window._googleOAuthHandled = false;
+              toast('Bu Google hesabına bağlı kayıt yok. Üye Ol ekranı açıldı!', 'warn');
             }
           } catch (err) {
             window._googleOAuthHandled = false;
@@ -16182,13 +16385,33 @@
           }
         }
 
-        if (Cloud.isOnline() && Cloud.client && Cloud.client.auth) {
+        window._bindGoogleOAuthListener = function () {
+          if (window._googleOAuthListenerBound) return;
+          if (!Cloud.isOnline() || !Cloud.client || !Cloud.client.auth) return;
+          window._googleOAuthListenerBound = true;
           Cloud.client.auth.onAuthStateChange((event, session) => {
             if (session && session.user) handleGoogleOAuthSession(session);
           });
-          Cloud.client.auth.getSession().then(({ data }) => {
-            if (data && data.session && data.session.user) handleGoogleOAuthSession(data.session);
-          }).catch(() => {});
+          (async () => {
+            try {
+              const params = new URLSearchParams(window.location.search || '');
+              const code = params.get('code');
+              if (code && typeof Cloud.client.auth.exchangeCodeForSession === 'function') {
+                const { data } = await Cloud.client.auth.exchangeCodeForSession(code);
+                if (data && data.session && data.session.user) {
+                  handleGoogleOAuthSession(data.session);
+                  return;
+                }
+              }
+              const { data } = await Cloud.client.auth.getSession();
+              if (data && data.session && data.session.user) {
+                handleGoogleOAuthSession(data.session);
+              }
+            } catch (e) {}
+          })();
+        };
+        if (Cloud.isOnline() && Cloud.client && Cloud.client.auth) {
+          window._bindGoogleOAuthListener();
         }
 
         if ($('btnGoogleOAuth')) {
