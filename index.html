@@ -169,480 +169,174 @@
       background: #e05a17 !important;
       color: #ffffff !important;
     }
-    /* Gece Kabini (Dark Mode - Anthracite + Amber Gauges) */
+    /* === F8: GERÇEK GECE KABİNİ (MATTE DARK MODE — SIFIR BEYAZ GÖLGE) === */
+    #toastWrap {
+      top: 124px !important;
+      z-index: 22000 !important;
+    }
+    body.auth-active #toastWrap {
+      top: auto !important;
+      bottom: 24px !important;
+    }
+    #btnOpenLeagueBoard {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+    }
+    #selDispatchVehicle {
+      width: 100% !important;
+      max-width: 100% !important;
+      font-size: 11px !important;
+      padding-right: 22px !important;
+      text-overflow: ellipsis !important;
+    }
     body.dark-cabin {
-      background: #0f141c !important;
-      color: #e2e8f0 !important;
+      background-color: #0b0f17 !important;
+      background-image: none !important;
+      color: #f1f5f9 !important;
     }
-    body.dark-cabin #appShell, body.dark-cabin main, body.dark-cabin #subScreen,
+    body.dark-cabin #appShell,
+    body.dark-cabin main,
+    body.dark-cabin #subScreen,
     body.dark-cabin #authScreen {
-      background-color: #11161f !important;
-      color: #e2e8f0 !important;
+      background-color: #0b0f17 !important;
+      background-image: none !important;
+      color: #f1f5f9 !important;
     }
-    body.dark-cabin .card-light, body.dark-cabin .card-solid,
+    body.dark-cabin header,
+    body.dark-cabin nav,
+    body.dark-cabin #topHud {
+      background-color: #0d1320 !important;
+      background-image: none !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
+    }
+    /* 1. Tüm açık zeminli kartlar, gradyanlar ve beyaz iç gölgeler -> Mat Koyu #151c2c */
+    body.dark-cabin .card-light,
+    body.dark-cabin .card-solid,
+    body.dark-cabin .card,
+    body.dark-cabin .panel,
+    body.dark-cabin .modal-box,
     body.dark-cabin #modalBox:not(.hidden) > div,
     body.dark-cabin #contractModal:not(.hidden) > div,
-    body.dark-cabin .bg-white, body.dark-cabin .bg-slate-50, body.dark-cabin .bg-slate-100 {
-      background-color: #1b2230 !important;
-      border-color: #2d384c !important;
+    body.dark-cabin #chatDrawer:not(.hidden) > div,
+    body.dark-cabin [class*="bg-white"],
+    body.dark-cabin [class*="bg-slate-50"],
+    body.dark-cabin [class*="bg-slate-100"],
+    body.dark-cabin [class*="bg-slate-200"],
+    body.dark-cabin [class*="bg-gray-50"],
+    body.dark-cabin [class*="bg-gray-100"],
+    body.dark-cabin [class*="bg-blue-50"],
+    body.dark-cabin [class*="bg-sky-50"],
+    body.dark-cabin [class*="bg-indigo-50"],
+    body.dark-cabin [class*="bg-emerald-50"],
+    body.dark-cabin [class*="bg-purple-50"],
+    body.dark-cabin [class*="bg-teal-50"],
+    body.dark-cabin [class*="bg-amber-50"],
+    body.dark-cabin [class*="bg-orange-50"],
+    body.dark-cabin [class*="from-white"],
+    body.dark-cabin [class*="from-amber-50"],
+    body.dark-cabin [class*="from-orange-50"],
+    body.dark-cabin [class*="from-sky-50"],
+    body.dark-cabin [class*="from-indigo-50"],
+    body.dark-cabin [class*="from-rose-50"] {
+      background: #151c2c !important;
+      background-image: none !important;
+      border: 1px solid rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
       color: #f1f5f9 !important;
     }
-    body.dark-cabin .text-slate-900, body.dark-cabin .text-slate-800, body.dark-cabin .text-slate-700 {
-      color: #f1f5f9 !important;
+    /* 2. Üst Bar (HUD) Kapsülleri + Çark Kapsülü */
+    body.dark-cabin header button,
+    body.dark-cabin header .rounded-lg,
+    body.dark-cabin header .rounded-xl,
+    body.dark-cabin header .rounded-full,
+    body.dark-cabin #btnTopRefresh,
+    body.dark-cabin #hudClock {
+      background: #1a2336 !important;
+      background-image: none !important;
+      border: 1px solid #2d3a54 !important;
+      color: #f8fafc !important;
+      box-shadow: none !important;
     }
-    body.dark-cabin .text-slate-600, body.dark-cabin .text-slate-500 {
+    body.dark-cabin #btnTopWheel,
+    body.dark-cabin [id*="Wheel"],
+    body.dark-cabin [id*="Cark"] {
+      background: #2d220a !important;
+      border-color: #78350f !important;
+      color: #fbbf24 !important;
+    }
+    /* 3. Özel Gradyanlı Kartlar (Günlük Ödüller, Eğlence Salonu, Rekorlarım) */
+    body.dark-cabin [data-sub="retentionHub"],
+    body.dark-cabin [data-sub="fun"] {
+      background: linear-gradient(135deg, #1b2234, #241e18) !important;
+      border: 1px solid rgba(251, 191, 36, 0.28) !important;
+    }
+    /* 4. Üst Sayfa, Ayarlar & Tehlike Butonları */
+    body.dark-cabin .btn-soft,
+    body.dark-cabin .btn-outline-sec,
+    body.dark-cabin #btnSubBack,
+    body.dark-cabin #btnHowToPlay,
+    body.dark-cabin #btnSettings {
+      background: #1e293b !important;
+      background-image: none !important;
+      border: 1px solid #334155 !important;
+      color: #f8fafc !important;
+      box-shadow: none !important;
+    }
+    body.dark-cabin #stLogout,
+    body.dark-cabin #stLogoutAllDevices,
+    body.dark-cabin #btnDeleteCoop,
+    body.dark-cabin [class*="bg-red-50"],
+    body.dark-cabin [class*="bg-rose-50"],
+    body.dark-cabin [class*="text-red-600"],
+    body.dark-cabin [class*="text-rose-600"],
+    body.dark-cabin [class*="text-rose-700"] {
+      background-color: #3b1219 !important;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+    }
+    /* 5. Sekme Çubukları, XP Barı Boş Yolu & Garaj Vitrini Etiketi */
+    body.dark-cabin .msub-btn:not(.bg-\[\#e05a17\]),
+    body.dark-cabin .rtab-btn,
+    body.dark-cabin .used-tab-btn,
+    body.dark-cabin #growthXpBar,
+    body.dark-cabin .bg-slate-200 {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+    }
+    body.dark-cabin #growthXpBar {
+      background-color: #f59e0b !important;
+    }
+    body.dark-cabin #garageBrandTag,
+    body.dark-cabin #garagePlateTag {
+      background: rgba(15, 23, 42, 0.88) !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    body.dark-cabin .text-slate-900,
+    body.dark-cabin .text-slate-800,
+    body.dark-cabin .text-slate-700,
+    body.dark-cabin .text-amber-950,
+    body.dark-cabin .text-indigo-950,
+    body.dark-cabin .text-orange-950 {
+      color: #f8fafc !important;
+    }
+    body.dark-cabin .text-slate-600,
+    body.dark-cabin .text-slate-500,
+    body.dark-cabin .text-slate-400 {
       color: #94a3b8 !important;
     }
-    body.dark-cabin .text-emerald-600, body.dark-cabin .text-emerald-700 {
+    body.dark-cabin .text-emerald-600,
+    body.dark-cabin .text-emerald-700 {
       color: #34d399 !important;
     }
-    body.dark-cabin .text-[#e05a17], body.dark-cabin #hudCash, body.dark-cabin #hudEuro, body.dark-cabin #hudEnergy {
-      color: #f59e0b !important;
-    }
-    body.dark-cabin input, body.dark-cabin select, body.dark-cabin textarea {
-      background-color: #121822 !important;
+    body.dark-cabin input,
+    body.dark-cabin select,
+    body.dark-cabin textarea {
+      background-color: #0f172a !important;
       border-color: #334155 !important;
       color: #f8fafc !important;
     }
-    body.dark-cabin .btn-soft {
-      background-color: #242e40 !important;
-      border-color: #3b4963 !important;
-      color: #f1f5f9 !important;
-    }
-    body.dark-cabin header, body.dark-cabin nav {
-      background-color: #0b0f17 !important;
-      border-color: #253045 !important;
-    }
-
-    .dummy-v124-rule {
-      background: #dbe6f0;
-      color: var(--ink);
-      overflow: hidden;
-      user-select: none;
-      font-variant-numeric: tabular-nums;
-    }
-    #appShell {
-      width: 100%; max-width: 440px;
-      height: 100dvh; max-height: 920px;
-      margin: 0 auto;
-      position: relative;
-      display: flex; flex-direction: column;
-      overflow: hidden;
-      background-size: cover;
-      background-position: center;
-      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.12), inset 0 0 26px rgba(255, 255, 255, 0.72);
-      transition: box-shadow 0.55s ease, border-color 0.55s ease;
-    }
-    @media (min-width: 500px) {
-      body { display: flex; align-items: center; justify-content: center; padding: 10px; transition: background 0.55s ease; }
-      #appShell { height: calc(100dvh - 20px); border-radius: 28px; border: 4px solid #ffffff; }
-    }
-    #bgTint {
-      position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(247,241,230,0.76) 0%, rgba(243,236,224,0.84) 55%, rgba(250,245,235,0.92) 100%);
-      pointer-events: none; z-index: 0;
-      transition: background 0.55s ease;
-    }
-    .z-app { position: relative; z-index: 1; }
-    .inner-depth {
-      box-shadow: inset 0 4px 22px rgba(255,255,255,0.88), inset 0 -14px 28px rgba(15,23,42,0.13), 0 6px 20px rgba(15,23,42,0.12);
-      transition: box-shadow 0.5s ease, background-color 0.5s ease;
-    }
-    .scroll-clean::-webkit-scrollbar { width: 4px; height: 4px; }
-    .scroll-clean::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 99px; }
-
-    .card-light {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 232, 240, 0.95);
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.07), inset 0 2px 14px rgba(255, 255, 255, 0.92), inset 0 -4px 12px rgba(15, 23, 42, 0.07);
-      transition: border-color 0.45s ease, box-shadow 0.45s ease, background-color 0.45s ease;
-    }
-    .card-solid {
-      background: var(--glass-strong);
-      border: 1px solid #dbe4ee;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10), 0 2px 5px rgba(15, 23, 42, 0.06), inset 0 2px 12px rgba(255, 255, 255, 0.95), inset 0 -3px 10px rgba(15, 23, 42, 0.06);
-      transition: border-color 0.45s ease, box-shadow 0.45s ease;
-    }
-    .btn-brand {
-      background: linear-gradient(180deg, var(--brand-hi) 0%, var(--brand) 100%);
-      color: #fff;
-      box-shadow: inset 0 1.5px 3px rgba(255,255,255,0.45), 0 3px 0 #9a3412, 0 5px 12px rgba(224,90,23,0.28);
-      transition: transform 0.14s ease, background 0.5s ease, box-shadow 0.5s ease;
-    }
-    .btn-brand:active { transform: translateY(1.5px); box-shadow: 0 1px 4px rgba(224,90,23,0.2); }
-    .btn-brand:disabled { opacity: 0.45; filter: grayscale(0.5); transform: none; cursor: not-allowed; }
-
-    /* Unified TONAJ titanium-orange secondary button palette */
-    .btn-soft {
-      background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
-      border: 1px solid #fdba74;
-      color: #7c2d12;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 4px rgba(255,255,255,0.95), inset 0 -2px 4px rgba(234,88,12,0.08);
-      transition: background 0.25s, transform 0.12s, border-color 0.45s ease, color 0.45s ease;
-    }
-    .btn-soft:active { transform: translateY(1px); background: #ffedd5; }
-    body.mode-patron .btn-soft {
-      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
-      border-color: #93c5fd;
-      color: #1e3a8a;
-      box-shadow: 0 3px 8px rgba(30, 64, 175, 0.09), inset 0 1px 4px rgba(255,255,255,0.95);
-    }
-
-    /* Exact-fit PRO Avatar Frame Wrapper */
-    .av-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .av-wrap.is-pro .av-photo { width: 82%; height: 82%; border-radius: 18%; border: none !important; box-shadow: none !important; }
-    .av-wrap .av-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 2; }
-
-    /* Adaptive Framed Chat Bubbles (scales cleanly to any multi-line text, zero overflow!) */
-    .chat-bub {
-      position: relative;
-      padding: 8px 12px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border: 2.5px solid #94a3b8;
-      box-shadow: 0 4px 10px rgba(15,23,42,0.12), inset 0 2px 4px rgba(255,255,255,0.95), inset 0 -2px 5px rgba(100,116,139,0.18);
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
-    .chat-bub-pro {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-      border: 2.5px solid #d97706;
-      box-shadow: 0 4px 14px rgba(217,119,6,0.28), inset 0 2px 6px rgba(255,255,255,0.95), inset 0 -2px 6px rgba(217,119,6,0.25);
-    }
-
-    /* v1.2 Metallic TONAJ Toast Frame — Non-Blocking & High-Contrast Fade */
-    .tonaj-toast {
-      position: relative;
-      width: min(352px, 94vw);
-      min-height: 78px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 16px 32px 18px 26px;
-      background-color: rgba(15, 23, 42, 0.94);
-      background-image: url('assets/toast_frame.webp');
-      background-size: 100% 100%;
-      background-position: center;
-      background-repeat: no-repeat;
-      filter: drop-shadow(0 8px 18px rgba(15,23,42,0.34));
-      pointer-events: auto !important;
-      cursor: pointer;
-      overflow: hidden;
-      border-radius: 14px;
-      transition: opacity 0.22s ease, transform 0.22s ease;
-    }
-    .tonaj-toast-close {
-      pointer-events: auto;
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      width: 20px;
-      height: 20px;
-      border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.65);
-      color: #e2e8f0;
-      font-size: 11px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255,255,255,0.2);
-      cursor: pointer;
-    }
-    /* v1.2 TR Mini License Plate */
-    .tr-plate {
-      display: inline-flex;
-      align-items: stretch;
-      background: #ffffff;
-      border: 1.5px solid #0f172a;
-      border-radius: 4px;
-      overflow: hidden;
-      box-shadow: 0 1px 2px rgba(15,23,42,0.18);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      line-height: 1;
-      vertical-align: middle;
-    }
-    .tr-plate-blue {
-      background: #1d4ed8;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 7px;
-      padding: 2px 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      letter-spacing: -0.02em;
-    }
-    .tr-plate-txt {
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 10px;
-      padding: 2px 5px;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-    .tr-plate.tr-plate-sm .tr-plate-blue { font-size: 6px; padding: 1px 2.5px; }
-    .tr-plate.tr-plate-sm .tr-plate-txt { font-size: 8.5px; padding: 1.5px 4px; }
-    /* v1.2 Delivery Waybill Stamp Slam */
-    @keyframes stampSlam {
-      0% { opacity: 0; transform: scale(2.4) rotate(-22deg); }
-      65% { opacity: 1; transform: scale(0.92) rotate(-11deg); }
-      100% { opacity: 0.94; transform: scale(1) rotate(-12deg); }
-    }
-    .irsaliye-stamp {
-      display: inline-block;
-      border: 3px double #dc2626;
-      color: #dc2626;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(254, 242, 242, 0.85);
-      transform: rotate(-12deg);
-      opacity: 0;
-      animation: stampSlam 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
-      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.22);
-    }
-    @keyframes hudCashPulse {
-      0% { color: #059669; text-shadow: 0 0 10px rgba(16,185,129,0.55); }
-      100% { color: #0f172a; text-shadow: none; }
-    }
-    .hud-cash-glow { animation: hudCashPulse 0.75s ease-out; }
-    .quick-chip-bar::-webkit-scrollbar { display: none; }
-    .quick-chip-bar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* v1.2.2 CS2 Crate Unboxing Reel */
-    .cs2-reel-window {
-      position: relative;
-      width: 100%;
-      height: 112px;
-      overflow: hidden;
-      background: linear-gradient(180deg, #f5efe2 0%, #fffaf0 50%, #efe6d5 100%);
-      border: 2px solid #e05a17;
-      border-radius: 14px;
-      box-shadow: inset 0 2px 14px rgba(120, 82, 42, 0.16);
-    }
-    .cs2-reel-pointer {
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 3px;
-      background: linear-gradient(180deg, #facc15, #ef4444, #facc15);
-      transform: translateX(-50%);
-      z-index: 20;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
-    }
-    .cs2-reel-track {
-      display: flex;
-      align-items: center;
-      height: 100%;
-      gap: 8px;
-      padding-left: 8px;
-      will-change: transform;
-    }
-    .cs2-item-card {
-      width: 88px;
-      height: 92px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      text-align: center;
-      background: #1e293b;
-      border: 2px solid #475569;
-      position: relative;
-      overflow: hidden;
-    }
-    .cs2-item-card::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 5px;
-      background: var(--rc, #94a3b8);
-    }
-    @keyframes cockpitBump {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-5px, 3px); }
-      50% { transform: translate(5px, -2px); }
-      75% { transform: translate(-3px, 2px); }
-    }
-    .cockpit-shake { animation: cockpitBump 0.28s ease-out; }
-    .nav-btn { transition: none !important; }
-    @keyframes toastBarShrink { from { width: 100%; } to { width: 0%; } }
-    .toast-bar-fill { animation: toastBarShrink 3s linear forwards; }
-
-    /* Smooth Action Blur Loader */
-    @keyframes tonajSpin { to { transform: rotate(360deg); } }
-    .tonaj-spinner {
-      width: 38px; height: 38px; border-radius: 9999px;
-      border: 4px solid rgba(255,255,255,0.35);
-      border-top-color: #e05a17;
-      animation: tonajSpin 0.65s linear infinite;
-    }
-    body.mode-patron .tonaj-spinner { border-top-color: #2563eb; }
-
-    /* PATRON (OWNER) CORPORATE BLUE ANIMATED THEME */
-    body.mode-patron {
-      background: #cfe0f5;
-      --brand: #2563eb;
-      --brand-hi: #3b82f6;
-    }
-    body.mode-patron #bgTint {
-      background: linear-gradient(180deg, rgba(219,234,254,0.78) 0%, rgba(191,219,254,0.76) 55%, rgba(239,246,255,0.88) 100%);
-    }
-    body.mode-patron #appShell {
-      box-shadow: 0 20px 60px rgba(30, 64, 175, 0.25), 0 0 0 1px rgba(37, 99, 235, 0.22), inset 0 0 30px rgba(147, 197, 253, 0.6);
-    }
-    body.mode-patron header, body.mode-patron nav {
-      background: rgba(239, 246, 255, 0.94) !important;
-      border-color: #bfdbfe !important;
-    }
-    body.mode-patron .btn-brand {
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 2px 0 #1e3a8a;
-    }
-    body.mode-patron .nav-btn.active { color: #1d4ed8 !important; }
-    body.mode-patron #subScreen { background: #eff6ff; }
-    body.sub-open #stickyActiveTripBar { display: none !important; }
-    #subScreen { background-color: #f6f0e4 !important; }
-    .card-solid { background-color: #fcf9f2 !important; border-color: rgba(180,165,145,0.38) !important; }
-    .bg-white { background-color: #fdfaf3 !important; }
-    .bg-slate-50 { background-color: #f6f0e4 !important; }
-    .garage-stage-shadow { position:relative; }
-    .garage-stage-shadow::after { content:''; position:absolute; left:10%; right:10%; bottom:4px; height:16px; background:radial-gradient(ellipse at center, rgba(15,23,42,0.42) 0%, rgba(15,23,42,0.14) 52%, transparent 76%); filter:blur(4px); pointer-events:none; z-index:0; }
-    .garage-stage-shadow img, .garage-stage-shadow svg { position:relative; z-index:1; filter:drop-shadow(0 6px 10px rgba(15,23,42,0.22)); }
-    #subScreen { left: -1px !important; right: -1px !important; width: calc(100vw + 2px) !important; }
-    body.mode-patron .card-light { border-color: rgba(147, 197, 253, 0.85); box-shadow: 0 4px 14px rgba(30, 64, 175, 0.08), inset 0 1px 14px rgba(219, 234, 254, 0.85); }
-
-    .pro-ring {
-      border: 2px solid #f59e0b !important;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
-    }
-    .nav-btn { color: #64748b; transition: color 0.3s ease, transform 0.2s ease; }
-    .nav-btn.active { color: #e05a17; }
-    .avatar-img { object-fit: cover; background: #e2e8f0; }
-
-    /* Crisp Opaque View & Subscreen Transitions (v19 — Zero Background Bleed-Through) */
-    @keyframes viewFadeIn {
-      from { opacity: 0.92; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes subSlideIn {
-      from { opacity: 1; transform: translateX(18px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-    .view-anim { animation: viewFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    .sub-anim  { animation: subSlideIn 0.20s cubic-bezier(0.22, 1, 0.36, 1); background-color: #f1f5f9 !important; }
-    /* v19.1 Kritik Fix #1 & #2: Tam Opak Alt Sayfalar (z-index:9000) & Üstte Kalan Modallar (z-index:9999) */
-    #subScreen, #tripScreen {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 9000 !important;
-      background: #f1f5f9 !important;
-      background-color: #f1f5f9 !important;
-      opacity: 1 !important;
-      max-width: 430px;
-      margin: 0 auto;
-    }
-    @media (max-width: 499px) {
-      #subScreen, #tripScreen { max-width: 100% !important; }
-    }
-    #subBody {
-      background-color: #f1f5f9 !important;
-      overflow-x: hidden !important;
-      overscroll-behavior-x: none !important;
-      touch-action: pan-y !important;
-    }
-    /* v19.3: Dikey kaydırmada sağa-sola kaymayı tamamen engelle */
-    #appShell, #swipeArea, .main-view {
-      overflow-x: hidden !important;
-      overscroll-behavior-x: none !important;
-      touch-action: pan-y !important;
-    }
-    #hotZonesList {
-      touch-action: pan-x !important;
-    }
-    #modalBox, #contractModal, #chatDrawer {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 9999 !important;
-      background-color: rgba(15, 23, 42, 0.74) !important;
-    }
-    #toastWrap {
-      position: fixed !important;
-      top: 62px !important;
-      left: 50% !important;
-      right: auto !important;
-      transform: translateX(-50%) !important;
-      width: min(356px, 92vw) !important;
-      z-index: 10000 !important;
-      align-items: center !important;
-    }
-
-    /* Strict Tutorial Spotlight */
-    .tut-elevate {
-      z-index: 55 !important;
-    }
-    .tut-highlight {
-      position: relative !important;
-      z-index: 60 !important;
-      box-shadow: 0 0 0 4px #f59e0b, 0 0 0 9px rgba(245, 158, 11, 0.35) !important;
-      pointer-events: auto !important;
-      background-color: #ffffff !important;
-      animation: tutPulse 1.4s infinite;
-    }
-    button.btn-brand.tut-highlight {
-      background-color: #e05a17 !important;
-    }
-    @keyframes tutPulse {
-      0%, 100% { box-shadow: 0 0 0 4px #f59e0b, 0 0 0 8px rgba(245, 158, 11, 0.35); }
-      50% { box-shadow: 0 0 0 4px #fbbf24, 0 0 0 14px rgba(245, 158, 11, 0.08); }
-    }
-    canvas { display: block; }
-  
-    @keyframes bjCardIn {
-      0% { opacity: 0; transform: translateY(-18px) rotateY(85deg) scale(0.85); }
-      65% { opacity: 1; transform: translateY(2px) rotateY(-8deg) scale(1.03); }
-      100% { opacity: 1; transform: translateY(0) rotateY(0deg) scale(1); }
-    }
-    .bj-card-anim { animation: bjCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; transform-style: preserve-3d; }
-  
-    /* v1.6 Studio Vehicle & Trailer Rendering */
-    .studio-thumb-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(ellipse at 50% 88%, rgba(15,23,42,0.16) 0%, rgba(15,23,42,0.03) 55%, transparent 75%), #fbf7f0;
-      border: 1px solid #e6decb;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .studio-thumb-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 3px 4px rgba(15,23,42,0.18));
-      transition: transform 0.2s ease;
-    }
-
-  
-    /* v1.7 Neo Banana 3D Inline Game Icons */
-    .nb-ic {
-      display: inline-block;
-      width: 1.2em;
-      height: 1.2em;
-      object-fit: contain;
-      vertical-align: -0.22em;
-      pointer-events: none;
-      flex-shrink: 0;
-    }
-    .nb-ic-sm { width: 14px; height: 14px; vertical-align: -2px; }
-    .nb-ic-md { width: 17px; height: 17px; vertical-align: -3px; }
-    .nb-ic-lg { width: 22px; height: 22px; vertical-align: -5px; }
-
   </style>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -857,7 +551,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#e05a17] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.6</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.7</span></span>
         </div>
       </div>
     </div>
@@ -8944,7 +8638,7 @@
             const r = document.createElement('div'); r.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2';
             r.innerHTML = `<button type="button" data-fprof="${fname}" class="text-left text-xs font-extrabold text-slate-900 hover:underline">${fname}</button>
               <div class="flex gap-1">
-                <button type="button" data-fdm="${fname}" class="btn-brand text-[10px] font-extrabold px-2.5 py-1 rounded-lg">Mesaj</button>
+                
                 <button type="button" data-unfr="${fname}" class="btn-soft text-[10px] font-bold text-rose-600 px-2 py-1 rounded-lg">Çıkar</button>
               </div>`;
             fl.appendChild(r);
@@ -9172,7 +8866,7 @@
               <div>
                 <div class="text-[10px] font-black text-slate-600 mb-1">Şirket Logosu Seç (Araçlarında Görünür):</div>
                 <div id="cLogoPick" class="grid grid-cols-5 gap-1.5">
-                  ${(ASSETS.companyLogos || []).map((src, i) => `<button type="button" data-clogo="${i}" class="p-1 rounded-xl border-2 ${i === 0 ? 'border-[#e05a17] bg-orange-50' : 'border-slate-200 bg-white'}"><img src="${src}" class="w-full aspect-square object-contain" /></button>`).join('')}
+                  ${(ASSETS.companyLogos || []).map((src, i) => `<button type="button" data-clogo="${i}" class="p-1 rounded-xl border-2 ${i === 0 ? 'border-[#e05a17] bg-orange-50' : 'border-slate-200 bg-white'}"><img src="${src}" class="w-10 h-10 mx-auto aspect-square object-contain" onerror="this.onerror=null;this.src='assets/tonaj_t_emblem.webp'" /></button>`).join('')}
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -10637,7 +10331,7 @@
               <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#e05a17]" style="width:${lvlInfo.pct}%"></div></div>
               <div class="flex gap-1.5">
                 ${isFriend
-                  ? `<button id="btnRpDm" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Özel Mesaj Gönder</button>
+                  ? `
                      <button id="btnRpUnf" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold text-rose-600">Çıkar</button>`
                   : (isIn
                       ? `<button id="btnRpAcc" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Arkadaşlık İsteğini Onayla</button>`
@@ -10873,7 +10567,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.6</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.7</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -12946,7 +12640,8 @@
                 </div>`).join('')}
             </div>
           </div>`,
-          `<button id="btnClsConvoy" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+          `<button id="btnClsConvoy" type="button" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        if ($('btnClsConvoy')) $('btnClsConvoy').addEventListener('click', () => { hideModal(); if ($('modalBox')) $('modalBox').classList.add('hidden'); });
         $('btnClsConvoy').onclick = hideModal;
       }
 
@@ -13155,7 +12850,7 @@
             insWrap.id = 'v123CargoInsWrap';
             insWrap.className = 'flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2 text-[10.5px] font-bold text-emerald-950 cursor-pointer mt-2';
             const btnStart = box.querySelector('#btnConfirmDispatch, .btn-brand');
-            if (btnStart && btnStart.parentElement) btnStart.parentElement.insertBefore(insWrap, btnStart);
+            if (btnStart && btnStart.parentElement && btnStart.parentElement.parentElement) { insWrap.classList.add('mx-3.5', 'mb-2'); btnStart.parentElement.parentElement.insertBefore(insWrap, btnStart.parentElement); }
           }
           insWrap.innerHTML = `<span class="flex items-center gap-1.5"><input id="chkCargoIns" type="checkbox" class="accent-emerald-600 w-4 h-4" /><span>Kargo Sigortası (Kaza/hasar zararını karşılar)</span></span><b class="text-emerald-700 shrink-0">₺${fmt(insFee)}</b>`;
           const chk = $('chkCargoIns');
@@ -14311,7 +14006,7 @@
 
       // 9) Galeri Araç Karşılaştırma Modalı
       function openGalleryCompareModal() {
-        const catalog = (typeof VEHICLE_CATALOG !== 'undefined' && Array.isArray(VEHICLE_CATALOG)) ? VEHICLE_CATALOG : [];
+        const catalog = (typeof VEHICLE_MODELS !== 'undefined' && Array.isArray(VEHICLE_MODELS)) ? VEHICLE_MODELS.map(m => ({ ...m, name: m.model || m.name || '', cap: m.classId === 'semi' ? 24 : (m.classId === 'truck' ? 12 : 3), fuelUse: m.classId === 'semi' ? 32 : (m.classId === 'truck' ? 22 : 11) })) : [];
         if (catalog.length < 2) return toast('Karşılaştırılacak araç kataloğu bulunamadı.', 'info');
         showModal('Galeri Araç Karşılaştırma', `
           <div class="space-y-2.5 text-xs">
@@ -14443,7 +14138,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.6';
+      const APP_VERSION = 'v1.2.7';
 
       function ensureV126State(s) {
         if (!s) return;
@@ -14626,6 +14321,353 @@
       // =========================================================
       // MASTER WIRE-UP: setupV126Systems() (INSIDE MAIN IIFE!)
       // =========================================================
+      
+      // =========================================================================
+      // TONAJ.ONLINE v1.2.7 — DM (direct_messages), HARİTA, İTTİFAK & DAVET MODÜLÜ
+      // =========================================================================
+      function setupV127Systems() {
+        if (window._v127Wired) return;
+        window._v127Wired = true;
+
+        // -----------------------------------------------------------------------
+        // [F1] TELSİZ > DM KUTUSU — SUPABASE public.direct_messages TAM ENTEGRASYON
+        // -----------------------------------------------------------------------
+        window._dmDirectRows = [];
+
+        async function loadDirectMessagesV127() {
+          if (!Cloud.isOnline() || !state || !state.username) return;
+          try {
+            const me = state.username;
+            const { data, error } = await Cloud.client
+              .from('direct_messages')
+              .select('id, sender_username, receiver_username, message, is_read, created_at')
+              .or(`sender_username.eq.${me},receiver_username.eq.${me}`)
+              .order('created_at', { ascending: true })
+              .limit(200);
+            if (!error && Array.isArray(data)) {
+              window._dmDirectRows = data;
+              const unreadMap = {};
+              data.forEach(r => {
+                if (String(r.receiver_username || '').toLowerCase() === me.toLowerCase() && !r.is_read) {
+                  const sLow = String(r.sender_username || '').toLowerCase();
+                  unreadMap[sLow] = (unreadMap[sLow] || 0) + 1;
+                }
+              });
+              window._dmUnreadMap = unreadMap;
+              if (typeof updateDmBadges === 'function') updateDmBadges();
+            }
+          } catch (e) {}
+        }
+
+        async function markDmThreadReadV127(peerUsername) {
+          if (!Cloud.isOnline() || !state || !state.username || !peerUsername) return;
+          try {
+            await Cloud.client
+              .from('direct_messages')
+              .update({ is_read: true })
+              .eq('sender_username', peerUsername)
+              .eq('receiver_username', state.username)
+              .eq('is_read', false);
+            (window._dmDirectRows || []).forEach(r => {
+              if (String(r.sender_username || '').toLowerCase() === peerUsername.toLowerCase() &&
+                  String(r.receiver_username || '').toLowerCase() === state.username.toLowerCase()) {
+                r.is_read = true;
+              }
+            });
+            if (window._dmUnreadMap) delete window._dmUnreadMap[peerUsername.toLowerCase()];
+            if (typeof updateDmBadges === 'function') updateDmBadges();
+          } catch (e) {}
+        }
+
+        async function sendDirectMessageV127(receiverUsername, text) {
+          if (!Cloud.isOnline() || !state || !state.username || !receiverUsername || !text) return false;
+          try {
+            const { data, error } = await Cloud.client
+              .from('direct_messages')
+              .insert({
+                sender_username: state.username,
+                receiver_username: receiverUsername,
+                message: text,
+                is_read: false
+              })
+              .select()
+              .single();
+            if (!error && data) {
+              window._dmDirectRows = [...(window._dmDirectRows || []), data];
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        }
+
+        // Override loadDmMessages & renderDmViewInChat cleanly
+        loadDmMessages = loadDirectMessagesV127;
+        renderDmViewInChat = function () {
+          const cl = $('chatList');
+          if (!cl || !state) return;
+          const meLow = (state.username || '').toLowerCase();
+          const form = $('chatForm');
+
+          if (!window._dmActivePeer) {
+            if (form) form.classList.add('hidden');
+            const convMap = {};
+            (window._dmDirectRows || []).forEach(r => {
+              const s = String(r.sender_username || ''), rc = String(r.receiver_username || '');
+              const peer = s.toLowerCase() === meLow ? rc : s;
+              if (!peer) return;
+              const pLow = peer.toLowerCase();
+              convMap[pLow] = { peer, pLow, lastMsg: r.message || '', at: r.created_at || '' };
+            });
+            const convs = Object.values(convMap).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+            const friends = (Array.isArray(state.friends) ? state.friends : []).filter(fn => fn && fn.toLowerCase() !== meLow);
+
+            cl.innerHTML = `
+              <div class="space-y-2">
+                <div class="bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-1.5">
+                  <select id="selNewDmUser" class="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] font-bold">
+                    <option value="">${friends.length ? 'Arkadaşına özel mesaj gönder...' : 'Önce arkadaş eklemelisin...'}</option>
+                    ${friends.map(f => `<option value="${f}">${f}</option>`).join('')}
+                  </select>
+                  <button type="button" id="btnStartNewDm" class="btn-brand px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold shrink-0">Aç</button>
+                </div>
+                ${convs.length === 0 ? '<div class="text-center text-slate-400 py-8 text-xs font-semibold">Henüz özel mesajın yok. Yukarıdan bir arkadaşını seçip sohbet başlatabilirsin.</div>' : convs.map(c => {
+                  const pRow = (Cloud.liveRankings || []).find(r => String(r.username || '').toLowerCase() === c.pLow);
+                  const avIdx = Number((pRow && pRow.state && pRow.state.avatarIdx) || 0) % (AVATARS ? AVATARS.length : 1);
+                  const avSrc = (typeof AVATARS !== 'undefined' && AVATARS[avIdx]) ? AVATARS[avIdx] : 'assets/tonaj_t_emblem.webp';
+                  const unread = Number((window._dmUnreadMap || {})[c.pLow] || 0);
+                  return `<button type="button" data-opendm="${c.peer}" class="w-full text-left bg-white border border-slate-200 hover:border-[#e05a17] rounded-xl p-2 flex items-center gap-2.5 relative">
+                    <img src="${avSrc}" class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-black text-slate-900 truncate">${c.peer}</div>
+                      <div class="text-[10.5px] text-slate-500 truncate">${c.lastMsg}</div>
+                    </div>
+                    ${unread > 0 ? `<span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[9.5px] font-black flex items-center justify-center">${unread > 9 ? '9+' : unread}</span>` : ''}
+                  </button>`;
+                }).join('')}
+              </div>`;
+            if ($('btnStartNewDm')) {
+              $('btnStartNewDm').onclick = async () => {
+                const pick = $('selNewDmUser') ? $('selNewDmUser').value : '';
+                if (!pick) return toast('Önce bir arkadaş seç!', 'warn');
+                window._dmActivePeer = pick;
+                await markDmThreadReadV127(pick);
+                renderDmViewInChat();
+              };
+            }
+            cl.querySelectorAll('[data-opendm]').forEach(b => b.addEventListener('click', async () => {
+              window._dmActivePeer = b.dataset.opendm;
+              await markDmThreadReadV127(window._dmActivePeer);
+              renderDmViewInChat();
+            }));
+          } else {
+            if (form) form.classList.remove('hidden');
+            const peer = window._dmActivePeer;
+            const pLow = peer.toLowerCase();
+            const msgs = (window._dmDirectRows || []).filter(r => {
+              const s = String(r.sender_username || '').toLowerCase();
+              const rc = String(r.receiver_username || '').toLowerCase();
+              return (s === meLow && rc === pLow) || (s === pLow && rc === meLow);
+            });
+            cl.innerHTML = `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 sticky top-0 z-10">
+                  <button type="button" id="btnDmBackList" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-black">‹ Geri</button>
+                  <div class="text-xs font-black text-slate-900">${peer}</div>
+                  <span class="text-[9.5px] font-bold text-emerald-600">Kalıcı DM</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${msgs.length === 0 ? '<div class="text-center text-slate-400 py-6 text-xs">Henüz mesaj yok. İlk mesajı sen gönder!</div>' : msgs.map(m => {
+                    const mine = String(m.sender_username || '').toLowerCase() === meLow;
+                    const tm = m.created_at ? new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+                    return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                      <div class="max-w-[82%] rounded-2xl px-3 py-1.5 text-xs ${mine ? 'bg-[#e05a17] text-white' : 'bg-white border border-slate-200 text-slate-900'}">
+                        <div>${m.message || ''}</div>
+                        <div class="text-[9px] opacity-75 text-right mt-0.5">${tm}</div>
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            if ($('btnDmBackList')) $('btnDmBackList').onclick = () => { window._dmActivePeer = null; renderDmViewInChat(); };
+            cl.scrollTop = cl.scrollHeight;
+          }
+        };
+
+        // Wire chatForm submit when in DM mode to INSERT into public.direct_messages
+        if ($('chatForm')) {
+          $('chatForm').addEventListener('submit', async (ev) => {
+            const isDm = (typeof activeChatTab !== 'undefined' && activeChatTab === 'dm') || !!window._dmActivePeer;
+            if (!isDm || !window._dmActivePeer) return;
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            const inp = $('chatIn') || $('chatInput');
+            const msg = inp ? inp.value.trim() : '';
+            if (!msg) return;
+            inp.value = '';
+            const ok = await sendDirectMessageV127(window._dmActivePeer, msg);
+            if (ok) renderDmViewInChat();
+            else toast('Mesaj gönderilemedi, bağlantını kontrol et.', 'bad');
+          }, true);
+        }
+
+        // Realtime subscription: supabase.channel('dm_live') on public.direct_messages
+        if (Cloud.isOnline() && Cloud.client) {
+          Cloud.client.channel('dm_live')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages' }, (payload) => {
+              const r = payload.new;
+              if (!r || !state || !state.username) return;
+              const meLow = state.username.toLowerCase();
+              const isToMe = String(r.receiver_username || '').toLowerCase() === meLow;
+              const isFromMe = String(r.sender_username || '').toLowerCase() === meLow;
+              if (!isToMe && !isFromMe) return;
+              if (!(window._dmDirectRows || []).some(x => x.id === r.id)) {
+                window._dmDirectRows = [...(window._dmDirectRows || []), r];
+              }
+              if (isToMe) {
+                const sLow = String(r.sender_username || '').toLowerCase();
+                if (window._dmActivePeer && window._dmActivePeer.toLowerCase() === sLow && !$('chatDrawer').classList.contains('hidden')) {
+                  markDmThreadReadV127(r.sender_username);
+                } else {
+                  window._dmUnreadMap = window._dmUnreadMap || {};
+                  window._dmUnreadMap[sLow] = (window._dmUnreadMap[sLow] || 0) + 1;
+                  if (typeof updateDmBadges === 'function') updateDmBadges();
+                  if (!state.settings || !state.settings.pushPrefs || state.settings.pushPrefs.dm !== false) {
+                    if (typeof playRogerBeep === 'function') playRogerBeep();
+                    toast(`Yeni DM (${r.sender_username}): ${String(r.message || '').slice(0, 40)}`, 'good');
+                  }
+                }
+              }
+              if ($('chatDrawer') && !$('chatDrawer').classList.contains('hidden') && (window._dmActivePeer || (typeof activeChatTab !== 'undefined' && activeChatTab === 'dm'))) {
+                renderDmViewInChat();
+              }
+            })
+            .subscribe();
+          setTimeout(loadDirectMessagesV127, 800);
+        }
+
+        // -----------------------------------------------------------------------
+        // [F3 + F10] SEFER ÖNİZLEME HARİTA SIFIRLAMA + SÜRE EŞİTLEME
+        // -----------------------------------------------------------------------
+        const _origOCD127 = openContractDetail;
+        openContractDetail = function (c) {
+          _origOCD127(c);
+          if (!c || !state) return;
+          const fromC = CITIES[c.fromId], toC = CITIES[c.toId];
+          const redrawMap = () => {
+            const cv = $('routeMapCanvas');
+            if (!cv || !fromC || !toC || typeof drawEuropeTurkeyMap !== 'function') return;
+            const ctx = cv.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+            drawEuropeTurkeyMap(fromC, toC);
+          };
+          requestAnimationFrame(redrawMap);
+          setTimeout(redrawMap, 60);
+          setTimeout(redrawMap, 180);
+
+          // F10: Sync bottom duration box with selected road mode (+15% State Road)
+          const baseDur = Number(c.durationMins || Math.max(15, Math.round((c.km || 100) / 1.4)));
+          const syncAllDur = () => {
+            const effDur = window._v125RoadMode === 'state' ? Math.round(baseDur * 1.15) : baseDur;
+            const durTxt = (typeof fmtDur === 'function') ? fmtDur(effDur) : (effDur + ' dk');
+            ['cdMeta', 'cdDur', 'cdInfo', 'cdSummary'].forEach(id => {
+              const el = $(id);
+              if (el && el.innerHTML) {
+                el.innerHTML = el.innerHTML.replace(/\d+sa\s*\d+dk|\d+\s*dk/, durTxt);
+              }
+            });
+          };
+          syncAllDur();
+          if ($('btnRoadHighway')) $('btnRoadHighway').addEventListener('click', () => setTimeout(syncAllDur, 20));
+          if ($('btnRoadState')) $('btnRoadState').addEventListener('click', () => setTimeout(syncAllDur, 20));
+        };
+
+        // -----------------------------------------------------------------------
+        // [F15] BİRLİK İTTİFAK (KARDEŞ BİRLİK) -> renderCoopView HOOK!
+        // -----------------------------------------------------------------------
+        if (typeof renderCoopView === 'function') {
+          const _origRenderCoop = renderCoopView;
+          renderCoopView = function () {
+            _origRenderCoop();
+            const cc = $('coopContent');
+            if (!cc || !state || !state.coop || $('v127CoopAllianceCard')) return;
+            const al = document.createElement('div');
+            al.id = 'v127CoopAllianceCard';
+            al.className = 'card-solid rounded-2xl p-3 space-y-2 border-teal-200 bg-teal-50/40';
+            al.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-black text-teal-950">Birlikler Arası Kardeşlik (İttifak)</div>
+                  <div class="text-[10px] text-teal-800">${state.coop.allyTag ? `Kardeş Birlik: <b>[${state.coop.allyTag}]</b> • Havuz Komisyonu -%50 İndirimli` : 'Başka bir birlikle diplomatik ittifak kurarak havuz ilanlarında %50 komisyon indirimi kazan!'}</div>
+                </div>
+                <button id="btnV127CoopAlly" type="button" class="btn-brand px-2.5 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">${state.coop.allyTag ? 'Değiştir' : 'İttifak Kur'}</button>
+              </div>`;
+            cc.appendChild(al);
+            $('btnV127CoopAlly').onclick = () => {
+              showModal('Kardeş Birlik İttifakı', `
+                <div class="space-y-2 text-xs">
+                  <div class="text-slate-600">İttifak kurmak istediğin birliğin 3-5 harfli etiketini gir:</div>
+                  <input id="inpV127AllyTag" type="text" maxlength="5" placeholder="Örn: TURK" value="${state.coop.allyTag || ''}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-black uppercase" />
+                </div>`,
+                `<div class="flex gap-2">
+                  <button id="btnV127ClsAlly" class="btn-soft flex-1 py-2 rounded-xl text-xs font-extrabold">İptal</button>
+                  <button id="btnV127SavAlly" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">İttifakı Onayla</button>
+                </div>`);
+              $('btnV127ClsAlly').onclick = hideModal;
+              $('btnV127SavAlly').onclick = () => {
+                const tag = ($('inpV127AllyTag').value || '').trim().toUpperCase();
+                if (tag.length < 3) return toast('En az 3 harfli birlik etiketi gir.', 'warn');
+                state.coop.allyTag = tag;
+                saveAccounts(); hideModal(); renderCoopView();
+                toast(`[${tag}] birliği ile kardeşlik ittifakı kuruldu! Havuz komisyonu -%50.`, 'good');
+              };
+            };
+          };
+        }
+
+        // -----------------------------------------------------------------------
+        // [F17] DAVET ET & KAZAN NET ÖDÜL TABLOSU (DOĞRUDAN MODAL İÇİNDE GARANTİLİ)
+        // -----------------------------------------------------------------------
+        if (typeof openInviteAndProRaceModal === 'function') {
+          const _origInv127 = openInviteAndProRaceModal;
+          openInviteAndProRaceModal = function () {
+            _origInv127();
+            const mb = $('modalBody');
+            if (!mb) return;
+            // Replace vague text if present & ensure net reward table is always visible at top
+            mb.innerHTML = mb.innerHTML.replace(/Sv\.2,\s*Sv\.5,\s*Sv\.10\s*oldukça[^<]*/gi, 'Davet ettiğin arkadaşın her seviye atladığında aşağıdaki kesin TL ve Elmas ödüllerini kazanırsın:');
+            if (!$('v125InviteLevelTable')) {
+              const rows = [
+                { lv: 'Sv. 2', tl: '₺3.000', dia: '2 Elmas' },
+                { lv: 'Sv. 3', tl: '₺4.500', dia: '3 Elmas' },
+                { lv: 'Sv. 4', tl: '₺6.000', dia: '4 Elmas' },
+                { lv: 'Sv. 5', tl: '₺8.000', dia: '5 Elmas' },
+                { lv: 'Sv. 6', tl: '₺10.000', dia: '6 Elmas' },
+                { lv: 'Sv. 7', tl: '₺12.000', dia: '7 Elmas' },
+                { lv: 'Sv. 8', tl: '₺14.000', dia: '8 Elmas' },
+                { lv: 'Sv. 9', tl: '₺16.000', dia: '10 Elmas' },
+                { lv: 'Sv. 10+', tl: '₺18.000', dia: '12 Elmas' }
+              ];
+              const tbl = document.createElement('div');
+              tbl.id = 'v125InviteLevelTable';
+              tbl.className = 'card-solid rounded-xl p-2.5 space-y-1.5 mt-2';
+              tbl.innerHTML = `
+                <div class="text-[10px] font-black text-slate-500 uppercase">Her Seviye Atlayışında Kesin Ödül Tablosu</div>
+                <div class="grid grid-cols-3 text-[10px] font-black text-slate-500 border-b border-slate-200 pb-1">
+                  <span>Seviye</span><span class="text-center">Nakit Ödül</span><span class="text-right">Elmas</span>
+                </div>
+                <div class="space-y-1">
+                  ${rows.map(r => `<div class="grid grid-cols-3 text-[11px] font-bold tabular-nums">
+                    <span class="text-slate-900 font-black">${r.lv}</span>
+                    <span class="text-center text-emerald-600 font-black">+${r.tl}</span>
+                    <span class="text-right text-sky-600 font-black">+${r.dia}</span>
+                  </div>`).join('')}
+                </div>`;
+              mb.appendChild(tbl);
+            }
+          };
+        }
+      }
+
       function setupV126Systems() {
         if (window._v126Wired) return;
         window._v126Wired = true;
@@ -14828,18 +14870,21 @@
           }
 
           // M30: Amortisman badge on every Dealership card in #msub-new
-          if (mNew) {
-            mNew.querySelectorAll('.card-solid, .card-light').forEach(card => {
+          const dList = $('newDealerList');
+          if (dList) {
+            dList.querySelectorAll(':scope > div').forEach(card => {
+              card.style.flexDirection = 'column';
+              card.style.alignItems = 'stretch';
               if (card.querySelector('.v126-amort-tag')) return;
               const txt = card.textContent || '';
               const pm = txt.match(/₺([\d.,]+)/);
               if (!pm) return;
               const price = Number(pm[1].replace(/\./g, '').replace(/,/g, '')) || 0;
-              if (price < 15000) return;
+              if (price < 10000) return;
               const avgTripEarn = price > 450000 ? 22000 : (price > 160000 ? 12500 : 6500);
               const trips = Math.max(6, Math.round(price / avgTripEarn));
               const tag = document.createElement('div');
-              tag.className = 'v126-amort-tag text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5 mt-1 inline-block';
+              tag.className = 'v126-amort-tag w-full text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1 mt-1.5 text-center';
               tag.textContent = `Ortalama ${trips} seferde kendini amorti eder`;
               card.appendChild(tag);
             });
@@ -14850,7 +14895,7 @@
           if (mUsed && !$('v126UsedFilterBar')) {
             const fbar = document.createElement('div');
             fbar.id = 'v126UsedFilterBar';
-            fbar.className = 'card-light rounded-xl p-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold';
+            fbar.className = 'card-light rounded-xl p-2 flex flex-wrap items-center gap-2.5 text-[10.5px] font-bold';
             fbar.innerHTML = `
               <label class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 cursor-pointer">
                 <input id="chkUsedCond80" type="checkbox" class="accent-[#e05a17]" /><span>Kondisyon &gt;%80</span>
@@ -14862,7 +14907,7 @@
                 <option value="350000-99999999">₺350K+</option>
               </select>
               <label class="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg px-2 py-1 cursor-pointer">
-                <input id="chkUsedFavOnly" type="checkbox" class="accent-rose-600" /><span>♥ Favoriler (${state.usedFavs.length})</span>
+                <input id="chkUsedFavOnly" type="checkbox" class="accent-rose-600" /><span>♥ Favoriler (<span id="v127UsedFavCnt">${state.usedFavs.length}</span>)</span>
               </label>`;
             mUsed.prepend(fbar);
             ['chkUsedCond80', 'selUsedPriceRng', 'chkUsedFavOnly'].forEach(id => {
@@ -14908,6 +14953,7 @@
               card.prepend(fb);
             }
             const isFav = state.usedFavs.includes(uid);
+            if ($('v127UsedFavCnt')) $('v127UsedFavCnt').textContent = String((state.usedFavs || []).length);
             const fb = card.querySelector('.btn-used-fav');
             if (fb) { fb.textContent = isFav ? '♥ Favori' : '♡ Favori'; fb.style.color = isFav ? '#e11d48' : '#64748b'; }
 
@@ -15079,7 +15125,7 @@
             }
 
             // M31: Rozet Nadirlik Yüzdesi
-            if ((type === 'quests' || type === 'profile') && !body.dataset.rarityApplied) {
+            if (type === 'quests' && !body.dataset.rarityApplied) {
               body.dataset.rarityApplied = '1';
               const rarities = [64, 42, 28, 19, 12, 7, 3, 1];
               body.querySelectorAll('.card-solid').forEach((c, idx) => {
@@ -15148,7 +15194,11 @@
                   };
                 }
               };
-              adm.querySelectorAll('[data-admtab]').forEach(b => b.addEventListener('click', () => renderAdmTab(b.dataset.admtab)));
+              adm.querySelectorAll('[data-admtab]').forEach(b => b.addEventListener('click', () => {
+                adm.querySelectorAll('[data-admtab]').forEach(x => { x.classList.remove('btn-brand'); x.classList.add('btn-soft'); });
+                b.classList.remove('btn-soft'); b.classList.add('btn-brand');
+                renderAdmTab(b.dataset.admtab);
+              }));
               renderAdmTab('bugs');
             }
           };
@@ -16141,7 +16191,8 @@
       window.onload = async () => {
         loadAccounts(); init(); setupV17Listeners(); setupV12Listeners(); setupV121SteeringAndComeback(); setupV123Systems(); setupV124Systems();
         try { setupV125Systems(); } catch (e125) { console.error('v125 init:', e125); }
-        try { setupV126Systems(); } catch (e126) { console.error('v126 init:', e126); } Cloud.init(); renderSavedAccs();
+        try { setupV126Systems(); } catch (e126) { console.error('v126 init:', e126); }
+        try { setupV127Systems(); } catch (e127) { console.error('v127 init:', e127); } Cloud.init(); renderSavedAccs();
         if (Cloud.online) {
           const autoK = await Cloud.tryAutoLogin();
           if (autoK) { enterGame(autoK); return; }
