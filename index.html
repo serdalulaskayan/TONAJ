@@ -846,7 +846,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#ea580c] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.13</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.14</span></span>
         </div>
       </div>
     </div>
@@ -1219,7 +1219,7 @@
         <div id="coopContent" class="space-y-2.5"></div>
       </section>
 
-      <!-- VIEW 4: GELİŞİM (v1.2.13 — Doğal Açıklamalar & Eşit Buton Stili) -->
+      <!-- VIEW 4: GELİŞİM (v1.2.14 — Doğal Açıklamalar & Eşit Buton Stili) -->
       <section id="view-growth" class="main-view hidden view-anim space-y-3">
         <button type="button" id="btnGrowthProfileCard" class="w-full text-left card-light hover:border-[#f97316] rounded-2xl p-3 space-y-2 transition active:scale-[0.99]">
           <div class="flex items-center justify-between">
@@ -3612,6 +3612,30 @@
           acc.isAdmin = false; acc.email = email; acc.chatTagPref = 'company';
           const row = {
             username_key: key, username, email, pass_hash: pwHash,
+            is_admin: false, is_pro: false, level: 1, score: this.calcScore(acc),
+            company_name: null, coop_name: null, state: acc,
+            last_seen: new Date().toISOString(), updated_at: new Date().toISOString()
+          };
+          const { error: insErr } = await this.client.from('tonaj_players').insert(row);
+          if (insErr) throw new Error('Profil oluşturulamadı: ' + insErr.message);
+          accounts[key] = acc;
+          localStorage.setItem(CLOUD_SESS_KEY, JSON.stringify({ key, pwHash, remember: true }));
+          this.pendingReg = null;
+          return key;
+        },
+
+        async completeDirectRegister(email, username, password, avatarIdx) {
+          const cleanEmail = String(email || '').trim().toLowerCase();
+          const key = String(username || '').trim().toLowerCase();
+          const { data: existing } = await this.client.from('tonaj_players').select('username_key').eq('username_key', key).maybeSingle();
+          if (existing) throw new Error('Bu kullanıcı adı zaten alınmış!');
+          const { data: existingMail } = await this.client.from('tonaj_players').select('username_key').ilike('email', cleanEmail).limit(1);
+          if (Array.isArray(existingMail) && existingMail.length > 0) throw new Error('Bu e-posta ile zaten bir hesap kayıtlı!');
+          const pwHash = await this.hashPw(password);
+          const acc = newAccount(username.trim(), 'cloud_auth', avatarIdx);
+          acc.isAdmin = false; acc.email = cleanEmail; acc.chatTagPref = 'company';
+          const row = {
+            username_key: key, username: username.trim(), email: cleanEmail, pass_hash: pwHash,
             is_admin: false, is_pro: false, level: 1, score: this.calcScore(acc),
             company_name: null, coop_name: null, state: acc,
             last_seen: new Date().toISOString(), updated_at: new Date().toISOString()
@@ -7744,6 +7768,21 @@
 
       function renderGarageView() {
         const roleVehs = getRoleVehicles();
+        const otherRoleName = state.role === 'owner' ? 'Şoför' : 'Patron';
+        const otherRoleVehs = (state.vehicles || []).filter(v => (v.ownerRole || 'driver') !== state.role);
+        let otherRoleBanner = $('garageOtherRoleNotice');
+        const gSelWrap = $('selGarageVehicle') && $('selGarageVehicle').parentElement;
+        if (otherRoleVehs.length > 0 && gSelWrap) {
+          if (!otherRoleBanner) {
+            otherRoleBanner = document.createElement('div');
+            otherRoleBanner.id = 'garageOtherRoleNotice';
+            otherRoleBanner.className = 'text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1 mt-1';
+            gSelWrap.appendChild(otherRoleBanner);
+          }
+          otherRoleBanner.textContent = `Not: ${otherRoleName} modunda ${otherRoleVehs.length} aracın daha var (üstten rol değiştirerek görebilirsin).`;
+        } else if (otherRoleBanner) {
+          otherRoleBanner.remove();
+        }
         const sel = $('selGarageVehicle'); sel.innerHTML = '';
         if (roleVehs.length === 0) {
           $('garageEmptyMask').classList.remove('hidden'); $('garageControls').classList.add('opacity-40', 'pointer-events-none'); $('garageBrandTag').classList.add('hidden');
@@ -8221,14 +8260,21 @@
                 : `<span class="text-slate-500">Hasar & kondisyon gizli. Ekspertizle inceleyebilirsin.</span>`
               }
             </div>
-            <div class="flex gap-1.5">
+            <div class="flex gap-1.5 flex-wrap">
               ${isOwnListing
-                ? `<div class="w-full text-center py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-[10.5px] font-black text-amber-800">Senin İlanın</div>`
+                ? `<span class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-[10px] font-black text-amber-800 shrink-0">Senin İlanın</span>
+                   <button data-cancelu="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10.5px] font-extrabold text-rose-700 border-rose-200">İlanı Kaldır & Garaja Al</button>`
                 : `${!it.inspected
                     ? `<button data-exp="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-amber-700">Ekspertiz (${expCost === 0 ? 'Ücretsiz' : '₺' + fmt(expCost)})</button>`
                     : `<button data-exp="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-emerald-700">Raporu Gör</button>`}
-                  ${it.inspected && !it.bargained ? `<button data-barg="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-sky-700">İndirim Teklif Et</button>` : ''}
-                  <button data-buyu="${it.id}" class="${canLic && !alreadyHas ? 'btn-brand' : 'btn-soft opacity-50'} flex-1 py-1.5 rounded-lg text-[11px] font-extrabold">${alreadyHas ? 'Zaten Var' : (canLic ? 'Satın Al' : 'Ehliyet Yok')}</button>`}
+                  ${it.inspected && !it.sellerId
+                    ? (it.bargainAcceptedPct
+                        ? `<span class="px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-[10px] font-black text-emerald-700 shrink-0">Anlaşıldı (-%${it.bargainAcceptedPct})</span>`
+                        : ((it.bargainTries || 0) < 2
+                            ? `<button data-barg="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-sky-700">Galeriyle Pazarlık</button>`
+                            : `<span class="px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500 shrink-0">Son Fiyat</span>`))
+                    : ''}
+                  <button data-buyu="${it.id}" class="${canLic && !alreadyHas ? 'btn-brand' : 'btn-soft opacity-50'} flex-1 py-1.5 rounded-lg text-[11px] font-extrabold">${alreadyHas ? 'Zaten Var' : (canLic ? 'Satın Al' : 'Lisans mevcut değil')}</button>`}
             </div>`;
           ul.appendChild(card);
         });
@@ -8289,16 +8335,102 @@
             `<button id="btnExpClose" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Tamam</button>`);
           $('btnExpClose').addEventListener('click', hideModal);
         }));
+        ul.querySelectorAll('[data-cancelu]').forEach(b => b.addEventListener('click', async () => {
+          const idx = state.usedMarket.findIndex(x => x.id === b.dataset.cancelu);
+          if (idx === -1) return;
+          const it = state.usedMarket[idx];
+          state.usedMarket.splice(idx, 1);
+          if (Cloud.isOnline()) await Cloud.deleteUsedListing(it.id);
+          if (it.isTrailer) {
+            const restoredTr = it.trailerSnapshot
+              ? { ...it.trailerSnapshot, ownerRole: it.ownerRole || state.role }
+              : { uid: 'tr_' + Date.now(), ownerRole: it.ownerRole || state.role, id: it.trailerId || 'std', type: it.trailerType || 'std', name: it.name || 'Dorse', cond: it.realCond || 85, mods: { chassis: 0, axles: 0, cargo: 0 } };
+            state.trailers.push(restoredTr);
+          } else {
+            const mDef = VEHICLE_MODELS.find(m => m.id === it.modelId) || VEHICLE_MODELS[0];
+            const restoredVeh = it.vehSnapshot
+              ? { ...it.vehSnapshot, busy: false, ownerRole: it.vehSnapshot.ownerRole || it.ownerRole || state.role }
+              : {
+                  uid: 'v_' + Date.now(),
+                  ownerRole: it.ownerRole || state.role,
+                  modelId: it.modelId || mDef.id,
+                  classId: it.classId || mDef.classId,
+                  brand: it.brand || mDef.brand,
+                  name: (it.name || mDef.model).replace((it.brand || mDef.brand) + ' ', ''),
+                  hp: it.hp || mDef.hp,
+                  color: it.color || '#f1f5f9',
+                  plate: it.plate || undefined,
+                  mods: { motor: 0, aero: 0, bullbar: 0, lights: 0, wheels: 0 },
+                  fuel: 85,
+                  cond: Math.max(25, Number(it.realCond || 85)),
+                  busy: false,
+                  career: { totalKm: Number(it.km || 0), completedTrips: 0, totalEarnings: 0, longestKm: 0, longestRoute: '' }
+                };
+            ensureVehiclePlateAndCareer(restoredVeh, state.username);
+            state.vehicles.push(restoredVeh);
+            state.selectedGarageUid = restoredVeh.uid;
+          }
+          saveAccounts();
+          if (Cloud.isOnline()) await Cloud.pushState();
+          renderAll();
+          AudioSys.play('good');
+          toast(`${it.name} ilandan kaldırıldı ve garajına geri alındı!`, 'good');
+        }));
         ul.querySelectorAll('[data-barg]').forEach(b => b.addEventListener('click', () => {
-          const it = state.usedMarket.find(x => x.id === b.dataset.barg); if (!it || it.bargained) return;
+          const it = state.usedMarket.find(x => x.id === b.dataset.barg);
+          if (!it || it.bargainAcceptedPct || (it.bargainTries || 0) >= 2) return;
           const myU = String((state && state.username) || '').trim().toLowerCase();
           if (myU && (String(it.sellerId || '').trim().toLowerCase() === myU || String(it.seller || '').trim().toLowerCase() === myU)) {
             return toast('Kendi ilanından indirim isteyemezsin!', 'bad');
           }
-          const condVal = Math.max(0, Math.min(100, Number(it.realCond || 80))); const pct = Math.max(0, Math.min(0.45, ((100 - condVal) / 2) / 100));
-          it.price = Math.round((it.origPrice * (1 - pct)) / 100) * 100; it.bargained = true;
-          addQuestProg('q_barg', 1); saveAccounts(); renderMarketView(); AudioSys.play('good');
-          toast(`Satıcı %${Math.round(pct * 100)} indirim yaptı!`, 'good');
+          const skillLv = Number((state.skills && state.skills.bargain) || 1);
+          const condVal = Math.max(20, Math.min(100, Number(it.realCond || 80)));
+          const dmgBonus = Math.round((100 - condVal) * 0.45);
+          const triesLeft = 2 - (it.bargainTries || 0);
+          const tiers = [
+            { pct: 6,  chance: Math.min(95, 72 + skillLv * 5 + dmgBonus), label: '%6 İndirim İste', tag: 'Yüksek Şans' },
+            { pct: 12, chance: Math.min(90, 48 + skillLv * 6 + dmgBonus), label: '%12 İndirim İste', tag: 'Orta Şans' },
+            { pct: 18, chance: Math.min(82, 24 + skillLv * 6 + dmgBonus), label: '%18 İndirim İste', tag: 'Zor Pazarlık' }
+          ];
+          showModal('Galeriyle Pazarlık Masası', `
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+                <div class="font-black text-slate-900">${it.name}</div>
+                <div class="text-[10.5px] text-slate-600">Güncel Fiyat: <b class="text-emerald-700">₺${fmt(it.price)}</b> • Kondisyon: <b>%${condVal}</b></div>
+                <div class="text-[10px] text-sky-700 font-bold">Pazarlık Becerin: Sv.${skillLv} • Kalan Pazarlık Hakkı: ${triesLeft}/2</div>
+              </div>
+              <div class="space-y-1.5">
+                ${tiers.map((t, idx) => {
+                  const newP = Math.round((it.origPrice * (1 - t.pct / 100)) / 100) * 100;
+                  return `<button type="button" data-tieridx="${idx}" class="w-full text-left bg-white hover:bg-orange-50 border border-slate-200 hover:border-[#f97316] rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
+                    <div>
+                      <div class="font-black text-slate-900">${t.label} → <span class="text-emerald-700">₺${fmt(newP)}</span></div>
+                      <div class="text-[10px] text-slate-500 font-semibold">${t.tag} • Kabul İhtimali: %${t.chance}</div>
+                    </div>
+                    <span class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">Teklif Et</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>`,
+            `<button id="btnClsBarg" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Vazgeç</button>`);
+          $('btnClsBarg').onclick = hideModal;
+          document.querySelectorAll('[data-tieridx]').forEach(btn => btn.onclick = () => {
+            const t = tiers[Number(btn.dataset.tieridx)];
+            it.bargainTries = (it.bargainTries || 0) + 1;
+            const ok = Math.random() * 100 < t.chance;
+            if (ok) {
+              it.price = Math.round((it.origPrice * (1 - t.pct / 100)) / 100) * 100;
+              it.bargained = true;
+              it.bargainAcceptedPct = t.pct;
+              addQuestProg('q_barg', 1);
+              saveAccounts(); hideModal(); renderMarketView(); AudioSys.play('good');
+              toast(`Galeri kabul etti! %${t.pct} indirimle yeni fiyat: ₺${fmt(it.price)}`, 'good');
+            } else {
+              saveAccounts(); hideModal(); renderMarketView(); AudioSys.play('bad');
+              const rem = 2 - it.bargainTries;
+              toast(rem > 0 ? `Galeri %${t.pct} teklifini reddetti! (${rem} pazarlık hakkın kaldı)` : 'Galeri son fiyatta diretti, daha fazla indirim yapmıyor.', 'warn');
+            }
+          });
         }));
         ul.querySelectorAll('[data-buyu]').forEach(b => b.addEventListener('click', () => {
           const idx = state.usedMarket.findIndex(x => x.id === b.dataset.buyu); if (idx === -1) return;
@@ -11334,7 +11466,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.13</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.14</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -11711,12 +11843,56 @@
           if (!Cloud.online) return toast('Kayıt için Supabase bağlantısı (config.js) gereklidir!', 'bad');
           try {
             $('btnRegSubmit').disabled = true;
+            // Google OAuth ile zaten doğrulanmış e-posta -> Onay kodu beklemeden anında kaydet!
+            if (window._verifiedGoogleEmail && window._verifiedGoogleEmail === em.toLowerCase()) {
+              toast('Google hesabınla kaydın oluşturuluyor...', 'info');
+              const rk = await Cloud.completeDirectRegister(em, u, pw, regAvIdx);
+              window._verifiedGoogleEmail = null;
+              if ($('regEmail')) $('regEmail').readOnly = false;
+              enterGame(rk);
+              toast(`Hoş geldin, ${u}! Hesabın oluşturuldu.`, 'good');
+              return;
+            }
             toast('E-posta onay kodu gönderiliyor...', 'info');
-            await Cloud.startEmailRegister(em, u, pw, regAvIdx);
-            $('regForm').classList.add('hidden');
-            $('otpForm').classList.remove('hidden');
-            $('otpInfoTxt').textContent = `${em} adresine gönderilen onay kodunu gir (Spam klasörünü de kontrol et).`;
-            toast('Onay kodu e-postana gönderildi!', 'good');
+            try {
+              await Cloud.startEmailRegister(em, u, pw, regAvIdx);
+              $('regForm').classList.add('hidden');
+              $('otpForm').classList.remove('hidden');
+              $('otpInfoTxt').textContent = `${em} adresine onay kodu gönderildi (Spam klasörünü kontrol et). Kod gelmezse aşağıdan doğrudan kaydı tamamlayabilirsin.`;
+              if (!$('btnOtpSkipDirect')) {
+                const skipBtn = document.createElement('button');
+                skipBtn.type = 'button';
+                skipBtn.id = 'btnOtpSkipDirect';
+                skipBtn.className = 'btn-soft w-full py-2 rounded-xl text-[11px] font-extrabold text-sky-700 mt-1';
+                skipBtn.textContent = 'Kod Gelmediyse Doğrudan Kaydı Tamamla';
+                skipBtn.onclick = async () => {
+                  if (!Cloud.pendingReg) return;
+                  try {
+                    skipBtn.disabled = true;
+                    const p = Cloud.pendingReg;
+                    const rk = await Cloud.completeDirectRegister(p.email, p.username, p.password, p.avatarIdx);
+                    $('otpForm').classList.add('hidden');
+                    $('loginForm').classList.remove('hidden');
+                    enterGame(rk);
+                    toast(`Hoş geldin, ${p.username}! Kaydın tamamlandı.`, 'good');
+                  } catch (se) {
+                    toast(se.message || 'Kayıt tamamlanamadı!', 'bad');
+                  } finally { skipBtn.disabled = false; }
+                };
+                $('otpForm').appendChild(skipBtn);
+              }
+              toast('Onay kodu gönderildi!', 'good');
+            } catch (regErr) {
+              const errMsg = String(regErr && regErr.message || '');
+              // Supabase Free SMTP saatlik limit veya e-posta gönderim hatası -> kullanıcıyı kilitlemeden doğrudan kaydet!
+              if (/rate limit|sending|smtp|email|confirm|already registered/i.test(errMsg)) {
+                const rk = await Cloud.completeDirectRegister(em, u, pw, regAvIdx);
+                enterGame(rk);
+                toast(`Hoş geldin, ${u}! E-posta servisi yoğun olduğu için kaydın doğrudan tamamlandı.`, 'good');
+              } else {
+                throw regErr;
+              }
+            }
           } catch (err) {
             toast(err.message || 'Kayıt başlatılamadı!', 'bad');
           } finally { $('btnRegSubmit').disabled = false; }
@@ -12058,10 +12234,10 @@
           $('btnListCustom').addEventListener('click', () => {
             const p = Math.max(1000, Math.floor(Number($('customSellPrice').value) || marketVal));
             state.vehicles = state.vehicles.filter(x => x.uid !== v.uid);
-            const uItem = { id: 'uv_' + Date.now(), isTrailer: false, modelId: v.modelId, classId: v.classId, brand: v.brand, name: `${v.brand} ${v.name}`, hp: v.hp, seller: state.username, sellerId: state.username, km: Math.round((v.career && v.career.totalKm) || 0), price: p, origPrice: p, inspectCost: 900, inspected: true, bargained: false, realCond: v.cond, tramer: 'Sahibinden', color: v.color };
+            const uItem = { id: 'uv_' + Date.now(), isTrailer: false, modelId: v.modelId, classId: v.classId, brand: v.brand, name: `${v.brand} ${v.name}`, hp: v.hp, plate: v.plate || '', ownerRole: v.ownerRole || state.role, vehSnapshot: JSON.parse(JSON.stringify(v)), seller: state.username, sellerId: state.username, km: Math.round((v.career && v.career.totalKm) || 0), price: p, origPrice: p, inspectCost: 900, inspected: true, bargained: false, realCond: v.cond, tramer: 'Sahibinden', color: v.color };
             state.usedMarket.unshift(uItem);
             Cloud.postUsedListing(uItem);
-            saveAccounts(); hideModal(); renderAll(); toast(`₺${fmt(p)} fiyatla 2. el pazarına eklendi!`, 'good');
+            saveAccounts(); Cloud.pushState(); hideModal(); renderAll(); toast(`₺${fmt(p)} fiyatla 2. el pazarına eklendi!`, 'good');
           });
           $('btnSellDealer').addEventListener('click', () => {
             state.vehicles = state.vehicles.filter(x => x.uid !== v.uid); state.cash += dealerInstant;
@@ -12302,9 +12478,24 @@
           </div>`,
           `<button id="btnWheelClose" class="btn-soft text-xs font-bold px-4 py-2 rounded-xl">Kapat</button>`);
         $('btnWheelClose').addEventListener('click', hideModal);
-        $('btnSpinWheel').addEventListener('click', () => {
+        $('btnSpinWheel').addEventListener('click', async () => {
           if (Date.now() < (state.wheelNextAt || 0)) return;
           $('btnSpinWheel').disabled = true;
+          // Çift cihaz koruması (PWA + Safari): Çevirmeden önce buluttaki güncel wheelNextAt değerini kontrol et
+          if (Cloud.isOnline() && currentKey) {
+            try {
+              const { data: freshRow } = await Cloud.client.from('tonaj_players').select('state').eq('username_key', currentKey).maybeSingle();
+              const remoteWheelAt = Number((freshRow && freshRow.state && freshRow.state.wheelNextAt) || 0);
+              if (remoteWheelAt > Date.now()) {
+                state.wheelNextAt = remoteWheelAt;
+                saveAccounts();
+                renderHUD();
+                toast('Çarkı başka bir cihaz/tarayıcıda zaten çevirdin! Kalan süre güncellendi.', 'warn');
+                hideModal();
+                return;
+              }
+            } catch (we) {}
+          }
           if ($('wheelBtnTop')) $('wheelBtnTop').textContent = '...';
           const roll = Math.random() * 100;
           let acc = 0, prizeIdx = WHEEL_REWARDS.length - 1;
@@ -12332,6 +12523,7 @@
           else if (prize.type === 'xp') grantXp(prize.val);
           else if (prize.type === 'inv') addInvItem('inv_iced_coffee', prize.val);
           saveAccounts();
+          if (Cloud.isOnline()) Cloud.pushState();
           setTimeout(() => {
             renderHUD(); AudioSys.play('cash');
             pushNotification('Ödüllü Çark', `Çarktan kazandın: ${prize.label}! (Çantana eklendi)`, 'good');
@@ -13970,7 +14162,7 @@
           }
         };
 
-        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.13)
+        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.14)
 
         // Hook renderCoopView -> Union logo + Pencil Edit button
         const _origCoop = renderCoopView;
@@ -15137,7 +15329,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.13';
+      const APP_VERSION = 'v1.2.14';
 
       function ensureV126State(s) {
         if (!s) return;
@@ -15808,9 +16000,9 @@
           const eurRate = (window._liveFx && window._liveFx.EUR) || 38.5;
           const basePayTl = Number(c.basePay || 0);
           const km = Number(c.km || 100);
-          const estFuel = Math.round(km * 1.45);
-          const estWear = Math.round(km * 0.45);
-          const highwayToll = Math.round(km * 0.85);
+          const ownEstFuel = Math.round(km * 0.55);
+          const ownEstWear = Math.round(km * 0.20);
+          const highwayToll = Math.min(Math.round(basePayTl * 0.08), Math.round(km * 0.35));
           const trailerRentFee = Math.round(basePayTl * 0.06);
           const baseDur = Number(window._v128ScaledMins || c.durationMins || Math.max(15, Math.round(km / 1.4)));
 
@@ -15818,15 +16010,22 @@
             const vehVal = $('selDispatchVehicle') ? $('selDispatchVehicle').value : '';
             const isNpcCut = (state.role === 'driver' && vehVal === 'npc');
             const npcCutTl = isNpcCut ? Math.round(basePayTl * 0.32) : 0;
+            const estFuel = isNpcCut ? 0 : ownEstFuel;
+            const estWear = isNpcCut ? 0 : ownEstWear;
             const toll = window._v125RoadMode === 'highway' ? highwayToll : 0;
             const trFee = window._v125RentTrailer ? trailerRentFee : 0;
-            const ins = window._cargoInsSelected ? Math.max(150, Math.round(basePayTl * 0.04)) : 0;
+            const ins = window._cargoInsSelected ? Math.max(150, Math.round(basePayTl * 0.05)) : 0;
             const totalExpensesTl = estFuel + estWear + toll + trFee + ins + npcCutTl;
             const netTl = Math.max(0, basePayTl - totalExpensesTl);
             const netEur = Math.max(0, Math.round(netTl / eurRate));
-            const grossEur = Math.max(10, Math.round(basePayTl / eurRate));
+            const grossEur = Math.max(25, Math.round(basePayTl / eurRate));
+            const expParts = [];
+            if (npcCutTl > 0) expParts.push(`Şirket %32: ₺${fmt(npcCutTl)}`);
+            if (estFuel + estWear > 0) expParts.push(`Yakıt+Bakım: ₺${fmt(estFuel + estWear)}`);
+            if (toll > 0) expParts.push(`Gişe: ₺${fmt(toll)}`);
+            if (trFee > 0) expParts.push(`Dorse: ₺${fmt(trFee)}`);
+            if (ins > 0) expParts.push(`Sigorta: ₺${fmt(ins)}`);
 
-            // Update duration display (+15% when state road selected!)
             const effDur = window._v125RoadMode === 'state' ? Math.round(baseDur * 1.15) : baseDur;
             if ($('cdMeta') && typeof fmtDur === 'function') {
               $('cdMeta').innerHTML = $('cdMeta').innerHTML.replace(/\d+sa\s*\d+dk|\d+\s*dk/, fmtDur(effDur));
@@ -15835,8 +16034,9 @@
               $('v125NetProfitBox').innerHTML = `
                 <div class="flex justify-between font-semibold text-slate-600">
                   <span>Brüt: <b>${isIntl ? '€' + fmt(grossEur) : '₺' + fmt(basePayTl)}</b></span>
-                  <span>Giderler${isNpcCut ? ' (+%32 Şirket Payı)' : ''}: <b class="text-rose-600">-₺${fmt(totalExpensesTl)}</b></span>
+                  <span>Toplam Gider: <b class="text-rose-600">-₺${fmt(totalExpensesTl)}</b></span>
                 </div>
+                ${expParts.length ? `<div class="text-[9.5px] text-slate-500 font-semibold">${expParts.join(' • ')}</div>` : ''}
                 <div class="flex justify-between font-black text-emerald-700 pt-0.5 border-t border-emerald-200/70">
                   <span>Tahmini Net Kâr (${typeof fmtDur === 'function' ? fmtDur(effDur) : effDur + 'dk'})</span>
                   <span>${isIntl ? `€${fmt(netEur)} (Net)` : `₺${fmt(netTl)}`}</span>
@@ -15896,7 +16096,7 @@
             });
           }
 
-          // M29 (v1.2.13): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
+          // M29 (v1.2.14): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
           const mUsed = $('msub-used');
           if (mUsed && !$('v126UsedFilterBar')) {
             const fbar = document.createElement('div');
@@ -16346,7 +16546,9 @@
               if ($('regForm')) $('regForm').classList.remove('hidden');
               if ($('authTabReg')) $('authTabReg').className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm';
               if ($('authTabLogin')) $('authTabLogin').className = 'py-2 rounded-lg text-xs font-extrabold text-slate-500';
-              if ($('regEmail')) $('regEmail').value = gEmail;
+              window._verifiedGoogleEmail = gEmail;
+              if ($('regEmail')) { $('regEmail').value = gEmail; $('regEmail').readOnly = true; }
+              if ($('btnRegSubmit')) $('btnRegSubmit').textContent = 'GOOGLE İLE ANINDA KAYIT OL';
               if ($('regUser') && !$('regUser').value) {
                 const rawName = String((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || gEmail.split('@')[0] || '')
                   .replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
@@ -16357,10 +16559,10 @@
                 if (!gBanner) {
                   gBanner = document.createElement('div');
                   gBanner.id = 'googleRegBanner';
-                  gBanner.className = 'bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-[11px] font-bold text-amber-950 leading-snug';
+                  gBanner.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 text-[11px] font-bold text-emerald-950 leading-snug';
                   $('regForm').prepend(gBanner);
                 }
-                gBanner.innerHTML = `Google hesabın (<b>${gEmail}</b>) ile kayıtlı bir profil bulunamadı. E-posta adresin dolduruldu — şifreni belirleyip hızlıca üye olabilirsin!`;
+                gBanner.innerHTML = `Google hesabın (<b>${gEmail}</b>) doğrulandı! Onay kodu gerekmeden kullanıcı adını ve şifreni belirleyip anında oyuna girebilirsin.`;
               }
               if ($('regPw')) setTimeout(() => $('regPw').focus(), 120);
               try { await Cloud.client.auth.signOut(); } catch (so) {}
