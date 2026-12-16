@@ -337,7 +337,57 @@
       border-color: #334155 !important;
       color: #f8fafc !important;
     }
-      .dummy-v124-rule {
+      /* === v1.2.8 EXACT DARK-CABIN FIXES === */
+    body.dark-cabin #subBody,
+    body.dark-cabin #subScreen {
+      background-color: #0b0f17 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-cabin [class*="from-slate-50"],
+    body.dark-cabin [class*="to-orange-50"],
+    body.dark-cabin [class*="bg-gradient-to-br"][class*="from-slate-50"] {
+      background: #151c2c !important;
+      background-image: none !important;
+      border-color: rgba(148, 163, 184, 0.18) !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-cabin #hudEuro,
+    body.dark-cabin [class*="text-sky-950"],
+    body.dark-cabin [class*="text-sky-900"],
+    body.dark-cabin [class*="text-teal-950"],
+    body.dark-cabin [class*="text-teal-900"],
+    body.dark-cabin [class*="text-slate-900"],
+    body.dark-cabin [class*="text-slate-800"] {
+      color: #f1f5f9 !important;
+    }
+    body.dark-cabin #btnTopEuro .text-sky-700 {
+      color: #38bdf8 !important;
+    }
+    body.dark-cabin #hudCompTag,
+    body.dark-cabin #growthLvl,
+    body.dark-cabin [class*="bg-orange-100"] {
+      background-color: rgba(234, 88, 12, 0.22) !important;
+      border-color: rgba(251, 146, 60, 0.45) !important;
+      color: #fdba74 !important;
+    }
+    body.dark-cabin #growthRankBadge,
+    body.dark-cabin [class*="bg-amber-100"] {
+      background-color: rgba(217, 119, 6, 0.22) !important;
+      border-color: rgba(251, 191, 36, 0.45) !important;
+      color: #fde68a !important;
+    }
+    body.dark-cabin [class*="bg-indigo-100"] {
+      background-color: rgba(99, 102, 241, 0.22) !important;
+      border-color: rgba(129, 140, 248, 0.45) !important;
+      color: #c7d2fe !important;
+    }
+    body.dark-cabin [class*="bg-emerald-100"] {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+      color: #6ee7b7 !important;
+    }
+
+    .dummy-v124-rule {
       background: #dbe6f0;
       color: var(--ink);
       overflow: hidden;
@@ -980,7 +1030,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#e05a17] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.7</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.8</span></span>
         </div>
       </div>
     </div>
@@ -5514,6 +5564,7 @@
         const noStaffForPool = state.role === 'owner' && c.poolCompanyAdForPatron && !isPatronDispatchingStaff;
         const blockReason = noStaffForPool ? 'Gönderilecek Şoför Yok' : getTripBlockReason(isPatronDispatchingStaff);
 
+        window._v128ScaledMins = mins;
         $('cdTitle').textContent = `${fromC.name} → ${toC.name} (${fmt(c.km)} km)${c.isPoolAd ? ' • Havuz -%25' : ''}`;
         $('cdBody').innerHTML = `
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
@@ -5526,7 +5577,7 @@
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
               <div class="text-[9px] text-slate-500 font-bold">Süre${c.isPoolAd ? ' (-%25 Havuz)' : ''}, Ödeme & XP</div>
-              <div class="font-extrabold text-[#e05a17] mt-0.5">${fmtDur(mins)} • ₺${fmt(c.basePay)} <span class="text-sky-700">+${calcTripXp(mins, c.km)} XP</span></div>
+              <div class="font-extrabold text-[#e05a17] mt-0.5"><span id="cdDurTxt">${fmtDur(mins)}</span> • ₺${fmt(c.basePay)} <span class="text-sky-700">+${calcTripXp(mins, c.km)} XP</span></div>
             </div>
           </div>
           ${c.isPoolAd && c.poolEmployerShare ? `
@@ -8257,7 +8308,7 @@
             const lockTxt = alreadyHas ? 'Zaten Var' : (!hasLic ? (state.role === 'owner' ? 'Filo Lisansı Yok' : 'Ehliyet Yok') : `Sv.${reqLv} Gerekli`);
             const row = document.createElement('div');
             row.className = `card-light rounded-xl p-2.5 flex items-center justify-between gap-2 ${isRealMoney ? 'border-2 border-amber-400 bg-amber-50/40' : ''}`;
-            row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 flex-1"><div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/veh_${m.id}_white.webp" onerror="this.src='${m.realMoneyTL ? ASSETS.icons.icon_atlas_imp : (ASSETS.brands[m.brand] || ASSETS.logo)}'" class="studio-thumb-img" /></div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${m.brand} ${m.model}</div><div class="flex items-center gap-1 mt-0.5 flex-nowrap"><span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black shrink-0">${VEHICLE_CLASSES[m.classId].name}</span>${reqLv > 1 && !isRealMoney ? `<span class="text-[9px] px-1.5 py-0.5 rounded ${lvlOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} font-black shrink-0">Sv.${reqLv}</span>` : ''}${isRealMoney ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black shrink-0">ÖZEL</span>' : ''}</div><div class="text-[10px] text-slate-500 font-semibold truncate mt-0.5">${m.hp} BG (-%${getHpSpeedBonusPct(m.hp)} Süre) • ${isRealMoney ? 'Özel Paket' : curCity.name}</div>${m.specialBuff ? `<div class="text-[9px] font-extrabold text-emerald-700 mt-0.5">${m.specialBuff.label}</div>` : ''}</div></div>
+            row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 flex-1"><div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/veh_${m.id}_white.webp" onerror="this.src='${m.realMoneyTL ? ASSETS.icons.icon_atlas_imp : (ASSETS.brands[m.brand] || ASSETS.logo)}'" class="studio-thumb-img" /></div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${m.brand} ${m.model} <span class="text-[10px] font-bold text-slate-500">• ${m.hp} BG • ${m.classId === 'semi' ? '24 Ton' : (m.classId === 'truck' ? '12 Ton' : '3 Ton')}</span></div><div class="flex items-center gap-1 mt-0.5 flex-nowrap"><span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black shrink-0">${VEHICLE_CLASSES[m.classId].name}</span>${reqLv > 1 && !isRealMoney ? `<span class="text-[9px] px-1.5 py-0.5 rounded ${lvlOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} font-black shrink-0">Sv.${reqLv}</span>` : ''}${isRealMoney ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black shrink-0">ÖZEL</span>' : ''}</div><div class="text-[10px] text-slate-500 font-semibold truncate mt-0.5">${m.hp} BG (-%${getHpSpeedBonusPct(m.hp)} Süre) • ${isRealMoney ? 'Özel Paket' : curCity.name}</div>${m.specialBuff ? `<div class="text-[9px] font-extrabold text-emerald-700 mt-0.5">${m.specialBuff.label}</div>` : ''}</div></div>
               <button data-buyn="${m.id}" data-price="${price}" class="${canPurchase ? 'btn-brand' : 'btn-soft opacity-50'} text-[11px] font-extrabold px-3 py-2 rounded-lg shrink-0">${canPurchase ? (isRealMoney ? '₺' + price.toFixed(2).replace('.', ',') : '₺' + fmt(price)) : lockTxt}</button>`;
             nd.appendChild(row);
           });
@@ -10996,7 +11047,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.7</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.8</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -11585,9 +11636,38 @@
           renderChat();
         }));
         window._chatModState = { lastAt: 0, lastTxt: '' };
-        $('chatForm').addEventListener('submit', (e) => {
+        $('chatForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           let txt = $('chatInput').value.trim(); if (!txt) return;
+          if (activeChatCh === 'dm') {
+            if (!window._dmActivePeer) return toast('Önce mesaj göndermek istediğin arkadaşını seç!', 'warn');
+            if (!Cloud.isOnline()) return toast('Sunucu bağlantısı yok!', 'bad');
+            try {
+              const { data, error } = await Cloud.client
+                .from('direct_messages')
+                .insert({
+                  sender_username: state.username,
+                  receiver_username: window._dmActivePeer,
+                  message: txt,
+                  is_read: false
+                })
+                .select()
+                .single();
+              if (error) return toast('DM gönderilemedi: ' + error.message, 'bad');
+              window._dmAllMsgs = window._dmAllMsgs || [];
+              window._dmDirectRows = window._dmDirectRows || [];
+              if (data) {
+                window._dmAllMsgs.push(data);
+                window._dmDirectRows.push(data);
+              }
+              $('chatInput').value = '';
+              if ($('chatCharCnt')) $('chatCharCnt').textContent = '0/90';
+              renderDmViewInChat();
+            } catch (dmErr) {
+              toast('DM gönderilirken hata oluştu.', 'bad');
+            }
+            return;
+          }
           if (!state.isAdmin) {
             const nowM = Date.now();
             const remMs = 5000 - (nowM - window._chatModState.lastAt);
@@ -12744,12 +12824,13 @@
       // ============================================================================
       // TONAJ ONLINE v1.2.3 — IN-CLOSURE SYSTEMS & 13 NEW FEATURES
       // ============================================================================
-      ASSETS.coopLogos = Array.from({ length: 10 }, (_, i) => `assets/coop_logos/cl_${i + 1}.webp`);
+      ASSETS.coopLogos = (ASSETS.companyLogos && ASSETS.companyLogos.length) ? ASSETS.companyLogos.slice(0, 10) : Array.from({ length: 10 }, (_, i) => `assets/coop_logos/cl_${i + 1}.webp`);
       ASSETS.appLogo = 'assets/app_logo.webp';
 
       function getCoopLogoUrl(idx) {
-        const n = Math.abs(Number(idx) || 0) % 10;
-        return `assets/coop_logos/cl_${n + 1}.webp`;
+        const list = (ASSETS.coopLogos && ASSETS.coopLogos.length) ? ASSETS.coopLogos : (ASSETS.companyLogos || []);
+        const n = Math.abs(Number(idx) || 0) % Math.max(1, list.length);
+        return list[n] || ASSETS.logo;
       }
 
       window._liveFxRates = {
@@ -13010,9 +13091,18 @@
 
         showModal('Davet Et & Haftalık PRO Yarışı', `
           <div class="space-y-3 text-xs">
-            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-xl p-2.5 space-y-1">
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-xl p-2.5 space-y-2">
               <div class="font-black text-amber-950">Arkadaşını Getir, Her Seviyesinde Kazan!</div>
-              <div class="text-[10.5px] text-amber-900">Davet ettiğin arkadaşın <b>Sv.2, Sv.5, Sv.10</b> oldukça hesabına otomatik nakit ve elmas yatar. Haftalık en çok davet yapan <b>#1 oyuncu 1 Haftalık PRO Üyelik</b> kazanır!</div>
+              <div class="text-[10.5px] text-amber-900">Haftalık en çok davet yapan <b>#1 oyuncu 1 Haftalık PRO Üyelik</b> kazanır! Davet ettiğin arkadaşın seviye atladıkça hesabına yatan kesin ödüller:</div>
+              <div class="bg-white/90 border border-amber-200 rounded-xl p-2 space-y-1">
+                <div class="grid grid-cols-3 text-[10px] font-black text-slate-500 border-b border-slate-200 pb-1">
+                  <span>Arkadaş Seviyesi</span><span class="text-center">Nakit Ödül</span><span class="text-right">Elmas</span>
+                </div>
+                <div class="grid grid-cols-3 text-[11px] font-bold tabular-nums"><span class="text-slate-900 font-black">Sv. 2</span><span class="text-center text-emerald-600 font-black">+₺3.000</span><span class="text-right text-sky-600 font-black">+2 Elmas</span></div>
+                <div class="grid grid-cols-3 text-[11px] font-bold tabular-nums"><span class="text-slate-900 font-black">Sv. 3</span><span class="text-center text-emerald-600 font-black">+₺4.500</span><span class="text-right text-sky-600 font-black">+3 Elmas</span></div>
+                <div class="grid grid-cols-3 text-[11px] font-bold tabular-nums"><span class="text-slate-900 font-black">Sv. 5</span><span class="text-center text-emerald-600 font-black">+₺8.000</span><span class="text-right text-sky-600 font-black">+5 Elmas</span></div>
+                <div class="grid grid-cols-3 text-[11px] font-bold tabular-nums"><span class="text-slate-900 font-black">Sv. 10</span><span class="text-center text-emerald-600 font-black">+₺18.000</span><span class="text-right text-sky-600 font-black">+12 Elmas</span></div>
+              </div>
             </div>
             <div class="card-solid rounded-xl p-2.5 space-y-1.5">
               <div class="text-[10px] font-black text-slate-500 uppercase">Kişisel Davet Linkin</div>
@@ -14567,7 +14657,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.7';
+      const APP_VERSION = 'v1.2.8';
 
       function ensureV126State(s) {
         if (!s) return;
@@ -14774,7 +14864,7 @@
               .order('created_at', { ascending: true })
               .limit(200);
             if (!error && Array.isArray(data)) {
-              window._dmDirectRows = data;
+              window._dmDirectRows = data; window._dmAllMsgs = data;
               const unreadMap = {};
               data.forEach(r => {
                 if (String(r.receiver_username || '').toLowerCase() === me.toLowerCase() && !r.is_read) {
@@ -14922,8 +15012,8 @@
           }
         };
 
-        // Wire chatForm submit when in DM mode to INSERT into public.direct_messages
-        if ($('chatForm')) {
+        // Handled directly inside primary #chatForm submit listener (v1.2.8)
+        if (false && $('chatForm')) {
           $('chatForm').addEventListener('submit', async (ev) => {
             const isDm = (typeof activeChatTab !== 'undefined' && activeChatTab === 'dm') || !!window._dmActivePeer;
             if (!isDm || !window._dmActivePeer) return;
@@ -14950,7 +15040,7 @@
               const isFromMe = String(r.sender_username || '').toLowerCase() === meLow;
               if (!isToMe && !isFromMe) return;
               if (!(window._dmDirectRows || []).some(x => x.id === r.id)) {
-                window._dmDirectRows = [...(window._dmDirectRows || []), r];
+                window._dmDirectRows = [...(window._dmDirectRows || []), r]; window._dmAllMsgs = window._dmDirectRows;
               }
               if (isToMe) {
                 const sLow = String(r.sender_username || '').toLowerCase();
@@ -14994,10 +15084,11 @@
           setTimeout(redrawMap, 180);
 
           // F10: Sync bottom duration box with selected road mode (+15% State Road)
-          const baseDur = Number(c.durationMins || Math.max(15, Math.round((c.km || 100) / 1.4)));
+          const baseDur = Number(window._v128ScaledMins || c.durationMins || Math.max(15, Math.round((c.km || 100) / 1.4)));
           const syncAllDur = () => {
             const effDur = window._v125RoadMode === 'state' ? Math.round(baseDur * 1.15) : baseDur;
             const durTxt = (typeof fmtDur === 'function') ? fmtDur(effDur) : (effDur + ' dk');
+            if ($('cdDurTxt')) $('cdDurTxt').textContent = durTxt;
             ['cdMeta', 'cdDur', 'cdInfo', 'cdSummary'].forEach(id => {
               const el = $(id);
               if (el && el.innerHTML) {
@@ -15235,7 +15326,7 @@
           const estWear = Math.round(km * 0.45);
           const highwayToll = Math.round(km * 0.85);
           const trailerRentFee = Math.round(basePayTl * 0.06);
-          const baseDur = Number(c.durationMins || Math.max(15, Math.round(km / 1.4)));
+          const baseDur = Number(window._v128ScaledMins || c.durationMins || Math.max(15, Math.round(km / 1.4)));
 
           const recalcV126Net = () => {
             const vehVal = $('selDispatchVehicle') ? $('selDispatchVehicle').value : '';
