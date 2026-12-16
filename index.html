@@ -740,7 +740,7 @@
         <!-- Tabs -->
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-white/90 space-y-3"><div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
           <button id="authTabLogin" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm">Giriş Yap</button>
-          <button id="authTabReg" class="py-2 rounded-lg text-xs font-extrabold text-slate-500">Üye Ol</button>
+          <button id="authTabReg" class="py-2 rounded-lg text-xs font-extrabold text-slate-500">Bekleme Listesi</button>
         </div>
 
         <!-- Login Form -->
@@ -769,16 +769,31 @@
           <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400">
             <span class="flex-1 h-px bg-slate-200"></span><span>veya hızlı başla</span><span class="flex-1 h-px bg-slate-200"></span>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnGoogleOAuth" type="button" class="w-full py-2 px-2.5 rounded-xl bg-white border border-slate-300 hover:border-slate-400 text-[11px] font-extrabold text-slate-800 flex items-center justify-center gap-1.5 shadow-sm">
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btnGoogleOAuth" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-300 hover:border-slate-400 text-xs font-extrabold text-slate-800 flex items-center justify-center gap-2 shadow-sm">
               <span class="w-4 h-4 rounded-full bg-slate-900 text-white text-[10px] font-black inline-flex items-center justify-center">G</span>
-              Google ile Giriş
-            </button>
-            <button id="btnGuestDemoTrip" type="button" class="w-full py-2 px-2.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-[11px] font-extrabold text-amber-900 flex items-center justify-center gap-1 shadow-sm">
-              Demo Sefer Dene
+              Google ile Giriş Yap
             </button>
           </div>
         </div>
+
+        <!-- Closed Beta Waitlist Form -->
+        <form id="waitlistForm" class="hidden space-y-2.5">
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1">
+            <div class="text-xs font-black text-amber-950">Kapalı Test Aşamasındayız</div>
+            <div class="text-[10.5px] text-amber-900 font-semibold leading-snug">Yeni üyelikler şu an kapalıdır; yalnızca kayıtlı test kullanıcıları giriş yapabilir. E-posta adresini bırak, oyun herkese açıldığında ilk sana haber verelim!</div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-0.5">E-posta Adresin</label>
+            <input id="wlEmail" type="email" required placeholder="ornek@mail.com" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#f97316]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Kaptan Adı / Not (Opsiyonel)</label>
+            <input id="wlName" type="text" maxlength="24" placeholder="Örn: KaptanTR" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#f97316]" />
+          </div>
+          <button type="submit" id="btnWlSubmit" class="btn-brand w-full font-extrabold text-xs py-3 rounded-xl">BEKLEME LİSTESİNE KATIL</button>
+          <div id="wlStatusMsg" class="hidden text-center text-[11px] font-bold rounded-xl p-2"></div>
+        </form>
 
         <!-- Register Form (Email + Strong Password 8-16 + Verification Code) -->
         <form id="regForm" class="hidden space-y-2">
@@ -846,7 +861,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#ea580c] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.14</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.15</span></span>
         </div>
       </div>
     </div>
@@ -1219,7 +1234,7 @@
         <div id="coopContent" class="space-y-2.5"></div>
       </section>
 
-      <!-- VIEW 4: GELİŞİM (v1.2.14 — Doğal Açıklamalar & Eşit Buton Stili) -->
+      <!-- VIEW 4: GELİŞİM (v1.2.15 — Doğal Açıklamalar & Eşit Buton Stili) -->
       <section id="view-growth" class="main-view hidden view-anim space-y-3">
         <button type="button" id="btnGrowthProfileCard" class="w-full text-left card-light hover:border-[#f97316] rounded-2xl p-3 space-y-2 transition active:scale-[0.99]">
           <div class="flex items-center justify-between">
@@ -3667,6 +3682,7 @@
           if (data.diamonds !== null && data.diamonds !== undefined && Number(data.diamonds) !== Number(acc._dbDiamonds)) {
             acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds);
           }
+          window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
           accounts[data.username_key] = acc;
           const sessStr = JSON.stringify({ key: data.username_key, pwHash, remember: !!rememberMe });
           if (rememberMe) { localStorage.setItem(CLOUD_SESS_KEY, sessStr); sessionStorage.removeItem(CLOUD_SESS_KEY); }
@@ -3693,6 +3709,7 @@
             if (data.diamonds !== null && data.diamonds !== undefined && Number(data.diamonds) !== Number(acc._dbDiamonds)) {
               acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds);
             }
+            window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
             accounts[sess.key] = acc;
             return sess.key;
           } catch (e) { return null; }
@@ -3809,11 +3826,40 @@
           } catch (e) {}
         },
 
+        async pullFreshStateIfNewer(silent = true) {
+          if (!this.online || !currentKey || !state || this._pullingFresh) return false;
+          this._pullingFresh = true;
+          try {
+            const { data } = await this.client.from('tonaj_players').select('state, cash, diamonds, updated_at, is_admin').eq('username_key', currentKey).maybeSingle();
+            if (!data || !data.state) return false;
+            const remoteTs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
+            const localTs = Number(window._lastCloudUpdatedAt || 0);
+            if (remoteTs > localTs + 2500) {
+              const acc = data.state;
+              acc.isAdmin = !!data.is_admin;
+              if (data.cash !== null && data.cash !== undefined) { acc.cash = Number(data.cash); acc._dbCash = Number(data.cash); }
+              if (data.diamonds !== null && data.diamonds !== undefined) { acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds); }
+              state = acc;
+              accounts[currentKey] = acc;
+              window._lastCloudUpdatedAt = remoteTs;
+              try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (le) {}
+              if (typeof renderAll === 'function') renderAll();
+              if (!silent) toast('Diğer cihazdaki güncel kaydın senkronize edildi!', 'info');
+              return true;
+            }
+          } catch (e) {} finally { this._pullingFresh = false; }
+          return false;
+        },
+
         async pushState() {
           if (!this.online || !currentKey || !state) return;
           try {
+            // Başka cihazda daha yeni kayıt varsa eski sekmeyle üzerine YAZMA, önce günceli çek!
+            const pulledNewer = await this.pullFreshStateIfNewer(false);
+            if (pulledNewer) return;
             const curCash = Math.round(Number(state.cash || 0));
             const curDia = Math.round(Number(state.diamonds || 0));
+            const nowIso = new Date().toISOString();
             state._dbCash = curCash;
             state._dbDiamonds = curDia;
             const payload = {
@@ -3825,14 +3871,15 @@
               company_name: state.company ? state.company.name : (state.joinedCompany ? state.joinedCompany.name : null),
               coop_name: state.coop ? state.coop.name : null,
               state: state,
-              last_seen: new Date().toISOString(),
-              updated_at: new Date().toISOString()
+              last_seen: nowIso,
+              updated_at: nowIso
             };
             const { error } = await this.client.from('tonaj_players').update(payload).eq('username_key', currentKey);
             if (error && /cash|diamonds/i.test(error.message || '')) {
               delete payload.cash; delete payload.diamonds;
               await this.client.from('tonaj_players').update(payload).eq('username_key', currentKey);
             }
+            window._lastCloudUpdatedAt = new Date(nowIso).getTime();
             if (state.company) { this.upsertCompany(state.company).catch(() => {}); }
           } catch (e) {}
         },
@@ -8238,6 +8285,7 @@
           card.dataset.usedId = it.id;
           card.dataset.seller = it.sellerId || it.seller || '';
           card.dataset.isOwn = isOwnListing ? '1' : '0';
+          card.dataset.isNpc = it.sellerId ? '0' : '1';
           card.dataset.cond = String(it.realCond || 80);
           card.dataset.price = String(it.price || 0);
           card.innerHTML = `
@@ -8267,12 +8315,8 @@
                 : `${!it.inspected
                     ? `<button data-exp="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-amber-700">Ekspertiz (${expCost === 0 ? 'Ücretsiz' : '₺' + fmt(expCost)})</button>`
                     : `<button data-exp="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-emerald-700">Raporu Gör</button>`}
-                  ${it.inspected && !it.sellerId
-                    ? (it.bargainAcceptedPct
-                        ? `<span class="px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-[10px] font-black text-emerald-700 shrink-0">Anlaşıldı (-%${it.bargainAcceptedPct})</span>`
-                        : ((it.bargainTries || 0) < 2
-                            ? `<button data-barg="${it.id}" class="btn-soft flex-1 py-1.5 rounded-lg text-[10px] font-extrabold text-sky-700">Galeriyle Pazarlık</button>`
-                            : `<span class="px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500 shrink-0">Son Fiyat</span>`))
+                  ${it.inspected && !it.sellerId && it.autoDiscountPct
+                    ? `<span class="px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-[10px] font-black text-emerald-700 shrink-0">Ekspertiz İndirimi (-%${it.autoDiscountPct})</span>`
                     : ''}
                   <button data-buyu="${it.id}" class="${canLic && !alreadyHas ? 'btn-brand' : 'btn-soft opacity-50'} flex-1 py-1.5 rounded-lg text-[11px] font-extrabold">${alreadyHas ? 'Zaten Var' : (canLic ? 'Satın Al' : 'Lisans mevcut değil')}</button>`}
             </div>`;
@@ -8297,6 +8341,16 @@
               const owners = Math.max(1, Math.min(5, Math.ceil((it.km || 120000) / 140000)));
               const hiddenMaint = cond >= 80 ? 0 : Math.round(((85 - cond) * 95) / 100) * 100;
               it.report = { engPct, trnPct, owners, hiddenMaint };
+            }
+            if (!it.sellerId && !it.bargained) {
+              const skillLv = Number((state.skills && state.skills.bargain) || 1);
+              const condVal = Math.max(20, Math.min(100, Number(it.realCond || 80)));
+              const autoPct = Math.max(3, Math.min(35, Math.round((100 - condVal) / 2 + skillLv * 1.5)));
+              it.price = Math.round((it.origPrice * (1 - autoPct / 100)) / 100) * 100;
+              it.autoDiscountPct = autoPct;
+              it.bargained = true;
+              addQuestProg('q_barg', 1);
+              toast(`Ekspertiz sonrası galeri otomatik %${autoPct} indirim uyguladı!`, 'good');
             }
             saveAccounts(); renderMarketView(); renderHUD(); AudioSys.play('expertise_stamp');
           }
@@ -8330,7 +8384,7 @@
                   <div class="text-xs font-black ${rep.hiddenMaint > 0 ? 'text-rose-600' : 'text-emerald-600'}">${rep.hiddenMaint > 0 ? '₺' + fmt(rep.hiddenMaint) : 'Masrafsız'}</div>
                 </div>
               </div>
-              <div class="text-[10px] text-slate-500 bg-slate-50 rounded-lg p-2 border border-slate-200">Genel Kondisyon: <b class="text-slate-900">%${it.realCond}</b> • Güncel Fiyat: <b class="text-emerald-700">₺${fmt(it.price)}</b></div>
+              <div class="text-[10px] text-slate-500 bg-slate-50 rounded-lg p-2 border border-slate-200">Genel Kondisyon: <b class="text-slate-900">%${it.realCond}</b> • Güncel Fiyat: <b class="text-emerald-700">₺${fmt(it.price)}</b>${it.autoDiscountPct ? ` <span class="text-emerald-700 font-black">(-%${it.autoDiscountPct} Otomatik İndirim)</span>` : ''}</div>
             </div>`,
             `<button id="btnExpClose" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Tamam</button>`);
           $('btnExpClose').addEventListener('click', hideModal);
@@ -8375,62 +8429,6 @@
           renderAll();
           AudioSys.play('good');
           toast(`${it.name} ilandan kaldırıldı ve garajına geri alındı!`, 'good');
-        }));
-        ul.querySelectorAll('[data-barg]').forEach(b => b.addEventListener('click', () => {
-          const it = state.usedMarket.find(x => x.id === b.dataset.barg);
-          if (!it || it.bargainAcceptedPct || (it.bargainTries || 0) >= 2) return;
-          const myU = String((state && state.username) || '').trim().toLowerCase();
-          if (myU && (String(it.sellerId || '').trim().toLowerCase() === myU || String(it.seller || '').trim().toLowerCase() === myU)) {
-            return toast('Kendi ilanından indirim isteyemezsin!', 'bad');
-          }
-          const skillLv = Number((state.skills && state.skills.bargain) || 1);
-          const condVal = Math.max(20, Math.min(100, Number(it.realCond || 80)));
-          const dmgBonus = Math.round((100 - condVal) * 0.45);
-          const triesLeft = 2 - (it.bargainTries || 0);
-          const tiers = [
-            { pct: 6,  chance: Math.min(95, 72 + skillLv * 5 + dmgBonus), label: '%6 İndirim İste', tag: 'Yüksek Şans' },
-            { pct: 12, chance: Math.min(90, 48 + skillLv * 6 + dmgBonus), label: '%12 İndirim İste', tag: 'Orta Şans' },
-            { pct: 18, chance: Math.min(82, 24 + skillLv * 6 + dmgBonus), label: '%18 İndirim İste', tag: 'Zor Pazarlık' }
-          ];
-          showModal('Galeriyle Pazarlık Masası', `
-            <div class="space-y-2.5 text-xs">
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
-                <div class="font-black text-slate-900">${it.name}</div>
-                <div class="text-[10.5px] text-slate-600">Güncel Fiyat: <b class="text-emerald-700">₺${fmt(it.price)}</b> • Kondisyon: <b>%${condVal}</b></div>
-                <div class="text-[10px] text-sky-700 font-bold">Pazarlık Becerin: Sv.${skillLv} • Kalan Pazarlık Hakkı: ${triesLeft}/2</div>
-              </div>
-              <div class="space-y-1.5">
-                ${tiers.map((t, idx) => {
-                  const newP = Math.round((it.origPrice * (1 - t.pct / 100)) / 100) * 100;
-                  return `<button type="button" data-tieridx="${idx}" class="w-full text-left bg-white hover:bg-orange-50 border border-slate-200 hover:border-[#f97316] rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
-                    <div>
-                      <div class="font-black text-slate-900">${t.label} → <span class="text-emerald-700">₺${fmt(newP)}</span></div>
-                      <div class="text-[10px] text-slate-500 font-semibold">${t.tag} • Kabul İhtimali: %${t.chance}</div>
-                    </div>
-                    <span class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">Teklif Et</span>
-                  </button>`;
-                }).join('')}
-              </div>
-            </div>`,
-            `<button id="btnClsBarg" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Vazgeç</button>`);
-          $('btnClsBarg').onclick = hideModal;
-          document.querySelectorAll('[data-tieridx]').forEach(btn => btn.onclick = () => {
-            const t = tiers[Number(btn.dataset.tieridx)];
-            it.bargainTries = (it.bargainTries || 0) + 1;
-            const ok = Math.random() * 100 < t.chance;
-            if (ok) {
-              it.price = Math.round((it.origPrice * (1 - t.pct / 100)) / 100) * 100;
-              it.bargained = true;
-              it.bargainAcceptedPct = t.pct;
-              addQuestProg('q_barg', 1);
-              saveAccounts(); hideModal(); renderMarketView(); AudioSys.play('good');
-              toast(`Galeri kabul etti! %${t.pct} indirimle yeni fiyat: ₺${fmt(it.price)}`, 'good');
-            } else {
-              saveAccounts(); hideModal(); renderMarketView(); AudioSys.play('bad');
-              const rem = 2 - it.bargainTries;
-              toast(rem > 0 ? `Galeri %${t.pct} teklifini reddetti! (${rem} pazarlık hakkın kaldı)` : 'Galeri son fiyatta diretti, daha fazla indirim yapmıyor.', 'warn');
-            }
-          });
         }));
         ul.querySelectorAll('[data-buyu]').forEach(b => b.addEventListener('click', () => {
           const idx = state.usedMarket.findIndex(x => x.id === b.dataset.buyu); if (idx === -1) return;
@@ -11190,6 +11188,7 @@
                   <button type="button" data-admtab="news" class="${window._admPanelTab === 'news' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg">Haber Yayınla</button>
                   <button type="button" data-admtab="event" class="${window._admPanelTab === 'event' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg">Etkinlik Başlat</button>
                   <button type="button" data-admtab="testticket" class="${window._admPanelTab === 'testticket' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg text-emerald-700">+ Test Talebi</button>
+                  <button type="button" data-admtab="waitlist" class="${window._admPanelTab === 'waitlist' ? 'btn-brand' : 'btn-soft'} px-2.5 py-1 rounded-lg text-amber-700">Waitlist</button>
                 </div>
                 <div id="v126AdminTabBody" class="text-xs"></div>
               </div>
@@ -11337,6 +11336,51 @@
                   toast('Test destek talebi oluşturuldu!', 'good');
                   openSub('support');
                 };
+              } else if (tab === 'waitlist') {
+                tb.innerHTML = '<div class="text-slate-400 text-[11px] py-1">Waitlist yükleniyor...</div>';
+                const emailsMap = new Map();
+                if (Cloud.isOnline()) {
+                  try {
+                    const { data: wlRows } = await Cloud.client.from('tonaj_waitlist').select('*').order('created_at', { ascending: false }).limit(500);
+                    (wlRows || []).forEach(r => { if (r.email) emailsMap.set(String(r.email).toLowerCase(), { email: r.email, name: r.name || '', at: r.created_at }); });
+                  } catch (e1) {}
+                  try {
+                    const { data: supWl } = await Cloud.client.from('tonaj_support').select('*').eq('player_username', 'WAITLIST').order('created_at', { ascending: false }).limit(500);
+                    (supWl || []).forEach(r => {
+                      const em = String(r.sender_name || '').trim().toLowerCase();
+                      if (em && em.includes('@') && !emailsMap.has(em)) emailsMap.set(em, { email: em, name: r.message || '', at: r.created_at });
+                    });
+                  } catch (e2) {}
+                }
+                const list = Array.from(emailsMap.values());
+                tb.innerHTML = `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-black text-amber-900">Toplam Kayıt: ${list.length} E-posta</span>
+                      <div class="flex gap-1">
+                        <button type="button" id="btnCopyWlEmails" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-sky-700">Hepsini Kopyala</button>
+                        <button type="button" id="btnCsvWlEmails" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">CSV İndir</button>
+                      </div>
+                    </div>
+                    ${list.length === 0
+                      ? '<div class="text-slate-500 py-1.5">Henüz bekleme listesinde e-posta yok.</div>'
+                      : `<div class="space-y-1 max-h-36 overflow-y-auto scroll-clean">${list.map(x => `<div class="bg-white border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between text-[10.5px]"><span class="font-bold text-slate-800 truncate">${x.email}</span><span class="text-[9.5px] text-slate-400 shrink-0">${x.at ? new Date(x.at).toLocaleDateString('tr-TR') : ''}</span></div>`).join('')}</div>`}
+                  </div>`;
+                if ($('btnCopyWlEmails')) $('btnCopyWlEmails').onclick = () => {
+                  const txt = list.map(x => x.email).join(', ');
+                  if (!txt) return toast('Kopyalanacak e-posta yok.', 'info');
+                  navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {});
+                  toast(`${list.length} e-posta kopyalandı!`, 'good');
+                };
+                if ($('btnCsvWlEmails')) $('btnCsvWlEmails').onclick = () => {
+                  if (!list.length) return toast('İndirilecek e-posta yok.', 'info');
+                  const csv = 'email,date\n' + list.map(x => `${x.email},${x.at || ''}`).join('\n');
+                  const a = document.createElement('a');
+                  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+                  a.download = 'tonaj_waitlist.csv';
+                  a.click();
+                  toast('Waitlist CSV indirildi!', 'good');
+                };
               }
             };
             const admBox = $('v126AdminCenter');
@@ -11466,7 +11510,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.14</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.15</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -11819,8 +11863,69 @@
           rg.appendChild(b);
         });
 
-        $('authTabLogin').addEventListener('click', () => { $('loginForm').classList.remove('hidden'); $('regForm').classList.add('hidden'); $('authTabLogin').className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm'; $('authTabReg').className = 'py-2 rounded-lg text-xs font-extrabold text-slate-500'; });
-        $('authTabReg').addEventListener('click', () => { $('regForm').classList.remove('hidden'); $('loginForm').classList.add('hidden'); $('authTabReg').className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm'; $('authTabLogin').className = 'py-2 rounded-lg text-xs font-extrabold text-slate-500'; });
+        $('authTabLogin').addEventListener('click', () => {
+          $('loginForm').classList.remove('hidden');
+          $('regForm').classList.add('hidden');
+          if ($('waitlistForm')) $('waitlistForm').classList.add('hidden');
+          $('authTabLogin').className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm';
+          $('authTabReg').className = 'py-2 rounded-lg text-xs font-extrabold text-slate-500';
+        });
+        $('authTabReg').addEventListener('click', () => {
+          $('loginForm').classList.add('hidden');
+          if (typeof CLOSED_BETA_WAITLIST_MODE !== 'undefined' && CLOSED_BETA_WAITLIST_MODE && $('waitlistForm')) {
+            $('waitlistForm').classList.remove('hidden');
+            $('regForm').classList.add('hidden');
+          } else {
+            if ($('waitlistForm')) $('waitlistForm').classList.add('hidden');
+            $('regForm').classList.remove('hidden');
+          }
+          $('authTabReg').className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm';
+          $('authTabLogin').className = 'py-2 rounded-lg text-xs font-extrabold text-slate-500';
+        });
+        if ($('waitlistForm')) {
+          $('waitlistForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const em = ($('wlEmail') && $('wlEmail').value || '').trim().toLowerCase();
+            const nm = ($('wlName') && $('wlName').value || '').trim();
+            if (!em || !em.includes('@')) return toast('Geçerli bir e-posta adresi gir!', 'warn');
+            if (!Cloud.isOnline()) return toast('Sunucu bağlantısı bekleniyor...', 'warn');
+            const btn = $('btnWlSubmit');
+            const msgEl = $('wlStatusMsg');
+            btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+            try {
+              let saved = false;
+              try {
+                const { error: wlErr } = await Cloud.client.from('tonaj_waitlist').insert({ email: em, name: nm || null });
+                if (!wlErr || /duplicate|unique/i.test(wlErr.message || '')) saved = true;
+              } catch (e1) {}
+              if (!saved) {
+                const { error: fbErr } = await Cloud.client.from('tonaj_support').insert({
+                  player_username: 'WAITLIST',
+                  sender_role: 'user',
+                  sender_name: em,
+                  message: `[WAITLIST] ${em}${nm ? ' (' + nm + ')' : ''}`,
+                  ticket_id: 'wl_' + em.replace(/[^a-z0-9]/g, '_').slice(0, 32),
+                  status: 'open'
+                });
+                if (fbErr) throw new Error(fbErr.message);
+              }
+              if (msgEl) {
+                msgEl.className = 'text-center text-[11px] font-bold rounded-xl p-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                msgEl.textContent = `${em} bekleme listesine eklendi! Oyun açıldığında e-posta ile haber vereceğiz.`;
+              }
+              $('wlEmail').value = ''; if ($('wlName')) $('wlName').value = '';
+              toast('Bekleme listesine kaydın alındı!', 'good');
+            } catch (err) {
+              if (msgEl) {
+                msgEl.className = 'text-center text-[11px] font-bold rounded-xl p-2 bg-rose-50 border border-rose-200 text-rose-700';
+                msgEl.textContent = 'Kayıt sırasında hata oluştu: ' + (err.message || 'Tekrar dene');
+              }
+              toast('Bekleme listesine eklenemedi.', 'bad');
+            } finally {
+              btn.disabled = false; btn.textContent = 'BEKLEME LİSTESİNE KATIL';
+            }
+          });
+        }
 
         if ($('btnRegPrivacy')) $('btnRegPrivacy').addEventListener('click', openPrivacyPolicyModal);
         $('btnGenStrongPw').addEventListener('click', () => {
@@ -11837,6 +11942,7 @@
         });
         $('regForm').addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (typeof CLOSED_BETA_WAITLIST_MODE !== 'undefined' && CLOSED_BETA_WAITLIST_MODE) return toast('Yeni üyelikler kapalı beta süresince pasiftir. Bekleme listesine katılabilirsin!', 'warn');
           const em = $('regEmail').value.trim(), u = $('regUser').value.trim(), pw = $('regPw').value;
           const pwErr = checkStrongPassword(pw);
           if (pwErr) return toast(pwErr, 'bad');
@@ -12249,6 +12355,7 @@
         // btnFastEvent removed in v14
         garageBgImg.onload = drawGarageCanvas;
         window.addEventListener('resize', drawGarageCanvas);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Cloud.isOnline() && currentKey) Cloud.pullFreshStateIfNewer(true); });
       }
 
       // 1-second loop
@@ -14097,7 +14204,7 @@
           const ul = $('usedList');
           if (ul) {
             ul.querySelectorAll('.card-solid, .card-light').forEach((card) => {
-              if (card.dataset.isOwn === '1') return; // Kendi ilanına pazarlık teklifi verilemez!
+              if (card.dataset.isOwn === '1' || card.dataset.isNpc === '1') return; // Kendi ilanına veya NPC galeriye teklif butonu eklenmez!
               if (card.querySelector('.v123-bid-btn')) return;
               const buyBtn = card.querySelector('[data-buyu]') || card.querySelector('button');
               if (!buyBtn) return;
@@ -14162,7 +14269,7 @@
           }
         };
 
-        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.14)
+        // Crate contents & confirm modal now handled natively in openCS2CrateModal (v1.2.15)
 
         // Hook renderCoopView -> Union logo + Pencil Edit button
         const _origCoop = renderCoopView;
@@ -15329,7 +15436,8 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.14';
+      const APP_VERSION = 'v1.2.15';
+      const CLOSED_BETA_WAITLIST_MODE = true; // Canlıya çıkarken false yap!
 
       function ensureV126State(s) {
         if (!s) return;
@@ -16096,7 +16204,7 @@
             });
           }
 
-          // M29 (v1.2.14): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
+          // M29 (v1.2.15): 2. El Gelişmiş Filtre — Eşit Boy 3'lü Yan Yana Grid (Kondisyon Aralığı, Fiyat Aralığı, Favoriler)
           const mUsed = $('msub-used');
           if (mUsed && !$('v126UsedFilterBar')) {
             const fbar = document.createElement('div');
@@ -16532,6 +16640,7 @@
               if (data.diamonds !== null && data.diamonds !== undefined && Number(data.diamonds) !== Number(acc._dbDiamonds)) {
                 acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds);
               }
+              window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
               accounts[data.username_key] = acc;
               try {
                 const sessStr = JSON.stringify({ key: data.username_key, pwHash: data.pass_hash || 'google_oauth', remember: true });
@@ -16540,6 +16649,16 @@
               } catch (se) {}
               enterGame(data.username_key);
               toast(`Google ile hoş geldin, ${data.username}!`, 'good');
+            } else if (typeof CLOSED_BETA_WAITLIST_MODE !== 'undefined' && CLOSED_BETA_WAITLIST_MODE) {
+              if ($('authTabReg')) $('authTabReg').click();
+              if ($('wlEmail')) $('wlEmail').value = gEmail;
+              if ($('wlName') && !$('wlName').value) {
+                const rawN = String((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '').slice(0, 24);
+                if (rawN) $('wlName').value = rawN;
+              }
+              try { await Cloud.client.auth.signOut(); } catch (so) {}
+              window._googleOAuthHandled = false;
+              toast('Yeni üyelikler şu an kapalı! E-postan Bekleme Listesi formuna dolduruldu.', 'warn');
             } else {
               // Kayıtlı hesap yok -> Üye Ol sekmesini aç, e-postayı & adı doldur, net bilgi bandı göster
               if ($('loginForm')) $('loginForm').classList.add('hidden');
@@ -17239,51 +17358,6 @@
             }
           }
         }, 12000);
-
-        // ITEM 6: Override 2. El Pazarlık button on NPC Galeri listings -> Instant NPC accept/counter/reject
-        const _origMkt124 = renderMarketView;
-        renderMarketView = function () {
-          _origMkt124();
-          const ul = $('usedList');
-          if (ul) {
-            ul.querySelectorAll('.card-solid, .card-light').forEach(card => {
-              const txt = card.textContent || '';
-              const isNpc = txt.includes('Galeri [NPC]') || txt.includes('Nadir Galeri');
-              const bidBtn = card.querySelector('.v123-bid-btn');
-              if (isNpc && bidBtn) {
-                bidBtn.textContent = 'Galeriyle Pazarlık';
-                bidBtn.onclick = (e) => {
-                  e.stopPropagation();
-                  const priceMatch = txt.match(/₺([\d\.]+)/);
-                  const listPrice = priceMatch ? Number(priceMatch[1].replace(/\./g, '')) : 20000;
-                  showModal('Galeri Pazarlık Masası (Anlık Yanıt)', `
-                    <div class="space-y-2 text-xs">
-                      <div class="text-slate-700 font-bold">Liste Fiyatı: <b class="text-[#ea580c]">₺${fmt(listPrice)}</b></div>
-                      <input id="inpNpcBid" type="number" value="${Math.round(listPrice * 0.90)}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
-                      <div class="text-[10px] text-slate-500">Galeri yöneticisi teklifine anında kabul veya ret cevabı verir.</div>
-                    </div>`,
-                    `<button id="btnNpcBidGo" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Teklif Sun</button>
-                     <button id="btnNpcBidCls" class="btn-soft px-4 py-2 rounded-xl text-xs font-extrabold">Vazgeç</button>`);
-                  $('btnNpcBidCls').onclick = hideModal;
-                  $('btnNpcBidGo').onclick = () => {
-                    const offer = Math.floor(Number($('inpNpcBid').value || 0));
-                    const ratio = offer / Math.max(1, listPrice);
-                    if (ratio >= 0.88) {
-                      hideModal();
-                      toast(`Galeri ₺${fmt(offer)} teklifini kabul etti! Şimdi satın alma butonundan indirimli alabilirsin.`, 'good');
-                    } else if (ratio >= 0.80) {
-                      const counter = Math.round(listPrice * 0.90);
-                      toast(`Galeri: "En son ₺${fmt(counter)} olur, daha aşağısı kurtarmaz."`, 'info');
-                    } else {
-                      hideModal();
-                      toast('Galeri teklifini çok düşük buldu ve reddetti.', 'bad');
-                    }
-                  };
-                };
-              }
-            });
-          }
-        };
 
         // ITEM 9, 10, 11: Enhance openSub('company') & openSub('bank') for Hierarchy, Valuation/Sale, IPO-only Borsa + Shareholder List
         const _origOpenSub124 = openSub;
