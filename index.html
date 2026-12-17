@@ -190,7 +190,7 @@
       text-overflow: ellipsis !important;
     }
 
-    /* v1.2.17: Özel select görünümü & masaüstü temiz yatay kaydırma */
+    /* v1.2.18: Özel select görünümü & masaüstü temiz yatay kaydırma */
     select:not([multiple]) {
       -webkit-appearance: none;
       appearance: none;
@@ -3046,11 +3046,15 @@
         if (!s.dailyQuick || s.dailyQuick.date !== today) {
           s.dailyQuick = { date: today, km: 0, cleanMini: 0, cities: [], chestClaimed: false };
         }
-        if (!s.luckyCity || s.luckyCity.date !== today) {
-          const cIds = Object.keys(CITIES).filter(id => id !== s.cityId);
-          let h = 0; const seed = today + (s.username || '');
-          for (let i = 0; i < seed.length; i++) h = ((h * 31) + seed.charCodeAt(i)) >>> 0;
-          s.luckyCity = { date: today, cityId: cIds[h % cIds.length] || 'ank', claimed: false };
+        const trToday = (typeof getTRNow === 'function' && getTRNow().isoDate) ? getTRNow().isoDate : today;
+        const _luckyIds = Object.keys(CITIES).sort();
+        let _lh = 2166136261;
+        const _lseed = 'TONAJ_LUCKY_CITY_' + trToday;
+        for (let i = 0; i < _lseed.length; i++) { _lh ^= _lseed.charCodeAt(i); _lh = Math.imul(_lh, 16777619) >>> 0; }
+        const _globalLuckyCityId = _luckyIds[_lh % _luckyIds.length] || 'ank';
+        if (!s.luckyCity || s.luckyCity.date !== trToday || s.luckyCity.cityId !== _globalLuckyCityId) {
+          const alreadyClaimed = !!(s.luckyCity && s.luckyCity.date === trToday && s.luckyCity.claimed);
+          s.luckyCity = { date: trToday, cityId: _globalLuckyCityId, claimed: alreadyClaimed };
         }
         if (!Array.isArray(s.visitedCities)) s.visitedCities = s.cityId ? [s.cityId] : ['ist'];
         if (!s.idleVault) s.idleVault = { lastCollectAt: Date.now(), storedCash: 0 };
@@ -3402,17 +3406,7 @@
           if (!Array.isArray(s.claimedKmMilestones)) s.claimedKmMilestones = [];
           const _hKm = (s.tripHistory || []).reduce((a, x) => a + Number(x.km || 0), 0);
           if (_hKm > Number(s.profileRecords.totalKm || 0)) s.profileRecords.totalKm = _hKm;
-          // Backfill primary vehicle career if 0 while tripHistory has entries (Bug #3)
-          if (s.vehicles && s.vehicles.length > 0 && (s.tripHistory || []).length > 0) {
-            const v0 = s.vehicles[0];
-            if (v0.career && Number(v0.career.totalKm || 0) === 0) {
-              v0.career.totalKm = _hKm;
-              v0.career.completedTrips = (s.tripHistory || []).length;
-              v0.career.totalEarnings = (s.tripHistory || []).reduce((a, x) => a + Number(x.payout || 0), 0);
-              const bestT = (s.tripHistory || []).reduce((b, x) => (!b || (x.km || 0) > (b.km || 0)) ? x : b, null);
-              if (bestT) { v0.career.longestKm = bestT.km || 0; v0.career.longestRoute = bestT.routeName || ''; }
-            }
-          }
+          // v1.2.18: Yeni alınan 0 km araçlara geçmiş sefer kilometresi ASLA yazılmaz!
           ensureCabinState(s);
           ensureRetentionState(s);
         // v1.9: Şoför modunda aynı dorseden birden fazla varsa tekilleştir (en yüksek kondisyonlu kalsın), ownerRole ata
@@ -3424,7 +3418,7 @@
             if (!t.ownerRole) t.ownerRole = 'driver';
             if (typeof t.cond !== 'number') t.cond = 100;
             if (!t.mods) t.mods = { chassis: 0, axles: 0, cargo: 0 };
-            if (t.ownerRole === 'driver') {
+            if (t.ownerRole === 'driver' && t.id) {
               const prev = seenDriverTr.get(t.id);
               if (!prev) {
                 seenDriverTr.set(t.id, t);
@@ -3723,17 +3717,30 @@
             if (data.diamonds !== null && data.diamonds !== undefined && Number(data.diamonds) !== Number(acc._dbDiamonds)) {
               acc.diamonds = Number(data.diamonds); acc._dbDiamonds = Number(data.diamonds);
             }
+            const localSaved = accounts[sess.key];
+            const remoteRev = Number(acc._rev || 0);
+            const localRev = Number((localSaved && localSaved._rev) || 0);
+            const sameSession = localSaved && localSaved._activeSessionId && acc._activeSessionId && localSaved._activeSessionId === acc._activeSessionId;
+            if (sameSession && localRev > remoteRev && (Date.now() - Number(localSaved._localSavedAt || 0)) < 24 * 3600 * 1000) {
+              localSaved.isAdmin = !!data.is_admin;
+              localSaved.pro = !!data.is_pro;
+              accounts[sess.key] = localSaved;
+              this._dirty = true;
+            } else {
+              accounts[sess.key] = acc;
+            }
             window._lastCloudUpdatedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
-            accounts[sess.key] = acc;
             this.storeAuthCreds(sess.key, sess.pwHash || '', data.session_token || sess.sessionToken || '', !!sess.remember);
             return sess.key;
           } catch (e) { return null; }
         },
 
-        scheduleSave() {
+        scheduleSave(immediate = false) {
           if (!this.online || !currentKey || !state) return;
-          if (this.saveTimer) clearTimeout(this.saveTimer);
-          this.saveTimer = setTimeout(() => this.pushState(), 1100);
+          this._dirty = true;
+          if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = null; }
+          if (immediate) { this.pushState(); return; }
+          this.saveTimer = setTimeout(() => { this.saveTimer = null; this.pushState(); }, 400);
         },
 
         isOnline() { return !!this.online && !!this.client; },
@@ -3849,6 +3856,11 @@
 
         async pullFreshStateIfNewer(silent = true) {
           if (!this.online || !currentKey || !state || this._pullingFresh) return false;
+          // Kaydedilmemiş yerel değişiklik varsa ASLA üstüne yazma; önce buluta gönder!
+          if (this._dirty || this.saveTimer || this._pushing) {
+            await this.pushState();
+            return false;
+          }
           this._pullingFresh = true;
           try {
             const creds = this.getAuthCreds();
@@ -3858,7 +3870,12 @@
             if (!data || !data.ok || !data.state) return false;
             const remoteTs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
             const localTs = Number(window._lastCloudUpdatedAt || 0);
-            if (remoteTs > localTs + 2500) {
+            const remoteRev = Number(data.state._rev || 0);
+            const localRev = Number(state._rev || 0);
+            const remoteSid = String(data.state._activeSessionId || '');
+            const localSid = String(state._activeSessionId || '');
+            const isOtherDevice = remoteSid && localSid && remoteSid !== localSid;
+            if (isOtherDevice && remoteTs > localTs + 3000 && remoteRev > localRev) {
               const acc = data.state;
               acc.isAdmin = !!data.is_admin;
               acc.pro = !!data.is_pro;
@@ -3872,18 +3889,30 @@
               if (!silent) toast('Diğer cihazdaki güncel kaydın senkronize edildi!', 'info');
               return true;
             }
+            // Aynı cihazda sunucudan gelen havuz/kira nakit farkını ilerlemeyi bozmadan işle
+            if (remoteTs > localTs) {
+              window._lastCloudUpdatedAt = remoteTs;
+              if (data.cash !== null && data.cash !== undefined && Number(data.cash) > Number(state._dbCash || 0) && Number(data.cash) !== Number(state.cash)) {
+                const diff = Number(data.cash) - Number(state._dbCash || 0);
+                if (diff > 0) { state.cash += diff; state._dbCash = Number(data.cash); renderHUD(); }
+              }
+            }
           } catch (e) {} finally { this._pullingFresh = false; }
           return false;
         },
 
         async pushState() {
           if (!this.online || !currentKey || !state) return;
+          if (this._pushing) { this._pushQueued = true; return; }
+          this._pushing = true;
+          if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = null; }
           try {
             const creds = this.getAuthCreds();
             const curCash = Math.round(Number(state.cash || 0));
             const curDia = Math.round(Number(state.diamonds || 0));
             state._dbCash = curCash;
             state._dbDiamonds = curDia;
+            const sentRev = Number(state._rev || 0);
             const clientUpdatedIso = window._lastCloudUpdatedAt ? new Date(window._lastCloudUpdatedAt).toISOString() : null;
             const { data: res, error } = await this.client.rpc('rpc_save_player_state', {
               p_username_key: currentKey,
@@ -3899,24 +3928,42 @@
               p_client_updated_at: clientUpdatedIso
             });
             if (!error && res && res.conflict && res.state) {
-              const acc = res.state;
-              acc.isAdmin = !!res.is_admin;
-              acc.pro = !!res.is_pro;
-              if (res.cash !== null && res.cash !== undefined) { acc.cash = Number(res.cash); acc._dbCash = Number(res.cash); }
-              if (res.diamonds !== null && res.diamonds !== undefined) { acc.diamonds = Number(res.diamonds); acc._dbDiamonds = Number(res.diamonds); }
-              state = acc;
-              accounts[currentKey] = acc;
+              const rSid = String(res.state._activeSessionId || '');
+              const lSid = String(state._activeSessionId || '');
+              const rRev = Number(res.state._rev || 0);
+              if (rSid && lSid && rSid !== lSid && rRev > sentRev) {
+                const acc = res.state;
+                acc.isAdmin = !!res.is_admin;
+                acc.pro = !!res.is_pro;
+                if (res.cash !== null && res.cash !== undefined) { acc.cash = Number(res.cash); acc._dbCash = Number(res.cash); }
+                if (res.diamonds !== null && res.diamonds !== undefined) { acc.diamonds = Number(res.diamonds); acc._dbDiamonds = Number(res.diamonds); }
+                state = acc;
+                accounts[currentKey] = acc;
+                window._lastCloudUpdatedAt = res.updated_at ? new Date(res.updated_at).getTime() : Date.now();
+                this._dirty = false;
+                try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (le) {}
+                if (typeof renderAll === 'function') renderAll();
+                toast('Diğer cihazdaki güncel kaydın senkronize edildi!', 'info');
+                return;
+              }
+              // Aynı cihazdaki timestamp kaymasını güncelle ve yeniden kaydet
               window._lastCloudUpdatedAt = res.updated_at ? new Date(res.updated_at).getTime() : Date.now();
-              try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (le) {}
-              if (typeof renderAll === 'function') renderAll();
-              toast('Diğer cihazdaki güncel kaydın senkronize edildi!', 'info');
+              this._pushQueued = true;
               return;
             }
-            if (!error && res && res.ok && res.updated_at) {
-              window._lastCloudUpdatedAt = new Date(res.updated_at).getTime();
+            if (!error && res && res.ok) {
+              if (res.updated_at) window._lastCloudUpdatedAt = new Date(res.updated_at).getTime();
+              if (res.rev && Number(res.rev) > Number(state._rev || 0)) state._rev = Number(res.rev);
+              if (Number(state._rev || 0) <= sentRev) this._dirty = false;
             }
             if (state.company) { this.upsertCompany(state.company).catch(() => {}); }
-          } catch (e) {}
+          } catch (e) {} finally {
+            this._pushing = false;
+            if (this._pushQueued) {
+              this._pushQueued = false;
+              setTimeout(() => this.pushState(), 120);
+            }
+          }
         },
 
         async heartbeat() {
@@ -4134,15 +4181,48 @@
         },
 
         async loadRankings(force = false) {
-          const curHour = new Date().getHours();
-          if (!force && this.rankingsUpdatedHour === curHour && this.liveRankings.length > 0) return;
+          const nowMs = Date.now();
+          if (!force && this._rankingsFetchedAt && (nowMs - this._rankingsFetchedAt) < 30000 && this.liveRankings.length > 0) return;
           try {
-            const { data } = await this.client
-              .from('public_players').select('username, username_key, level, score, is_pro, is_admin, company_name, coop_name, avatar_idx, last_seen')
-              .order('score', { ascending: false }).limit(30);
+            let { data, error } = await this.client
+              .from('public_players').select('*')
+              .order('score', { ascending: false }).limit(100);
+            if (error || !data) {
+              const fb = await this.client
+                .from('public_players').select('username, username_key, level, score, is_pro, is_admin, company_name, coop_name, avatar_idx, last_seen')
+                .order('score', { ascending: false }).limit(100);
+              data = fb.data;
+            }
             if (data) {
-              this.liveRankings = data.map(r => ({ ...r, state: { avatarIdx: r.avatar_idx || 0 } }));
-              this.rankingsUpdatedHour = curHour;
+              this.liveRankings = data.map(r => ({
+                ...r,
+                state: {
+                  avatarIdx: Number(r.avatar_idx || 0),
+                  customAvatar: r.custom_avatar || null,
+                  activeTitle: r.active_title || 'none',
+                  xp: Number(r.xp || 0),
+                  cash: Number(r.cash || 0),
+                  tripsDone: Number(r.trips_done || 0),
+                  totalKm: Number(r.total_km || 0),
+                  profileRecords: {
+                    totalKm: Number(r.total_km || 0),
+                    bestCleanStreak: Number(r.best_clean_streak || 0)
+                  },
+                  leagueState: {
+                    tier: r.league_tier || 'Bronz',
+                    week: r.league_week || '',
+                    weekPoints: Number(r.league_points || 0)
+                  },
+                  funStats: {
+                    won: Number(r.fun_won || 0),
+                    lost: Number(r.fun_lost || 0),
+                    played: Number(r.fun_played || 0)
+                  },
+                  coopWeekly: { km: Number(r.coop_weekly_km || 0) }
+                }
+              }));
+              this._rankingsFetchedAt = nowMs;
+              this.rankingsUpdatedHour = new Date().getHours();
             }
           } catch (e) {}
         },
@@ -4719,12 +4799,17 @@
           if (s && accounts[s]) { currentKey = s; state = accounts[s]; }
         } catch (e) { accounts = {}; }
       }
-      function saveAccounts() {
+      function saveAccounts(immediateCloud = false) {
         try {
-          if (currentKey && state) { accounts[currentKey] = state; localStorage.setItem(SESS_KEY, currentKey); }
+          if (currentKey && state) {
+            state._rev = Number(state._rev || 0) + 1;
+            state._localSavedAt = Date.now();
+            accounts[currentKey] = state;
+            localStorage.setItem(SESS_KEY, currentKey);
+          }
           localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
         } catch (e) {}
-        if (typeof Cloud !== 'undefined' && Cloud.online) Cloud.scheduleSave();
+        if (typeof Cloud !== 'undefined' && Cloud.online) Cloud.scheduleSave(!!immediateCloud);
       }
 
       const $ = (id) => document.getElementById(id);
@@ -6259,8 +6344,9 @@
         }
         const _netEarned = Math.max(0, (t.payout || 0) - debtPaid);
         const _tripKm = Number(t.km || 0);
-        // Update Vehicle Career Card atomically (with fallback to matching label/selected vehicle)
-        const _usedVeh = (t.vehUid ? (state.vehicles || []).find(v => v.uid === t.vehUid) : null)
+        // Update Vehicle Career Card atomically (use exact t.vehicleUid first!)
+        const _tVehUid = t.vehicleUid || t.vehUid || null;
+        const _usedVeh = (_tVehUid ? (state.vehicles || []).find(v => v.uid === _tVehUid) : null)
           || (state.vehicles || []).find(v => `${v.brand} ${v.name}` === t.vehLabel)
           || (state.vehicles || []).find(v => v.uid === state.selectedGarageUid)
           || (state.vehicles || [])[0] || null;
@@ -6301,6 +6387,9 @@
         if (!_hadNegEv) {
           _pr.currentCleanStreak = Number(_pr.currentCleanStreak || 0) + 1;
           if (_pr.currentCleanStreak > Number(_pr.bestCleanStreak || 0)) _pr.bestCleanStreak = _pr.currentCleanStreak;
+          if (state.bank && typeof state.bank.score === 'number') {
+            state.bank.score = Math.min(1000, state.bank.score + 2);
+          }
         } else {
           _pr.currentCleanStreak = 0;
         }
@@ -6328,7 +6417,7 @@
         }
         const _hitMilestone = checkKmMilestones();
         const _payDisp = _isEurTrip ? `+€${fmt(_eurEarned)}` : `+₺${fmt(_netEarned)}`;
-        generateContracts(); saveAccounts(); renderAll(); AudioSys.play('horn_finish'); AudioSys.playVoice('finish', 850);
+        generateContracts(); saveAccounts(true); renderAll(); AudioSys.play('horn_finish'); AudioSys.playVoice('finish', 850);
         setTimeout(() => AudioSys.play('expertise_stamp'), 320);
         pushNotification('Sefer Tamamlandı', `${t.routeName} teslim edildi: ${_payDisp} (+${t.xp} XP)`, 'good');
         toast(`${CITIES[t.toId].name} teslimatı tamamlandı! ${_payDisp}`, 'good');
@@ -7551,7 +7640,7 @@
               </div>
               <div>
                 <label class="block text-[10px] font-black text-slate-600 mb-0.5">${isOwnMode ? 'İlan Taban Ücreti (₺):' : 'İstenilen Taban Ücret (₺):'}</label>
-                <input id="paPrice" type="number" min="1000" max="80000" step="100" value="${Math.round(initAvg / 50) * 50}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
+                <input id="paPrice" type="number" min="1000" max="80000" step="50" value="${Math.min(80000, Math.max(1000, Math.round(initAvg / 50) * 50))}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 font-bold" />
                 <div id="paAvgBox" class="mt-1.5 flex items-center justify-between gap-2 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 text-[10px]">
                   <span id="paAvgTxt" class="font-bold text-sky-900">Piyasa Rehberi: Bu rota ortalama ₺${fmt(initAvg)} civarında</span>
                   <button type="button" id="btnApplyAvg" class="bg-white border border-sky-300 text-sky-800 font-extrabold px-2 py-0.5 rounded-lg shrink-0">Uygula</button>
@@ -7592,28 +7681,42 @@
             $('paCargo').innerHTML = opts.map((o, idx) => `<option value="${o.id}" data-mult="${o.mult}" data-lbl="${o.label}">${o.label}</option>`).join('');
           };
           populatePoolCargos();
+          let userEditedPoolPrice = false;
           const refreshAvgHint = (syncInput = false) => {
             const selOpt = $('paCargo').options[$('paCargo').selectedIndex];
             const mult = selOpt ? Number(selOpt.dataset.mult || 1) : 1;
             const baseAvg = calcMarketAvgPrice($('paFrom').value, $('paTo').value, $('paCargo').value);
-            const avg = Math.max(1000, Math.round((baseAvg * mult) / 50) * 50);
+            const avg = Math.min(80000, Math.max(1000, Math.round((baseAvg * mult) / 50) * 50));
             if ($('paAvgTxt')) $('paAvgTxt').textContent = `Piyasa Rehberi: Bu rota ortalama ₺${fmt(avg)} civarında`;
-            if (syncInput && $('paPrice')) $('paPrice').value = avg;
-            const curPr = Math.max(1000, Number($('paPrice').value) || avg);
+            const inp = $('paPrice');
+            if (syncInput && inp) {
+              inp.value = String(avg);
+              inp.setAttribute('value', String(avg));
+            }
+            const curPr = Math.max(1000, Number(inp ? inp.value : avg) || avg);
             if ($('paSplitPreview')) $('paSplitPreview').innerHTML = `%15 Komisyon Sonrası → Şoför: <b class="text-emerald-700">₺${fmt(Math.round(curPr * 0.85))}</b> • İşveren: <b class="text-blue-700">₺${fmt(Math.round(curPr * 0.85))}</b>`;
             return avg;
           };
           refreshAvgHint(true);
-          $('paCls').addEventListener('change', () => { populatePoolCargos(); refreshAvgHint(true); });
-          $('paTo').addEventListener('change', () => refreshAvgHint(true));
-          $('paCargo').addEventListener('change', () => refreshAvgHint(true));
-          $('paPrice').addEventListener('input', () => refreshAvgHint(false));
-          if ($('btnApplyAvg')) $('btnApplyAvg').onclick = (ev) => {
+          $('paFrom').addEventListener('change', () => refreshAvgHint(!userEditedPoolPrice));
+          $('paCls').addEventListener('change', () => { populatePoolCargos(); refreshAvgHint(!userEditedPoolPrice); });
+          $('paTo').addEventListener('change', () => refreshAvgHint(!userEditedPoolPrice));
+          $('paCargo').addEventListener('change', () => refreshAvgHint(!userEditedPoolPrice));
+          $('paPrice').addEventListener('input', () => { userEditedPoolPrice = true; refreshAvgHint(false); });
+          const applyBtn = $('btnApplyAvg');
+          if (applyBtn) applyBtn.addEventListener('click', (ev) => {
             ev.preventDefault(); ev.stopPropagation();
+            userEditedPoolPrice = false;
             const applied = refreshAvgHint(true);
+            const inp = $('paPrice');
+            if (inp) {
+              inp.value = String(applied);
+              inp.classList.add('ring-2', 'ring-emerald-400');
+              setTimeout(() => inp.classList.remove('ring-2', 'ring-emerald-400'), 700);
+            }
             AudioSys.play('click');
             toast(`Ortalama piyasa fiyatı (₺${fmt(applied)}) uygulandı!`, 'good');
-          };
+          });
           $('btnCancelPA').addEventListener('click', hideModal);
           $('btnSubmitPA').addEventListener('click', () => {
             const fId = $('paFrom').value, tId = $('paTo').value;
@@ -7924,12 +8027,12 @@
           const _kmSinceSvc = Math.max(0, _curVehKm - v.lastServiceKm);
           const _needSvc = _kmSinceSvc >= 10000;
           $('garageSpecsTxt').innerHTML = `<div class="flex items-center justify-between gap-1.5 flex-wrap w-full">
-            <div class="flex items-center gap-1.5 flex-wrap min-w-0"><span class="font-black text-slate-900">${v.brand} ${v.name}</span><span class="text-slate-500">• ${effHp} BG</span>${renderTrPlateHtml(v.plate, true)}</div>
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0"><span class="font-black text-slate-900">${v.brand} ${v.name}</span><span class="text-slate-500">• ${effHp} BG • ${fmt(_curVehKm)} km</span>${renderTrPlateHtml(v.plate, true)}</div>
             <div class="flex items-center gap-1 flex-wrap">
               <button id="btnChangePlate" type="button" class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[9px] font-black text-sky-700">Plaka</button>
               <button id="btnVehCareer" type="button" class="px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200 text-[9px] font-black text-[#ea580c]">Karne</button>
               <button id="btnCabinCustom" type="button" class="px-1.5 py-0.5 rounded bg-purple-50 border border-purple-200 text-[9px] font-black text-purple-700">Kabin İçi</button>
-              <button id="btnWashVeh" type="button" class="px-1.5 py-0.5 rounded ${(v.dirt || 0) >= 50 ? 'bg-sky-600 text-white' : 'bg-cyan-50 border border-cyan-200 text-cyan-800'} text-[9px] font-black">${(v.waxUntil || 0) > Date.now() ? 'Cilalı' : `Yıka (%${Math.round(v.dirt || 0)} Kir)`}</button>
+              <button id="btnWashVeh" type="button" class="px-1.5 py-0.5 rounded ${(v.dirt || 0) >= 50 ? 'bg-sky-600 text-white' : 'bg-cyan-50 border border-cyan-200 text-cyan-800'} text-[9px] font-black">${(v.waxUntil || 0) > Date.now() ? `Cilalı (%${Math.round(v.dirt || 0)} Kir)` : `Yıka (%${Math.round(v.dirt || 0)} Kir)`}</button>
               <button id="btnPhotoCard" type="button" class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-[9px] font-black text-amber-800">Fotoğraf</button>
               <button id="btnPeriodicSvc" type="button" class="px-1.5 py-0.5 rounded ${_needSvc ? 'bg-rose-600 text-white animate-pulse' : 'bg-emerald-50 border border-emerald-200 text-emerald-700'} text-[9px] font-black">${_needSvc ? 'Yağ Bakımı!' : `Bakım ${fmt(10000 - _kmSinceSvc)}km`}</button>
             </div>
@@ -9972,7 +10075,20 @@
               const idx = (state.companyTrips || []).findIndex(x => x.id === b.dataset.colct);
               if (idx === -1) return;
               const t = state.companyTrips.splice(idx, 1)[0];
-              if (t.vehicleUid) { const vv = state.vehicles.find(v => v.uid === t.vehicleUid); if (vv) vv.busy = false; }
+              if (t.vehicleUid) {
+                const vv = state.vehicles.find(v => v.uid === t.vehicleUid);
+                if (vv) {
+                  vv.busy = false;
+                  const _ckm = Number(t.km || 0);
+                  ensureVehiclePlateAndCareer(vv, state.username);
+                  vv.career.totalKm = Number(vv.career.totalKm || 0) + _ckm;
+                  vv.career.completedTrips = Number(vv.career.completedTrips || 0) + 1;
+                  vv.career.totalEarnings = Number(vv.career.totalEarnings || 0) + Number(t.payout || 0);
+                  const _cWax = (vv.waxUntil || 0) > Date.now();
+                  const _cDirt = Math.max(6, Math.min(32, Math.round(_ckm / 30)));
+                  vv.dirt = Math.min(100, Math.round((vv.dirt || 0) + (_cWax ? Math.max(3, Math.round(_cDirt * 0.5)) : _cDirt)));
+                }
+              }
               state.cash += t.payout;
               grantXp(t.xp || 20);
               if (state.company) {
@@ -10173,7 +10289,7 @@
           const isBankVip = Number(state.bank.score || 0) >= 800;
           const canGainScoreNow = (() => {
             const tripsAtLoan = Number(state.bank.tripsAtLastLoan || 0);
-            const curTrips = Number(state.tripsCompleted || 0);
+            const curTrips = Number(state.tripsDone || 0);
             const elapsedMs = Date.now() - Number(state.bank.lastLoanAt || 0);
             return (curTrips > tripsAtLoan) || (elapsedMs >= 30 * 60 * 1000) || !state.bank.lastLoanAt;
           })();
@@ -10240,7 +10356,7 @@
             state.bank.debt += Math.round(amt * (1 + getEffBankRate(bk)));
             state.bank.weeklyLoanCount = wkL.used + 1;
             state.bank.lastLoanAt = Date.now();
-            state.bank.tripsAtLastLoan = Number(state.tripsCompleted || 0);
+            state.bank.tripsAtLastLoan = Number(state.tripsDone || 0);
             state.bank.lastLoanPrincipal = amt;
             saveAccounts(); renderHUD(); openSub('bank'); AudioSys.play('cash');
             toast(isVip ? `VIP Kredi: ₺${fmt(netCash)} hesabında! (₺0 dosya masrafı)` : `₺${fmt(netCash)} hesabında! (₺${fmt(fileFee)} dosya masrafı kesildi)`, 'good');
@@ -10250,7 +10366,7 @@
             const wasFullPay = p >= state.bank.debt;
             state.cash -= p; state.bank.debt -= p;
             const tripsAtLoan = Number(state.bank.tripsAtLastLoan || 0);
-            const curTrips = Number(state.tripsCompleted || 0);
+            const curTrips = Number(state.tripsDone || 0);
             const elapsedMs = Date.now() - Number(state.bank.lastLoanAt || 0);
             const eligibleForScore = wasFullPay && p >= 2000 && ((curTrips > tripsAtLoan) || (elapsedMs >= 30 * 60 * 1000) || !state.bank.lastLoanAt);
             if (eligibleForScore) {
@@ -11600,7 +11716,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.17</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.18</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -12420,7 +12536,16 @@
         // btnFastEvent removed in v14
         garageBgImg.onload = drawGarageCanvas;
         window.addEventListener('resize', drawGarageCanvas);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Cloud.isOnline() && currentKey) Cloud.pullFreshStateIfNewer(true); });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && Cloud.isOnline() && currentKey && state && (Cloud._dirty || Cloud.saveTimer)) {
+            Cloud.pushState();
+          } else if (document.visibilityState === 'visible' && Cloud.isOnline() && currentKey) {
+            Cloud.pullFreshStateIfNewer(true);
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          if (Cloud.isOnline() && currentKey && state && (Cloud._dirty || Cloud.saveTimer)) Cloud.pushState();
+        });
       }
 
       // 1-second loop
@@ -13377,8 +13502,8 @@
 
       async function openLeagueStandingsModal(selectedTier) {
         ensureRetentionState(state);
-        if (Cloud.online && (!Cloud.liveRankings || Cloud.liveRankings.length === 0)) {
-          try { await Cloud.fetchRankings(); } catch (e) {}
+        if (Cloud.online) {
+          try { await Cloud.loadRankings(true); } catch (e) {}
         }
         const myTier = state.leagueState.tier || 'Bronz';
         const viewTier = selectedTier || myTier;
@@ -13386,10 +13511,12 @@
         const tiers = ['Bronz', 'Gümüş', 'Altın', 'Platin', 'Efsane'];
         const tierRewards = { Bronz: '₺5.000 + 3 Elmas', Gümüş: '₺10.000 + 6 Elmas', Altın: '₺18.000 + 12 Elmas', Platin: '₺30.000 + 20 Elmas', Efsane: '₺50.000 + 35 Elmas' };
 
-        const allPlayers = (Cloud.liveRankings || []).slice(0, 60).map(r => {
+        const curWeekKey = getWeekKey();
+        const allPlayers = (Cloud.liveRankings || []).slice(0, 100).map(r => {
           const ps = r.state || r.player_state || {};
           const ls = ps.leagueState || {};
-          const pts = Number(ls.weekPoints || Math.round((Number(ps.xp || 0) % 600) * 0.8));
+          const sameWk = !ls.week || ls.week === curWeekKey;
+          const pts = sameWk ? Number(ls.weekPoints || 0) : 0;
           return {
             name: r.username,
             tier: ls.tier || 'Bronz',
@@ -13560,7 +13687,7 @@
         if (!v || !state) return;
         ensureV123State(state);
         const cost = 1200;
-        if ((v.dirt || 0) <= 5 && (v.waxUntil || 0) > Date.now()) {
+        if ((v.dirt || 0) <= 0 && (v.waxUntil || 0) > Date.now()) {
           return toast('Bu araç zaten tertemiz ve cilalı!', 'info');
         }
         if (state.cash < cost) return toast('Yıkama & Cila için ₺1.200 gerekli!', 'bad');
@@ -14052,7 +14179,6 @@
             const nt = state.activeTrips[state.activeTrips.length - 1];
             if (selVeh) {
               nt.vehPlate = selVeh.plate;
-              selVeh.dirt = Math.min(100, (selVeh.dirt || 0) + Math.min(35, Math.round((nt.km || 200) / 35)));
             }
             if (insChecked) {
               state.cash -= insCost;
@@ -14692,6 +14818,7 @@
 
           if (activeFunTab === 'rank') {
             let mode = window._funRankMode || 'won';
+            if (Cloud.isOnline()) Cloud.loadRankings(true).then(() => { if (activeFunTab === 'rank') drawFunBoard(); }).catch(() => {});
             const drawFunBoard = () => {
               const rows = (Cloud.liveRankings || []).map(r => {
                 const fs = (r.state && r.state.funStats) || {};
