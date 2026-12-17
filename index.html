@@ -1028,7 +1028,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <div id="garageTrailerThumbWrap" class="hidden studio-thumb-wrap w-16 h-9 p-0.5 shrink-0">
-                  <img id="garageTrailerThumb" class="studio-thumb-img" alt="Dorse" />
+                  <img id="garageTrailerThumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="studio-thumb-img" alt="Dorse" />
                 </div>
                 <select id="selGarageTrailer" class="flex-1 min-w-0 bg-white border border-slate-300 text-[11px] font-bold text-slate-800 rounded-lg px-2 py-1.5"></select>
                 <button id="btnToggleTrailerCouple" type="button" class="btn-brand text-[10px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">Tak</button>
@@ -4563,12 +4563,6 @@
               await this.loadCoops();
               if (state && !$('view-coop').classList.contains('hidden')) renderCoopView();
             })
-            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'tonaj_players' }, (payload) => {
-              const r = payload.new;
-              if (!state || !r || r.username !== state.username) return;
-              const remoteSid = r.state && r.state._activeSessionId;
-              if (remoteSid) enforceSingleSession(remoteSid);
-            })
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tonaj_notifications' }, (payload) => {
               const r = payload.new;
               if (!state || !r || !state.username) return;
@@ -4676,6 +4670,7 @@
 
       // Real Player Profile Viewer + Friends + Direct Message (DM)
       async function openRealPlayerProfile(username) {
+        if (typeof hideModal === 'function') hideModal();
         if (!username) return;
         if (state && username === state.username) { openSub('profile'); return; }
         hideModal();
@@ -7266,6 +7261,7 @@
 
       function renderJobsView() {
         renderGlobalEventBanner();
+        if (typeof injectJobsV123Bar === 'function') injectJobsV123Bar();
         const cur = CITIES[state.cityId];
         const jobsWrapEl = $('jobsBrowseWrap');
         if (jobsWrapEl) {
@@ -7885,8 +7881,8 @@
           if (!otherRoleBanner) {
             otherRoleBanner = document.createElement('div');
             otherRoleBanner.id = 'garageOtherRoleNotice';
-            otherRoleBanner.className = 'text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1 mt-1';
-            gSelWrap.appendChild(otherRoleBanner);
+            otherRoleBanner.className = 'text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1';
+            gSelWrap.insertAdjacentElement('afterend', otherRoleBanner);
           }
           otherRoleBanner.textContent = `Not: ${otherRoleName} modunda ${otherRoleVehs.length} aracın daha var (üstten rol değiştirerek görebilirsin).`;
         } else if (otherRoleBanner) {
@@ -8953,7 +8949,7 @@
             <div class="text-xs font-black text-slate-700 pt-1">Mevcut Birliklere Katıl</div>
             ${state.availableCoops.length === 0 ? '<div class="card-light rounded-xl p-4 text-center text-xs text-slate-500">Henüz kurulmuş birlik yok. İlk birliği sen kur!</div>' : state.availableCoops.map(c => `
               <div class="card-light rounded-xl p-3 flex items-center justify-between">
-                <div><div class="text-xs font-black text-slate-900">${c.name} [${c.tag === "ADMN" ? "ADMIN" : c.tag}]</div><div class="text-[10px] text-slate-500">Sv.${c.level} • %${c.level * 2} Buff • ${c.members} Üye</div></div>
+                <div><div class="text-xs font-black text-slate-900">${escHtml(c.name)} [${escHtml(c.tag === "ADMN" ? "ADMIN" : c.tag)}]</div><div class="text-[10px] text-slate-500">Sv.${c.level} • %${c.level * 2} Buff • ${c.members} Üye</div></div>
                 <button data-jc="${c.id}" class="btn-soft text-[11px] font-extrabold px-3 py-1.5 rounded-lg text-[#ea580c]">${state.pendingCoopReq === c.id ? 'Onay Bekliyor...' : 'Başvur'}</button>
               </div>`).join('')}`;
           $('btnMakeCoop').addEventListener('click', async () => {
@@ -8994,7 +8990,7 @@
           box.innerHTML = `
             <div class="card-light rounded-2xl p-3 space-y-2">
               <div class="flex justify-between items-center">
-                <div><div class="text-sm font-black text-slate-900">${state.coop.name} <span class="text-[#ea580c]">[${state.coop.tag === "ADMN" ? "ADMIN" : state.coop.tag}]</span></div>
+                <div><div class="text-sm font-black text-slate-900">${escHtml(state.coop.name)} <span class="text-[#ea580c]">[${escHtml(state.coop.tag === "ADMN" ? "ADMIN" : state.coop.tag)}]</span></div>
                   <div class="text-[10px] text-emerald-700 font-bold">Sv.${state.coop.level} • %${state.coop.level * 2} Buff • Rolün: ${meMem.role}</div></div>
                 <div class="bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-black text-amber-900">${state.coop.points} BP</div>
               </div>
@@ -9064,10 +9060,10 @@
                 <div class="text-xs font-black text-[#ea580c]">Gelen Birlik Başvuruları (${pReqs.length})</div>
                 ${pReqs.map(r => `
                   <div class="card-solid rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
-                    <div><div class="font-extrabold text-slate-900">${r.name}</div><div class="text-[10px] text-slate-500">Sv.${r.level || 1}</div></div>
+                    <div><div class="font-extrabold text-slate-900">${escHtml(r.name)}</div><div class="text-[10px] text-slate-500">Sv.${r.level || 1}</div></div>
                     <div class="flex gap-1">
-                      <button data-coopacc="${r.name}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Kabul Et</button>
-                      <button data-cooprej="${r.name}" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Reddet</button>
+                      <button data-coopacc="${escHtml(r.name)}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Kabul Et</button>
+                      <button data-cooprej="${escHtml(r.name)}" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Reddet</button>
                     </div>
                   </div>`).join('')}
               </div>` : ''}
@@ -9723,7 +9719,7 @@
                 const jcRow = (Cloud.liveCompanies || []).find(x => x.name === state.joinedCompany.name || x.id === state.joinedCompany.id);
                 const jcTrips = (jcRow && Array.isArray(jcRow.active_trips_json)) ? jcRow.active_trips_json : [];
                 return `<div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 space-y-1.5 text-[11px] font-bold text-emerald-900">
-                  <div class="flex items-center justify-between"><span>Bağlı Şirketin: <b>${state.joinedCompany.name}</b></span><button id="btnLeaveJoinedC" class="text-rose-600 underline font-extrabold">Ayrıl</button></div>
+                  <div class="flex items-center justify-between"><span>Bağlı Şirketin: <b>${escHtml(state.joinedCompany.name)}</b></span><button id="btnLeaveJoinedC" class="text-rose-600 underline font-extrabold">Ayrıl</button></div>
                   <div class="border-t border-emerald-200 pt-1.5 space-y-1">
                     <div class="text-[10px] font-black text-emerald-800">Şirket Canlı Sefer Takibi (${jcTrips.length})</div>
                     ${jcTrips.length === 0 ? '<div class="text-[10px] text-slate-500 font-semibold">Şu an yolda olan şirket aracı yok.</div>' : jcTrips.map(t => {
@@ -9778,7 +9774,7 @@
                 <div class="flex items-center gap-2.5">
                   <img src="${ASSETS.companyLogos[c.logoIdx || 0]}" class="w-12 h-12 object-contain bg-slate-50 rounded-xl p-1 border border-slate-200 shrink-0" />
                   <div class="min-w-0 flex-1">
-                    <div class="text-sm font-black text-slate-900 truncate">${c.name} <span class="text-[#ea580c]">[${c.tag === "ADMN" ? "ADMIN" : c.tag}]</span></div>
+                    <div class="text-sm font-black text-slate-900 truncate">${escHtml(c.name)} <span class="text-[#ea580c]">[${escHtml(c.tag === "ADMN" ? "ADMIN" : c.tag)}]</span></div>
                     <div class="text-[10px] text-sky-700 font-bold">Şirket Seviyesi: Sv.${c.level} • XP: ${c.xp}/${needC}</div>
                   </div>
                 </div>
@@ -10385,8 +10381,10 @@
                   return cleaned || null;
                 })(),
                 score: Number(r.score) || 0, me: r.username === state.username,
-                pro: !!r.is_pro, isAdmin: !!r.is_admin, level: trueLvl,
-                xp: Number(ps.xp || 0), cash: Math.round(Number(ps.cash || 0)),
+                pro: !!r.is_pro, isAdmin: !!r.is_admin,
+                level: (r.username === state.username) ? getPlayerLevel() : Math.max(Number(r.level || 1), trueLvl),
+                xp: (r.username === state.username) ? Number(state.xp || 0) : Number(ps.xp || 0),
+                cash: (r.username === state.username) ? Math.round(Number(state.cash || 0)) : Math.round(Number(ps.cash || 0)),
                 activeTitle: ps.activeTitle || 'none',
                 coop_name: r.coop_name, company_name: r.company_name
               };
@@ -10422,9 +10420,9 @@
                   </div>
                   <div class="min-w-0">
                     <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1 truncate">
-                      <span>${p.name}</span>${adminBadgeHtml(p.isAdmin)}${p.pro ? '<span class="text-[8px] bg-amber-400 text-slate-900 px-1 rounded">PRO</span>' : ''}${getDriverTitleBadge(p)}
+                      <span>${escHtml(p.name)}</span>${adminBadgeHtml(p.isAdmin)}${p.pro ? '<span class="text-[8px] bg-amber-400 text-slate-900 px-1 rounded">PRO</span>' : ''}${getDriverTitleBadge(p)}
                     </div>
-                    <div class="text-[10px] text-slate-500 font-bold">Sv.${p.level} • ${fmt(p.xp)} XP • ₺${fmt(p.cash)} ${p.tag ? '• [' + p.tag + ']' : ''}</div>
+                    <div class="text-[10px] text-slate-500 font-bold">Sv.${p.level}${p.xp > 0 ? ` • ${fmt(p.xp)} XP` : ''}${p.cash > 0 ? ` • ₺${fmt(p.cash)}` : ''}${p.tag ? ' • [' + escHtml(p.tag) + ']' : ''}</div>
                   </div>
                 </div>
                 <span class="font-mono text-xs font-black text-[#ea580c] shrink-0">${fmt(p.score)}</span>`;
@@ -11040,7 +11038,23 @@
 
         } else if (type === 'showcase') {
           $('subTitle').textContent = 'Garaj Vitrini';
-          const rawPlayers = (Cloud.liveRankings || []).slice(0, 20);
+          if (!window._showcaseProfilesCache) window._showcaseProfilesCache = {};
+          const rawPlayers = (Cloud.liveRankings || []).slice(0, 12).map(r => {
+            const k = String(r.username || '').toLowerCase();
+            if (k === String(state.username || '').toLowerCase()) return { ...r, state };
+            return window._showcaseProfilesCache[k] || r;
+          });
+          if (!rawPlayers.some(r => String(r.username || '').toLowerCase() === String(state.username || '').toLowerCase())) {
+            rawPlayers.unshift({ username: state.username, state });
+          }
+          if (Cloud.isOnline() && !window._showcaseFetching) {
+            const needFetch = rawPlayers.filter(r => !(r.state && Array.isArray(r.state.vehicles) && r.state.vehicles.length > 0)).slice(0, 8);
+            if (needFetch.length > 0) {
+              window._showcaseFetching = true;
+              Promise.all(needFetch.map(r => Cloud.fetchPlayer(r.username).then(p => { if (p && p.username) window._showcaseProfilesCache[p.username.toLowerCase()] = p; }).catch(() => {})))
+                .finally(() => { window._showcaseFetching = false; if ($('subTitle') && $('subTitle').textContent === 'Garaj Vitrini' && !$('subScreen').classList.contains('hidden')) openSub('showcase'); });
+            }
+          }
           if (!state.showcaseVoteCounts) state.showcaseVoteCounts = {};
           const getVoteCount = (r) => {
             const ps = r.state || {};
@@ -11144,7 +11158,7 @@
             return;
           }
           if (row.notFound) {
-            body.innerHTML = `<div class="card-solid rounded-2xl p-6 text-center text-xs font-bold text-rose-600"><b>${row.username}</b> kullanıcısına ulaşılamadı.</div>`;
+            body.innerHTML = `<div class="card-solid rounded-2xl p-6 text-center text-xs font-bold text-rose-600"><b>${escHtml(row.username)}</b> kullanıcısına ulaşılamadı.</div>`;
             return;
           }
           const ps = row.state || {};
@@ -11169,7 +11183,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="text-base font-black text-slate-900 flex items-center gap-1.5 flex-wrap">
-                    <span>${row.username}</span>
+                    <span>${escHtml(row.username)}</span>
                     ${adminBadgeHtml(row.is_admin)}
                     ${row.is_pro ? '<span class="text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded">PRO</span>' : ''}
                   </div>
@@ -11487,7 +11501,7 @@
               <div class="space-y-1.5 max-h-60 overflow-y-auto">
                 ${openMsgs.length === 0
                   ? `<div class="p-3 rounded-xl text-xs bg-white border border-slate-200 text-slate-600">Merhaba Kaptan! Sorun veya önerini aşağıya yaz, mesajın admin istek kutusuna düşer ve en kısa sürede yanıtlanır.</div>`
-                  : openMsgs.map(m => `<div class="p-2.5 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-emerald-50 border border-emerald-200 mr-6 text-slate-900' : 'bg-orange-100 ml-6 text-slate-900'}"><div class="text-[9px] font-extrabold text-slate-500 mb-0.5">${m.sender_role === 'admin' ? 'Destek Ekibi' : 'Sen'}</div><div>${m.message}</div></div>`).join('')
+                  : openMsgs.map(m => `<div class="p-2.5 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-emerald-50 border border-emerald-200 mr-6 text-slate-900' : 'bg-orange-100 ml-6 text-slate-900'}"><div class="text-[9px] font-extrabold text-slate-500 mb-0.5">${m.sender_role === 'admin' ? 'Destek Ekibi' : 'Sen'}</div><div>${escHtml(m.message)}</div></div>`).join('')
                 }
               </div>
               <form id="supLiveF" class="flex gap-1.5"><input id="supLiveIn" required placeholder="Destek ekibine yaz (yeni veya aktif talep)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs" /><button class="btn-brand px-3 rounded-xl text-xs font-bold">Gönder</button></form>
@@ -11501,7 +11515,7 @@
                         <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Tamamlandı</span>
                       </summary>
                       <div class="mt-2 space-y-1 border-t border-slate-200 pt-2">
-                        ${msgs.map(m => `<div class="p-1.5 rounded-lg text-[11px] ${m.sender_role === 'admin' ? 'bg-emerald-50 text-slate-800' : 'bg-slate-100 text-slate-800'}"><b>${m.sender_role === 'admin' ? 'Destek' : 'Sen'}:</b> ${m.message}</div>`).join('')}
+                        ${msgs.map(m => `<div class="p-1.5 rounded-lg text-[11px] ${m.sender_role === 'admin' ? 'bg-emerald-50 text-slate-800' : 'bg-slate-100 text-slate-800'}"><b>${m.sender_role === 'admin' ? 'Destek' : 'Sen'}:</b> ${escHtml(m.message)}</div>`).join('')}
                       </div>
                     </details>`).join('')}
                 </div>` : ''}`;
@@ -11586,7 +11600,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1">Sürüm: <b class="text-slate-600">v1.2.15</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.17</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -12188,7 +12202,7 @@
         // Subscreen buttons
         $('btnOpenProfile').addEventListener('click', () => openSub('profile'));
         document.querySelectorAll('.sub-btn').forEach(b => b.addEventListener('click', () => openSub(b.dataset.sub)));
-        $('btnCloseSub').addEventListener('click', () => { $('subScreen').classList.add('hidden'); document.body.classList.remove('sub-open'); currentSubType = null; syncTutorial(); });
+        $('btnCloseSub').addEventListener('click', () => { $('subScreen').classList.add('hidden'); document.body.classList.remove('sub-open'); currentSubType = null; if (typeof injectJobsV123Bar === 'function') injectJobsV123Bar(); syncTutorial(); });
 
         document.querySelectorAll('.role-sw-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -12316,7 +12330,7 @@
           const opts = Object.values(CITIES).filter(c => c.id !== state.cityId).map(c => {
             const km = calcKm(CITIES[state.cityId], c);
             const mins = calcRelocateMins(km);
-            return `<option value="${c.id}">${c.name} (${c.country}) • ${fmt(km)} km • ${mins} dk • ₺${fmt(km * 1.3)}</option>`;
+            return `<option value="${c.id}">${c.name} • ${fmt(km)}km • ${mins}dk • ₺${fmt(Math.round(km * 1.3))}</option>`;
           }).join('');
           showModal('Boş Transfer', `
             <div class="space-y-2 text-xs">
@@ -13303,19 +13317,19 @@
         const eqMirror = CABIN_ITEMS.mirror.find(x => x.id === state.cabinEquipped.mirror);
         const eqDash = CABIN_ITEMS.dash.find(x => x.id === state.cabinEquipped.dash);
         const tabs = [
-          { k: 'cockpit', lbl: 'Kabin (10)' },
-          { k: 'steering', lbl: 'Direksiyon (10)' },
-          { k: 'mirror', lbl: 'Ayna (8)' },
-          { k: 'dash', lbl: 'Torpido (8)' }
+          { k: 'cockpit', lbl: `Kabin (${CABIN_ITEMS.cockpit.length})` },
+          { k: 'steering', lbl: `Direksiyon (${CABIN_ITEMS.steering.length})` },
+          { k: 'mirror', lbl: `Ayna (${CABIN_ITEMS.mirror.length})` },
+          { k: 'dash', lbl: `Torpido (${CABIN_ITEMS.dash.length})` }
         ];
         const list = CABIN_ITEMS[_activeCabinTab] || [];
         showModal('Kabin Aksesuarları', `
           <div class="space-y-2.5 text-xs">
             <div class="bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-600 rounded-xl overflow-hidden relative aspect-video w-full border border-slate-300 shadow-inner">
               ${eqMirror && eqMirror.img ? `<img src="${eqMirror.img}" class="absolute top-[11%] left-1/2 -translate-x-1/2 h-[24%] object-contain z-10 drop-shadow" />` : ''}
-              <img src="${eqCockpit.img}" class="w-full h-full object-cover relative z-20" />
+              <img src="${eqCockpit.img}" onerror="this.onerror=null;this.src='assets/cockpit_frame.webp'" class="w-full h-full object-cover relative z-20" />
               ${eqDash && eqDash.img ? `<img src="${eqDash.img}" class="absolute top-[44%] right-[16%] h-[23%] object-contain z-30 drop-shadow" />` : ''}
-              <img src="${eqSteer.img}" class="absolute bottom-[3%] left-[9%] w-[27%] aspect-square object-contain z-30 drop-shadow-md" />
+              <img src="${eqSteer.img}" onerror="this.onerror=null;this.src='assets/steer_std.webp'" class="absolute bottom-[3%] left-[9%] w-[27%] aspect-square object-contain z-30 drop-shadow-md" />
             </div>
             <div class="grid grid-cols-4 gap-1">
               ${tabs.map(t => `<button type="button" data-cabtab="${t.k}" class="py-1.5 rounded-lg text-[10px] font-black transition ${_activeCabinTab === t.k ? 'btn-brand' : 'btn-soft'}">${t.lbl}</button>`).join('')}
@@ -13325,9 +13339,9 @@
                 const owned = it.price === 0 || state.cabinOwned.includes(it.id);
                 const eq = (state.cabinEquipped[_activeCabinTab] || 'none') === it.id;
                 return `<button type="button" data-cab="${_activeCabinTab}:${it.id}" class="p-2 rounded-xl border text-left flex items-center gap-2 transition ${eq ? 'bg-orange-50 border-[#f97316] shadow-sm' : 'bg-white border-slate-200 hover:border-orange-300'}">
-                  ${it.img ? `<img src="${it.img}" class="w-11 h-11 object-contain shrink-0 bg-slate-100 rounded-lg p-0.5" />` : `<div class="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 shrink-0">YOK</div>`}
+                  ${it.img ? `<img src="${it.img}" onerror="this.onerror=null;this.src='${_activeCabinTab === 'steering' ? 'assets/steer_std.webp' : 'assets/cockpit_frame.webp'}'" class="w-11 h-11 object-contain shrink-0 bg-slate-100 rounded-lg p-0.5" />` : `<div class="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 shrink-0">YOK</div>`}
                   <div class="min-w-0 flex-1">
-                    <div class="text-[10px] font-black text-slate-900 leading-tight truncate">${it.name}</div>
+                    <div class="text-[10px] font-black text-slate-900 leading-tight line-clamp-2">${it.name}</div>
                     <div class="text-[8.5px] text-slate-500 truncate">${it.desc || ''}</div>
                     <div class="text-[9px] font-bold mt-0.5 ${eq ? 'text-emerald-700' : (owned ? 'text-sky-700' : 'text-[#ea580c]')}">${eq ? 'Takılı <img src="assets/icons/ic_check.webp" class="nb-ic nb-ic-sm" alt="" />' : (owned ? 'Tak' : (it.cur === 'dia' ? it.price + ' Elmas' : '₺' + fmt(it.price)))}</div>
                   </div>
@@ -13898,6 +13912,7 @@
         if (!jobsSec || !state) return;
         const isNight = isNightDrivingTR();
         let bar = $('v123JobsBar');
+        if (bar && !jobsSec.contains(bar)) { bar.remove(); bar = null; }
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'v123JobsBar';
@@ -14327,7 +14342,7 @@
               <div class="flex items-center gap-2 min-w-0">
                 <img src="${logoUrl}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />
                 <div class="min-w-0">
-                  <div class="text-xs font-black text-slate-900 truncate">${state.coop.name} <span class="text-[#ea580c]">[${state.coop.tag || ''}]</span></div>
+                  <div class="text-xs font-black text-slate-900 truncate">${escHtml(state.coop.name)} <span class="text-[#ea580c]">[${escHtml(state.coop.tag || '')}]</span></div>
                   <div class="text-[10px] text-slate-500 truncate">${state.coop.desc || 'Birlik açıklaması eklemek için düzenle'}</div>
                 </div>
               </div>
@@ -14372,8 +14387,8 @@
                       <span class="text-[9.5px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-900">Patron</span>
                     </div>
                     ${workers.map(w => `
-                      <button type="button" data-cmem="${w.name}" class="w-full flex items-center justify-between bg-white border border-slate-200 hover:border-[#f97316] rounded-xl px-2.5 py-1.5 text-[11px]">
-                        <span class="font-extrabold text-slate-800">${w.name}</span>
+                      <button type="button" data-cmem="${escHtml(w.name)}" class="w-full flex items-center justify-between bg-white border border-slate-200 hover:border-[#f97316] rounded-xl px-2.5 py-1.5 text-[11px]">
+                        <span class="font-extrabold text-slate-800">${escHtml(w.name)}</span>
                         <span class="text-[9.5px] font-bold text-emerald-700">Şoför • ${w.trips || 0} Sefer ›</span>
                       </button>`).join('')}
                     ${npcs.map(n => `
@@ -14556,11 +14571,11 @@
                       const owned = Number(sp[c.name] || 0);
                       return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
-                          <div class="font-black text-slate-900 truncate">${c.name} <span class="text-[#ea580c]">₺${fmt(px)}</span></div>
+                          <div class="font-black text-slate-900 truncate">${escHtml(c.name)} <span class="text-[#ea580c]">₺${fmt(px)}</span></div>
                           <div class="text-[10px] text-slate-500">Hissen: <b>${owned} lot</b> • Haftalık Temettü ≈ ₺${fmt(Math.round(owned * px * 0.06))}</div>
                         </div>
                         <div class="flex gap-1 shrink-0">
-                          <button data-stbuy="${c.name}" data-stpx="${px}" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">+5 Lot</button>
+                          <button data-stbuy="${escHtml(c.name)}" data-stpx="${px}" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">+5 Lot</button>
                           <button data-stsell="${c.name}" data-stpx="${px}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Sat</button>
                         </div>
                       </div>`;
@@ -14952,7 +14967,7 @@
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" id="btnDmBack" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-black">‹ Geri</button>
                 <img src="${AVATARS[avIdx]}" class="w-7 h-7 rounded-lg object-cover border border-slate-300" />
-                <span class="text-xs font-black text-slate-900 truncate">${peer}</span>
+                <span class="text-xs font-black text-slate-900 truncate">${escHtml(peer)}</span>
               </div>
               <button type="button" id="btnDmViewProf" class="text-[10px] font-black text-[#ea580c]">Profil ›</button>
             </div>
@@ -14960,7 +14975,7 @@
               ${msgs.length === 0 ? '<div class="text-center text-slate-400 py-6 text-[11px]">İlk mesajını yaz!</div>' : msgs.map(m => {
                 const mine = String(m.sender_name || '').toLowerCase() === meLow;
                 return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-[82%] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold ${mine ? 'bg-[#f97316] text-white' : 'bg-white border border-slate-200 text-slate-800'}">${m.message}</div>
+                  <div class="max-w-[82%] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold ${mine ? 'bg-[#f97316] text-white' : 'bg-white border border-slate-200 text-slate-800'}">${escHtml(m.message)}</div>
                 </div>`;
               }).join('')}
             </div>`;
@@ -15074,10 +15089,8 @@
         const g = ctx.createLinearGradient(0, 0, 1080, 1080);
         g.addColorStop(0, '#0f172a'); g.addColorStop(0.6, '#1e293b'); g.addColorStop(1, '#9a3412');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
-        ctx.fillStyle = '#f59e0b'; ctx.font = '900 72px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('TONAJ.ONLINE', 540, 140);
-        ctx.fillStyle = '#e2e8f0'; ctx.font = '800 34px "Inter", sans-serif';
-        ctx.fillText('REKOR SEFER KARTI', 540, 200);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '800 34px "Inter", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('REKOR SEFER KARTI', 540, 215);
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         ctx.fillRect(90, 260, 900, 520);
         ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.strokeRect(90, 260, 900, 520);
@@ -15187,7 +15200,12 @@
         let topTruckOwner = topDriver;
         try {
           if (Cloud.isOnline()) {
-            const { data: pls } = await Cloud.client.from('public_players').select('username, score, level').order('score', { ascending: false }).limit(30);
+            const { data: topRows } = await Cloud.client.from('public_players').select('username, score, level').order('score', { ascending: false }).limit(6);
+            const fetchedProfs = await Promise.all((topRows || []).map(r => Cloud.fetchPlayer(r.username).catch(() => null)));
+            const pls = fetchedProfs.filter(p => p && p.state);
+            if (!pls.some(p => String(p.username || '').toLowerCase() === String(state.username || '').toLowerCase())) {
+              pls.push({ username: state.username, state });
+            }
             if (pls && pls.length) {
               const getPlayerRealKm = (st) => {
                 if (!st) return 0;
@@ -15349,12 +15367,24 @@
         const renderCmp = () => {
           const a = catalog[Number($('cmpVehA').value)] || catalog[0];
           const b = catalog[Number($('cmpVehB').value)] || catalog[1];
+          const curCity = CITIES[state.cityId] || { dealerMod: 1, bonusBrand: null };
+          const fMult = (typeof getFleetMult === 'function') ? getFleetMult() : 1;
+          const effPrice = (m) => {
+            if (m.realMoneyTL) return m.realMoneyTL;
+            const disc = curCity.bonusBrand === m.brand ? 0.92 : 1;
+            return Math.round(((m.price || 0) * (curCity.dealerMod || 1) * disc * fMult) / 100) * 100;
+          };
+          const pa = effPrice(a), pb = effPrice(b);
+          const amort = (pr) => {
+            const avg = pr > 450000 ? 22000 : (pr > 160000 ? 12500 : 6500);
+            return Math.max(6, Math.round(pr / avg));
+          };
           const rows = [
-            ['Fiyat', '₺' + fmt(a.price || 0), '₺' + fmt(b.price || 0), (a.price || 0) < (b.price || 0)],
+            ['Güncel Fiyat (' + fMult.toFixed(2) + 'x)', '₺' + fmt(pa), '₺' + fmt(pb), pa < pb],
             ['Beygir Gücü', (a.hp || 0) + ' BG', (b.hp || 0) + ' BG', (a.hp || 0) > (b.hp || 0)],
             ['Yakıt Tüketimi', (a.fuelUse || 18) + ' L/100km', (b.fuelUse || 18) + ' L/100km', (a.fuelUse || 18) < (b.fuelUse || 18)],
             ['Kapasite', (a.cap || 10) + ' Ton', (b.cap || 10) + ' Ton', (a.cap || 10) > (b.cap || 10)],
-            ['Tahmini Amortisman', Math.max(8, Math.round((a.price || 50000) / 8500)) + ' Sefer', Math.max(8, Math.round((b.price || 50000) / 8500)) + ' Sefer', (a.price || 0) < (b.price || 0)]
+            ['Tahmini Amortisman', amort(pa) + ' Sefer', amort(pb) + ' Sefer', pa < pb]
           ];
           $('cmpResultBox').innerHTML = `
             <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
@@ -16495,6 +16525,7 @@
             if (!error && data && data.username_key) {
               const acc = data.state || newAccount(data.username, 'cloud_auth', 0);
               acc.isAdmin = !!data.is_admin;
+              acc.pro = !!data.is_pro;
               acc.username = data.username;
               acc.email = data.email || gEmail;
               if (data.cash !== null && data.cash !== undefined && Number(data.cash) !== Number(acc._dbCash)) {
@@ -16507,7 +16538,6 @@
               accounts[data.username_key] = acc;
               try {
                 Cloud.storeAuthCreds(data.username_key, 'google_oauth', data.session_token || '', true);
-                sessionStorage.setItem(CLOUD_SESS_KEY, sessStr);
               } catch (se) {}
               enterGame(data.username_key);
               toast(`Google ile hoş geldin, ${data.username}!`, 'good');
@@ -16771,7 +16801,7 @@
           const basePayTl = Number(c.basePay || 0);
           const estFuel = Math.round((c.km || 100) * 1.45);
           const estWear = Math.round((c.km || 100) * 0.45);
-          const highwayToll = Math.round((c.km || 100) * 0.85);
+          const highwayToll = Math.min(Math.round(basePayTl * 0.08), Math.round((c.km || 100) * 0.35));
           const trailerRentFee = Math.round(basePayTl * 0.06);
 
           const wrap = document.createElement('div');
@@ -16900,7 +16930,7 @@
                   <div class="flex items-center gap-2 min-w-0">
                     <img src="${cLogo}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />
                     <div class="min-w-0">
-                      <div class="text-xs font-black text-slate-900 truncate">${co.name} <span class="text-[#ea580c]">[${co.tag || ''}]</span> • Sv.${lv}</div>
+                      <div class="text-xs font-black text-slate-900 truncate">${escHtml(co.name)} <span class="text-[#ea580c]">[${escHtml(co.tag || '')}]</span> • Sv.${lv}</div>
                       <div class="text-[10px] text-slate-500 truncate">${co.desc || 'Şirket bilgilerini düzenlemek için tıkla'}</div>
                     </div>
                   </div>
@@ -17312,11 +17342,11 @@
                           const owned = Number(sp[c.name] || 0);
                           return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 text-xs">
                             <div class="min-w-0">
-                              <div class="font-black text-slate-900 truncate">${c.name} <span class="text-[#ea580c]">₺${fmt(px)} / lot</span></div>
+                              <div class="font-black text-slate-900 truncate">${escHtml(c.name)} <span class="text-[#ea580c]">₺${fmt(px)} / lot</span></div>
                               <div class="text-[10px] text-slate-500">Değer: ₺${fmt(calcCompanyValuation(c))} • Hissen: <b>${owned} lot</b></div>
                             </div>
                             <div class="flex gap-1 shrink-0">
-                              <button data-stbuy2="${c.name}" data-stpx2="${px}" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">+5 Lot</button>
+                              <button data-stbuy2="${escHtml(c.name)}" data-stpx2="${px}" class="btn-brand px-2 py-1 rounded-lg text-[10px] font-extrabold">+5 Lot</button>
                               <button data-stsell2="${c.name}" data-stpx2="${px}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-rose-600">Sat</button>
                             </div>
                           </div>`;
