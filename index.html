@@ -875,7 +875,7 @@
         <p class="text-[10px] text-slate-600 leading-relaxed">Tonaj.online; Türkiye'nin 81 ili ve Avrupa şehirleri arasında gerçek zamanlı taşımacılık yapabileceğin, kendi kamyonet/kamyon/tır filonu kurup büyütebileceğin, şirket açıp halka arz edebileceğin ve diğer kaptanlarla canlı iş havuzunda rekabet edebileceğin ücretsiz bir tarayıcı lojistik strateji oyunudur. Ehliyetini al, ilk seferine çık, yakıt ve bakım stratejini yöneterek Lojistik Baronu ol.</p>
         <div class="bg-orange-50/80 border border-orange-200 rounded-xl p-2.5 space-y-1 text-left">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-black text-[#ea580c] uppercase">v1.2.20 Yenilikleri</span>
+            <span class="text-[10px] font-black text-[#ea580c] uppercase">v1.2.22 Yenilikleri</span>
             <span class="text-[9px] font-bold text-slate-500">Güncel Sürüm</span>
           </div>
               <ul class="list-disc pl-4 space-y-0.5 text-[10.5px] text-slate-700 font-semibold">
@@ -890,7 +890,7 @@
             <button type="button" id="btnAuthPrivacyLink" class="text-[#ea580c] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.20</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.22</span></span>
         </div>
       </div>
     </div>
@@ -11843,7 +11843,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.20</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.22</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -14662,9 +14662,9 @@
 
         // Hook openSub -> Banka (3 Tabs: Kredi / Yatırım & Kurlar / Borsa), Company (Edit + Members + Auto Bonus + IPO), RetentionHub (Convoy)
         const _origOpenSub = openSub;
-        openSub = function (type) {
+        openSub = function (type, ...rest) {
           ensureV123State(state);
-          _origOpenSub(type);
+          _origOpenSub(type, ...rest);
           const body = $('subBody');
           if (!body) return;
 
@@ -15861,7 +15861,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.20';
+      const APP_VERSION = 'v1.2.22';
       const CLOSED_BETA_WAITLIST_MODE = true; // Canlıya çıkarken false yap!
 
       function ensureV126State(s) {
