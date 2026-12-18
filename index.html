@@ -190,7 +190,7 @@
       text-overflow: ellipsis !important;
     }
 
-    /* v1.2.19: Özel select görünümü & masaüstü temiz yatay kaydırma */
+    /* v1.2.20: Özel select görünümü & masaüstü temiz yatay kaydırma */
     select:not([multiple]) {
       -webkit-appearance: none;
       appearance: none;
@@ -648,6 +648,22 @@
     .nb-ic-md { width: 17px; height: 17px; vertical-align: -3px; }
     .nb-ic-lg { width: 22px; height: 22px; vertical-align: -5px; }
 
+
+    /* v1.2.20 DEV-09: Masaüstü İki Sütunlu Görünüm (Split-View) */
+    @media (min-width: 1024px) {
+      body.v1220-split #appShell {
+        max-width: 1120px !important;
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 360px 1fr;
+        grid-template-rows: auto 1fr auto;
+      }
+      body.v1220-split #appShell > header { grid-column: 1 / -1; }
+      body.v1220-split #appShell > nav { grid-column: 1 / -1; }
+      body.v1220-split #v1220SplitRail { display: flex !important; grid-column: 1; grid-row: 2; }
+      body.v1220-split #appShell > main { grid-column: 2; grid-row: 2; }
+    }
+
   </style>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -874,21 +890,22 @@
         <p class="text-[10px] text-slate-600 leading-relaxed">Tonaj.online; Türkiye'nin 81 ili ve Avrupa şehirleri arasında gerçek zamanlı taşımacılık yapabileceğin, kendi kamyonet/kamyon/tır filonu kurup büyütebileceğin, şirket açıp halka arz edebileceğin ve diğer kaptanlarla canlı iş havuzunda rekabet edebileceğin ücretsiz bir tarayıcı lojistik strateji oyunudur. Ehliyetini al, ilk seferine çık, yakıt ve bakım stratejini yöneterek Lojistik Baronu ol.</p>
         <div class="bg-orange-50/80 border border-orange-200 rounded-xl p-2.5 space-y-1 text-left">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-black text-[#ea580c] uppercase">v1.2.19 Yenilikleri</span>
+            <span class="text-[10px] font-black text-[#ea580c] uppercase">v1.2.20 Yenilikleri</span>
             <span class="text-[9px] font-bold text-slate-500">Güncel Sürüm</span>
           </div>
-          <ul class="text-[10px] text-slate-700 space-y-0.5 list-disc pl-3.5 leading-snug">
-            <li><b>Yeni Direkt Mesaj (DM) Sistemi:</b> Gelen ve giden tüm mesajlar konuşma bazlı anında senkronize edilir (7 gün saklama).</li>
-            <li><b>Şirket & Usta-Çırak İyileştirmeleri:</b> Şirket üyelikleri ve üye çıkarma anında güncellenir; ustalar bağlı çıraklarını canlı görür.</li>
-            <li><b>Arayüz & Denge Düzeltmeleri:</b> Lig sıralaması, kiralama ehliyet kilidi, geri dönüş akışı ve profil kartları yenilendi.</li>
-          </ul>
+              <ul class="list-disc pl-4 space-y-0.5 text-[10.5px] text-slate-700 font-semibold">
+                <li>Telsiz'e doğrudan <b>DM</b> sekmesi ve oyuncu profillerine <b>DM Gönder</b> butonu eklendi; sohbette tıklanabilir ilan/rota kartı paylaşılabilir.</li>
+                <li><b>Filo Komuta Merkezi</b>, araç bazlı Kâr/Zarar (ROI), <b>₺/dk</b> verimlilik göstergesi, <b>Şehir Uzmanlığı</b> ve <b>2. El Araç Takası</b> eklendi.</li>
+                <li>Sabitlenebilir Hızlı Kısayollar, Kişisel Hedef Takip Çubuğu, Haftalık Eşit Şartlar Yarışması ve Masaüstü Çift Sütun görünümü yayında.</li>
+                <li>Usta-Çırak eşleşmesi, Birlik Üye Listesi, Eğlence net kâr/zarar sıralaması, geri tuşu ve grafik paylaşım logosu düzeltildi.</li>
+              </ul>
         </div>
         <div class="flex items-center justify-between pt-1 border-t border-slate-200 text-[10px] font-bold text-slate-500">
           <div class="flex items-center gap-3">
             <button type="button" id="btnAuthPrivacyLink" class="text-[#ea580c] hover:underline">Gizlilik Politikası</button>
             <a href="mailto:destek@tonaj.online" class="text-slate-700 hover:underline">İletişim: destek@tonaj.online</a>
           </div>
-          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.19</span></span>
+          <span class="font-mono font-extrabold text-slate-400"><span id="authVersionTxt">v1.2.20</span></span>
         </div>
       </div>
     </div>
@@ -1585,12 +1602,12 @@
           </div>
           <button id="btnCloseChat" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-extrabold">Kapat</button>
         </div>
-        <div class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 mx-3 mt-2 rounded-xl text-[10px] font-extrabold">
+        <div class="grid grid-cols-5 gap-1 bg-slate-200/80 p-1 mx-3 mt-2 rounded-xl text-[10px] font-extrabold">
           <button data-ch="general" class="ch-btn py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">Genel</button>
           <button data-ch="coop" class="ch-btn py-1.5 rounded-lg text-slate-500">Birlik</button>
           <button data-ch="company" class="ch-btn py-1.5 rounded-lg text-slate-500">Şirket</button>
+          <button data-ch="dm" class="ch-btn py-1.5 rounded-lg text-slate-500 relative">DM<span id="dmTabBadge" class="hidden ml-1 px-1 rounded-full bg-[#f97316] text-white text-[8px] font-black">0</span></button>
           <button data-ch="news" class="ch-btn py-1.5 rounded-lg text-slate-500">Haberler</button>
-          
         </div>
         <div id="chatList" class="flex-1 overflow-y-auto scroll-clean p-3 space-y-2.5 text-xs"></div>
         <div id="chatEmojiTray" class="hidden px-3 py-1.5 bg-white border-t border-slate-200 flex flex-wrap gap-1.5"></div>
@@ -3431,7 +3448,7 @@
           if (!Array.isArray(s.claimedKmMilestones)) s.claimedKmMilestones = [];
           const _hKm = (s.tripHistory || []).reduce((a, x) => a + Number(x.km || 0), 0);
           if (_hKm > Number(s.profileRecords.totalKm || 0)) s.profileRecords.totalKm = _hKm;
-          // v1.2.19: Yeni alınan 0 km araçlara geçmiş sefer kilometresi ASLA yazılmaz!
+          // v1.2.20: Yeni alınan 0 km araçlara geçmiş sefer kilometresi ASLA yazılmaz!
           ensureCabinState(s);
           ensureRetentionState(s);
         // v1.9: Şoför modunda aynı dorseden birden fazla varsa tekilleştir (en yüksek kondisyonlu kalsın), ownerRole ata
@@ -5260,7 +5277,7 @@
         return null;
       }
 
-      function drawEuropeTurkeyMap(fromC, toC) {
+      function drawEuropeTurkeyMap(fromC, toC, midC) {
         const c = $('routeMapCanvas');
         const rect = c.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
@@ -5280,14 +5297,34 @@
           y: h * (0.91 - ((lat - 35.5) / 27.5) * 0.80)
         });
 
-        // Curved glowing route arc
+        // Curved glowing route arc (with optional Parsiyel aktarma waypoint)
         const p1 = proj(fromC.lat, fromC.lon), p2 = proj(toC.lat, toC.lon);
+        const pm = midC ? proj(midC.lat, midC.lon) : null;
         const mx = (p1.x + p2.x) / 2, my = Math.min(p1.y, p2.y) - 22;
         ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
+        ctx.beginPath();
+        if (pm) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(pm.x, pm.y); ctx.lineTo(p2.x, p2.y); }
+        else { ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); }
+        ctx.stroke();
         ctx.strokeStyle = state && state.role === 'owner' ? '#1d4ed8' : '#e05a17'; ctx.lineWidth = 3; ctx.setLineDash([7, 4]);
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
+        ctx.beginPath();
+        if (pm) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(pm.x, pm.y); ctx.lineTo(p2.x, p2.y); }
+        else { ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); }
+        ctx.stroke();
         ctx.setLineDash([]);
+        if (pm && midC) {
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(pm.x, pm.y, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(pm.x, pm.y, 4.3, 0, Math.PI * 2); ctx.fill();
+          const mLbl = midC.name + ' (Aktarma)';
+          ctx.font = '800 9.5px Inter, sans-serif';
+          const mtw = ctx.measureText(mLbl).width + 10;
+          const mbx = Math.min(w - mtw - 4, Math.max(4, pm.x - mtw / 2));
+          const mby = Math.min(h - 20, Math.max(4, pm.y + 9));
+          ctx.fillStyle = 'rgba(180,83,9,0.94)';
+          ctx.beginPath(); ctx.roundRect(mbx, mby, mtw, 16, 5); ctx.fill();
+          ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(mLbl, mbx + 5, mby + 8.5);
+        }
 
         // Crisp pill badges for start & destination cities (v1.2 anti-collision for close cities)
         const _distPx = Math.hypot(p1.x - p2.x, p1.y - p2.y);
@@ -5804,7 +5841,7 @@
         $('btnConfirmCD').disabled = blocked;
         $('btnConfirmCD').textContent = blockReason || (modBusy ? 'Araç Modifiyede!' : (!hasLic ? 'Lisans mevcut değil' : (needCargoLic ? 'Lisans mevcut değil' : (!fatOk ? 'Çok Yorgunsun (Dinlen)' : (selectedDriverVal.startsWith('w:') ? 'Şoföre Onay Gönder' : (selectedDriverVal.startsWith('npc:') ? 'NPC Şoförü Gönder' : (c.isNpcJob ? 'Seferi Başlat' : 'Eşleş & Başla')))))));
         $('contractModal').classList.remove('hidden');
-        setTimeout(() => drawEuropeTurkeyMap(fromC, toC), 25);
+        setTimeout(() => drawEuropeTurkeyMap(fromC, toC, c.midId ? CITIES[c.midId] : null), 25);
       }
 
       function startTripFromDetail() {
@@ -9235,7 +9272,7 @@
                     <div class="min-w-0"><div class="font-extrabold text-slate-900 truncate">${m.name}</div>
                       <div class="text-[10px] font-bold ${m.role === 'Kurucu' ? 'text-[#ea580c]' : (m.role === 'Yardımcı Lider' ? 'text-sky-700' : 'text-slate-500')}">${m.role}</div></div>
                   </div>
-                  ${canManage && m.id !== 'me' && (m.name || '').toLowerCase() !== _uLow && m.role !== 'Kurucu' && (myRole === 'Kurucu' || m.role !== 'Yardımcı Lider') ? `
+                  ${canManage && m.id !== 'me' && (m.name || '').toLowerCase() !== _uLow && m.role !== 'Kurucu' && (meMem.role === 'Kurucu' || m.role !== 'Yardımcı Lider') ? `
                     <div class="flex items-center gap-1 shrink-0">
                       <button data-role="${m.id}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-bold">${m.role === 'Yardımcı Lider' ? 'Üye Yap' : 'Yrd. Lider'}</button>
                       <button data-kick="${m.id}" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-bold text-rose-600 border-rose-200">At</button>
@@ -9483,7 +9520,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                   <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">Tek Sefer Kâr</span><b class="text-emerald-700">₺${fmt((state.profileRecords && state.profileRecords.maxSingleProfit) || 0)}</b></div>
-                  <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">En Uzun Sefer</span><b class="text-slate-900">${fmt((state.profileRecords && state.profileRecords.longestSingleKm) || 0)} km</b></div>
+                  <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">En Uzun Sefer</span><b class="text-slate-900">${fmt(Math.max(Number((state.profileRecords && state.profileRecords.longestSingleKm) || 0), ...((state.tripHistory || []).map(t => Number(t.km || 0)))))} km</b></div>
                   <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">Temiz Sürüş Serisi</span><b class="text-sky-700">${(state.profileRecords && state.profileRecords.bestCleanStreak) || 0} Sefer</b></div>
                   <div class="bg-white border border-slate-200 rounded-lg px-2 py-1"><span class="text-slate-400 block">İçilen Kahve</span><b class="text-amber-700">${(state.profileRecords && state.profileRecords.totalCoffeeUsed) || 0} Fincan</b></div>
                 </div>
@@ -11338,10 +11375,17 @@
             const used = state.supplyUsage.counts[s.id] || 0;
             const rem = s.limit - used;
             const effCost = getEffSupplyCost(s);
+            const hasDisc = s.cur === 'cash' && effCost < s.cost;
+            const customSvgMap = {
+              motel: '<div class="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-indigo-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v-7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7"/><path d="M2 14h20"/><path d="M6 9V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3"/></svg></div>',
+              repair_kit: '<div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-amber-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>',
+              energy: '<div class="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>'
+            };
+            const iconHtml = customSvgMap[s.id] || `<img src="${ASSETS.icons[s.icon]}" class="w-9 h-9 object-contain shrink-0" />`;
             const card = document.createElement('div'); card.className = 'card-solid rounded-xl p-3 flex items-center justify-between gap-2';
-            card.innerHTML = `<div class="flex items-center gap-2.5"><img src="${ASSETS.icons[s.icon]}" class="w-9 h-9 object-contain" />
+            card.innerHTML = `<div class="flex items-center gap-2.5">${iconHtml}
               <div><div class="text-xs font-black text-slate-900">${s.name}</div><div class="text-[10px] text-slate-500">${s.desc} • ${s.period} Limit: ${rem}/${s.limit}</div></div></div>
-              <button data-sup="${s.id}" class="${rem > 0 ? 'btn-brand' : 'btn-soft opacity-50'} text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">${s.cur === 'dia' ? effCost + ' ' + ico('icon_gem', 'w-3 h-3') : '₺' + fmt(effCost)}</button>`;
+              <button data-sup="${s.id}" class="${rem > 0 ? 'btn-brand' : 'btn-soft opacity-50'} text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0 flex flex-col items-end leading-tight">${hasDisc ? `<span class="line-through text-[9px] opacity-75">₺${fmt(s.cost)}</span>` : ''}<span>${s.cur === 'dia' ? effCost + ' ' + ico('icon_gem', 'w-3 h-3') : '₺' + fmt(effCost)}</span></button>`;
             body.appendChild(card);
           });
           body.querySelectorAll('[data-sup]').forEach(b => b.addEventListener('click', () => {
@@ -11406,14 +11450,16 @@
               <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#f97316]" style="width:${lvlInfo.pct}%"></div></div>
               <div class="flex gap-1.5">
                 ${isFriend
-                  ? `
-                     <button id="btnRpUnf" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold text-rose-600">Çıkar</button>`
+                  ? `<button id="btnRpUnf" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold text-rose-600">Çıkar</button>`
                   : (isIn
                       ? `<button id="btnRpAcc" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">Arkadaşlık İsteğini Onayla</button>`
                       : (isOut
                           ? `<button id="btnRpCan" class="btn-soft flex-1 py-2 rounded-xl text-xs font-bold">İstek Gönderildi (İptal)</button>`
                           : `<button id="btnRpAdd" class="btn-brand flex-1 py-2 rounded-xl text-xs font-extrabold">+ Arkadaş Ekle</button>`))
                 }
+                ${String(row.username || '').toLowerCase() !== String(state.username || '').toLowerCase()
+                  ? `<button id="btnRpSendDm" type="button" data-dm-peer="${escHtml(row.username)}" class="btn-soft px-3 py-2 rounded-xl text-xs font-extrabold text-[#ea580c] border-orange-300 shrink-0">DM Gönder</button>`
+                  : ''}
               </div>
             </div>
 
@@ -11439,7 +11485,7 @@
             <div class="card-solid rounded-2xl p-3 space-y-2">
               <div class="text-xs font-black text-slate-900">Garaj & Filo (${vehs.length} Araç)</div>
               ${vehs.length === 0
-                ? '<div class="text-[11px] text-slate-500 text-center py-2">Henüz kayıtlı araç yok.</div>'
+                ? `<div class="text-[11px] text-slate-500 text-center py-2">${(ps.tripsDone || 0) > 0 ? 'Kişisel araç kaydı yok (Şirket / kiralık araçlarla sefer yapıyor).' : 'Henüz kayıtlı araç yok.'}</div>`
                 : `<div class="grid grid-cols-2 gap-2">${vehs.slice(0, 12).map(v => `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
                       <div class="h-14 flex items-center justify-center"><img src="${getVehicleStudioUrl(v.modelId, v.classId, v.color || '#f1f5f9')}" class="max-h-14 w-auto object-contain" /></div>
@@ -11812,7 +11858,7 @@
             </div>
             <button id="stPrivacy" class="btn-soft w-full py-2 rounded-xl text-sky-700">Gizlilik Politikası ve Sözleşme</button>
             <button id="stLogout" class="btn-soft w-full py-2 rounded-xl text-rose-600 border-rose-200">Hesaptan Çıkış Yap</button>
-            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.19</b></div>
+            <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-2">Sürüm: <b class="text-slate-600">v1.2.20</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
@@ -13924,6 +13970,12 @@
         if (Cloud.isOnline() && currentKey) {
           try {
             const cr = Cloud.getAuthCreds();
+            // Önceden sadece client state'e yazılmış çırak bağını DB'ye otomatik eşle
+            if (m.myMentor && String(m.myMentor).toUpperCase().startsWith('USTA-')) {
+              await Cloud.client.rpc('rpc_bind_mentor', {
+                p_username_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash, p_mentor_code: String(m.myMentor).trim().toUpperCase()
+              }).catch(() => {});
+            }
             const { data: md } = await Cloud.client.rpc('rpc_get_mentor_dashboard', {
               p_username_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash
             });
@@ -14234,7 +14286,7 @@
           const cls = (state.licenses || []).includes('semi') ? 'semi' : ((state.licenses || []).includes('truck') ? 'truck' : 'van');
           const cg = cls === 'semi' ? CARGO_TYPES[1] : CARGO_TYPES[0];
           openContractDetail({
-            id: 'partial_' + Date.now(), isNpcJob: true, fromId: cObj.id, toId: endC.id,
+            id: 'partial_' + Date.now(), isNpcJob: true, fromId: cObj.id, toId: endC.id, midId: midC.id, midName: midC.name,
             km: totalKm, classId: cls, cargo: cg,
             cargoDetail: `Parsiyel (${midC.name} Aktarmalı • +%22)`,
             hotBonus: 22, basePay: Math.round((1250 + totalKm * 5.8) * 1.22), weather: 'Açık', isPartialRoute: true,
@@ -14695,8 +14747,8 @@
                   try {
                     const cr = Cloud.getAuthCreds();
                     await Cloud.client.rpc('rpc_apply_player_event', {
-                      p_actor_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash,
-                      p_target_username: targetName, p_action: 'company_kick', p_amount: 0,
+                      p_actor_key: currentKey, p_actor_token: cr.token, p_actor_pass_hash: cr.pwHash,
+                      p_target_key: targetName.toLowerCase(), p_action: 'company_kick', p_amount: 0,
                       p_notif_title: 'Şirket Üyeliği Sonlandırıldı',
                       p_notif_body: `${state.company.name} şirketinden çıkarıldın.`
                     });
@@ -14779,7 +14831,7 @@
                       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
                         <div>
                           <div class="font-black text-slate-900">${it.n} <span class="text-[#ea580c] tabular-nums">₺${it.p}</span></div>
-                          <div class="text-[10px] text-slate-500 tabular-nums" data-fxest="${it.k}">≈ ${(5000 / Math.max(1, it.p)).toFixed(it.isEur ? 0 : 2)} ${it.sym}</div>
+                          <div class="text-[10px] text-slate-500 tabular-nums" data-fxest="${it.k}">≈ ${(5000 / Math.max(1, it.p)).toFixed(2)} ${it.sym}</div>
                         </div>
                         <div class="flex gap-1 shrink-0">
                           <button data-fxbuy="${it.k}" class="btn-brand px-3 py-1.5 rounded-lg text-[10px] font-extrabold">Al</button>
@@ -14794,7 +14846,7 @@
                 const tl = Math.max(0, Number($('inpFxTlAmount')?.value || 0));
                 fxRows.forEach(it => {
                   const el = document.querySelector(`[data-fxest="${it.k}"]`);
-                  if (el) el.textContent = `≈ ${(tl / Math.max(1, it.p)).toFixed(it.isEur ? 0 : 2)} ${it.sym}`;
+                  if (el) el.textContent = `≈ ${(tl / Math.max(1, it.p)).toFixed(2)} ${it.sym}`;
                 });
               };
               if ($('inpFxTlAmount')) $('inpFxTlAmount').addEventListener('input', updEst);
@@ -14992,12 +15044,22 @@
                 const fs = (r.state && r.state.funStats) || {};
                 const isMe = r.username === state.username;
                 const src = isMe ? state.funStats : fs;
-                return { user: r.username, won: Number(src.won || 0), lost: Number(src.lost || 0), played: Number(src.played || 0) };
+                const grossWon = Number(src.won || 0);
+                const totalBet = Number(src.lost || 0);
+                const netProfit = grossWon - totalBet;
+                return {
+                  user: r.username,
+                  won: Math.max(0, netProfit),
+                  lost: Math.max(0, totalBet - grossWon),
+                  net: netProfit,
+                  played: Number(src.played || 0)
+                };
               });
               if (!rows.some(x => x.user === state.username)) {
-                rows.push({ user: state.username, won: state.funStats.won || 0, lost: state.funStats.lost || 0, played: state.funStats.played || 0 });
+                const gw = Number(state.funStats.won || 0), tb = Number(state.funStats.lost || 0);
+                rows.push({ user: state.username, won: Math.max(0, gw - tb), lost: Math.max(0, tb - gw), net: gw - tb, played: Number(state.funStats.played || 0) });
               }
-              rows.sort((a, b) => b[mode] - a[mode]);
+              rows.sort((a, b) => mode === 'won' ? (b.net - a.net) : (b[mode] - a[mode]));
               fb.innerHTML = `
                 <div class="card-solid rounded-2xl p-3 space-y-2.5">
                   <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-[10px] font-extrabold">
@@ -15005,11 +15067,12 @@
                     <button data-frm="lost" class="py-1 rounded-lg ${mode === 'lost' ? 'bg-rose-600 text-white' : 'text-slate-600'}">En Çok Kaybeden</button>
                     <button data-frm="played" class="py-1 rounded-lg ${mode === 'played' ? 'bg-[#f97316] text-white' : 'text-slate-600'}">En Çok Oynayan</button>
                   </div>
+                  <div class="text-[9.5px] text-slate-500 font-semibold text-center">Net Kâr/Zarar = Toplam Kazanılan − Toplam Oynanan Bahis</div>
                   <div class="space-y-1.5 max-h-64 overflow-y-auto scroll-clean">
                     ${rows.slice(0, 15).map((r, i) => `
                       <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
-                        <span class="font-extrabold text-slate-900">#${i + 1} ${r.user}</span>
-                        <span class="font-mono font-black ${mode === 'lost' ? 'text-rose-600' : (mode === 'won' ? 'text-emerald-700' : 'text-[#ea580c]')}">${mode === 'played' ? r.played + ' Oyun' : '₺' + fmt(r[mode])}</span>
+                        <span class="font-extrabold text-slate-900">#${i + 1} ${escHtml(r.user)}</span>
+                        <span class="font-mono font-black ${mode === 'lost' ? 'text-rose-600' : (mode === 'won' ? (r.net >= 0 ? 'text-emerald-700' : 'text-rose-600') : 'text-[#ea580c]')}">${mode === 'played' ? r.played + ' Oyun' : (mode === 'won' ? ((r.net >= 0 ? '+₺' : '-₺') + fmt(Math.abs(r.net))) : '-₺' + fmt(r.lost))}</span>
                       </div>`).join('')}
                   </div>
                 </div>`;
@@ -15408,25 +15471,39 @@
         ctx.fillText(entry.date || new Date().toLocaleDateString('tr-TR'), 540, 700);
         ctx.fillStyle = '#fbbf24'; ctx.font = '800 30px "Inter", sans-serif';
         ctx.fillText('Sen de filonu kur: https://tonaj.online', 540, 960);
-        // Hemen görünür logo metni çiz; wordmark görseli yüklenince üstünü temizleyip logoyu yerleştir
-        ctx.fillStyle = '#fbbf24'; ctx.font = '900 64px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('TONAJ.ONLINE', 540, 128);
-        if (typeof ASSETS !== 'undefined' && ASSETS.wordmark) {
-          const wmImg2 = new Image();
-          wmImg2.onload = () => {
-            const targetH = 92;
-            const ratio = (wmImg2.naturalWidth || 320) / Math.max(1, wmImg2.naturalHeight || 92);
-            const targetW = Math.min(460, Math.round(targetH * ratio));
+        // BUG-10: Grafik TONAJ amblemi + marka başlığı (icon.png yüklenince gerçek ikonla değiştirilir)
+        const drawBrandHeader = (iconImg) => {
+          ctx.save();
+          const gTop = ctx.createLinearGradient(0, 0, 1080, 1080);
+          gTop.addColorStop(0, '#0f172a'); gTop.addColorStop(0.6, '#1e293b'); gTop.addColorStop(1, '#9a3412');
+          ctx.fillStyle = gTop;
+          ctx.fillRect(160, 42, 760, 145);
+          // Altın amblem rozeti
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.roundRect(225, 68, 92, 92, 22); ctx.fill();
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(225, 68, 92, 92, 22); ctx.stroke();
+          if (iconImg && iconImg.naturalWidth > 0) {
             ctx.save();
-            const gTop = ctx.createLinearGradient(0, 0, 1080, 1080);
-            gTop.addColorStop(0, '#0f172a'); gTop.addColorStop(0.6, '#1e293b'); gTop.addColorStop(1, '#9a3412');
-            ctx.fillStyle = gTop;
-            ctx.fillRect(200, 50, 680, 115);
-            ctx.drawImage(wmImg2, Math.round(540 - targetW / 2), 56, targetW, targetH);
+            ctx.beginPath(); ctx.roundRect(229, 72, 84, 84, 18); ctx.clip();
+            ctx.drawImage(iconImg, 229, 72, 84, 84);
             ctx.restore();
-          };
-          wmImg2.src = ASSETS.wordmark;
-        }
+          } else {
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 58px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('T', 271, 134);
+          }
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#fbbf24'; ctx.font = '900 62px "Chakra Petch", sans-serif';
+          ctx.fillText('TONAJ.ONLINE', 340, 124);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '700 22px "Inter", sans-serif';
+          ctx.fillText('REKOR SEFER SERTİFİKASI', 342, 158);
+          ctx.restore();
+        };
+        drawBrandHeader(null);
+        const _shareIco = new Image();
+        _shareIco.crossOrigin = 'anonymous';
+        _shareIco.onload = () => drawBrandHeader(_shareIco);
+        _shareIco.src = './icon.png';
 
         $('btnDlRecCard').onclick = () => {
           const a = document.createElement('a'); a.download = 'tonaj_rekor_sefer.png'; a.href = cv.toDataURL('image/png'); a.click();
@@ -15512,7 +15589,11 @@
           if (Cloud.isOnline()) {
             const { data: topRows } = await Cloud.client.from('public_players').select('username, score, level').order('score', { ascending: false }).limit(6);
             const fetchedProfs = await Promise.all((topRows || []).map(r => Cloud.fetchPlayer(r.username).catch(() => null)));
-            const pls = fetchedProfs.filter(p => p && p.state);
+            const pls = fetchedProfs.filter(p => p && p.state).map(p => (
+              String(p.username || '').toLowerCase() === String(state.username || '').toLowerCase()
+                ? { ...p, state }
+                : p
+            ));
             if (!pls.some(p => String(p.username || '').toLowerCase() === String(state.username || '').toLowerCase())) {
               pls.push({ username: state.username, state });
             }
@@ -15679,10 +15760,7 @@
             return Math.round(((m.price || 0) * (curCity.dealerMod || 1) * disc * fMult) / 100) * 100;
           };
           const pa = effPrice(a), pb = effPrice(b);
-          const amort = (veh, pr) => {
-            const avg = veh.classId === 'semi' ? 22000 : (veh.classId === 'truck' ? 11500 : 3800);
-            return Math.max(3, Math.round(pr / avg));
-          };
+          const amort = (veh, pr) => window.calcVehicleAmortTrips(veh, pr);
           const aa = amort(a, pa), ab = amort(b, pb);
           const rows = [
             ['Güncel Fiyat (' + fMult.toFixed(2) + 'x)', '₺' + fmt(pa), '₺' + fmt(pb), pa === pb ? 0 : (pa < pb ? 1 : 2)],
@@ -15798,7 +15876,7 @@
       // =========================================================================
       // TONAJ.ONLINE v1.2.6 — SIFIR EKSİKLE MASTER MODÜLÜ (M1–M35)
       // =========================================================================
-      const APP_VERSION = 'v1.2.19';
+      const APP_VERSION = 'v1.2.20';
       const CLOSED_BETA_WAITLIST_MODE = true; // Canlıya çıkarken false yap!
 
       function ensureV126State(s) {
@@ -15996,7 +16074,8 @@
         window._dmDirectRows = [];
 
         async function loadDirectMessagesV127() {
-          if (!Cloud.isOnline() || !state || !state.username) return;
+          if (typeof window.loadDirectMessagesV1220 === 'function') return window.loadDirectMessagesV1220();
+          return;
           try {
             const me = state.username;
             const { data, error } = await Cloud.client
@@ -16512,8 +16591,7 @@
               if (!pm) return;
               const price = Number(pm[1].replace(/\./g, '').replace(/,/g, '')) || 0;
               if (price < 10000) return;
-              const avgTripEarn = price > 450000 ? 22000 : (price > 160000 ? 12500 : 6500);
-              const trips = Math.max(6, Math.round(price / avgTripEarn));
+              const trips = window.calcVehicleAmortTrips(null, price);
               const tag = document.createElement('div');
               tag.className = 'v126-amort-tag w-full text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1 mt-1.5 text-center';
               tag.textContent = `Ortalama ${trips} seferde kendini amorti eder`;
@@ -16670,8 +16748,8 @@
         // Hook openSub -> M6 (Seri Sıralaması), M7 (Zengin Grup Detay), M19+M21 (Admin Kontrol Paneli),
         //                 M20 (Profil Rütbe Merdiveni), M26 (Şirket Sabit Duyuru Panosu), M31 (Rozet Nadirliği)
         const _origOpenSub126 = openSub;
-        openSub = function (type) {
-          _origOpenSub126(type);
+        openSub = function (type, ...rest) {
+          _origOpenSub126(type, ...rest);
           const applySub126 = () => {
             const body = $('subBody');
             if (!body || !state) return;
@@ -17212,8 +17290,8 @@
         // Hook openSub -> Company (Edit + IPO 500k+ + Sv.1 Locked Previews), Bank (800+ VIP + Weekly Kasko),
         //                 Licenses (3-Q Mini Quiz), Gallery (Compare), Coop (Alliance), PlayerProfile (Guestbook + Respect)
         const _origOpenSub125 = openSub;
-        openSub = function (type) {
-          _origOpenSub125(type);
+        openSub = function (type, ...rest) {
+          _origOpenSub125(type, ...rest);
           const injectSubV125 = () => {
             const body = $('subBody');
             if (!body || !state) return;
@@ -17240,40 +17318,22 @@
                     </div>
                   </div>
                   <button id="btnV125EditComp" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-black text-[#ea580c] shrink-0"><svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Düzenle</span></button>`;
-                body.prepend(hdr);
-                $('btnV125EditComp').onclick = () => openGroupEditModal('company');
+                // BUG-06: Çift başlık yerine mevcut şirket kartına Düzenle butonunu ekle
+                const existingCompCard = body.querySelector('.card-solid, .card-light');
+                if (existingCompCard && !existingCompCard.querySelector('#btnV125EditComp')) {
+                  const editBtn = document.createElement('button');
+                  editBtn.id = 'btnV125EditComp';
+                  editBtn.type = 'button';
+                  editBtn.className = 'btn-soft mt-2 w-full py-1.5 rounded-xl text-[11px] font-black text-[#ea580c]';
+                  editBtn.textContent = 'Şirket Adı / Etiket / Logo Düzenle';
+                  editBtn.onclick = () => openGroupEditModal('company');
+                  existingCompCard.appendChild(editBtn);
+                } else {
+                  body.prepend(hdr);
+                  $('btnV125EditComp').onclick = () => openGroupEditModal('company');
+                }
               }
-              if (!$('v129CompMembersCard')) {
-                const memCard = document.createElement('div');
-                memCard.id = 'v129CompMembersCard';
-                memCard.className = 'card-solid rounded-2xl p-3 space-y-2 mt-2';
-                const workers = Array.isArray(co.workers) ? co.workers : [];
-                const npcs = Array.isArray(co.npcDrivers) ? co.npcDrivers : [];
-                const ownerName = co.owner || state.username || 'Patron';
-                memCard.innerHTML = `
-                  <div class="flex items-center justify-between">
-                    <div class="text-xs font-black text-slate-900">Şirket Üyeleri (${1 + workers.length})</div>
-                    ${npcs.length ? `<span class="text-[10px] font-bold text-slate-500">+${npcs.length} NPC Şoför</span>` : ''}
-                  </div>
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between bg-orange-50/70 border border-orange-200 rounded-xl px-2.5 py-2 text-xs">
-                      <span class="font-black text-slate-900">${ownerName}</span>
-                      <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-orange-100 text-[#ea580c]">Patron</span>
-                    </div>
-                    ${workers.length === 0 ? '<div class="text-[11px] text-slate-500 text-center py-2 font-semibold">Henüz şirkete katılan oyuncu şoför yok.</div>' : workers.map(w => `
-                      <button type="button" data-cmemv129="${w.username || w.name || ''}" class="w-full flex items-center justify-between bg-slate-50 hover:bg-orange-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-left">
-                        <div>
-                          <div class="font-black text-slate-900">${w.username || w.name || 'Şoför'}</div>
-                          <div class="text-[10px] text-slate-500 font-semibold">${w.roleTitle || 'Şoför'} • ${fmt(w.trips || 0)} sefer</div>
-                        </div>
-                        <span class="text-[10px] font-black text-[#ea580c]">Profil ›</span>
-                      </button>`).join('')}
-                  </div>`;
-                body.appendChild(memCard);
-                memCard.querySelectorAll('[data-cmemv129]').forEach(b => b.addEventListener('click', () => {
-                  if (b.dataset.cmemv129 && typeof openRealPlayerProfile === 'function') openRealPlayerProfile(b.dataset.cmemv129);
-                }));
-              }
+              // BUG-06: Çift Şirket Üyeleri kartı (v129CompMembersCard) kaldırıldı; tek birleşik liste v123CompExtra içinde.
 
               if (!$('v125CompIpoPanel')) {
                 const ipoBox = document.createElement('div');
@@ -17556,8 +17616,8 @@
 
         // ITEM 9, 10, 11: Enhance openSub('company') & openSub('bank') for Hierarchy, Valuation/Sale, IPO-only Borsa + Shareholder List
         const _origOpenSub124 = openSub;
-        openSub = function (type) {
-          _origOpenSub124(type);
+        openSub = function (type, ...rest) {
+          _origOpenSub124(type, ...rest);
           const body = $('subBody');
           if (!body) return;
 
@@ -17728,9 +17788,1063 @@
 
       window.onload = async () => {
         loadAccounts(); init(); setupV17Listeners(); setupV12Listeners(); setupV121SteeringAndComeback(); setupV123Systems(); setupV124Systems();
+
+      // =========================================================================
+      // TONAJ.ONLINE v1.2.20 — MASTER KALİTE VE OYNANIŞ MODÜLÜ (DEV-01 – DEV-16)
+      // =========================================================================
+      window.calcVehicleAmortTrips = function (veh, effPrice) {
+        const pr = Number(effPrice || (veh && veh.price) || 0);
+        if (pr <= 0) return 6;
+        const cls = veh && veh.classId ? veh.classId : (pr > 450000 ? 'semi' : (pr > 160000 ? 'truck' : 'van'));
+        const avg = cls === 'semi' ? 22000 : (cls === 'truck' ? 11500 : 5200);
+        return Math.max(4, Math.round(pr / avg));
+      };
+
+      function ensureV1220State(st) {
+        if (!st) return;
+        if (!Array.isArray(st.pinnedShortcuts) || st.pinnedShortcuts.length === 0) {
+          st.pinnedShortcuts = ['tenders', 'bank', 'logbook'];
+        }
+        if (!st.cityMastery || typeof st.cityMastery !== 'object') st.cityMastery = {};
+        if (!st.personalGoal) st.personalGoal = null;
+        if (!st.first5MinGuide) st.first5MinGuide = { step: 0, dismissed: (Number(st.tripsDone || 0) >= 3) };
+        if (!st.timeTrial || typeof st.timeTrial !== 'object') st.timeTrial = {};
+        if (st.company) {
+          if (!st.company.driverTerms || typeof st.company.driverTerms !== 'object') st.company.driverTerms = {};
+          if (!st.company.goalVault || typeof st.company.goalVault !== 'object') {
+            st.company.goalVault = { title: 'Yeni Ortak Filo Tırı', target: 450000, current: 0, contribs: {} };
+          }
+        }
+        (st.vehicles || []).forEach(v => {
+          if (!v.roi || typeof v.roi !== 'object') {
+            const baseCost = Number(v.purchasePrice || (VEHICLE_MODELS.find(m => m.id === v.modelId)?.price) || 120000);
+            v.roi = { buyPrice: baseCost, maintCost: 0, fuelCost: 0, netEarned: Number((v.career && v.career.totalEarn) || 0) };
+          }
+        });
+      }
+
+      // ---- BUG-01 & DEV-10: TELSİZ > DM SEKME + RPC + KART PAYLAŞIMI ----
+      window._v1220DmRows = [];
+      window._v1220DmPeer = null;
+      window._v1220DmSeenIds = new Set();
+
+      window.loadDirectMessagesV1220 = async function () {
+        if (!Cloud.isOnline() || !state || !currentKey) return;
+        try {
+          const cr = Cloud.getAuthCreds();
+          const { data } = await Cloud.client.rpc('rpc_list_my_dms', {
+            p_username_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash
+          });
+          if (data && data.ok && Array.isArray(data.messages)) {
+            window._v1220DmRows = data.messages;
+            const myKey = String(currentKey || '').toLowerCase();
+            let unread = 0;
+            data.messages.forEach(m => {
+              if (String(m.receiver_id || '').toLowerCase() === myKey && !window._v1220DmSeenIds.has(m.id)) {
+                unread++;
+              }
+            });
+            const b = $('dmTabBadge');
+            if (b) {
+              b.textContent = String(unread);
+              b.classList.toggle('hidden', unread <= 0);
+            }
+          }
+        } catch (e) {}
+      };
+
+      function renderCardTokenHtml(rawText) {
+        const s = String(rawText || '');
+        const mUsed = s.match(/\[CARD:USED:([^:\]]+):([^\]]+)\]/);
+        if (mUsed) {
+          return `<div class="mt-1 bg-orange-50 border border-orange-300 rounded-xl p-2 flex items-center justify-between gap-2">
+            <div><div class="text-[9px] font-black text-[#ea580c] uppercase">2. El İlan Kartı</div><div class="text-[11px] font-black text-slate-900">${escHtml(mUsed[2])}</div></div>
+            <button type="button" data-open-card="used" data-card-id="${escHtml(mUsed[1])}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">İlana Bak ›</button>
+          </div>`;
+        }
+        const mRoute = s.match(/\[CARD:ROUTE:([^:\]]+):([^:\]]+):([^\]]+)\]/);
+        if (mRoute) {
+          return `<div class="mt-1 bg-emerald-50 border border-emerald-300 rounded-xl p-2 flex items-center justify-between gap-2">
+            <div><div class="text-[9px] font-black text-emerald-700 uppercase">Sıcak Rota Kartı</div><div class="text-[11px] font-black text-slate-900">${escHtml(mRoute[3])}</div></div>
+            <button type="button" data-open-card="route" data-card-from="${escHtml(mRoute[1])}" data-card-to="${escHtml(mRoute[2])}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">Rotaya Git ›</button>
+          </div>`;
+        }
+        return escHtml(s);
+      }
+
+      function bindChatCardButtons(container) {
+        if (!container) return;
+        container.querySelectorAll('[data-open-card]').forEach(btn => {
+          btn.onclick = () => {
+            if ($('chatDrawer')) $('chatDrawer').classList.add('hidden');
+            if (btn.dataset.openCard === 'used') {
+              switchTab('market');
+              const ub = document.querySelector('[data-msub="used"]');
+              if (ub) ub.click();
+              toast('2. El pazarına yönlendirildin!', 'info');
+            } else if (btn.dataset.openCard === 'route') {
+              const fc = CITIES[btn.dataset.cardFrom], tc = CITIES[btn.dataset.cardTo];
+              if (fc && tc) {
+                const km = calcKm(fc, tc);
+                const cls = (state.licenses || []).includes('semi') ? 'semi' : ((state.licenses || []).includes('truck') ? 'truck' : 'van');
+                openContractDetail({
+                  id: 'card_' + Date.now(), isNpcJob: true, fromId: fc.id, toId: tc.id,
+                  km, classId: cls, cargo: CARGO_TYPES[0], cargoDetail: 'Paylaşılan Fırsat Rotası (+%15)',
+                  hotBonus: 15, basePay: Math.round((1200 + km * 5.6) * 1.15), weather: 'Açık',
+                  partner: { name: 'Telsiz Fırsat', company: 'TONAJ Ağı' },
+                  npcModel: VEHICLE_MODELS.find(m => m.classId === cls) || VEHICLE_MODELS[0]
+                });
+              }
+            }
+          };
+        });
+      }
+
+      window.openDmWithPeer = async function (peerName) {
+        if (!peerName || !state) return;
+        window._v1220DmPeer = String(peerName).trim();
+        activeChatCh = 'dm';
+        if ($('subScreen') && !$('subScreen').classList.contains('hidden')) {
+          $('subScreen').classList.add('hidden');
+          document.body.classList.remove('sub-open');
+        }
+        if ($('chatDrawer')) $('chatDrawer').classList.remove('hidden');
+        document.querySelectorAll('.ch-btn').forEach(b => {
+          const on = b.dataset.ch === 'dm';
+          b.className = `ch-btn py-1.5 rounded-lg relative ${on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
+        });
+        await window.loadDirectMessagesV1220();
+        window.renderDmTabV1220();
+      };
+
+      window.renderDmTabV1220 = function () {
+        const list = $('chatList');
+        if (!list || !state) return;
+        const myKey = String(currentKey || '').toLowerCase();
+        const rows = Array.isArray(window._v1220DmRows) ? window._v1220DmRows : [];
+        const peer = window._v1220DmPeer;
+
+        if (!peer) {
+          // Konuşma listesi (Inbox)
+          const map = {};
+          rows.forEach(m => {
+            const isMine = String(m.sender_id || '').toLowerCase() === myKey;
+            const pKey = isMine ? String(m.receiver_id || '').toLowerCase() : String(m.sender_id || '').toLowerCase();
+            const pName = isMine ? (m.receiver_name || m.receiver_id) : (m.sender_name || m.sender_id);
+            if (!map[pKey] || new Date(m.created_at) > new Date(map[pKey].created_at)) {
+              map[pKey] = { peerName: pName, peerKey: pKey, lastMsg: m.message, created_at: m.created_at, isMine };
+            }
+          });
+          const convs = Object.values(map).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+          list.innerHTML = `
+            <div class="bg-white border border-orange-200 rounded-2xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-slate-900">Direkt Mesaj Kutusu (7 Gün)</span>
+                <button id="btnDmRefresh" type="button" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-bold">Yenile</button>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="inpDmNewPeer" type="text" placeholder="Kullanıcı adı yaz (örn: Seul)..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+                <button id="btnDmStartNew" type="button" class="btn-brand px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">Sohbet Aç</button>
+              </div>
+            </div>
+            ${convs.length === 0
+              ? '<div class="text-center text-slate-400 py-8 text-xs font-semibold">Henüz DM sohbetin yok. Yukarıdan kullanıcı adı yazarak veya bir oyuncunun profilinden DM gönderebilirsin.</div>'
+              : convs.map(c => `
+                <button type="button" data-dm-open="${escHtml(c.peerName)}" class="w-full text-left bg-white hover:bg-orange-50 border border-slate-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-slate-900 truncate">${escHtml(c.peerName)}</div>
+                    <div class="text-[10.5px] text-slate-500 truncate">${c.isMine ? 'Sen: ' : ''}${escHtml(String(c.lastMsg || '').slice(0, 60))}</div>
+                  </div>
+                  <span class="text-[10px] font-black text-[#ea580c] shrink-0">Aç ›</span>
+                </button>`).join('')}`;
+          if ($('btnDmRefresh')) $('btnDmRefresh').onclick = async () => { await window.loadDirectMessagesV1220(); window.renderDmTabV1220(); };
+          if ($('btnDmStartNew')) $('btnDmStartNew').onclick = () => {
+            const v = ($('inpDmNewPeer').value || '').trim();
+            if (!v) return toast('Kullanıcı adı gir!', 'warn');
+            if (v.toLowerCase() === String(state.username || '').toLowerCase()) return toast('Kendine DM gönderemezsin!', 'warn');
+            window._v1220DmPeer = v;
+            window.renderDmTabV1220();
+          };
+          list.querySelectorAll('[data-dm-open]').forEach(b => b.onclick = () => {
+            window._v1220DmPeer = b.dataset.dmOpen;
+            window.renderDmTabV1220();
+          });
+          return;
+        }
+
+        // Aktif konuşma (Thread)
+        const pLow = peer.toLowerCase();
+        const thread = rows.filter(m =>
+          (String(m.sender_id || '').toLowerCase() === myKey && String(m.receiver_id || '').toLowerCase() === pLow) ||
+          (String(m.sender_id || '').toLowerCase() === pLow && String(m.receiver_id || '').toLowerCase() === myKey)
+        );
+        thread.forEach(m => window._v1220DmSeenIds.add(m.id));
+        const b = $('dmTabBadge');
+        if (b) {
+          let rem = 0;
+          rows.forEach(m => { if (String(m.receiver_id || '').toLowerCase() === myKey && !window._v1220DmSeenIds.has(m.id)) rem++; });
+          b.textContent = String(rem);
+          b.classList.toggle('hidden', rem <= 0);
+        }
+
+        list.innerHTML = `
+          <div class="sticky top-0 z-10 bg-white border border-orange-200 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+            <button id="btnDmBackList" type="button" class="btn-soft px-2 py-0.5 rounded-lg text-[10px] font-extrabold">‹ Kutu</button>
+            <span class="text-xs font-black text-slate-900 truncate px-2">${escHtml(peer)}</span>
+            <button id="btnDmSyncThread" type="button" class="btn-soft px-2 py-0.5 rounded-lg text-[10px] font-bold">Yenile</button>
+          </div>
+          ${thread.length === 0
+            ? `<div class="text-center text-slate-400 py-8 text-xs font-semibold"><b>${escHtml(peer)}</b> ile henüz mesajlaşma yok. Aşağıdan ilk mesajı yaz!</div>`
+            : thread.map(m => {
+                const isMine = String(m.sender_id || '').toLowerCase() === myKey;
+                const tm = m.created_at ? new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+                return `<div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[84%] rounded-2xl px-3 py-2 text-xs ${isMine ? 'bg-[#f97316] text-white' : 'bg-white border border-slate-200 text-slate-900'}">
+                    <div class="text-[9px] font-bold opacity-75 mb-0.5">${escHtml(isMine ? 'Sen' : (m.sender_name || peer))} • ${tm}</div>
+                    <div class="break-words">${renderCardTokenHtml(m.message)}</div>
+                  </div>
+                </div>`;
+              }).join('')}`;
+        if ($('btnDmBackList')) $('btnDmBackList').onclick = () => { window._v1220DmPeer = null; window.renderDmTabV1220(); };
+        if ($('btnDmSyncThread')) $('btnDmSyncThread').onclick = async () => { await window.loadDirectMessagesV1220(); window.renderDmTabV1220(); };
+        bindChatCardButtons(list);
+        list.scrollTop = list.scrollHeight;
+      };
+
+      // ---- DEV-01 & DEV-02: FİLO KOMUTA MERKEZİ & ARAÇ ROI ----
+      function openFleetCommandModal() {
+        ensureV1220State(state);
+        const vehs = getRoleVehicles();
+        if (vehs.length === 0) return toast('Garajında yönetilecek araç yok.', 'info');
+        let totalRepair = 0, totalFuel = 0, totalWash = 0;
+        vehs.forEach(v => {
+          if (v.busy) return;
+          if ((v.cond || 100) < 98) totalRepair += Math.max(200, Math.round((100 - (v.cond || 100)) * 35));
+          if ((v.fuel || 100) < 95) totalFuel += Math.max(150, Math.round((100 - (v.fuel || 100)) * 22));
+          if ((v.dirt || 0) > 10) totalWash += 350;
+        });
+        showModal('Filo Komuta Merkezi', `
+          <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btnBulkRepair" class="btn-soft py-2 rounded-xl text-[10px] font-extrabold text-amber-800 border-amber-300">Tümünü Tamir<span class="block text-[9px]">₺${fmt(totalRepair)}</span></button>
+              <button id="btnBulkFuel" class="btn-soft py-2 rounded-xl text-[10px] font-extrabold text-sky-800 border-sky-300">Tümüne Yakıt<span class="block text-[9px]">₺${fmt(totalFuel)}</span></button>
+              <button id="btnBulkWash" class="btn-soft py-2 rounded-xl text-[10px] font-extrabold text-emerald-800 border-emerald-300">Tümünü Yıka<span class="block text-[9px]">₺${fmt(totalWash)}</span></button>
+            </div>
+            <div class="space-y-1.5 max-h-72 overflow-y-auto scroll-clean">
+              ${vehs.map(v => {
+                const roi = v.roi || { buyPrice: 120000, maintCost: 0, fuelCost: 0, netEarned: 0 };
+                const net = Math.round((roi.netEarned || 0) - (roi.maintCost || 0) - (roi.fuelCost || 0));
+                const pct = Math.min(200, Math.max(0, Math.round((net / Math.max(1, roi.buyPrice)) * 100)));
+                return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-black text-slate-900 truncate">${escHtml(v.brand)} ${escHtml(v.name)} ${v.busy ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">YOLDA</span>' : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">HAZIR</span>'}</div>
+                      <div class="text-[9.5px] text-slate-500 font-bold">Kondisyon %${Math.round(v.cond || 100)} • Yakıt %${Math.round(v.fuel || 100)} • ROI %${pct} (${net >= 0 ? '+₺' : '-₺'}${fmt(Math.abs(net))})</div>
+                    </div>
+                    ${!v.busy ? `<button type="button" data-fleet-go="${v.uid}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">Sefer Ata</button>` : ''}
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-[#f97316]'}" style="width:${Math.min(100, pct)}%"></div></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`,
+          `<button data-close-modal="1" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+        $('btnBulkRepair').onclick = () => {
+          if (totalRepair <= 0) return toast('Tüm müsait araçlar sağlam!', 'info');
+          if (state.cash < totalRepair) return toast('Nakit yetersiz!', 'bad');
+          state.cash -= totalRepair;
+          vehs.forEach(v => { if (!v.busy && (v.cond || 100) < 98) { const c = Math.max(200, Math.round((100 - (v.cond || 100)) * 35)); v.cond = 100; if (v.roi) v.roi.maintCost += c; } });
+          logFinance('maint', -totalRepair, 'Filo Toplu Bakım'); saveAccounts(); renderAll(); toast(`Tüm filo onarıldı (-₺${fmt(totalRepair)})!`, 'good'); openFleetCommandModal();
+        };
+        $('btnBulkFuel').onclick = () => {
+          if (totalFuel <= 0) return toast('Tüm müsait araçların deposu dolu!', 'info');
+          if (state.cash < totalFuel) return toast('Nakit yetersiz!', 'bad');
+          state.cash -= totalFuel;
+          vehs.forEach(v => { if (!v.busy && (v.fuel || 100) < 95) { const c = Math.max(150, Math.round((100 - (v.fuel || 100)) * 22)); v.fuel = 100; if (v.roi) v.roi.fuelCost += c; } });
+          logFinance('fuel', -totalFuel, 'Filo Toplu Yakıt'); saveAccounts(); renderAll(); toast(`Tüm filoya yakıt alındı (-₺${fmt(totalFuel)})!`, 'good'); openFleetCommandModal();
+        };
+        $('btnBulkWash').onclick = () => {
+          if (totalWash <= 0) return toast('Tüm araçlar temiz!', 'info');
+          if (state.cash < totalWash) return toast('Nakit yetersiz!', 'bad');
+          state.cash -= totalWash;
+          vehs.forEach(v => { if (!v.busy && (v.dirt || 0) > 10) v.dirt = 0; });
+          logFinance('maint', -totalWash, 'Filo Toplu Yıkama'); saveAccounts(); renderAll(); toast(`Tüm filo yıkandı (-₺${fmt(totalWash)})!`, 'good'); openFleetCommandModal();
+        };
+        document.querySelectorAll('[data-fleet-go]').forEach(b => b.onclick = () => {
+          state.selectedGarageUid = b.dataset.fleetGo;
+          hideModal();
+          switchTab('jobs');
+          toast('Araç seçildi — şimdi bir sefer seçip yola çıkarabilirsin!', 'info');
+        });
+      }
+
+      // ---- DEV-12: HAFTALIK EŞİT ŞARTLAR YARIŞMASI (TIME TRIAL) ----
+      function getIsoWeekKey() {
+        const d = new Date();
+        const onejan = new Date(d.getFullYear(), 0, 1);
+        const wk = Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+        return `${d.getFullYear()}-W${wk}`;
+      }
+
+      function openTimeTrialModal() {
+        ensureV1220State(state);
+        const wk = getIsoWeekKey();
+        const seed = wk.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+        const routes = [
+          { from: 'ist', to: 'ank', truck: 'Dolvo FH-480 (Stok)', pay: 14500 },
+          { from: 'izm', to: 'ant', truck: 'Scany R-500 (Stok)', pay: 15200 },
+          { from: 'ank', to: 'trb', truck: 'Merso Actros 1848 (Stok)', pay: 16800 },
+          { from: 'ist', to: 'sof', truck: 'Atlas İmparator 540 (Stok)', pay: 19400 }
+        ];
+        const cfg = routes[seed % routes.length];
+        const fc = CITIES[cfg.from] || CITIES.ist, tc = CITIES[cfg.to] || CITIES.ank;
+        const myBest = Number((state.timeTrial && state.timeTrial[wk]) || 0);
+        const board = (Cloud.liveRankings || []).map(r => ({
+          user: r.username,
+          score: r.username === state.username ? myBest : Number((r.state && r.state.timeTrial && r.state.timeTrial[wk]) || 0)
+        })).filter(x => x.score > 0);
+        if (myBest > 0 && !board.some(x => x.user === state.username)) board.push({ user: state.username, score: myBest });
+        board.sort((a, b) => b.score - a.score);
+
+        showModal('Haftalık Eşit Şartlar Yarışması (Time Trial)', `
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-2xl p-3 space-y-1">
+              <div class="text-[10px] font-black text-amber-300 uppercase">${wk} • Herkese Eşit Araç & Rota</div>
+              <div class="text-sm font-black">${fc.name} → ${tc.name} (${calcKm(fc, tc)} km)</div>
+              <div class="text-[10.5px] text-slate-200">Sabit Araç: <b>${cfg.truck}</b> • Taban Ödül: <b>₺${fmt(cfg.pay)}</b></div>
+              <div class="text-[10px] text-emerald-300 font-bold">En İyi Haftalık Net Kârın: <b>₺${fmt(myBest)}</b></div>
+            </div>
+            <button id="btnStartTimeTrial" class="btn-brand w-full py-2.5 rounded-xl text-xs font-extrabold">Eşit Şartlar Seferine Çık</button>
+            <div class="card-solid rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[11px] font-black text-slate-900">Haftalık Time Trial Sıralaması</div>
+              ${board.length === 0 ? '<div class="text-[10.5px] text-slate-400 text-center py-2">Bu hafta henüz kayıt yok — ilk rekoru sen kır!</div>'
+                : board.slice(0, 10).map((b, i) => `
+                  <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span class="font-extrabold text-slate-900">#${i + 1} ${escHtml(b.user)}</span>
+                    <span class="font-mono font-black text-emerald-700">₺${fmt(b.score)}</span>
+                  </div>`).join('')}
+            </div>
+          </div>`,
+          `<button data-close-modal="1" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+
+        $('btnStartTimeTrial').onclick = () => {
+          hideModal();
+          const km = calcKm(fc, tc);
+          openContractDetail({
+            id: 'tt_' + wk + '_' + Date.now(), isNpcJob: true, isTimeTrial: true, timeTrialWeek: wk,
+            fromId: fc.id, toId: tc.id, km, classId: 'van', cargo: CARGO_TYPES[0],
+            cargoDetail: `Haftalık Eşit Şartlar (${cfg.truck})`,
+            hotBonus: 18, basePay: cfg.pay, weather: 'Açık',
+            partner: { name: 'TONAJ Time Trial', company: wk },
+            npcModel: VEHICLE_MODELS[0]
+          });
+        };
+      }
+
+      // ---- DEV-06: SABİTLENEBİLİR HIZLI KISAYOLLAR ----
+      const SHORTCUT_CATALOG = {
+        tenders:  { label: 'İhaleler',      sub: 'tenders' },
+        bank:     { label: 'Banka',         sub: 'bank' },
+        logbook:  { label: 'Seyir Defteri', sub: 'logbook' },
+        finance:  { label: 'Finans',        sub: 'finance' },
+        rankings: { label: 'Sıralama',      sub: 'rankings' },
+        company:  { label: 'Şirket',        sub: 'company' },
+        supplies: { label: 'Market',        sub: 'supplies' },
+        quests:   { label: 'Görevler',      sub: 'quests' },
+        fun:      { label: 'Eğlence',       sub: 'fun' },
+        league:   { label: 'Lig',           sub: 'league' }
+      };
+
+      function renderPinnedShortcutsBar() {
+        if (!state) return;
+        ensureV1220State(state);
+        const hdr = document.querySelector('#appShell > header');
+        if (!hdr) return;
+        let bar = $('v1220ShortcutBar');
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'v1220ShortcutBar';
+          bar.className = 'flex items-center gap-1 px-2.5 pb-1.5 pt-0.5 text-[10px] font-extrabold';
+          hdr.appendChild(bar);
+        }
+        const pins = (state.pinnedShortcuts || ['tenders', 'bank', 'logbook']).slice(0, 3);
+        bar.innerHTML = pins.map(k => {
+          const item = SHORTCUT_CATALOG[k] || SHORTCUT_CATALOG.bank;
+          return `<button type="button" data-pin-sub="${item.sub}" class="flex-1 py-1 px-2 rounded-lg bg-white/90 border border-slate-200 hover:border-[#f97316] text-slate-800 truncate shadow-sm transition">${item.label}</button>`;
+        }).join('') +
+        `<button type="button" id="btnPinCfg" title="Kısayolları Düzenle" class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-[#ea580c] shrink-0">⚙</button>` +
+        `<button type="button" id="btnToggleSplit" title="Masaüstü Çift Sütun" class="hidden lg:inline-flex px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 hover:border-[#f97316] shrink-0">◫</button>`;
+
+        bar.querySelectorAll('[data-pin-sub]').forEach(b => b.onclick = () => openSub(b.dataset.pinSub));
+        $('btnPinCfg').onclick = () => {
+          const cur = new Set(state.pinnedShortcuts || []);
+          showModal('Hızlı Kısayolları Sabitle (3 Modül)', `
+            <div class="space-y-2 text-xs">
+              <div class="text-[10.5px] text-slate-600">Ana ekranda tek tıkla erişmek istediğin en fazla <b>3 modülü</b> seç:</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${Object.entries(SHORTCUT_CATALOG).map(([k, v]) => `
+                  <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold cursor-pointer">
+                    <input type="checkbox" class="pin-chk accent-[#f97316]" value="${k}" ${cur.has(k) ? 'checked' : ''} />
+                    <span>${v.label}</span>
+                  </label>`).join('')}
+              </div>
+            </div>`,
+            `<button id="btnSavePins" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kısayolları Kaydet</button>`);
+          $('btnSavePins').onclick = () => {
+            const sel = [...document.querySelectorAll('.pin-chk:checked')].map(i => i.value).slice(0, 3);
+            if (sel.length === 0) return toast('En az 1 kısayol seç!', 'warn');
+            state.pinnedShortcuts = sel;
+            saveAccounts(); renderPinnedShortcutsBar(); hideModal(); toast('Hızlı kısayollar güncellendi!', 'good');
+          };
+        };
+        if ($('btnToggleSplit')) $('btnToggleSplit').onclick = () => {
+          document.body.classList.toggle('v1220-split');
+          try { localStorage.setItem('tonaj_split_v1220', document.body.classList.contains('v1220-split') ? '1' : '0'); } catch (e) {}
+          renderDesktopSplitRail();
+        };
+      }
+
+      // ---- DEV-09: MASAÜSTÜ SOL SÜTUN (HARİTA + TELEMETRİ) ----
+      function renderDesktopSplitRail() {
+        const shell = $('appShell');
+        if (!shell || !state) return;
+        let rail = $('v1220SplitRail');
+        if (!rail) {
+          rail = document.createElement('aside');
+          rail.id = 'v1220SplitRail';
+          rail.className = 'hidden flex-col gap-2.5 p-3 border-r border-slate-200 bg-slate-50/90 overflow-y-auto scroll-clean';
+          const mainEl = shell.querySelector('main');
+          if (mainEl) shell.insertBefore(rail, mainEl);
+        }
+        const curCity = CITIES[state.cityId] || CITIES.ist;
+        const mTrips = Number((state.cityMastery && state.cityMastery[curCity.id]) || 0);
+        const mTier = mTrips >= 30 ? 'Altın Hakim (-%10)' : (mTrips >= 15 ? 'Gümüş Uzman (-%6)' : (mTrips >= 5 ? 'Bronz Uzman (-%3)' : `${mTrips}/5 Sefer`));
+        rail.innerHTML = `
+          <div class="card-solid rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black text-slate-500 uppercase">Canlı Konum & Uzmanlık</span>
+              <span class="text-[10px] font-black text-[#ea580c]">${curCity.name}</span>
+            </div>
+            <div class="text-xs font-black text-slate-900">${curCity.name} (${curCity.country})</div>
+            <div class="text-[10.5px] font-bold text-emerald-700">Şehir Uzmanlığı: ${mTier}</div>
+            <button id="btnRailMap" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-sky-700 mt-1">Etkileşimli Haritayı Aç ›</button>
+          </div>
+          <div class="card-solid rounded-2xl p-3 space-y-1.5">
+            <div class="text-[10px] font-black text-slate-500 uppercase">Hızlı Operasyonlar</div>
+            <button id="btnRailFleet" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-left px-2.5">Filo Komuta Merkezi</button>
+            <button id="btnRailTT" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-left px-2.5 text-indigo-700">Haftalık Eşit Şartlar (Time Trial)</button>
+            <button id="btnRailDm" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-left px-2.5 text-[#ea580c]">Direkt Mesaj Kutusu (DM)</button>
+          </div>`;
+        if ($('btnRailMap')) $('btnRailMap').onclick = () => openSub('map');
+        if ($('btnRailFleet')) $('btnRailFleet').onclick = openFleetCommandModal;
+        if ($('btnRailTT')) $('btnRailTT').onclick = openTimeTrialModal;
+        if ($('btnRailDm')) $('btnRailDm').onclick = () => {
+          activeChatCh = 'dm';
+          if ($('chatDrawer')) $('chatDrawer').classList.remove('hidden');
+          document.querySelectorAll('.ch-btn').forEach(b => {
+            const on = b.dataset.ch === 'dm';
+            b.className = `ch-btn py-1.5 rounded-lg relative ${on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
+          });
+          window.loadDirectMessagesV1220().then(() => window.renderDmTabV1220());
+        };
+      }
+
+      // ---- DEV-15: ADIM ADIM İLK 5 DAKİKA REHBERİ ----
+      function renderFirst5MinGuide() {
+        if (!state) return;
+        ensureV1220State(state);
+        const g = state.first5MinGuide;
+        const old = $('v1220First5Guide');
+        if (g.dismissed || (Number(state.tripsDone || 0) >= 3 && g.step >= 3)) {
+          if (old) old.remove();
+          return;
+        }
+        const steps = [
+          { title: '1/3 • İlk Seferini Başlat', desc: 'Seferler ekranından bir yük seç ve ilk gelirini kazan!', btn: 'Seferlere Git →', act: () => switchTab('jobs') },
+          { title: '2/3 • Bakım & Yakıt Kontrolü', desc: 'Garaj ekranından aracının yakıt ve kondisyonunu kontrol et.', btn: 'Garaja Git →', act: () => switchTab('garage') },
+          { title: '3/3 • İlk Yükseltmeni veya Hedefini Seç', desc: 'Garaj yükseltmesi veya Profil > Kişisel Hedef belirle.', btn: 'Profile Git →', act: () => openSub('profile') }
+        ];
+        const curIdx = Math.min(2, Number(state.tripsDone || 0) >= 1 ? Math.max(1, g.step || 1) : (g.step || 0));
+        const stp = steps[curIdx];
+        const mainEl = document.querySelector('#appShell > main');
+        if (!mainEl) return;
+        let box = old;
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'v1220First5Guide';
+          box.className = 'mb-2.5 rounded-2xl p-2.5 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-[#f97316] shadow-sm flex items-center justify-between gap-2';
+          mainEl.prepend(box);
+        }
+        box.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10.5px] font-black text-[#ea580c]">${stp.title}</div>
+            <div class="text-[10px] text-slate-700 font-semibold">${stp.desc}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnF5Next" type="button" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">${stp.btn}</button>
+            <button id="btnF5Close" type="button" class="btn-soft px-1.5 py-1 rounded-lg text-[10px] font-black">✕</button>
+          </div>`;
+        $('btnF5Next').onclick = () => {
+          g.step = curIdx + 1;
+          if (g.step >= 3) g.dismissed = true;
+          saveAccounts();
+          stp.act();
+          renderFirst5MinGuide();
+        };
+        $('btnF5Close').onclick = () => { g.dismissed = true; saveAccounts(); box.remove(); };
+      }
+
+      // ---- DEV-07: SEFERLERDE ₺/DK ROZETİ + SIRALAMA ----
+      function decorateJobsWithTlPerMin() {
+        const jobsSec = $('view-jobs');
+        if (!jobsSec || !state) return;
+        // Sıralama butonu ekle
+        const hdr = $('jobsHeader');
+        if (hdr && hdr.parentElement && !$('btnSortTlMin')) {
+          const sb = document.createElement('button');
+          sb.id = 'btnSortTlMin';
+          sb.type = 'button';
+          sb.className = 'btn-soft px-2 py-0.5 rounded-lg text-[9.5px] font-black text-emerald-700 border-emerald-300';
+          sb.textContent = window._sortByTlMin ? '₺/dk Sıralı ✓' : '₺/dk Sırala';
+          sb.onclick = () => {
+            window._sortByTlMin = !window._sortByTlMin;
+            sb.textContent = window._sortByTlMin ? '₺/dk Sıralı ✓' : '₺/dk Sırala';
+            const list = $('jobsList');
+            if (list && window._sortByTlMin) {
+              const cards = [...list.children];
+              cards.sort((a, b) => Number(b.dataset.tlmin || 0) - Number(a.dataset.tlmin || 0));
+              cards.forEach(c => list.appendChild(c));
+              toast('Seferler dakika başı net kâra (₺/dk) göre sıralandı!', 'info');
+            }
+          };
+          hdr.parentElement.appendChild(sb);
+        }
+        const list = $('jobsList');
+        if (!list) return;
+        [...list.children].forEach(card => {
+          if (card.querySelector('.v1220-tlmin')) return;
+          const txt = card.textContent || '';
+          const pm = txt.match(/₺([\d.,]+)/);
+          const kmM = txt.match(/([\d.,]+)\s*km/i);
+          if (!pm) return;
+          const pay = Number(pm[1].replace(/\./g, '').replace(/,/g, '')) || 0;
+          const km = kmM ? (Number(kmM[1].replace(/\./g, '').replace(/,/g, '')) || 300) : 300;
+          const estMin = Math.max(1, Math.round(km / 380 * 60 / 12)); // oyun dakikası bazlı
+          const tlMin = Math.round(pay / estMin);
+          card.dataset.tlmin = String(tlMin);
+          const badge = document.createElement('span');
+          badge.className = 'v1220-tlmin inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[9.5px] font-black';
+          badge.textContent = `Verimlilik: ₺${fmt(tlMin)}/dk`;
+          card.appendChild(badge);
+        });
+      }
+
+      // ---- DEV-14: 2. EL ARAÇ TAKASI (TRADE-IN) ----
+      function injectUsedTradeInButtons() {
+        const uList = $('usedList');
+        if (!uList || !state) return;
+        const myVehs = getRoleVehicles().filter(v => !v.busy);
+        if (myVehs.length === 0) return;
+        [...uList.children].forEach(card => {
+          if (card.querySelector('.v1220-tradein-btn')) return;
+          const buyBtn = card.querySelector('button[data-buyused], button.btn-brand');
+          if (!buyBtn) return;
+          const txt = card.textContent || '';
+          const pm = txt.match(/₺([\d.,]+)/);
+          if (!pm) return;
+          const listPrice = Number(pm[1].replace(/\./g, '').replace(/,/g, '')) || 0;
+          if (listPrice < 15000) return;
+          const tb = document.createElement('button');
+          tb.type = 'button';
+          tb.className = 'v1220-tradein-btn btn-soft w-full mt-1.5 py-1.5 rounded-xl text-[10.5px] font-extrabold text-indigo-700 border-indigo-200';
+          tb.textContent = 'Takas Teklif Et (Araç + Nakit Farkı)';
+          tb.onclick = () => {
+            showModal('2. El Araç Takası (Trade-In)', `
+              <div class="space-y-2.5 text-xs">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5">
+                  <div class="text-[10px] font-bold text-indigo-700">Hedef İlan Fiyatı</div>
+                  <div class="text-sm font-black text-slate-900">₺${fmt(listPrice)}</div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-black text-slate-500 uppercase mb-1">Takasa Vereceğin Aracın</label>
+                  <select id="selTradeVeh" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold">
+                    ${myVehs.map(v => {
+                      const base = Number((VEHICLE_MODELS.find(m => m.id === v.modelId)?.price) || 100000);
+                      const val = Math.round(base * (0.45 + 0.30 * ((v.cond || 100) / 100)));
+                      return `<option value="${v.uid}" data-val="${val}">${escHtml(v.brand)} ${escHtml(v.name)} (Takas Değeri: ₺${fmt(val)})</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div id="tradeDiffBox" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-black text-center"></div>
+              </div>`,
+              `<button id="btnDoTradeIn" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Takası Onayla & Satın Al</button>`);
+            const updDiff = () => {
+              const opt = $('selTradeVeh').selectedOptions[0];
+              const tv = Number(opt?.dataset?.val || 0);
+              const diff = Math.max(0, listPrice - tv);
+              $('tradeDiffBox').innerHTML = `Takas İndirimi: <span class="text-emerald-700">-₺${fmt(tv)}</span> • Ödeyeceğin Nakit Farkı: <span class="text-[#ea580c]">₺${fmt(diff)}</span>`;
+            };
+            $('selTradeVeh').onchange = updDiff;
+            updDiff();
+            $('btnDoTradeIn').onclick = () => {
+              const opt = $('selTradeVeh').selectedOptions[0];
+              const uid = opt?.value, tv = Number(opt?.dataset?.val || 0);
+              const diff = Math.max(0, listPrice - tv);
+              if (state.cash < diff) return toast(`Nakit farkı için ₺${fmt(diff)} gerekli!`, 'bad');
+              // Takas aracını satıp bedelini nakde ekle, ardından ilanı normal akışla satın al
+              state.vehicles = (state.vehicles || []).filter(v => v.uid !== uid);
+              state.cash += tv;
+              logFinance('other', tv, '2. El Araç Takas (Trade-In) Bedeli');
+              saveAccounts(); hideModal();
+              toast(`Takas aracın ₺${fmt(tv)} değerle sayıldı! Satın alma tamamlanıyor...`, 'good');
+              buyBtn.click();
+            };
+          };
+          card.appendChild(tb);
+        });
+      }
+
+      function setupV1220Systems() {
+        if (window._v1220Wired) return;
+        window._v1220Wired = true;
+
+        // Split-view tercihini hatırla
+        try {
+          if (window.innerWidth >= 1024 && localStorage.getItem('tonaj_split_v1220') !== '0') {
+            document.body.classList.add('v1220-split');
+          }
+        } catch (e) {}
+
+        // ---- BUG-01 & DEV-10: TELSİZ DM SEKME + KART PAYLAŞIMI BAĞLANTISI ----
+        const chatForm = $('chatForm');
+        if (chatForm && !$('btnChatShareCard')) {
+          const scBtn = document.createElement('button');
+          scBtn.id = 'btnChatShareCard';
+          scBtn.type = 'button';
+          scBtn.title = 'İlan veya Rota Kartı Paylaş';
+          scBtn.className = 'btn-soft px-2 py-2 rounded-xl text-[10px] font-black text-indigo-700 shrink-0';
+          scBtn.textContent = '+Kart';
+          chatForm.insertBefore(scBtn, $('chatInput'));
+          scBtn.onclick = () => {
+            const cObj = CITIES[state.cityId] || CITIES.ist;
+            const dest = cObj.id === 'ist' ? CITIES.ank : CITIES.ist;
+            const usedSample = (window._liveUsedListings && window._liveUsedListings[0]) || null;
+            showModal('Sohbette Etkileşimli Kart Paylaş', `
+              <div class="space-y-2 text-xs">
+                <button id="btnShareRouteCard" class="btn-soft w-full py-2.5 px-3 rounded-xl text-left border-emerald-300 bg-emerald-50/60">
+                  <div class="font-black text-emerald-900">Sıcak Rota Kartı Paylaş</div>
+                  <div class="text-[10px] text-emerald-700">${cObj.name} → ${dest.name} (+%15 Primli Fırsat)</div>
+                </button>
+                <button id="btnShareUsedCard" class="btn-soft w-full py-2.5 px-3 rounded-xl text-left border-orange-300 bg-orange-50/60">
+                  <div class="font-black text-orange-900">2. El İlan Kartı Paylaş</div>
+                  <div class="text-[10px] text-orange-700">${usedSample ? `${usedSample.brand || ''} ${usedSample.model || usedSample.vehLabel || 'Araç'} • ₺${fmt(usedSample.price || 0)}` : '2. El Pazarındaki güncel fırsat ilanına yönlendir'}</div>
+                </button>
+              </div>`,
+              `<button data-close-modal="1" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Vazgeç</button>`);
+            $('btnShareRouteCard').onclick = () => {
+              $('chatInput').value = `[CARD:ROUTE:${cObj.id}:${dest.id}:${cObj.name} → ${dest.name} (+%15 Prim)]`;
+              hideModal();
+              chatForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            };
+            $('btnShareUsedCard').onclick = () => {
+              const lbl = usedSample ? `${usedSample.brand || ''} ${usedSample.model || usedSample.vehLabel || '2. El Araç'} (₺${fmt(usedSample.price || 0)})` : '2. El Pazar Fırsatı';
+              $('chatInput').value = `[CARD:USED:${usedSample ? usedSample.id : 'browse'}:${lbl}]`;
+              hideModal();
+              chatForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            };
+          };
+        }
+
+        // Chat sekme tıklamalarında DM sekmesini yakala
+        document.querySelectorAll('.ch-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (btn.dataset.ch === 'dm') {
+              activeChatCh = 'dm';
+              await window.loadDirectMessagesV1220();
+              window.renderDmTabV1220();
+            }
+          });
+        });
+
+        // Chat gönderimini DM sekmesindeyken rpc_send_dm'e yönlendir (capture phase)
+        if (chatForm) {
+          chatForm.addEventListener('submit', async (ev) => {
+            if (activeChatCh !== 'dm') return;
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            const peer = window._v1220DmPeer;
+            if (!peer) return toast('Önce bir konuşma seç veya kullanıcı adı yazıp Sohbet Aç!', 'warn');
+            const inp = $('chatInput');
+            const msg = (inp.value || '').trim();
+            if (!msg) return;
+            if (!Cloud.isOnline() || !currentKey) return toast('DM göndermek için çevrimiçi olmalısın.', 'bad');
+            inp.value = '';
+            try {
+              const cr = Cloud.getAuthCreds();
+              const { data } = await Cloud.client.rpc('rpc_send_dm', {
+                p_username_key: currentKey, p_session_token: cr.token, p_pass_hash: cr.pwHash,
+                p_receiver_username: peer, p_message: msg
+              });
+              if (data && data.ok) {
+                await window.loadDirectMessagesV1220();
+                window.renderDmTabV1220();
+                AudioSys.play('click');
+              } else {
+                toast((data && data.error === 'receiver_not_found') ? 'Kullanıcı bulunamadı!' : 'Mesaj gönderilemedi!', 'bad');
+              }
+            } catch (e) { toast('DM sunucu hatası!', 'bad'); }
+          }, true);
+        }
+
+        // Telsiz açıldığında DM rozetini tazele + gelen kart tokenlarını tıklanabilir yap
+        if ($('btnOpenChat')) {
+          $('btnOpenChat').addEventListener('click', () => {
+            window.loadDirectMessagesV1220();
+            setTimeout(() => {
+              if (activeChatCh === 'dm') window.renderDmTabV1220();
+              else bindChatCardButtons($('chatList'));
+            }, 120);
+          });
+        }
+
+        // ---- HOOK openSub: DEV-03, DEV-04, DEV-05, DEV-08, DEV-11, DEV-12, DEV-16, BUG-01 ----
+        const _origOpenSub1220 = openSub;
+        openSub = function (type, ...rest) {
+          _origOpenSub1220(type, ...rest);
+          if (!state) return;
+          ensureV1220State(state);
+          const body = $('subBody');
+          if (!body) return;
+
+          // BUG-01: playerProfile DM Gönder butonu
+          if (type === 'playerProfile' && $('btnRpSendDm')) {
+            $('btnRpSendDm').onclick = () => window.openDmWithPeer($('btnRpSendDm').dataset.dmPeer);
+          }
+
+          // DEV-05: Finans & Bilanço — Eyleme Dönük Finansal İpuçları
+          if (type === 'finance' && !$('v1220FinInsights')) {
+            const fl = Array.isArray(state.financeLog) ? state.financeLog : [];
+            let grossIn = 0, fuelOut = 0, maintOut = 0, taxOut = 0;
+            fl.slice(0, 40).forEach(e => {
+              const a = Number(e.amt || 0);
+              if (a > 0) grossIn += a;
+              else if (e.cat === 'fuel') fuelOut += Math.abs(a);
+              else if (e.cat === 'maint') maintOut += Math.abs(a);
+              else if (e.cat === 'tax') taxOut += Math.abs(a);
+            });
+            const tips = [];
+            if (grossIn > 0 && fuelOut / grossIn > 0.18) tips.push(`Son hareketlerde yakıt giderleri gelirinin <b>%${Math.round((fuelOut / grossIn) * 100)}</b>'ini tüketti — ucuz şehirlerden Yedek Depo stokla.`);
+            if (grossIn > 0 && maintOut / grossIn > 0.15) tips.push(`Bakım/tamir giderleri gelirinin <b>%${Math.round((maintOut / grossIn) * 100)}</b>'ine ulaştı — yol olaylarında Acil Tamir Kiti kullan.`);
+            if (taxOut > 0 && state.company && !state.company.hasAccountant) tips.push(`Vergi giderin ₺${fmt(taxOut)} — Şirketine Muhasebeci alarak vergi cezalarından korunabilirsin.`);
+            const lossVeh = (state.vehicles || []).find(v => v.roi && (v.roi.maintCost + v.roi.fuelCost) > (v.roi.netEarned + 15000));
+            if (lossVeh) tips.push(`<b>${escHtml(lossVeh.brand)} ${escHtml(lossVeh.name)}</b> son dönemde bakım/yakıtta zarar yazıyor — kondisyonunu koru veya 2. Elde değerlendir.`);
+            if (tips.length === 0) tips.push('Bilançon dengeli görünüyor! Zincirleme sefer bonusu ve Şehir Uzmanlığı ile dakika başı kârını daha da artırabilirsin.');
+            const box = document.createElement('div');
+            box.id = 'v1220FinInsights';
+            box.className = 'card-solid rounded-2xl p-3 space-y-1.5 border-amber-300 bg-amber-50/60 mt-2';
+            box.innerHTML = `<div class="text-xs font-black text-amber-950">Eyleme Dönük Finansal İpuçları</div>` +
+              tips.map(t => `<div class="text-[11px] text-amber-900 font-semibold">• ${t}</div>`).join('');
+            body.prepend(box);
+          }
+
+          // DEV-04: Banka > Kısmi Kredi Erken Kapama
+          if (type === 'bank' && state.loan && state.loan.remaining > 0 && !$('v1220PartialLoanBox')) {
+            const creditTab = $('bankTabCredit') || body;
+            const pb = document.createElement('div');
+            pb.id = 'v1220PartialLoanBox';
+            pb.className = 'card-solid rounded-2xl p-3 space-y-2 border-emerald-300 bg-emerald-50/40 mt-2';
+            pb.innerHTML = `
+              <div class="text-xs font-black text-emerald-950">Kısmi / Tam Kredi Erken Kapama</div>
+              <div class="text-[10.5px] text-emerald-800">Vadesinden önce ödeme yaparak toplam faiz yükünü <b>%8 erken ödeme indirimi</b> ile düşür! Kalan borç: <b>₺${fmt(state.loan.remaining)}</b></div>
+              <div class="flex gap-1.5">
+                <input id="inpEarlyLoanAmt" type="number" min="1000" step="1000" max="${Math.round(state.loan.remaining)}" value="${Math.min(Math.round(state.loan.remaining), Math.max(5000, Math.round(state.loan.remaining * 0.25)))}" class="flex-1 bg-white border border-emerald-300 rounded-xl px-2.5 py-1.5 text-xs font-black" />
+                <button id="btnPayEarlyLoan" class="btn-brand px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">Öde</button>
+              </div>`;
+            creditTab.appendChild(pb);
+            $('btnPayEarlyLoan').onclick = () => {
+              const pay = Math.min(Math.round(state.loan.remaining), Math.max(0, Number($('inpEarlyLoanAmt').value || 0)));
+              if (pay < 1000) return toast('En az ₺1.000 erken ödeme yapabilirsin.', 'warn');
+              if (state.cash < pay) return toast('Nakit yetersiz!', 'bad');
+              const bonusDisc = Math.round(pay * 0.08);
+              state.cash -= pay;
+              state.loan.remaining = Math.max(0, state.loan.remaining - (pay + bonusDisc));
+              if (state.loan.remaining <= 0) {
+                state.loan = null;
+                state.creditScore = Math.min(900, (state.creditScore || 500) + 18);
+                toast(`Kredi erken kapatıldı! +₺${fmt(bonusDisc)} faiz tasarrufu & +18 Kredi Puanı!`, 'good');
+              } else {
+                state.creditScore = Math.min(900, (state.creditScore || 500) + 5);
+                toast(`₺${fmt(pay)} ödendi (+₺${fmt(bonusDisc)} faiz indirimi düştü)!`, 'good');
+              }
+              logFinance('loan', -pay, 'Kısmi Kredi Erken Kapama');
+              saveAccounts(); renderHUD(); openSub('bank');
+            };
+          }
+
+          // DEV-03 & DEV-11: Şirket — Araç Tahsisi/Esnek Prim + Ortak Hedef Kasası
+          if (type === 'company' && state.company) {
+            const co = state.company;
+            const extra = $('v123CompExtra');
+            // DEV-03: Her oyuncu şoföre Tahsis & Prim butonu
+            if (extra) {
+              extra.querySelectorAll('[data-cmem]').forEach(btn => {
+                const rowEl = btn.parentElement;
+                if (!rowEl || rowEl.querySelector('[data-cterm]')) return;
+                const wName = btn.dataset.cmem;
+                const term = (co.driverTerms && co.driverTerms[wName]) || { bonusPct: 15, vehLabel: 'Serbest' };
+                const tb = document.createElement('button');
+                tb.type = 'button';
+                tb.dataset.cterm = wName;
+                tb.className = 'btn-soft px-2 py-0.5 rounded-lg text-[10px] font-extrabold text-indigo-700 border-indigo-200 shrink-0';
+                tb.textContent = `%${term.bonusPct} Prim`;
+                tb.onclick = () => {
+                  const fleet = (state.vehicles || []).filter(v => (v.ownerRole || 'driver') === 'owner');
+                  showModal(`Şoför Tahsis & Prim: ${escHtml(wName)}`, `
+                    <div class="space-y-2.5 text-xs">
+                      <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-1">Tahsis Edilen Filo Aracı</label>
+                        <select id="selAssignVeh" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                          <option value="Serbest">Serbest (Herhangi Bir Araç)</option>
+                          ${fleet.map(v => `<option value="${escHtml(v.brand + ' ' + v.name)}" ${term.vehLabel === (v.brand + ' ' + v.name) ? 'selected' : ''}>${escHtml(v.brand)} ${escHtml(v.name)} (${v.hp} BG)</option>`).join('')}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase mb-1">Şoför Prim / Komisyon Oranı (%5 – %40)</label>
+                        <input id="inpDriverPct" type="number" min="5" max="40" value="${term.bonusPct}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black" />
+                      </div>
+                    </div>`,
+                    `<button id="btnSaveTerm" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Tahsisi Kaydet</button>`);
+                  $('btnSaveTerm').onclick = () => {
+                    co.driverTerms[wName] = {
+                      vehLabel: $('selAssignVeh').value,
+                      bonusPct: Math.min(40, Math.max(5, Number($('inpDriverPct').value || 15)))
+                    };
+                    saveAccounts(true); Cloud.upsertCompany(co).catch(() => {}); hideModal(); openSub('company');
+                    toast(`${wName} için tahsis ve %${co.driverTerms[wName].bonusPct} prim kaydedildi!`, 'good');
+                  };
+                };
+                rowEl.insertBefore(tb, rowEl.querySelector('[data-ckick]'));
+              });
+            }
+
+            // DEV-11: Şirket Ortak Hedef Kasası
+            if (!$('v1220GoalVault')) {
+              const gv = co.goalVault;
+              const pct = Math.min(100, Math.round((Number(gv.current || 0) / Math.max(1, Number(gv.target || 1))) * 100));
+              const contribs = Object.entries(gv.contribs || {}).sort((a, b) => b[1] - a[1]);
+              const box = document.createElement('div');
+              box.id = 'v1220GoalVault';
+              box.className = 'card-solid rounded-2xl p-3 space-y-2 border-sky-300 bg-sky-50/40 mt-2';
+              box.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-sky-950">Şirket Ortak Hedef Kasası</span>
+                  <span class="text-[10px] font-black text-sky-700">%${pct}</span>
+                </div>
+                <div class="text-[11px] font-bold text-slate-800">${escHtml(gv.title)} • ₺${fmt(gv.current || 0)} / ₺${fmt(gv.target || 450000)}</div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-sky-600" style="width:${pct}%"></div></div>
+                <div class="flex gap-1.5">
+                  <input id="inpGvAmt" type="number" min="1000" step="5000" value="10000" class="flex-1 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+                  <button id="btnGvDonate" class="btn-brand px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0">Kasaya Katkı Yap</button>
+                </div>
+                ${contribs.length > 0 ? `<div class="text-[10px] text-slate-600 space-y-0.5 pt-1 border-t border-sky-200">${contribs.slice(0, 5).map(([u, a]) => `<div class="flex justify-between"><span>${escHtml(u)}</span><b>₺${fmt(a)} (%${Math.round((a / Math.max(1, gv.current)) * 100)})</b></div>`).join('')}</div>` : ''}`;
+              body.appendChild(box);
+              $('btnGvDonate').onclick = () => {
+                const a = Math.max(0, Number($('inpGvAmt').value || 0));
+                if (a < 1000) return toast('En az ₺1.000 katkı yapabilirsin.', 'warn');
+                if (state.cash < a) return toast('Nakit yetersiz!', 'bad');
+                state.cash -= a;
+                gv.current = Number(gv.current || 0) + a;
+                gv.contribs = gv.contribs || {};
+                gv.contribs[state.username] = Number(gv.contribs[state.username] || 0) + a;
+                logFinance('other', -a, 'Şirket Ortak Hedef Kasası');
+                saveAccounts(true); Cloud.upsertCompany(co).catch(() => {}); renderHUD(); openSub('company');
+                toast(`Ortak hedef kasasına ₺${fmt(a)} aktarıldı!`, 'good');
+              };
+            }
+          }
+
+          // DEV-08 & DEV-13: Harita — Şehre Tıklayınca İş Filtreleme + Şehir Uzmanlığı
+          if (type === 'map' && !$('v1220MapFilterBox')) {
+            const box = document.createElement('div');
+            box.id = 'v1220MapFilterBox';
+            box.className = 'card-solid rounded-2xl p-3 space-y-2 border-orange-200 mt-2';
+            const cityList = Object.values(CITIES);
+            const renderCityJobs = (cid) => {
+              const c = CITIES[cid] || CITIES.ist;
+              const cnt = Number((state.cityMastery && state.cityMastery[cid]) || 0);
+              const perk = cnt >= 30 ? 'Altın Hakim (-%10 komisyon/süre)' : (cnt >= 15 ? 'Gümüş Uzman (-%6)' : (cnt >= 5 ? 'Bronz Uzman (-%3)' : `Uzmanlık: ${cnt}/5 Sefer`));
+              const peers = cityList.filter(x => x.id !== cid).slice(0, 4);
+              $('v1220CityJobsOut').innerHTML = `
+                <div class="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">${escHtml(c.name)} • ${perk}</div>
+                <div class="space-y-1.5 mt-1.5">
+                  ${peers.map(d => {
+                    const km = calcKm(c, d);
+                    const pay = Math.round(1150 + km * 5.4);
+                    return `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+                      <div><b>${escHtml(c.name)} → ${escHtml(d.name)}</b> <span class="text-slate-500">(${fmt(km)} km)</span></div>
+                      <button type="button" data-map-go="${c.id}:${d.id}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">₺${fmt(pay)} ›</button>
+                    </div>`;
+                  }).join('')}
+                </div>`;
+              $('v1220CityJobsOut').querySelectorAll('[data-map-go]').forEach(b => b.onclick = () => {
+                const [fId, tId] = b.dataset.mapGo.split(':');
+                const fc = CITIES[fId], tc = CITIES[tId];
+                const km = calcKm(fc, tc);
+                const cls = (state.licenses || []).includes('semi') ? 'semi' : ((state.licenses || []).includes('truck') ? 'truck' : 'van');
+                openContractDetail({
+                  id: 'mapf_' + Date.now(), isNpcJob: true, fromId: fc.id, toId: tc.id,
+                  km, classId: cls, cargo: CARGO_TYPES[0], cargoDetail: `${fc.name} Harita Filtresi Seferi`,
+                  hotBonus: 10, basePay: Math.round(1150 + km * 5.4), weather: 'Açık',
+                  partner: { name: 'Harita Sevkiyat', company: fc.name },
+                  npcModel: VEHICLE_MODELS.find(m => m.classId === cls) || VEHICLE_MODELS[0]
+                });
+              });
+            };
+            box.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-slate-900">Şehre Göre İş Filtrele & Uzmanlık</span>
+                <select id="selMapCityFilter" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-bold">
+                  ${cityList.map(c => `<option value="${c.id}" ${c.id === state.cityId ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div id="v1220CityJobsOut"></div>`;
+            body.prepend(box);
+            $('selMapCityFilter').onchange = (e) => renderCityJobs(e.target.value);
+            renderCityJobs(state.cityId || 'ist');
+          }
+
+          // DEV-16: Oyuncu Profili — Kişisel Hedef Takip Çubuğu + Şehir Uzmanlıkları
+          if (type === 'profile' && !$('v1220PersonalGoalCard')) {
+            const g = state.personalGoal || { name: 'Atlas Olimpos 730', price: 680000 };
+            const pct = Math.min(100, Math.round((Number(state.cash || 0) / Math.max(1, Number(g.price || 1))) * 100));
+            const topCities = Object.entries(state.cityMastery || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            const card = document.createElement('div');
+            card.id = 'v1220PersonalGoalCard';
+            card.className = 'card-solid rounded-2xl p-3 space-y-2 border-indigo-200 bg-indigo-50/40 mt-2';
+            card.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-indigo-950">Kişisel Hedef Takip Çubuğu</span>
+                <button id="btnPickGoal" type="button" class="btn-soft px-2 py-0.5 rounded-lg text-[10px] font-extrabold text-indigo-700">Hedef Değiştir</button>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span>${escHtml(g.name)}</span>
+                <span class="text-[#ea580c] font-black">%${pct}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div>
+              <div class="text-[10px] text-slate-500">Mevcut Nakit: ₺${fmt(Math.round(state.cash || 0))} / ₺${fmt(g.price || 0)}</div>
+              ${topCities.length > 0 ? `<div class="pt-1 border-t border-indigo-200/70 text-[10px] text-indigo-900 font-bold">Şehir Uzmanlıkların: ${topCities.map(([cid, n]) => `${CITIES[cid]?.name || cid} (${n} sefer)`).join(' • ')}</div>` : ''}`;
+            body.prepend(card);
+            $('btnPickGoal').onclick = () => {
+              showModal('Kişisel Hedefini Seç', `
+                <div class="space-y-1.5 max-h-72 overflow-y-auto scroll-clean text-xs">
+                  ${VEHICLE_MODELS.filter(m => !m.realMoneyTL).map(m => `
+                    <button type="button" data-set-goal="${escHtml(m.brand + ' ' + m.model)}" data-goal-p="${m.price}" class="w-full flex items-center justify-between bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl px-3 py-2 text-left">
+                      <span class="font-black text-slate-900">${escHtml(m.brand)} ${escHtml(m.model)}</span>
+                      <span class="font-mono font-bold text-[#ea580c]">₺${fmt(m.price)}</span>
+                    </button>`).join('')}
+                </div>`,
+                `<button data-close-modal="1" class="btn-soft w-full py-2 rounded-xl text-xs font-extrabold">Kapat</button>`);
+              document.querySelectorAll('[data-set-goal]').forEach(b => b.onclick = () => {
+                state.personalGoal = { name: b.dataset.setGoal, price: Number(b.dataset.goalP || 100000) };
+                saveAccounts(); hideModal(); openSub('profile'); toast(`Hedef sabitlendi: ${state.personalGoal.name}!`, 'good');
+              });
+            };
+          }
+
+          // DEV-12: Lig & Ödüller ekranına Haftalık Eşit Şartlar (Time Trial) kartı ekle
+          if (type === 'league' && !$('v1220TimeTrialBanner')) {
+            const tt = document.createElement('div');
+            tt.id = 'v1220TimeTrialBanner';
+            tt.className = 'card-solid rounded-2xl p-3 border-indigo-300 bg-indigo-50/50 flex items-center justify-between gap-2 mt-2';
+            tt.innerHTML = `
+              <div>
+                <div class="text-xs font-black text-indigo-950">Haftalık Eşit Şartlar Yarışması (Time Trial)</div>
+                <div class="text-[10px] text-indigo-800">Herkes aynı araç ve aynı rotayla yarışır — en yüksek net kârı çıkar!</div>
+              </div>
+              <button id="btnOpenTTFromLeague" type="button" class="btn-brand px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">Katıl ›</button>`;
+            body.prepend(tt);
+            $('btnOpenTTFromLeague').onclick = openTimeTrialModal;
+          }
+        };
+
+        // ---- HOOK renderAll: DEV-01, DEV-02, DEV-06, DEV-07, DEV-09, DEV-14, DEV-15 ----
+        const _origRenderAll1220 = renderAll;
+        renderAll = function () {
+          _origRenderAll1220();
+          if (!state) return;
+          ensureV1220State(state);
+          renderPinnedShortcutsBar();
+          renderDesktopSplitRail();
+          renderFirst5MinGuide();
+          decorateJobsWithTlPerMin();
+          injectUsedTradeInButtons();
+
+          // DEV-01 & DEV-02: Garaj ekranına Filo Komuta Merkezi butonu + Aktif Araç ROI çubuğu
+          const garSec = $('view-garage');
+          if (garSec) {
+            const vehs = getRoleVehicles();
+            if (!$('v1220FleetBar') && vehs.length > 0) {
+              const fb = document.createElement('div');
+              fb.id = 'v1220FleetBar';
+              fb.className = 'card-solid rounded-2xl p-2.5 mb-2 flex items-center justify-between gap-2 border-indigo-200 bg-indigo-50/40';
+              fb.innerHTML = `
+                <div class="min-w-0">
+                  <div class="text-[11px] font-black text-indigo-950">Filo Komuta Merkezi & ROI (${vehs.length} Araç)</div>
+                  <div class="text-[9.5px] text-indigo-800 font-semibold">Tek tıkla toplu bakım, yakıt, yıkama ve kâr/zarar takibi</div>
+                </div>
+                <button id="btnOpenFleetCmd" type="button" class="btn-brand px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">Yönet ›</button>`;
+              garSec.prepend(fb);
+              $('btnOpenFleetCmd').onclick = openFleetCommandModal;
+            } else if ($('v1220FleetBar') && $('btnOpenFleetCmd')) {
+              $('btnOpenFleetCmd').onclick = openFleetCommandModal;
+            }
+          }
+        };
+
+        // ---- DEV-13 & DEV-02 & DEV-12: SEFER TAMAMLANINCA ŞEHİR UZMANLIĞI, ROI VE TIME TRIAL KAYDI ----
+        const _origFinishTrip1220 = typeof finishTrip === 'function' ? finishTrip : null;
+        if (_origFinishTrip1220) {
+          finishTrip = function (t, ...rest) {
+            const res = _origFinishTrip1220(t, ...rest);
+            try {
+              if (state && t) {
+                ensureV1220State(state);
+                if (t.toId) state.cityMastery[t.toId] = Number(state.cityMastery[t.toId] || 0) + 1;
+                if (t.vehUid) {
+                  const v = (state.vehicles || []).find(x => x.uid === t.vehUid);
+                  if (v && v.roi) v.roi.netEarned = Number(v.roi.netEarned || 0) + Number(t.basePay || 0);
+                }
+                if (t.isTimeTrial && t.timeTrialWeek) {
+                  const prev = Number(state.timeTrial[t.timeTrialWeek] || 0);
+                  if (Number(t.basePay || 0) > prev) {
+                    state.timeTrial[t.timeTrialWeek] = Math.round(Number(t.basePay || 0));
+                    toast(`Yeni Haftalık Time Trial Rekoru: ₺${fmt(state.timeTrial[t.timeTrialWeek])}!`, 'good');
+                  }
+                }
+                saveAccounts();
+              }
+            } catch (e) {}
+            return res;
+          };
+        }
+
+        // İlk açılışta DM rozetini ve kısayolları hazırla
+        setTimeout(() => {
+          if (state) {
+            ensureV1220State(state);
+            renderPinnedShortcutsBar();
+            renderDesktopSplitRail();
+            window.loadDirectMessagesV1220();
+          }
+        }, 1200);
+      }
+
+
         try { setupV125Systems(); } catch (e125) { console.error('v125 init:', e125); }
         try { setupV126Systems(); } catch (e126) { console.error('v126 init:', e126); }
-        try { setupV127Systems(); } catch (e127) { console.error('v127 init:', e127); } Cloud.init(); renderSavedAccs();
+        try { setupV127Systems(); } catch (e127) { console.error('v127 init:', e127); }
+        try { setupV1220Systems(); } catch (e1220) { console.error('v1220 init:', e1220); }
+        Cloud.init(); renderSavedAccs();
         if (Cloud.online) {
           const autoK = await Cloud.tryAutoLogin();
           if (autoK) { enterGame(autoK); return; }
