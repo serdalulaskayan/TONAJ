@@ -649,21 +649,6 @@
     .nb-ic-lg { width: 22px; height: 22px; vertical-align: -5px; }
 
 
-    /* v1.2.20 DEV-09: Masaüstü İki Sütunlu Görünüm (Split-View) */
-    @media (min-width: 1024px) {
-      body.v1220-split #appShell {
-        max-width: 1120px !important;
-        width: 100% !important;
-        display: grid !important;
-        grid-template-columns: 360px 1fr;
-        grid-template-rows: auto 1fr auto;
-      }
-      body.v1220-split #appShell > header { grid-column: 1 / -1; }
-      body.v1220-split #appShell > nav { grid-column: 1 / -1; }
-      body.v1220-split #v1220SplitRail { display: flex !important; grid-column: 1; grid-row: 2; }
-      body.v1220-split #appShell > main { grid-column: 2; grid-row: 2; }
-    }
-
   </style>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -896,7 +881,7 @@
               <ul class="list-disc pl-4 space-y-0.5 text-[10.5px] text-slate-700 font-semibold">
                 <li>Telsiz'e doğrudan <b>DM</b> sekmesi ve oyuncu profillerine <b>DM Gönder</b> butonu eklendi; sohbette tıklanabilir ilan/rota kartı paylaşılabilir.</li>
                 <li><b>Filo Komuta Merkezi</b>, araç bazlı Kâr/Zarar (ROI), <b>₺/dk</b> verimlilik göstergesi, <b>Şehir Uzmanlığı</b> ve <b>2. El Araç Takası</b> eklendi.</li>
-                <li>Sabitlenebilir Hızlı Kısayollar, Kişisel Hedef Takip Çubuğu, Haftalık Eşit Şartlar Yarışması ve Masaüstü Çift Sütun görünümü yayında.</li>
+                <li>Sabitlenebilir Hızlı Kısayollar, Kişisel Hedef Takip Çubuğu ve Haftalık Eşit Şartlar Yarışması (Time Trial) yayında.</li>
                 <li>Usta-Çırak eşleşmesi, Birlik Üye Listesi, Eğlence net kâr/zarar sıralaması, geri tuşu ve grafik paylaşım logosu düzeltildi.</li>
               </ul>
         </div>
@@ -12708,7 +12693,7 @@
         if ($('hourlyClock')) $('hourlyClock').textContent = fmtSec(remHz);
         if (state.marketNews && state.marketNews.nextResetAt) {
           const remN = Math.max(0, Math.ceil((state.marketNews.nextResetAt - Date.now()) / 1000));
-          if (remN === 0) { generateDailyNews(state); if (activeChatCh === 'news') renderChatView(); }
+          if (remN === 0) { generateDailyNews(state); if (activeChatCh === 'news') renderChat(); }
           if ($('newsCountdown')) $('newsCountdown').textContent = fmtSec(remN);
         }
         renderActiveTimersAndTrips();
@@ -17580,17 +17565,11 @@
             const msg = (inp && inp.value || '').trim();
             if (!msg) return;
             inp.value = '';
-            const okDm = await Cloud.sendDm(window._dmActivePeer, txt);
+            const okDm = await Cloud.sendDm(window._dmActivePeer, msg);
             if (!okDm) toast('Mesaj gönderilemedi, tekrar dene.', 'bad');
             await loadDmMessages();
             renderDmViewInChat();
-            if (Cloud.isOnline()) {
-              try {
-                await Cloud.client.from('tonaj_chat').insert({ channel: ch, sender_name: state.username, message: msg });
-                Cloud.sendNotification && Cloud.sendNotification(window._dmActivePeer, `Yeni Özel Mesaj (${state.username})`, msg.slice(0, 60), 'info');
-              } catch (e) {}
-            }
-          }, true);
+                      }, true);
         }
 
         // Poll incoming DMs every 12s for unread badge + instant toast
@@ -17878,7 +17857,7 @@
           btn.onclick = () => {
             if ($('chatDrawer')) $('chatDrawer').classList.add('hidden');
             if (btn.dataset.openCard === 'used') {
-              switchTab('market');
+              switchView('market');
               const ub = document.querySelector('[data-msub="used"]');
               if (ub) ub.click();
               toast('2. El pazarına yönlendirildin!', 'info');
@@ -18073,7 +18052,7 @@
         document.querySelectorAll('[data-fleet-go]').forEach(b => b.onclick = () => {
           state.selectedGarageUid = b.dataset.fleetGo;
           hideModal();
-          switchTab('jobs');
+          switchView('jobs');
           toast('Araç seçildi — şimdi bir sefer seçip yola çıkarabilirsin!', 'info');
         });
       }
@@ -18172,8 +18151,7 @@
           const item = SHORTCUT_CATALOG[k] || SHORTCUT_CATALOG.bank;
           return `<button type="button" data-pin-sub="${item.sub}" class="flex-1 py-1 px-2 rounded-lg bg-white/90 border border-slate-200 hover:border-[#f97316] text-slate-800 truncate shadow-sm transition">${item.label}</button>`;
         }).join('') +
-        `<button type="button" id="btnPinCfg" title="Kısayolları Düzenle" class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-[#ea580c] shrink-0">⚙</button>` +
-        `<button type="button" id="btnToggleSplit" title="Masaüstü Çift Sütun" class="hidden lg:inline-flex px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 hover:border-[#f97316] shrink-0">◫</button>`;
+        `<button type="button" id="btnPinCfg" title="Kısayolları Düzenle" class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-[#ea580c] shrink-0">⚙</button>`;
 
         bar.querySelectorAll('[data-pin-sub]').forEach(b => b.onclick = () => openSub(b.dataset.pinSub));
         $('btnPinCfg').onclick = () => {
@@ -18197,56 +18175,6 @@
             saveAccounts(); renderPinnedShortcutsBar(); hideModal(); toast('Hızlı kısayollar güncellendi!', 'good');
           };
         };
-        if ($('btnToggleSplit')) $('btnToggleSplit').onclick = () => {
-          document.body.classList.toggle('v1220-split');
-          try { localStorage.setItem('tonaj_split_v1220', document.body.classList.contains('v1220-split') ? '1' : '0'); } catch (e) {}
-          renderDesktopSplitRail();
-        };
-      }
-
-      // ---- DEV-09: MASAÜSTÜ SOL SÜTUN (HARİTA + TELEMETRİ) ----
-      function renderDesktopSplitRail() {
-        const shell = $('appShell');
-        if (!shell || !state) return;
-        let rail = $('v1220SplitRail');
-        if (!rail) {
-          rail = document.createElement('aside');
-          rail.id = 'v1220SplitRail';
-          rail.className = 'hidden flex-col gap-2.5 p-3 border-r border-slate-200 bg-slate-50/90 overflow-y-auto scroll-clean';
-          const mainEl = shell.querySelector('main');
-          if (mainEl) shell.insertBefore(rail, mainEl);
-        }
-        const curCity = CITIES[state.cityId] || CITIES.ist;
-        const mTrips = Number((state.cityMastery && state.cityMastery[curCity.id]) || 0);
-        const mTier = mTrips >= 30 ? 'Altın Hakim (-%10)' : (mTrips >= 15 ? 'Gümüş Uzman (-%6)' : (mTrips >= 5 ? 'Bronz Uzman (-%3)' : `${mTrips}/5 Sefer`));
-        rail.innerHTML = `
-          <div class="card-solid rounded-2xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-black text-slate-500 uppercase">Canlı Konum & Uzmanlık</span>
-              <span class="text-[10px] font-black text-[#ea580c]">${curCity.name}</span>
-            </div>
-            <div class="text-xs font-black text-slate-900">${curCity.name} (${curCity.country})</div>
-            <div class="text-[10.5px] font-bold text-emerald-700">Şehir Uzmanlığı: ${mTier}</div>
-            <button id="btnRailMap" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-sky-700 mt-1">Etkileşimli Haritayı Aç ›</button>
-          </div>
-          <div class="card-solid rounded-2xl p-3 space-y-1.5">
-            <div class="text-[10px] font-black text-slate-500 uppercase">Hızlı Operasyonlar</div>
-            <button id="btnRailFleet" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-left px-2.5">Filo Komuta Merkezi</button>
-            <button id="btnRailTT" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-left px-2.5 text-indigo-700">Haftalık Eşit Şartlar (Time Trial)</button>
-            <button id="btnRailDm" class="btn-soft w-full py-1.5 rounded-xl text-[11px] font-extrabold text-left px-2.5 text-[#ea580c]">Direkt Mesaj Kutusu (DM)</button>
-          </div>`;
-        if ($('btnRailMap')) $('btnRailMap').onclick = () => openSub('map');
-        if ($('btnRailFleet')) $('btnRailFleet').onclick = openFleetCommandModal;
-        if ($('btnRailTT')) $('btnRailTT').onclick = openTimeTrialModal;
-        if ($('btnRailDm')) $('btnRailDm').onclick = () => {
-          activeChatCh = 'dm';
-          if ($('chatDrawer')) $('chatDrawer').classList.remove('hidden');
-          document.querySelectorAll('.ch-btn').forEach(b => {
-            const on = b.dataset.ch === 'dm';
-            b.className = `ch-btn py-1.5 rounded-lg relative ${on ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
-          });
-          window.loadDirectMessagesV1220().then(() => window.renderDmTabV1220());
-        };
       }
 
       // ---- DEV-15: ADIM ADIM İLK 5 DAKİKA REHBERİ ----
@@ -18260,8 +18188,8 @@
           return;
         }
         const steps = [
-          { title: '1/3 • İlk Seferini Başlat', desc: 'Seferler ekranından bir yük seç ve ilk gelirini kazan!', btn: 'Seferlere Git →', act: () => switchTab('jobs') },
-          { title: '2/3 • Bakım & Yakıt Kontrolü', desc: 'Garaj ekranından aracının yakıt ve kondisyonunu kontrol et.', btn: 'Garaja Git →', act: () => switchTab('garage') },
+          { title: '1/3 • İlk Seferini Başlat', desc: 'Seferler ekranından bir yük seç ve ilk gelirini kazan!', btn: 'Seferlere Git →', act: () => switchView('jobs') },
+          { title: '2/3 • Bakım & Yakıt Kontrolü', desc: 'Garaj ekranından aracının yakıt ve kondisyonunu kontrol et.', btn: 'Garaja Git →', act: () => switchView('garage') },
           { title: '3/3 • İlk Yükseltmeni veya Hedefini Seç', desc: 'Garaj yükseltmesi veya Profil > Kişisel Hedef belirle.', btn: 'Profile Git →', act: () => openSub('profile') }
         ];
         const curIdx = Math.min(2, Number(state.tripsDone || 0) >= 1 ? Math.max(1, g.step || 1) : (g.step || 0));
@@ -18407,13 +18335,6 @@
       function setupV1220Systems() {
         if (window._v1220Wired) return;
         window._v1220Wired = true;
-
-        // Split-view tercihini hatırla
-        try {
-          if (window.innerWidth >= 1024 && localStorage.getItem('tonaj_split_v1220') !== '0') {
-            document.body.classList.add('v1220-split');
-          }
-        } catch (e) {}
 
         // ---- BUG-01 & DEV-10: TELSİZ DM SEKME + KART PAYLAŞIMI BAĞLANTISI ----
         const chatForm = $('chatForm');
@@ -18774,7 +18695,6 @@
           if (!state) return;
           ensureV1220State(state);
           renderPinnedShortcutsBar();
-          renderDesktopSplitRail();
           renderFirst5MinGuide();
           decorateJobsWithTlPerMin();
           injectUsedTradeInButtons();
@@ -18802,16 +18722,19 @@
         };
 
         // ---- DEV-13 & DEV-02 & DEV-12: SEFER TAMAMLANINCA ŞEHİR UZMANLIĞI, ROI VE TIME TRIAL KAYDI ----
-        const _origFinishTrip1220 = typeof finishTrip === 'function' ? finishTrip : null;
-        if (_origFinishTrip1220) {
-          finishTrip = function (t, ...rest) {
-            const res = _origFinishTrip1220(t, ...rest);
+        const _origFinishPhase1220 = typeof finishPhase === 'function' ? finishPhase : null;
+        if (_origFinishPhase1220) {
+          finishPhase = function (...rest) {
+            const p = activePhase;
+            const t = p && p.contract;
+            const vehUid = p && p.ownV && p.ownV.uid;
+            const res = _origFinishPhase1220.apply(this, rest);
             try {
               if (state && t) {
                 ensureV1220State(state);
                 if (t.toId) state.cityMastery[t.toId] = Number(state.cityMastery[t.toId] || 0) + 1;
-                if (t.vehUid) {
-                  const v = (state.vehicles || []).find(x => x.uid === t.vehUid);
+                if (vehUid) {
+                  const v = (state.vehicles || []).find(x => x.uid === vehUid);
                   if (v && v.roi) v.roi.netEarned = Number(v.roi.netEarned || 0) + Number(t.basePay || 0);
                 }
                 if (t.isTimeTrial && t.timeTrialWeek) {
@@ -18833,8 +18756,7 @@
           if (state) {
             ensureV1220State(state);
             renderPinnedShortcutsBar();
-            renderDesktopSplitRail();
-            window.loadDirectMessagesV1220();
+              window.loadDirectMessagesV1220();
           }
         }, 1200);
       }
