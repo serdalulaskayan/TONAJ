@@ -1,5 +1,5 @@
-// TONAJ Online PWA Service Worker (v1.2.18 — Versioned Cache + Push Navigation)
-const CACHE_NAME = 'tonaj-static-v1.2.18';
+// TONAJ Online PWA Service Worker (v1.2.19 — Versioned Cache + Push Navigation)
+const CACHE_NAME = 'tonaj-static-v1.2.19';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
