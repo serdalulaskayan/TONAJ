@@ -3537,6 +3537,12 @@
       function adminBadgeHtml(isAdmin) {
         return isAdmin ? `<img src="${ASSETS.icons.icon_admin}" title="Yönetici" class="w-4 h-4 object-contain inline-block align-middle shrink-0" />` : '';
       }
+      function getMyCompanyChannel() {
+        if (!state) return null;
+        const nm = state.company ? state.company.name : (state.joinedCompany ? state.joinedCompany.name : '');
+        if (!nm) return null;
+        return 'company:' + String(nm).trim().toLowerCase().replace(/[^a-z0-9ğüşıöçâîû]+/g, '_').slice(0, 48);
+      }
       function getActiveChatTag() {
         if (!state) return null;
         const pref = state.chatTagPref || 'company';
@@ -3547,7 +3553,7 @@
           return String(fallbackName || '').replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/g, '').toUpperCase().slice(0, 4) || null;
         };
         if (pref === 'coop') return state.coop ? cleanTag(state.coop.tag, state.coop.name) : null;
-        return state.company ? cleanTag(state.company.tag, state.company.name) : (state.coop ? cleanTag(state.coop.tag, state.coop.name) : null);
+        return state.company ? cleanTag(state.company.tag, state.company.name) : (state.joinedCompany ? cleanTag(state.joinedCompany.tag, state.joinedCompany.name) : (state.coop ? cleanTag(state.coop.tag, state.coop.name) : null));
       }
       function applyTheme() {
         document.body.classList.remove('dark-mode');
@@ -4099,9 +4105,10 @@
           try {
             const threeMinAgo = new Date(Date.now() - 3 * 60 * 1000).toISOString();
             const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+            const compCh = getMyCompanyChannel();
             const [genRes, grpRes, newsRes, evRes] = await Promise.all([
               this.client.from('tonaj_chat').select('*').eq('channel', 'general').gte('created_at', threeMinAgo).order('created_at', { ascending: false }).limit(60),
-              this.client.from('tonaj_chat').select('*').in('channel', ['coop', 'company']).order('created_at', { ascending: false }).limit(80),
+              this.client.from('tonaj_chat').select('*').in('channel', compCh ? ['coop', compCh] : ['coop']).order('created_at', { ascending: false }).limit(80),
               this.client.from('tonaj_chat').select('*').eq('channel', 'news').gte('created_at', dayAgo).order('created_at', { ascending: false }).limit(20),
               this.client.from('tonaj_chat').select('*').eq('channel', 'event').order('created_at', { ascending: false }).limit(1)
             ]);
@@ -4134,7 +4141,7 @@
                 time: new Date(r.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
               };
               if (r.channel === 'coop') coop.push(msg);
-              else if (r.channel === 'company') comp.push(msg);
+              else if (compCh && r.channel === compCh) comp.push(msg);
               else gen.push(msg);
             });
             state.chats.general = gen;
@@ -4145,6 +4152,7 @@
 
         async sendChat(channel, text, sharedAdId = null) {
           if (!this.online || !state) return;
+          if (channel === 'company') { channel = getMyCompanyChannel(); if (!channel) return; }
           try {
             await this.client.from('tonaj_chat').insert({
               channel,
@@ -4330,6 +4338,7 @@
               window._dmAllMsgs.push(data.dm);
             }
             this.sendNotification(toUser, `Yeni Mesaj: ${state.username}`, String(message || '').slice(0, 80), 'info');
+            try { if (typeof window.markDmPeerSeenV1220 === 'function') window.markDmPeerSeenV1220(toUser); } catch (e) {}
             return true;
           } catch (e) { return false; }
         },
@@ -4667,7 +4676,13 @@
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tonaj_chat' }, (payload) => {
               const r = payload.new;
               if (!state || !r || r.sender === state.username) return;
-              const ch = (r.channel === 'coop' || r.channel === 'company') ? r.channel : 'general';
+              let ch;
+              if (r.channel === 'coop') ch = 'coop';
+              else if (r.channel === 'general') ch = 'general';
+              else if (typeof r.channel === 'string' && r.channel.indexOf('company:') === 0) {
+                if (r.channel !== getMyCompanyChannel()) return;
+                ch = 'company';
+              } else return;
               state.chats[ch].push({
                 id: r.id, senderId: r.sender, sender: r.sender, tag: r.tag || null,
                 avatarIdx: r.avatar_idx || 0, isPro: !!r.is_pro, isAdmin: !!r.is_admin,
@@ -4819,7 +4834,7 @@
               const mine = m.from_user === state.username;
               return `<div class="p-2 rounded-xl text-xs ${mine ? 'bg-orange-100 ml-8 text-slate-900' : 'bg-slate-100 mr-8 text-slate-900'}">
                 <div class="text-[9px] font-bold text-slate-500">${mine ? 'Sen' : escHtml(m.from_user)}</div>
-                <div class="break-words">${escHtml(m.message)}</div>
+                <div class="break-words">${window.renderCardTokenHtml ? window.renderCardTokenHtml(m.message) : escHtml(m.message)}</div>
               </div>`;
             }).join('')}
           </div>
@@ -9164,6 +9179,7 @@
           const needXp = state.coop.level * 150;
           const donSteps = [{ tl: 250, xp: 10 }, { tl: 500, xp: 20 }, { tl: 1000, xp: 40 }];
           const donDone = state.coop.donatedToday >= 3;
+          const coopMaxed = state.coop.level >= 5;
           const curStep = donSteps[Math.min(state.coop.donatedToday, 2)];
           const _uLow = (state.username || '').toLowerCase(); const meMem = state.coop.membersList.find(m => (m.name || '').toLowerCase() === _uLow || (m.id || '').toLowerCase() === _uLow || m.id === 'me') || { role: 'Üye' };
           const canManage = meMem.role === 'Kurucu' || meMem.role === 'Yardımcı Lider';
@@ -9175,10 +9191,10 @@
                   <div class="text-[10px] text-emerald-700 font-bold">Sv.${state.coop.level} • %${state.coop.level * 2} Buff • Rolün: ${meMem.role}</div></div>
                 <div class="bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-black text-amber-900">${state.coop.points} BP</div>
               </div>
-              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#f97316]" style="width:${state.coop.level >= 20 ? 100 : Math.min(100, Math.round((state.coop.xp / needXp) * 100))}%"></div></div>
-              <div class="flex justify-between text-[10px] text-slate-500 font-semibold"><span>${state.coop.level >= 20 ? '<b class="text-emerald-700">MAKS. SEVİYE (Sv.20)</b>' : `Birlik XP: ${state.coop.xp}/${needXp}`}</span><span>Günlük Bağış: ${state.coop.donatedToday}/3</span></div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#f97316]" style="width:${coopMaxed ? 100 : Math.min(100, Math.round((state.coop.xp / needXp) * 100))}%"></div></div>
+              <div class="flex justify-between text-[10px] text-slate-500 font-semibold"><span>${coopMaxed ? '<b class="text-emerald-700">MAKS. SEVİYE (Sv.5)</b>' : `Birlik XP: ${state.coop.xp}/${needXp}`}</span><span>Günlük Bağış: ${state.coop.donatedToday}/3</span></div>
               <button id="btnDonCoop" ${donDone ? 'disabled' : ''} class="${donDone ? 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">
-                ${donDone ? 'Günlük Bağış Hakkı Doldu (3/3)' : `₺${fmt(curStep.tl)} Bağışla (+${curStep.xp} XP & +${curStep.xp} BP)`}
+                ${donDone ? 'Günlük Bağış Hakkı Doldu (3/3)' : `₺${fmt(curStep.tl)} Bağışla (${coopMaxed ? '' : '+' + curStep.xp + ' XP & '}+${curStep.xp} BP)`}
               </button>
             </div>
 
@@ -9226,11 +9242,11 @@
             if (state.coop.donatedToday >= 3) return;
             const stp = donSteps[state.coop.donatedToday];
             if (state.cash < stp.tl) return toast(`₺${fmt(stp.tl)} gerekli!`, 'bad');
-            state.cash -= stp.tl; state.coop.donatedToday++; state.coop.xp += stp.xp; state.coop.points += stp.xp;
+            state.cash -= stp.tl; state.coop.donatedToday++; if (!coopMaxed) state.coop.xp += stp.xp; state.coop.points += stp.xp;
             const mm = state.coop.membersList.find(m => m.name === state.username || m.id === state.username || m.id === 'me'); if (mm) mm.donated = (Number(mm.donated) || 0) + stp.tl; Cloud.updateCoopRow(state.coop);
             if (state.coop.xp >= state.coop.level * 150 && state.coop.level < 5) { state.coop.xp = 0; state.coop.level++; toast(`Birlik Sv.${state.coop.level} oldu!`, 'good'); }
             addQuestProg('q_donate', 1); saveAccounts(); renderAll(); AudioSys.play('good');
-            toast(`₺${fmt(stp.tl)} bağışlandı! +${stp.xp} XP ve +${stp.xp} BP`, 'good');
+            toast(coopMaxed ? `₺${fmt(stp.tl)} bağışlandı! +${stp.xp} BP` : `₺${fmt(stp.tl)} bağışlandı! +${stp.xp} XP ve +${stp.xp} BP`, 'good');
           });
 
           const ctb = $('coopTabBody');
@@ -9915,6 +9931,16 @@
             };
             $('btnFoundC').addEventListener('click', () => doFoundCompany(false));
             if ($('btnFoundCDia')) $('btnFoundCDia').addEventListener('click', () => doFoundCompany(true));
+            if (state.joinedCompany) {
+              const foundCard = body.firstElementChild;
+              if (foundCard) {
+                foundCard.classList.add('hidden');
+                const note = document.createElement('div');
+                note.className = 'card-solid rounded-2xl p-3 text-[11px] font-bold text-slate-700';
+                note.innerHTML = `<b class="text-emerald-700">${escHtml(state.joinedCompany.name)}</b> şirketinde çalışıyorsun. Kendi şirketini kurmak için önce aşağıdan şirketten ayrılmalısın.`;
+                body.insertBefore(note, foundCard);
+              }
+            }
 
             // Real Companies Directory from Supabase (tonaj_companies)
             const dir = document.createElement('div'); dir.className = 'card-solid rounded-2xl p-3 space-y-2';
@@ -11911,7 +11937,7 @@
         const isNews = activeChatCh === 'news';
         const lockedGen = activeChatCh === 'general' && !state.pro && state.tripsDone < 5;
         const lockedCoop = activeChatCh === 'coop' && !state.coop;
-        const lockedComp = activeChatCh === 'company' && !state.company;
+        const lockedComp = activeChatCh === 'company' && !state.company && !state.joinedCompany;
         const cantWrite = isNews || lockedGen || lockedCoop || lockedComp;
 
         $('chatInput').disabled = cantWrite;
@@ -11923,7 +11949,7 @@
           ? 'Haberler kanalı salt okunurdur.'
           : (lockedGen
             ? `Yazmak için 5 teslimat yap (${state.tripsDone}/5)`
-            : (lockedCoop ? 'Önce bir birliğe katıl...' : (lockedComp ? 'Önce şirket kur...' : 'Telsiz mesajı yaz...')));
+            : (lockedCoop ? 'Önce bir birliğe katıl...' : (lockedComp ? 'Önce bir şirkete katıl veya şirket kur...' : 'Telsiz mesajı yaz...')));
 
         if (isNews) {
           generateDailyNews(state);
@@ -11979,12 +12005,13 @@
                 </button>
                 <span class="text-[9px] text-slate-400 font-bold shrink-0">${m.time || ''}</span>
               </div>
-              <div class="text-[11px] text-slate-800 font-semibold leading-snug break-words">${nbIconize(m.text)}</div>
+              <div class="text-[11px] text-slate-800 font-semibold leading-snug break-words">${(window.renderCardTokenHtml && /\[CARD:/.test(String(m.text || ''))) ? window.renderCardTokenHtml(m.text) : nbIconize(m.text)}</div>
               ${m.sharedAdId ? `<button type="button" data-openad="${m.sharedAdId}" class="mt-1.5 w-full btn-brand text-[10px] font-extrabold py-1 rounded-lg">İlanı Havuzda Gör & Eşleş</button>` : ''}
             </div>`;
           list.appendChild(el);
         });
         list.querySelectorAll('[data-chatp]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.chatp)));
+        if (window.bindChatCardButtons) window.bindChatCardButtons(list);
         list.querySelectorAll('[data-openad]').forEach(b => b.addEventListener('click', async () => {
           const ad = await Cloud.getPoolAdById(b.dataset.openad);
           if (!ad) return toast('Bu havuz ilanı artık aktif değil (tamamlanmış veya silinmiş).', 'warn');
@@ -14374,9 +14401,6 @@
             const destCity = CITIES[nt.toId];
             if (destCity && destCity.country && destCity.country !== 'Türkiye') nt.isEuroTrip = true;
             ensureV123State(state);
-            if (state.mentor && state.mentor.myMentor) {
-              state.mentor.apprenticeTrips = (state.mentor.apprenticeTrips || 0) + 1;
-            }
             saveAccounts();
           }
         };
@@ -15221,6 +15245,7 @@
       }
 
       function updateDmBadges() {
+        if (typeof window.refreshDmBadgeV1220 === 'function') { window.refreshDmBadgeV1220(); return; }
         const total = Object.values(window._dmUnreadMap || {}).reduce((s, n) => s + Number(n || 0), 0);
         const tb = $('dmTabBadge');
         if (tb) {
@@ -15327,7 +15352,7 @@
               ${msgs.length === 0 ? '<div class="text-center text-slate-400 py-6 text-[11px]">İlk mesajını yaz!</div>' : msgs.map(m => {
                 const mine = String(m.sender_name || '').toLowerCase() === meLow;
                 return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-[82%] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold ${mine ? 'bg-[#f97316] text-white' : 'bg-white border border-slate-200 text-slate-800'}">${escHtml(m.message)}</div>
+                  <div class="max-w-[82%] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold ${mine ? 'bg-[#f97316] text-white' : 'bg-white border border-slate-200 text-slate-800'}">${window.renderCardTokenHtml ? window.renderCardTokenHtml(m.message) : escHtml(m.message)}</div>
                 </div>`;
               }).join('')}
             </div>`;
@@ -16206,7 +16231,7 @@
                     const tm = m.created_at ? new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
                     return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
                       <div class="max-w-[82%] rounded-2xl px-3 py-1.5 text-xs ${mine ? 'bg-[#f97316] text-white' : 'bg-white border border-slate-200 text-slate-900'}">
-                        <div>${m.message || ''}</div>
+                        <div class="break-words">${window.renderCardTokenHtml ? window.renderCardTokenHtml(m.message) : escHtml(m.message)}</div>
                         <div class="text-[9px] opacity-75 text-right mt-0.5">${tm}</div>
                       </div>
                     </div>`;
@@ -17805,7 +17830,45 @@
       // ---- BUG-01 & DEV-10: TELSİZ > DM SEKME + RPC + KART PAYLAŞIMI ----
       window._v1220DmRows = [];
       window._v1220DmPeer = null;
-      window._v1220DmSeenIds = new Set();
+      window._v1220DmSeenIds = {
+        _k: null, _s: null,
+        _load() {
+          const k = String(currentKey || '');
+          if (this._k !== k || !this._s) {
+            this._k = k;
+            try { this._s = new Set(JSON.parse(localStorage.getItem('tonaj_dm_seen:' + k) || '[]')); } catch (e) { this._s = new Set(); }
+          }
+          return this._s;
+        },
+        has(id) { return this._load().has(id); },
+        add(id) {
+          const st = this._load();
+          if (!st.has(id)) {
+            st.add(id);
+            try { localStorage.setItem('tonaj_dm_seen:' + this._k, JSON.stringify([...st].slice(-600))); } catch (e) {}
+          }
+          return this;
+        }
+      };
+      window.refreshDmBadgeV1220 = function () {
+        const b = $('dmTabBadge');
+        if (!b) return;
+        const myKey = String(currentKey || '').toLowerCase();
+        let n = 0;
+        (window._v1220DmRows || []).forEach(m => {
+          if (String(m.receiver_id || '').toLowerCase() === myKey && !window._v1220DmSeenIds.has(m.id)) n++;
+        });
+        b.textContent = n > 9 ? '9+' : String(n);
+        b.classList.toggle('hidden', n <= 0);
+      };
+      window.markDmPeerSeenV1220 = function (peer) {
+        const pl = String(peer || '').toLowerCase();
+        if (!pl) return;
+        (window._v1220DmRows || []).forEach(m => {
+          if (String(m.sender_id || '').toLowerCase() === pl) window._v1220DmSeenIds.add(m.id);
+        });
+        window.refreshDmBadgeV1220();
+      };
 
       window.loadDirectMessagesV1220 = async function () {
         if (!Cloud.isOnline() || !state || !currentKey) return;
@@ -17851,6 +17914,15 @@
         return escHtml(s);
       }
 
+      window.renderCardTokenHtml = renderCardTokenHtml;
+      window.bindChatCardButtons = bindChatCardButtons;
+      document.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('[data-open-card]') : null;
+        if (b && typeof b.onclick !== 'function') {
+          bindChatCardButtons(b.parentElement);
+          if (typeof b.onclick === 'function') b.onclick();
+        }
+      });
       function bindChatCardButtons(container) {
         if (!container) return;
         container.querySelectorAll('[data-open-card]').forEach(btn => {
@@ -18168,6 +18240,9 @@
               </div>
             </div>`,
             `<button id="btnSavePins" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Kısayolları Kaydet</button>`);
+          document.querySelectorAll('.pin-chk').forEach(c => c.addEventListener('change', () => {
+            if (document.querySelectorAll('.pin-chk:checked').length > 3) { c.checked = false; toast('En fazla 3 kısayol seçebilirsin!', 'warn'); }
+          }));
           $('btnSavePins').onclick = () => {
             const sel = [...document.querySelectorAll('.pin-chk:checked')].map(i => i.value).slice(0, 3);
             if (sel.length === 0) return toast('En az 1 kısayol seç!', 'warn');
@@ -18407,6 +18482,7 @@
                 p_receiver_username: peer, p_message: msg
               });
               if (data && data.ok) {
+                window.markDmPeerSeenV1220(peer);
                 await window.loadDirectMessagesV1220();
                 window.renderDmTabV1220();
                 AudioSys.play('click');
@@ -18732,6 +18808,9 @@
             try {
               if (state && t) {
                 ensureV1220State(state);
+                if (state.mentor && state.mentor.myMentor) {
+                  state.mentor.apprenticeTrips = Number(state.mentor.apprenticeTrips || 0) + 1;
+                }
                 if (t.toId) state.cityMastery[t.toId] = Number(state.cityMastery[t.toId] || 0) + 1;
                 if (vehUid) {
                   const v = (state.vehicles || []).find(x => x.uid === vehUid);
