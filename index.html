@@ -19496,12 +19496,11 @@
           if (autoK) { enterGame(autoK); return; }
         }
       };
-    })();
-  
+
       // ======================================================================
       // v1.2.24 FAZ 1 RUNTIME: TEMA MOTORU + ŞİFRE/AD DEĞİŞTİRME + GÜNLÜK KOKPİT ÖZETİ + CANLI ŞERİT
       // ======================================================================
-      (function initTonajV1224Faz1() {
+      try { (function initTonajV1224Faz1() {
         // 1) Tema Motoru (tonaj_theme: light | dark | auto)
         window.applyTonajTheme = function(mode) {
           let pref = mode || localStorage.getItem('tonaj_theme') || 'light';
@@ -19770,13 +19769,13 @@
           const htmlSeg = merged.map(item => `<span>${item}</span>`).join('<span class="text-slate-500">•</span>');
           track.innerHTML = htmlSeg + '<span class="text-slate-500">•</span>' + htmlSeg;
         })();
-      })();
+      })(); } catch (e) { console.error('[v1.2.24 initTonajV1224Faz1]', e); }
 
 
       // ======================================================================
       // v1.2.24 FAZ 2 RUNTIME: TIRBENDEN + EKSPERTİZ + NOTER/SENET + 1/1 + e-PLAKA
       // ======================================================================
-      (function initTonajV1224Faz2() {
+      try { (function initTonajV1224Faz2() {
         const getCreds = () => (Cloud && Cloud.getAuthCreds) ? Cloud.getAuthCreds() : { token: '', pwHash: '' };
         const getKey = () => String((state && state.username) || '').trim().toLowerCase();
 
@@ -20552,7 +20551,7 @@
         // Banka ekranına Senetlerim hızlı butonu ekle
         const _origOpenSub1224 = openSub;
         openSub = function(type) {
-          _origOpenSub1224(type);
+          _origOpenSub1224.apply(this, arguments);
           if (type === 'bank' && $('subBody') && !$('v1224BankSenetCard')) {
             const sc = document.createElement('div');
             sc.id = 'v1224BankSenetCard';
@@ -20563,7 +20562,7 @@
             $('btnOpenBankSenet').onclick = () => window.openMySenetlerModal();
           }
         };
-      })();
+      })(); } catch (e) { console.error('[v1.2.24 initTonajV1224Faz2]', e); }
 
 
       // ======================================================================
@@ -20571,7 +20570,7 @@
       // KAPTAN IBAN/AMBAR, TONAJ AŞIMI & İTİBAR, DİNAMİK HAVA & KIŞ LASTİĞİ,
       // FLAŞ İHALE ALARMI VE ÇOKLU DİL (i18n TR/EN/DE)
       // ======================================================================
-      (function initTonajV1224Faz3() {
+      try { (function initTonajV1224Faz3() {
         const getCreds = () => (Cloud && Cloud.getAuthCreds) ? Cloud.getAuthCreds() : { token: '', pwHash: '' };
         const getKey = () => String((state && state.username) || '').trim().toLowerCase();
         const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
@@ -21487,7 +21486,7 @@
               toast(`İtibar puanın ${ensureItibar()}/100! Kurumsal İhaleler 60 İtibar altında kilitlidir. Temiz seferlerle sicilini düzelt.`, 'bad');
               return;
             }
-            _origOpenSubFaz3(type);
+            _origOpenSubFaz3.apply(this, arguments);
             if (type === 'bank' && $('subBody') && !$('v1224BankIbanCard')) {
               const card = document.createElement('div');
               card.id = 'v1224BankIbanCard';
@@ -21562,8 +21561,9 @@
           refreshFlasIhaleBanner();
         }, 600);
         setInterval(refreshFlasIhaleBanner, 30000);
-      })();
+      })(); } catch (e) { console.error('[v1.2.24 initTonajV1224Faz3]', e); }
 
+    })();
 </script>
 </body>
 </html>
