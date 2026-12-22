@@ -998,6 +998,196 @@
     }
     button { transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease; }
     button:active:not(:disabled) { transform: scale(0.96); }
+  
+    /* ======================================================================
+       v1.2.24 DARK MODE MASTER CONTRAST OVERRIDE (SON STİL BLOĞU ÖNCELİĞİ)
+       ====================================================================== */
+    [data-theme="dark"] #subScreen,
+    [data-theme="dark"] #subBody,
+    [data-theme="dark"] .sub-screen {
+      background-color: #0B1120 !important;
+      background-image: none !important;
+      color: #F8FAFC !important;
+    }
+    [data-theme="dark"] #subScreen > div:first-child {
+      background-color: #131C31 !important;
+      background-image: none !important;
+      border-color: #24324D !important;
+      color: #F8FAFC !important;
+    }
+    [data-theme="dark"] .btn-soft {
+      background: linear-gradient(180deg, #1E2D4D 0%, #15213A 100%) !important;
+      background-image: linear-gradient(180deg, #1E2D4D 0%, #15213A 100%) !important;
+      border-color: #334870 !important;
+      color: #F1F5F9 !important;
+      box-shadow: 0 3px 0 #070C18, inset 0 1px 0 rgba(255,255,255,0.10) !important;
+    }
+    [data-theme="dark"] .btn-soft:active:not(:disabled) {
+      background: #131E36 !important;
+      background-image: none !important;
+      box-shadow: 0 1px 0 #070C18 !important;
+    }
+    /* Açık renkli Tailwind gradyanlarını koyu kokpit yüzeyine çevir */
+    [data-theme="dark"] [class*="from-white"],
+    [data-theme="dark"] [class*="from-slate-50"],
+    [data-theme="dark"] [class*="from-slate-100"],
+    [data-theme="dark"] [class*="from-gray-50"],
+    [data-theme="dark"] [class*="from-stone-50"],
+    [data-theme="dark"] [class*="from-amber-50"],
+    [data-theme="dark"] [class*="from-amber-100"],
+    [data-theme="dark"] [class*="from-orange-50"],
+    [data-theme="dark"] [class*="from-orange-100"],
+    [data-theme="dark"] [class*="from-yellow-50"],
+    [data-theme="dark"] [class*="from-yellow-100"],
+    [data-theme="dark"] [class*="from-sky-50"],
+    [data-theme="dark"] [class*="from-sky-100"],
+    [data-theme="dark"] [class*="from-blue-50"],
+    [data-theme="dark"] [class*="from-blue-100"],
+    [data-theme="dark"] [class*="from-indigo-50"],
+    [data-theme="dark"] [class*="from-indigo-100"],
+    [data-theme="dark"] [class*="from-purple-50"],
+    [data-theme="dark"] [class*="from-emerald-50"],
+    [data-theme="dark"] [class*="from-emerald-100"],
+    [data-theme="dark"] [class*="from-rose-50"],
+    [data-theme="dark"] [class*="from-pink-50"],
+    [data-theme="dark"] [class*="from-cyan-50"] {
+      background-image: none !important;
+      background-color: #1A2845 !important;
+      border-color: #2E4268 !important;
+      color: #F8FAFC !important;
+    }
+    /* Açık düz arka planları koyu kokpit kart/rozet yüzeyine çevir */
+    [data-theme="dark"] .bg-white,
+    [data-theme="dark"] .bg-white\/95,
+    [data-theme="dark"] .bg-white\/90,
+    [data-theme="dark"] .bg-white\/80,
+    [data-theme="dark"] .bg-slate-50,
+    [data-theme="dark"] .bg-slate-50\/70,
+    [data-theme="dark"] .bg-slate-100,
+    [data-theme="dark"] .bg-slate-100\/90,
+    [data-theme="dark"] .bg-slate-200,
+    [data-theme="dark"] .bg-gray-50,
+    [data-theme="dark"] .bg-gray-100,
+    [data-theme="dark"] .bg-stone-50,
+    [data-theme="dark"] .bg-\[\#f1f5f9\] {
+      background-color: #16223A !important;
+      background-image: none !important;
+      border-color: #263654 !important;
+    }
+    [data-theme="dark"] .bg-amber-50,
+    [data-theme="dark"] .bg-amber-100,
+    [data-theme="dark"] .bg-yellow-50,
+    [data-theme="dark"] .bg-yellow-100,
+    [data-theme="dark"] .bg-orange-50,
+    [data-theme="dark"] .bg-orange-50\/80,
+    [data-theme="dark"] .bg-orange-100 {
+      background-color: #2A2116 !important;
+      background-image: none !important;
+      border-color: #78491A !important;
+    }
+    [data-theme="dark"] .bg-sky-50,
+    [data-theme="dark"] .bg-sky-100,
+    [data-theme="dark"] .bg-blue-50,
+    [data-theme="dark"] .bg-blue-100,
+    [data-theme="dark"] .bg-cyan-50,
+    [data-theme="dark"] .bg-cyan-100 {
+      background-color: #132845 !important;
+      background-image: none !important;
+      border-color: #264B7A !important;
+    }
+    [data-theme="dark"] .bg-indigo-50,
+    [data-theme="dark"] .bg-indigo-100,
+    [data-theme="dark"] .bg-purple-50,
+    [data-theme="dark"] .bg-purple-100 {
+      background-color: #1E1F42 !important;
+      background-image: none !important;
+      border-color: #3D3F7A !important;
+    }
+    [data-theme="dark"] .bg-emerald-50,
+    [data-theme="dark"] .bg-emerald-50\/40,
+    [data-theme="dark"] .bg-emerald-100 {
+      background-color: #122B24 !important;
+      background-image: none !important;
+      border-color: #1F5C4A !important;
+    }
+    [data-theme="dark"] .bg-rose-50,
+    [data-theme="dark"] .bg-rose-100,
+    [data-theme="dark"] .bg-pink-50,
+    [data-theme="dark"] .bg-pink-100,
+    [data-theme="dark"] .bg-red-50,
+    [data-theme="dark"] .bg-red-100 {
+      background-color: #2F1722 !important;
+      background-image: none !important;
+      border-color: #6B2842 !important;
+    }
+    /* Koyu metin sınıflarını yüksek kontrastlı açık tonlara çek */
+    [data-theme="dark"] .text-black,
+    [data-theme="dark"] .text-slate-950,
+    [data-theme="dark"] .text-slate-900,
+    [data-theme="dark"] .text-slate-800,
+    [data-theme="dark"] .text-slate-700,
+    [data-theme="dark"] .text-gray-900,
+    [data-theme="dark"] .text-gray-800,
+    [data-theme="dark"] .text-gray-700 {
+      color: #F8FAFC !important;
+    }
+    [data-theme="dark"] .text-indigo-950,
+    [data-theme="dark"] .text-indigo-900,
+    [data-theme="dark"] .text-indigo-800,
+    [data-theme="dark"] .text-indigo-700,
+    [data-theme="dark"] .text-purple-950,
+    [data-theme="dark"] .text-purple-900,
+    [data-theme="dark"] .text-purple-800,
+    [data-theme="dark"] .text-purple-700 {
+      color: #C7D2FE !important;
+    }
+    [data-theme="dark"] .text-blue-950,
+    [data-theme="dark"] .text-blue-900,
+    [data-theme="dark"] .text-blue-800,
+    [data-theme="dark"] .text-blue-700,
+    [data-theme="dark"] .text-sky-950,
+    [data-theme="dark"] .text-sky-900,
+    [data-theme="dark"] .text-sky-800,
+    [data-theme="dark"] .text-sky-700,
+    [data-theme="dark"] .text-cyan-950,
+    [data-theme="dark"] .text-cyan-900,
+    [data-theme="dark"] .text-cyan-800 {
+      color: #7DD3FC !important;
+    }
+    [data-theme="dark"] .text-amber-950,
+    [data-theme="dark"] .text-amber-900,
+    [data-theme="dark"] .text-amber-800,
+    [data-theme="dark"] .text-amber-700,
+    [data-theme="dark"] .text-orange-950,
+    [data-theme="dark"] .text-orange-900,
+    [data-theme="dark"] .text-orange-800,
+    [data-theme="dark"] .text-orange-700 {
+      color: #FCD34D !important;
+    }
+    [data-theme="dark"] .text-emerald-950,
+    [data-theme="dark"] .text-emerald-900,
+    [data-theme="dark"] .text-emerald-800,
+    [data-theme="dark"] .text-emerald-700 {
+      color: #4ADE80 !important;
+    }
+    [data-theme="dark"] .text-rose-950,
+    [data-theme="dark"] .text-rose-900,
+    [data-theme="dark"] .text-rose-800,
+    [data-theme="dark"] .text-rose-700,
+    [data-theme="dark"] .text-red-950,
+    [data-theme="dark"] .text-red-900,
+    [data-theme="dark"] .text-red-800,
+    [data-theme="dark"] .text-red-700,
+    [data-theme="dark"] .text-pink-800,
+    [data-theme="dark"] .text-pink-700 {
+      color: #FDA4AF !important;
+    }
+    /* Flaş İhale kırmızı şeridi içindeki beyaz aksiyon butonu okunabilir kalsın */
+    [data-theme="dark"] #btnClaimFlasIhale {
+      background-color: #FFFFFF !important;
+      color: #B91C1C !important;
+    }
+
   </style>
 </head>
 <body>
