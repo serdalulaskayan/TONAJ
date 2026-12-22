@@ -1598,6 +1598,37 @@
       border-color: #334870 !important;
     }
 
+  
+    /* ======================================================================
+       v1.2.24 MEGA FIX CSS: GECE ARKAPLANI + #mBody SCROLL + TEMA UYUMU
+       ====================================================================== */
+    [data-theme="dark"] .bg-scene {
+      background-image: url('assets/bg_night_cockpit.webp') !important;
+      background-size: cover !important;
+      background-position: center !important;
+      filter: brightness(0.72) contrast(1.06) !important;
+    }
+    /* Ayarlar ve tüm modallarda garantili scroll (#mBody) */
+    #modalBox > div {
+      max-height: 86vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #mBody {
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+      max-height: 64vh !important;
+      -webkit-overflow-scrolling: touch !important;
+      min-height: 0 !important;
+      padding-right: 2px;
+    }
+    #mActions {
+      flex-shrink: 0 !important;
+    }
+    /* Filo Komuta Merkezi butonlarını gizle */
+    #btnOpenFleetCmd, [data-fleetcmd] { display: none !important; }
+
   </style>
 </head>
 <body>
@@ -2426,6 +2457,12 @@
           <button type="button" id="btnTbHomeLogo" class="tb-logo px-2 py-1 rounded font-black text-[11px] tracking-tight shrink-0">tırbenden.com</button>
           <input id="tbSearchInput" type="text" placeholder="Marka, ilan no, plaka..." class="tb-search flex-1 min-w-0 px-2.5 py-1.5 rounded text-[11px] font-semibold outline-none" />
           <button type="button" id="btnTbOpenWizard" class="tb-btn-3d-blue px-2.5 py-1.5 rounded-lg text-[10.5px] font-black shrink-0">+ İlan Ver</button>
+        </div>
+        <!-- Tırbenden Sekme Şeridi: Ana Sayfa | İlanlarım | Profilim -->
+        <div class="grid grid-cols-3 gap-1 px-2.5 py-1.5 bg-slate-200 border-b border-slate-300 text-[10.5px] font-black shrink-0">
+          <button type="button" id="btnTbNavHome" class="py-1.5 rounded-lg bg-white tb-dark">Ana Sayfa</button>
+          <button type="button" id="btnTbNavMine" class="py-1.5 rounded-lg tb-dark">İlanlarım</button>
+          <button type="button" id="btnTbNavProfile" class="py-1.5 rounded-lg tb-dark">Profilim</button>
         </div>
         <!-- Dinamik Portal İçeriği -->
         <div id="tbPortalBody" class="flex-1 overflow-y-auto p-2.5 space-y-3"></div>
@@ -4138,8 +4175,13 @@
           s.weeklyChallenge = { week, bestMult: 1.0, cleanStreak: 0, claimed: false };
         }
         if (!s.leagueState || s.leagueState.week !== week) {
+          const TIERS = ['Bronz', 'Gümüş', 'Altın', 'Platin', 'Elmas', 'Efsane'];
           const prevTier = (s.leagueState && s.leagueState.tier) || 'Bronz';
-          s.leagueState = { week, tier: prevTier, weekPoints: 0, claimed: false };
+          const prevPts = Number((s.leagueState && s.leagueState.weekPoints) || 0);
+          const idx = Math.max(0, TIERS.indexOf(prevTier));
+          // Her Pazartesi yeni haftada yeterli puan (en az 150 puan veya 3+ sefer) varsa üst lige otomatik terfi
+          const nextTier = (s.leagueState && prevPts >= 150 && idx < TIERS.length - 1) ? TIERS[idx + 1] : prevTier;
+          s.leagueState = { week, tier: nextTier, weekPoints: 0, claimed: false, promotedFrom: nextTier !== prevTier ? prevTier : null };
         }
         if (!s.coopWeekly || s.coopWeekly.week !== week) {
           s.coopWeekly = { week, km: 0, claimedTiers: [] };
@@ -5958,7 +6000,11 @@
       }
 
       function showModal(title, body, actions) {
-        $('mTitle').textContent = title; $('mBody').innerHTML = body; $('mActions').innerHTML = actions;
+        $('mTitle').textContent = title;
+        $('mBody').innerHTML = body;
+        $('mActions').innerHTML = (actions !== undefined && actions !== null && String(actions).trim() !== '')
+          ? actions
+          : '<button type="button" onclick="hideModal()" class="btn-soft px-4 py-2 rounded-xl text-xs font-extrabold">Kapat</button>';
         $('modalBox').classList.remove('hidden');
         if (!window._mActionsDelegated && $('mActions')) {
           window._mActionsDelegated = true;
@@ -5988,10 +6034,15 @@
       function getCreditLimit(bankId) {
         const bk = BANKS.find(x => x.id === (bankId || state.bank.selectedBank)) || BANKS[0];
         const score = Number((state.bank && state.bank.score) || 540);
-        const base = Math.max(1000000, Math.round((score - 320) * 11500));
-        const compBonus = state.company ? 1200000 : 0;
-        const fleetBonus = (state.vehicles || []).length * 350000;
-        const vipBonus = score >= 800 ? 2000000 : 0; // 800+ VIP: +₺2.000.000 ekstra filo kredisi
+        // Kredi puanı yüksek değilse yüksek kredi verilmez
+        const base = score < 550 ? 250000
+          : score < 650 ? 550000
+          : score < 750 ? 1200000
+          : score < 850 ? 2600000
+          : 4800000;
+        const compBonus = (state.company && score >= 680) ? 600000 : 0;
+        const fleetBonus = score >= 650 ? Math.min(1200000, (state.vehicles || []).length * 150000) : 0;
+        const vipBonus = score >= 850 ? 1500000 : 0;
         const scaled = Math.round(((base + compBonus + fleetBonus) * bk.limitMult) / 10000) * 10000 + vipBonus;
         return Math.min(8000000, Math.max(1000000, scaled));
       }
@@ -9229,7 +9280,7 @@
           $('gCondPct').textContent = _maxC < 100 ? `${v.cond}% (Maks %${_maxC})` : `${v.cond}%`;
           $('gCondBar').style.width = v.cond + '%';
           const mechCut = 1 - getCompanyMechanicDiscountPct() / 100;
-          const rc = Math.max(0, Math.round((_maxC - v.cond) * 32 * coopCut * mechCut));
+          const rc = Math.max(0, Math.round((_maxC - v.cond) * 420 * coopCut * mechCut));
           const mechTag = getCompanyMechanicDiscountPct() > 0 ? ` (-%${getCompanyMechanicDiscountPct()})` : '';
           $('btnRepair').textContent = rc > 0 ? `Bakım (₺${fmt(rc)})${mechTag}` : (_maxC < 100 ? `Maks (%${_maxC})` : 'Tam');
 
@@ -10257,7 +10308,7 @@
             state.coop.membersList = [{ id: state.username, name: state.username, role: 'Kurucu', donated: 0, avatarIdx: state.avatarIdx }];
           }
           const needXp = state.coop.level * 150;
-          const donSteps = [{ tl: 250, xp: 10 }, { tl: 500, xp: 20 }, { tl: 1000, xp: 40 }];
+          const donSteps = [{ tl: 1000, xp: 10 }, { tl: 1000, xp: 20 }, { tl: 1000, xp: 40 }];
           const donDone = state.coop.donatedToday >= 3;
           const coopMaxed = state.coop.level >= 5;
           const curStep = donSteps[Math.min(state.coop.donatedToday, 2)];
@@ -13851,7 +13902,7 @@
           const maxC = getVehMaxCond(v);
           if (v.cond >= maxC) return toast(maxC < 100 ? `Yüksek km yıpranması nedeniyle bu araç en fazla %${maxC} kondisyona çıkabilir.` : 'Araç kondisyonu zaten tam!', 'info');
           if (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)) return toast('Seferdeki araç tamir edilemez!', 'warn');
-          const cost = Math.max(0, Math.round((maxC - v.cond) * 32 * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100)));
+          const cost = Math.max(0, Math.round((maxC - v.cond) * 420 * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100)));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= cost; v.cond = maxC; saveAccounts(); renderAll(); AudioSys.play('garage_upgrade');
         });
@@ -17177,7 +17228,8 @@
         const diffHrs = (now - Number(state.lastOnlineAt || now)) / 3600000;
         state.lastOnlineAt = now;
         if (diffHrs < 6) return;
-        const npcRev = Number((state.idleVault && state.idleVault.storedCash) || Math.round(diffHrs * 450));
+        const npcRev = Number((state.idleVault && state.idleVault.storedCash) || 0);
+        if (diffHrs > 720 || !Number.isFinite(diffHrs)) return;
         const dmCount = Object.values(window._dmUnreadMap || {}).reduce((a, b) => a + Number(b || 0), 0);
         const rentedCount = (state.vehicles || []).filter(v => v.forRent || v.rentedBy).length;
         const lgTier = (state.leagueState && state.leagueState.tier) || 'Bronz';
@@ -17984,7 +18036,7 @@
                 sc.className = 'card-solid rounded-2xl p-3 space-y-2 mt-2 border-amber-200 bg-amber-50/40';
                 const topStr = (Cloud.liveRankings || []).slice().map(r => ({
                   u: r.username || 'Kaptan',
-                  streak: Number((r.state && (r.state.loginStreak || r.state.safeStreak || (r.state.dailyLogin && r.state.dailyLogin.streak))) || 1)
+                  streak: Number((r.state && ((r.state.dailyStreak && r.state.dailyStreak.count) || r.state.cleanStreak || r.state.loginStreak || 0)) || 0)
                 })).sort((a, b) => b.streak - a.streak).slice(0, 5);
                 sc.innerHTML = `
                   <div class="flex items-center justify-between">
@@ -20268,7 +20320,7 @@
                   Cloud.storeAuthCreds(String(state.username || '').toLowerCase(), newHash, crNow.token || '', true);
                 } catch (e) {}
               }
-              closeModal();
+              if (typeof hideModal === 'function') hideModal();
               toast('Şifren başarıyla güncellendi!', 'good');
             } catch (err) {
               btn.disabled = false; btn.textContent = 'Şifreyi Güncelle';
@@ -20332,7 +20384,7 @@
               }
               saveAccounts(true);
               renderAll();
-              closeModal();
+              if (typeof hideModal === 'function') hideModal();
               toast(`Kullanıcı adın "${state.username}" olarak güncellendi! (-100 Elmas)`, 'good');
             } catch (err) {
               btn.disabled = false; btn.textContent = 'Değiştir (100 💎)';
@@ -20647,7 +20699,7 @@
               logFinance('other', -downAmt, `Noter Senet Peşinatı: ${listing.name}`);
               saveAccounts(true);
               renderAll();
-              closeModal();
+              if (typeof hideModal === 'function') hideModal();
               toast(`Noter devri tamamlandı! ${listing.name} garajına "Rehinli (Senetli)" olarak eklendi.`, 'good');
             } catch (err) {
               btn.disabled = false; btn.textContent = `Noterde İmzala • ₺${fmt(downAmt)}`;
@@ -20975,7 +21027,7 @@
                 if (!v) return toast('Garajında plaka takılacak araç yok!', 'bad');
                 if (v.busy) return toast('Seferdeki aracın plakası değiştirilemez!', 'warn');
                 v.plate = pl;
-                saveAccounts(true); renderGarageView(); closeModal();
+                saveAccounts(true); renderGarageView(); if (typeof hideModal === 'function') hideModal();
                 toast(`${pl} plakası ${v.brand} ${v.name} aracına takıldı!`, 'good');
               };
             });
@@ -21148,7 +21200,7 @@
                     if (error || !data || !data.ok) return toast((data && data.error) || 'Doping uygulanamadı.', 'bad');
                     state.cash = data.cash; state.diamonds = data.diamonds;
                     it[db.dataset.dop] = true;
-                    saveAccounts(true); renderAll(); closeModal();
+                    saveAccounts(true); renderAll(); if (typeof hideModal === 'function') hideModal();
                     toast('Doping aktif edildi! İlanın 24 saat öne çıkarılacak.', 'good');
                   };
                 });
@@ -21225,7 +21277,7 @@
               };
               state.vehicles = state.vehicles.filter(x => x.uid !== uid);
               state.usedMarket.unshift(listing);
-              saveAccounts(true); renderAll(); closeModal();
+              saveAccounts(true); renderAll(); if (typeof hideModal === 'function') hideModal();
               toast(`${listing.name} Tırbenden'de yayına alındı!`, 'good');
             };
           };
@@ -22208,7 +22260,7 @@
           openSettingsModal = function() {
             const res = _origSetFaz3.apply(this, arguments);
             setTimeout(() => {
-              const body = $('modalBody');
+              const body = $('mBody');
               if (!body || $('v1224LangSettingsCard')) return;
               const lang = window.getTonajLang();
               const box = document.createElement('div');
@@ -22395,7 +22447,7 @@
           const inspCnt = _tbListings.filter(x => x.is_inspected).length;
           const rareCnt = _tbListings.filter(x => x.is_one_of_one).length;
           const countCat = (c) => c === 'senet' ? _tbListings.filter(x => x.allow_senet).length : _tbListings.filter(x => x.category === c).length;
-          const vitrinItems = _tbListings.filter(x => x.is_vitrin).slice(0, 6);
+          const vitrinItems = (_tbListings.filter(x => x.is_vitrin).length ? _tbListings.filter(x => x.is_vitrin) : _tbListings).slice(0, 6);
 
           body.innerHTML = `
             <!-- 1.2.1 4'lü Hızlı Filtre Şeridi -->
@@ -22634,13 +22686,18 @@
               <button type="button" id="btnTbBargain" class="tb-btn-3d-slate px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0">Pazarlık Yap</button>
             </div>
 
-            <!-- 1.3 Aksiyonlar (3D Butonlar) -->
+            <!-- 1.3 Aksiyonlar: Satıcı için yalnızca yönetim butonları, alıcı için satın alma butonları -->
             <div class="space-y-2 pb-4">
-              ${String(item.seller_id || '').toLowerCase() === getKey() ? `<button type="button" id="btnTbDeleteMyListing" class="w-full py-2.5 rounded-xl text-[11px] font-black text-white" style="background:#DC2626;border-bottom:4px solid #991B1B;">🗑️ İLANI SİL / KALDIR (ARACI GARAJA İADE ET)</button>` : ''}
-              <button type="button" id="btnTbEkspertiz" class="tb-btn-3d-amber w-full py-2.5 rounded-xl text-[11px] font-black">🔍 TIR360 SANAYİ EKSPERTİZ RAPORUNU AÇ (₺7.500)</button>
-              ${item.allow_senet ? `<button type="button" id="btnTbBuySenet" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">📜 NOTERDE SENETLE SATIN AL (Peşinat: ${fmtTry(downTl)} • ${item.senet_days} Gün x ${fmtTry(dailyTl)})</button>` : ''}
-              <button type="button" id="btnTbBuyCash" class="tb-btn-3d-green w-full py-2.5 rounded-xl text-[11px] font-black">💵 HEMEN NAKİT AL (${fmtTry(item.price_tl)})</button>
-              ${item.allow_trade ? `<button type="button" id="btnTbOfferTrade" class="tb-btn-3d-slate w-full py-2 rounded-xl text-[11px] font-black">🔄 TAKAS TEKLİF ET</button>` : ''}
+              ${String(item.seller_id || '').toLowerCase() === getKey() ? `
+                <div class="p-2.5 rounded-xl text-center text-[11px] font-black" style="background:#DBEAFE;color:#1E40AF;">Bu İlan Sana Ait — Satıcı Yönetim Paneli</div>
+                <button type="button" id="btnTbEditMyPrice" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">İLAN FİYATINI GÜNCELLE</button>
+                <button type="button" id="btnTbDeleteMyListing" class="w-full py-2.5 rounded-xl text-[11px] font-black text-white" style="background:#DC2626;border-bottom:4px solid #991B1B;">İLANI SİL / KALDIR (ARACI GARAJA İADE ET)</button>
+              ` : `
+                <button type="button" id="btnTbEkspertiz" class="tb-btn-3d-amber w-full py-2.5 rounded-xl text-[11px] font-black">TIR360 SANAYİ EKSPERTİZ RAPORUNU AÇ (₺7.500)</button>
+                ${item.allow_senet ? `<button type="button" id="btnTbBuySenet" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">NOTERDE SENETLE SATIN AL (Peşinat: ${fmtTry(downTl)} • ${item.senet_days} Gün x ${fmtTry(dailyTl)})</button>` : ''}
+                <button type="button" id="btnTbBuyCash" class="tb-btn-3d-green w-full py-2.5 rounded-xl text-[11px] font-black">HEMEN NAKİT AL (${fmtTry(item.price_tl)})</button>
+                ${item.allow_trade ? `<button type="button" id="btnTbOfferTrade" class="tb-btn-3d-slate w-full py-2 rounded-xl text-[11px] font-black">TAKAS TEKLİF ET</button>` : ''}
+              `}
             </div>
           `;
 
@@ -22649,6 +22706,16 @@
             $('tirbendenPortalModal').classList.add('hidden');
             window.openKaptanGramApp('profile', item.seller_id || item.seller_username);
           };
+          if ($('btnTbEditMyPrice')) {
+            $('btnTbEditMyPrice').onclick = async () => {
+              const np = Number(prompt('Yeni satış fiyatı (TL):', item.price_tl));
+              if (!np || np < 50000) return;
+              item.price_tl = Math.round(np);
+              try { if (Cloud && Cloud.client) await Cloud.client.from('tirbenden_listings').update({ price_tl: item.price_tl }).eq('id', item.id); } catch (e) {}
+              toast('İlan fiyatı güncellendi!', 'good');
+              renderTbDetail(item.id);
+            };
+          }
           if ($('btnTbDeleteMyListing')) {
             $('btnTbDeleteMyListing').onclick = async () => {
               const c = getCreds();
@@ -22672,7 +22739,7 @@
           $('btnTbBargain').onclick = () => {
             toast(`Telsiz üzerinden @${item.seller_username} kaptanına pazarlık talebi iletildi!`, 'good');
           };
-          $('btnTbEkspertiz').onclick = () => {
+          if ($('btnTbEkspertiz')) $('btnTbEkspertiz').onclick = () => {
             if ((state.cash || 0) < 7500) return toast('Ekspertiz için ₺7.500 gerekiyor.', 'bad');
             state.cash -= 7500;
             saveAccounts(true); renderAll(); updateTbHeaderBar(`tirbenden.com/ilan/${item.listing_no}`);
@@ -22713,7 +22780,7 @@
             toast(useSenet ? 'Noterde senetli devir tamamlandı! Araç garajında (Rehinli).' : 'Noter devri tamamlandı! Yeni aracın garajında.', 'good');
             renderTbHome();
           };
-          $('btnTbBuyCash').onclick = () => executeBuy(false);
+          if ($('btnTbBuyCash')) $('btnTbBuyCash').onclick = () => executeBuy(false);
           if ($('btnTbBuySenet')) $('btnTbBuySenet').onclick = () => executeBuy(true);
           if ($('btnTbOfferTrade')) $('btnTbOfferTrade').onclick = () => toast('Takas teklifin satıcıya telsiz bildirimi olarak gönderildi!', 'good');
         }
@@ -22802,10 +22869,7 @@
             `;
             $('btnWizBack2').onclick = () => renderTbWizard(1, d);
             $('btnGaleriAgzi').onclick = () => {
-              const samples = [
-                'HATASIZ BOYASIZ TRAMERSİZ! İlk sahibinden uzun yol prensesi, bakımları aksatılmadan yetkili serviste yapıldı. Mazotunu koy Avrupa seferine çık, alıcısına şimdiden hayırlı uğurlu olsun!',
-                'DOSTA GİDER TEMİZ ÇEKİCİ! Bolu yokuşunda nefes kesmez, lastikler sıfır ayarında, kabin içi pırıl pırıl. Pazarlık araç başında sünnettir.'
-              ];
+              const samples = (window.GALERI_AGZI_100 && window.GALERI_AGZI_100.length) ? window.GALERI_AGZI_100 : ['HATASIZ BOYASIZ TEMİZ ÇEKİCİ!'];
               $('wizDesc').value = samples[Math.floor(Math.random() * samples.length)];
             };
             $('btnWizNext2').onclick = () => {
@@ -22920,6 +22984,37 @@
 
         if ($('btnTbCloseToGame')) $('btnTbCloseToGame').onclick = () => { $('tirbendenPortalModal').classList.add('hidden'); if (_tbAdTimer) clearInterval(_tbAdTimer); };
         if ($('btnTbHomeLogo')) $('btnTbHomeLogo').onclick = () => renderTbHome();
+        if ($('btnTbNavHome')) $('btnTbNavHome').onclick = () => renderTbHome();
+        if ($('btnTbNavMine')) $('btnTbNavMine').onclick = () => {
+          _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: getKey() };
+          renderTbList();
+        };
+        if ($('btnTbNavProfile')) $('btnTbNavProfile').onclick = () => {
+          updateTbHeaderBar('tirbenden.com/profilim');
+          const prof = (state && state.tbProfile) || { galleryName: getUser() + ' Lojistik', city: 'İstanbul', bio: 'Güvenilir 2. el çekici ve dorse ticareti.' };
+          const myCount = _tbListings.filter(x => String(x.seller_id || '').toLowerCase() === getKey()).length;
+          $('tbPortalBody').innerHTML = `
+            <div class="tb-card rounded-xl p-3 space-y-2.5 text-xs">
+              <div class="text-sm font-black tb-dark">Tırbenden Satıcı Profilim</div>
+              <div class="text-[10.5px] tb-muted font-bold">Aktif İlan Sayın: <b class="tb-blue">${myCount}</b> • İtibar: ${(state && state.itibar) || 100}/100</div>
+              <div><label class="text-[10px] font-black tb-muted">Galeri / Satıcı Adı</label>
+                <input id="tbProfName" type="text" maxlength="40" value="${esc(prof.galleryName)}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold mt-0.5" /></div>
+              <div><label class="text-[10px] font-black tb-muted">Şehir</label>
+                <input id="tbProfCity" type="text" maxlength="30" value="${esc(prof.city)}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold mt-0.5" /></div>
+              <div><label class="text-[10px] font-black tb-muted">Satıcı Açıklaması</label>
+                <textarea id="tbProfBio" rows="3" maxlength="160" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs mt-0.5">${esc(prof.bio)}</textarea></div>
+              <button type="button" id="btnSaveTbProf" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-xs font-black">Profili Kaydet</button>
+            </div>`;
+          $('btnSaveTbProf').onclick = () => {
+            state.tbProfile = {
+              galleryName: ($('tbProfName').value || '').trim() || getUser(),
+              city: ($('tbProfCity').value || '').trim() || 'İstanbul',
+              bio: ($('tbProfBio').value || '').trim()
+            };
+            saveAccounts(true);
+            toast('Tırbenden satıcı profilin kaydedildi!', 'good');
+          };
+        };
         if ($('btnTbOpenWizard')) $('btnTbOpenWizard').onclick = () => renderTbWizard(1);
         if ($('tbSearchInput')) $('tbSearchInput').oninput = (e) => {
           _tbFilter.query = e.target.value.trim();
@@ -22985,6 +23080,7 @@
                   <div class="text-[10px] kg-muted font-semibold">${esc(p.city_name || 'Türkiye')} • Şimdi</div>
                 </div>
               </button>
+              ${String(p.author_id || '').toLowerCase() === getKey() ? `<button type="button" data-kgdel="${esc(p.id)}" class="px-2 py-1 rounded-lg text-[10px] font-black text-rose-500">Sil</button>` : ''}
             </div>
             <!-- Fotoğrafsız, ferah tipografik metin kartı (#F8F9FC) -->
             <div data-kgdetail="${esc(p.id)}" class="kg-post-body rounded-2xl p-3.5 text-[13px] leading-relaxed font-medium cursor-pointer">
@@ -23050,6 +23146,19 @@
                 Cloud.client.rpc('toggle_kaptangram_repost', { p_username_key: getKey(), p_session_token: c.token, p_post_id: pid }).catch(() => {});
               }
               toast('Yazı tekrar paylaşıldı!', 'good');
+              renderKgCurrentView();
+            };
+          });
+          container.querySelectorAll('[data-kgdel]').forEach(b => {
+            b.onclick = async (e) => {
+              e.stopPropagation();
+              const pid = b.getAttribute('data-kgdel');
+              const c = getCreds();
+              if (Cloud && Cloud.client && !String(pid).startsWith('kg-loc-')) {
+                await Cloud.client.rpc('delete_kaptangram_post', { p_username_key: getKey(), p_session_token: c.token || '', p_post_id: pid }).catch(() => {});
+              }
+              _kgPosts = _kgPosts.filter(x => String(x.id) !== String(pid));
+              toast('Gönderi silindi.', 'good');
               renderKgCurrentView();
             };
           });
@@ -23144,6 +23253,18 @@
           body.querySelectorAll('[data-kgreply]').forEach(b => {
             b.onclick = () => { $('kgCommentIn').value = `@${b.getAttribute('data-kgreply')} `; $('kgCommentIn').focus(); };
           });
+          body.querySelectorAll('[data-kgclike]').forEach(b => {
+            b.onclick = () => {
+              const idx = Number(b.getAttribute('data-kgclike'));
+              if (p.comments && p.comments[idx]) {
+                p.comments[idx].like_count = Number(p.comments[idx].like_count || 0) + 1;
+                if (Cloud && Cloud.client && p.comments[idx].id) {
+                  Cloud.client.rpc('toggle_kaptangram_comment_like', { p_username_key: getKey(), p_session_token: (getCreds().token || ''), p_comment_id: p.comments[idx].id }).catch(() => {});
+                }
+                renderKgDetail(postId);
+              }
+            };
+          });
           $('btnKgSendComment').onclick = async () => {
             const txt = ($('kgCommentIn').value || '').trim();
             if (!txt) return;
@@ -23176,8 +23297,8 @@
                 <div class="kg-note-ring w-16 h-16 shrink-0"><div class="w-full h-full rounded-full bg-slate-900 text-white text-lg font-black flex items-center justify-center">${esc(displayName.slice(0,2).toUpperCase())}</div></div>
                 <div class="flex-1 grid grid-cols-3 text-center">
                   <div><div class="text-sm font-black kg-dark">${myPosts.length}</div><div class="text-[10.5px] kg-muted">Gönderi</div></div>
-                  <div><div class="text-sm font-black kg-dark">${isMe ? 128 : (42 + (isFol?1:0))}</div><div class="text-[10.5px] kg-muted">Takipçi</div></div>
-                  <div><div class="text-sm font-black kg-dark">${isMe ? (34 + _kgFollowing.size) : 19}</div><div class="text-[10.5px] kg-muted">Takip</div></div>
+                  <div><div id="kgStatFollowers" class="text-sm font-black kg-dark">0</div><div class="text-[10.5px] kg-muted">Takipçi</div></div>
+                  <div><div id="kgStatFollowing" class="text-sm font-black kg-dark">0</div><div class="text-[10.5px] kg-muted">Takip</div></div>
                 </div>
               </div>
               <div class="space-y-0.5">
@@ -23186,7 +23307,10 @@
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-black text-white" style="background:#0095F6;">✓ PRO Galeri</span>
                 </div>
                 <div class="text-[11px] kg-muted font-semibold">Filo: ${(state && state.vehicles && isMe) ? state.vehicles.length : 4} Araç • İtibar: ${(state && isMe) ? (state.itibar||100) : 98}/100</div>
-                <div class="text-xs kg-dark">Uzun yol kaptanı • Türkiye & Avrupa hattı lojistik notları.</div>
+                <div class="flex items-center justify-between gap-2">
+                  <div id="kgProfBioText" class="text-xs kg-dark">${esc((isMe && state && state.kgBio) || 'Uzun yol kaptanı • Türkiye & Avrupa hattı lojistik notları.')}</div>
+                  ${isMe ? `<button type="button" id="btnKgEditBio" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-black shrink-0">Bio Düzenle</button>` : ''}
+                </div>
                 <button type="button" id="btnKgToTirbenden" class="text-[11.5px] font-extrabold kg-link pt-0.5">🚛 tirbenden.com/${esc(key)} • ${activeAdsCnt} Aktif İlan ›</button>
               </div>
               ${!isMe ? `
@@ -23216,6 +23340,35 @@
             renderKgProfile(targetId, tab);
           };
           if ($('btnKgTelsizMsg')) $('btnKgTelsizMsg').onclick = () => toast(`@${displayName} kaptanına telsiz mesaj penceresi hazır!`, 'good');
+          if ($('btnKgEditBio')) {
+            $('btnKgEditBio').onclick = () => {
+              showModal('Biyografini Düzenle', `
+                <div class="space-y-2.5 text-xs">
+                  <textarea id="kgBioIn" rows="3" maxlength="140" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">${esc((state && state.kgBio) || '')}</textarea>
+                  <button type="button" id="btnKgSaveBio" class="btn-brand w-full py-2 rounded-xl text-xs font-black">Kaydet</button>
+                </div>`);
+              $('btnKgSaveBio').onclick = async () => {
+                const nb = ($('kgBioIn').value || '').trim();
+                state.kgBio = nb; saveAccounts(true);
+                if (Cloud && Cloud.client) {
+                  await Cloud.client.rpc('update_kaptangram_bio', { p_username_key: getKey(), p_session_token: (getCreds().token || ''), p_bio: nb }).catch(() => {});
+                }
+                hideModal();
+                toast('Biyografin güncellendi!', 'good');
+                renderKgProfile(targetId, tab);
+              };
+            };
+          }
+          // Canlı takipçi / takip / biyografi istatistiklerini sunucudan çek
+          if (Cloud && Cloud.client) {
+            Cloud.client.rpc('get_kaptangram_profile_stats', { p_target_user_id: key }).then(({ data }) => {
+              if (data && data.ok) {
+                if ($('kgStatFollowers')) $('kgStatFollowers').textContent = String(data.followers || 0);
+                if ($('kgStatFollowing')) $('kgStatFollowing').textContent = String(data.following || 0);
+                if ($('kgProfBioText') && data.bio) $('kgProfBioText').textContent = data.bio;
+              }
+            }).catch(() => {});
+          }
           body.querySelectorAll('[data-kgptab]').forEach(b => { b.onclick = () => renderKgProfile(targetId, b.getAttribute('data-kgptab')); });
           bindKgPostActions(body);
         }
@@ -23247,9 +23400,14 @@
           document.querySelectorAll('[data-inskg]').forEach(b => {
             b.onclick = () => { $('kgNewPostText').value = ($('kgNewPostText').value + ' ' + b.getAttribute('data-inskg')).trim().slice(0,280); $('kgCharCnt').textContent = `${$('kgNewPostText').value.length}/280`; };
           });
+          let _kgPosting = false;
           $('btnKgPublishPost').onclick = async () => {
+            if (_kgPosting) return;
             const txt = ($('kgNewPostText').value || '').trim();
             if (!txt) return toast('Boş yazı paylaşılamaz.', 'bad');
+            _kgPosting = true;
+            $('btnKgPublishPost').disabled = true;
+            $('btnKgPublishPost').textContent = 'Paylaşılıyor...';
             const city = (typeof CITIES !== 'undefined' && CITIES[state.currentCityId] && CITIES[state.currentCityId].name) || 'İstanbul';
             const c = getCreds();
             let newPost = {
@@ -23262,7 +23420,7 @@
               if (data && data.ok && data.post) newPost = Object.assign(newPost, data.post);
             }
             _kgPosts.unshift(newPost);
-            closeModal();
+            if (typeof hideModal === 'function') hideModal();
             toast('Yazın Kaptangram akışında yayınlandı!', 'good');
             renderKgFeed();
           };
@@ -23276,16 +23434,20 @@
               <button type="button" id="btnKgSaveNote" class="btn-brand w-full py-2 rounded-xl text-xs font-black">Notu Paylaş</button>
             </div>
           `);
+          let _kgSavingNote = false;
           $('btnKgSaveNote').onclick = async () => {
+            if (_kgSavingNote) return;
             const txt = ($('kgNoteInput').value || '').trim();
             if (!txt) return;
+            _kgSavingNote = true;
+            $('btnKgSaveNote').disabled = true;
             const c = getCreds();
             if (Cloud && Cloud.client && c.token) {
               Cloud.client.rpc('publish_kaptangram_note', { p_username_key: getKey(), p_session_token: c.token, p_note_text: txt }).catch(() => {});
             }
             _kgNotes = _kgNotes.filter(n => n.user_id !== getKey());
             _kgNotes.unshift({ user_id: getKey(), username: getUser(), note_text: txt });
-            closeModal();
+            if (typeof hideModal === 'function') hideModal();
             toast('24 saatlik yol notun yayında!', 'good');
             renderKgFeed();
           };
@@ -23344,6 +23506,428 @@
           };
         }
       })(); } catch (e) { console.error('[v1.2.24 Tirbenden/Kaptangram]', e); }
+
+
+      // ======================================================================
+      // TONAJ Online v1.2.24 — MEGA FIX RUNTIME (19-POINT OVERHAUL)
+      // ======================================================================
+      try { (function initTonajV1224MegaFix() {
+        window.closeModal = function() { if (typeof hideModal === 'function') hideModal(); };
+        const getCreds = () => (Cloud && Cloud.getAuthCreds) ? Cloud.getAuthCreds() : { token: '', pwHash: '' };
+        const getKey = () => String((state && state.username) || 'kaptan').trim().toLowerCase();
+        const getUser = () => String((state && state.username) || 'Kaptan').trim();
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+        const fmtTry = (n) => '₺' + Number(n || 0).toLocaleString('tr-TR');
+
+        // --------------------------------------------------------------------
+        // A) TÜM EMOJİLERİ KRİSP SVG İKONLARA ÇEVİR (OYUN + TIRBENDEN + KAPTANGRAM)
+        // --------------------------------------------------------------------
+        const SVG_ICONS = {
+          truck: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="5" width="14" height="11" rx="2"/><path d="M15 9h4l4 4v3h-8V9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+          heart: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-rose-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+          heartO: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+          chat: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+          search: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>',
+          trash: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2m1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6"/></svg>',
+          lock: '<svg class="inline-block w-3 h-3 align-[-1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+          star: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
+          fuel: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M3 22h12M15 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2v-7l-3-3"/></svg>',
+          wrench: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+          snow: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>',
+          sun: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>',
+          bolt: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>',
+          bank: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 20h20M12 2L2 7v3h20V7L12 2z"/></svg>',
+          tag: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
+          globe: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+          doc: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+          box: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+          alert: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4m0 4h.01"/></svg>',
+          trophy: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4a2 2 0 0 1-2-2V5h4m12 4h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4zM9 20h6m-3-4v4"/></svg>',
+          gem: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>',
+          user: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+          cash: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
+          gift: '<svg class="inline-block w-3.5 h-3.5 align-[-2px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
+          book: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15z"/></svg>',
+          edit: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+          repeat: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+          bookmark: '<svg class="inline-block w-3.5 h-3.5 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
+        };
+        const EMOJI_MAP = {
+          '🚛': SVG_ICONS.truck, '🚚': SVG_ICONS.truck, '❤️': SVG_ICONS.heart, '🤍': SVG_ICONS.heartO,
+          '💬': SVG_ICONS.chat, '🔍': SVG_ICONS.search, '🗑️': SVG_ICONS.trash, '🔒': SVG_ICONS.lock,
+          '⭐': SVG_ICONS.star, '★': SVG_ICONS.star, '⛽': SVG_ICONS.fuel, '🔧': SVG_ICONS.wrench,
+          '❄️': SVG_ICONS.snow, '☀️': SVG_ICONS.sun, '🌧️': SVG_ICONS.snow, '🌫️': SVG_ICONS.snow,
+          '🌦️': SVG_ICONS.sun, '⚡': SVG_ICONS.bolt, '🏦': SVG_ICONS.bank, '🏷️': SVG_ICONS.tag,
+          '🌐': SVG_ICONS.globe, '📜': SVG_ICONS.doc, '📋': SVG_ICONS.doc, '📰': SVG_ICONS.doc,
+          '📦': SVG_ICONS.box, '⚠️': SVG_ICONS.alert, '🚨': SVG_ICONS.alert, '🏆': SVG_ICONS.trophy,
+          '👑': SVG_ICONS.trophy, '💎': SVG_ICONS.gem, '👤': SVG_ICONS.user, '🤝': SVG_ICONS.user,
+          '💵': SVG_ICONS.cash, '🎁': SVG_ICONS.gift, '📖': SVG_ICONS.book, '✍️': SVG_ICONS.edit,
+          '🔄': SVG_ICONS.repeat, '🔖': SVG_ICONS.bookmark, '📸': SVG_ICONS.chat, '⚖️': SVG_ICONS.alert,
+          '🚀': SVG_ICONS.bolt, '🔥': SVG_ICONS.bolt, '⏱️': SVG_ICONS.bolt, '🟨': SVG_ICONS.star,
+          '🇹🇷': '<span class="px-1 py-0.5 rounded bg-red-600 text-white text-[9px] font-black">TR</span>',
+          '🇬🇧': '<span class="px-1 py-0.5 rounded bg-blue-700 text-white text-[9px] font-black">EN</span>',
+          '🇩🇪': '<span class="px-1 py-0.5 rounded bg-amber-600 text-white text-[9px] font-black">DE</span>',
+          '🏢': SVG_ICONS.bank, '🛒': SVG_ICONS.box, '🏅': SVG_ICONS.trophy, '🎯': SVG_ICONS.bolt,
+          '🗺️': SVG_ICONS.globe, '🧭': SVG_ICONS.globe, '✨': SVG_ICONS.star, '☕': SVG_ICONS.fuel,
+          '🐛': SVG_ICONS.wrench, '📊': SVG_ICONS.doc
+        };
+        const EMOJI_RE = new RegExp(Object.keys(EMOJI_MAP).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+
+        function replaceEmojisInNode(root) {
+          if (!root) return;
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+          const toFix = [];
+          let n;
+          while ((n = walker.nextNode())) {
+            const p = n.parentElement;
+            if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA' || p.tagName === 'INPUT') continue;
+            if (EMOJI_RE.test(n.nodeValue)) {
+              EMOJI_RE.lastIndex = 0;
+              toFix.push(n);
+            }
+          }
+          toFix.forEach(tn => {
+            const span = document.createElement('span');
+            span.innerHTML = esc(tn.nodeValue).replace(EMOJI_RE, m => EMOJI_MAP[m] || '');
+            tn.parentNode && tn.parentNode.replaceChild(span, tn);
+          });
+        }
+
+        // --------------------------------------------------------------------
+        // B) TAM KAPSAMLI CANLI ÇOKLU DİL ÇEVİRİ MOTORU (TR / EN / DE)
+        // --------------------------------------------------------------------
+        const FULL_DICT = {
+          en: {
+            'Garaj': 'Garage', 'Pazar': 'Market', 'Seferler': 'Jobs', 'Birlik': 'Guild', 'Gelişim': 'Career',
+            'İhaleler': 'Tenders', 'Banka': 'Bank', 'Seyir Defteri': 'Logbook', 'Yenile': 'Refresh',
+            'Çark': 'Wheel', 'Ayarlar': 'Settings', 'Nasıl Oynanır?': 'How to Play?', 'Kapat': 'Close',
+            'Vazgeç': 'Cancel', 'Şoför Modu': 'Driver Mode', 'Patron Modu': 'Owner Mode',
+            'Günlük Kokpit Özeti': 'Daily Cockpit Summary', 'Gizle': 'Hide', 'Göster': 'Show',
+            'Özel Sefer Modları': 'Special Job Modes', 'Bölgesel Hava Durumu': 'Regional Weather',
+            'Bölgeler': 'Regions', 'Mevcut Konum': 'Current Location', 'Boş Transfer': 'Empty Transfer',
+            'Şehir Değiştir': 'Change City', 'Saatlik Yüksek Primli Rotalar': 'Hourly High-Bonus Routes',
+            'Galeri': 'Showroom', 'Kiralama': 'Leasing', 'Mağaza': 'Store', 'Ehliyet': 'License',
+            'Şirket': 'Company', 'Finans': 'Finance', 'Market': 'Shop', 'Yol Postası': 'Road Post',
+            'Tesisler & Tapu': 'Rest Stops', 'Nakliye Ambarı': 'Freight Depot', 'Lig & Ödül': 'League & Rewards',
+            'Sıralama': 'Rankings', 'Kürsü': 'Podium', 'Görevler': 'Quests', 'Vitrin': 'Showcase',
+            'Harita': 'Map', 'Hazine': 'Treasure', 'Eğlence': 'Crates', 'Usta-Çırak': 'Mentor',
+            'Davet Et': 'Invite', 'Destek': 'Support', 'Doldur': 'Refuel', 'Yedek Depo': 'Reserve Tank',
+            'Bakım': 'Repair', 'Profilde Sergile': 'Showcase', 'Sat': 'Sell', 'Kış Lastiği & Kar Zinciri': 'Winter Tires & Snow Chains',
+            'Eşleş & Başla': 'Match & Start', 'Seferi Başlat': 'Start Trip', 'Giriş Yap': 'Sign In',
+            'Bekleme Listesi': 'Waitlist', 'İlanlarım': 'My Listings', 'Profilim': 'My Profile',
+            'Anasayfa Vitrini': 'Featured Showcase', 'Kategoriler': 'Categories', 'Paylaş': 'Post',
+            'Akış': 'Feed', 'Gündem': 'Explore', 'Bildirim': 'Alerts', 'Profil': 'Profile',
+            'Noter Senetlerim': 'My Promissory Notes', 'Kaptan IBAN & Havale': 'Captain IBAN & Wire'
+          },
+          de: {
+            'Garaj': 'Garage', 'Pazar': 'Markt', 'Seferler': 'Aufträge', 'Birlik': 'Gilde', 'Gelişim': 'Karriere',
+            'İhaleler': 'Ausschreib.', 'Banka': 'Bank', 'Seyir Defteri': 'Fahrtenbuch', 'Yenile': 'Aktualis.',
+            'Çark': 'Glücksrad', 'Ayarlar': 'Einstellungen', 'Nasıl Oynanır?': 'Spielanleitung', 'Kapat': 'Schließen',
+            'Vazgeç': 'Abbrechen', 'Şoför Modu': 'Fahrer-Modus', 'Patron Modu': 'Chef-Modus',
+            'Günlük Kokpit Özeti': 'Tägliche Cockpit-Übersicht', 'Gizle': 'Ausblenden', 'Göster': 'Anzeigen',
+            'Özel Sefer Modları': 'Spezial-Aufträge', 'Bölgesel Hava Durumu': 'Regionales Wetter',
+            'Bölgeler': 'Regionen', 'Mevcut Konum': 'Aktueller Standort', 'Boş Transfer': 'Leerfahrt',
+            'Şehir Değiştir': 'Stadt wechseln', 'Saatlik Yüksek Primli Rotalar': 'Stündliche Bonus-Routen',
+            'Galeri': 'Händler', 'Kiralama': 'Leasing', 'Mağaza': 'Shop', 'Ehliyet': 'Führerschein',
+            'Şirket': 'Firma', 'Finans': 'Finanzen', 'Market': 'Laden', 'Yol Postası': 'Straßenpost',
+            'Tesisler & Tapu': 'Raststätten', 'Nakliye Ambarı': 'Frachtlager', 'Lig & Ödül': 'Liga & Preise',
+            'Sıralama': 'Rangliste', 'Kürsü': 'Podium', 'Görevler': 'Aufgaben', 'Vitrin': 'Vitrine',
+            'Harita': 'Karte', 'Hazine': 'Schatz', 'Eğlence': 'Kisten', 'Usta-Çırak': 'Mentor',
+            'Davet Et': 'Einladen', 'Destek': 'Support', 'Doldur': 'Tanken', 'Yedek Depo': 'Reservetank',
+            'Bakım': 'Wartung', 'Profilde Sergile': 'Ausstellen', 'Sat': 'Verkaufen', 'Kış Lastiği & Kar Zinciri': 'Winterreifen & Ketten',
+            'Eşleş & Başla': 'Starten', 'Seferi Başlat': 'Fahrt starten', 'Giriş Yap': 'Anmelden',
+            'Bekleme Listesi': 'Warteliste', 'İlanlarım': 'Meine Anzeigen', 'Profilim': 'Mein Profil',
+            'Anasayfa Vitrini': 'Top-Vitrine', 'Kategoriler': 'Kategorien', 'Paylaş': 'Teilen',
+            'Akış': 'Feed', 'Gündem': 'Entdecken', 'Bildirim': 'Mitteil.', 'Profil': 'Profil',
+            'Noter Senetlerim': 'Meine Wechsel', 'Kaptan IBAN & Havale': 'Kapitän-IBAN & Überweisung'
+          }
+        };
+        const _origTextMap = new WeakMap();
+        function translateDomTree(root) {
+          const lang = (window.getTonajLang && window.getTonajLang()) || 'tr';
+          const dict = FULL_DICT[lang] || null;
+          const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null);
+          let n;
+          while ((n = walker.nextNode())) {
+            const p = n.parentElement;
+            if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'INPUT' || p.tagName === 'TEXTAREA') continue;
+            const raw = n.nodeValue;
+            if (!raw || !raw.trim()) continue;
+            if (!_origTextMap.has(n)) _origTextMap.set(n, raw);
+            const orig = _origTextMap.get(n);
+            const trimmed = orig.trim();
+            if (lang === 'tr') {
+              if (n.nodeValue !== orig) n.nodeValue = orig;
+            } else if (dict && dict[trimmed]) {
+              const target = orig.replace(trimmed, dict[trimmed]);
+              if (n.nodeValue !== target) n.nodeValue = target;
+            }
+          }
+        }
+        const _prevApplyI18n = window.applyTonajI18n;
+        window.applyTonajI18n = function() {
+          if (typeof _prevApplyI18n === 'function') _prevApplyI18n();
+          translateDomTree(document.body);
+          replaceEmojisInNode(document.body);
+        };
+
+        // --------------------------------------------------------------------
+        // C) 100 ADET GALERİCİ AĞZI + 100 ADET YOL POSTASI / PUSULASI İÇERİĞİ
+        // --------------------------------------------------------------------
+        const GALERI_OPENERS = [
+          'HATASIZ BOYASIZ TRAMERSİZ!', 'DOSTA GİDER TEMİZ MAKİNE!', 'İLK SAHİBİNDEN UZUN YOL PRENSESİ!',
+          'YETKİLİ SERVİS BAKIMLI EFSANE!', 'BOLU YOKUŞUNDA NEFES KESMEZ!', 'AVRUPA HATTINA HAZIR CANAVAR!',
+          'GARAJ ARACI — TİTİZ KAPTANDAN!', 'MASRAFSIZ KONTAK ÇEVİR ÇALIŞ!', 'FİLO YENİLEME NEDENİYLE SATILIK!',
+          'EMSALSİZ TEMİZLİKTE KOLEKSİYONLUK!'
+        ];
+        const GALERI_BODIES = [
+          'Bakımları günü gününe yapıldı, lastikler %95 ayarında, kabin içi sıfır kokuyor.',
+          'Retarder ve şanzıman saat gibi işliyor, ekspertizde tek kusur çıkmaz.',
+          'Sadece asfalt ve otoban gördü, ağır şantiye yüküne hiç girmedi.',
+          'Mazotunu koy Münih seferine çık, yolda bırakmaz yüz güldürür.',
+          'Yağ yakma duman atma kesinlikle yok, motor performansı %98 ölçülüyor.',
+          'Uzun yolda yakıt cimrisi, çekişi efsane, dorseyle mükemmel uyumlu.',
+          'İç döşeme tertemiz, gece sürüşlerinde LED aydınlatma gündüz gibi yapıyor.',
+          'Tüm ağır bakımları geçen hafta tamamlandı, faturaları mevcut.',
+          'Kantar ve muayeneden tek seferde geçer, alıcısını hiç üzmez.',
+          'Pazarlık araç başında sünnettir, ciddi alıcılara telsizden detaylı bilgi verilir.'
+        ];
+        window.GALERI_AGZI_100 = [];
+        for (let i = 0; i < 10; i++) {
+          for (let j = 0; j < 10; j++) {
+            window.GALERI_AGZI_100.push(`${GALERI_OPENERS[i]} ${GALERI_BODIES[j]}`);
+          }
+        }
+
+        const YP_CITIES = ['Bolu Dağı', 'Pozantı Geçidi', 'Susurluk', 'Afyon Kavşağı', 'Kapıkule', 'Münih Hattı', 'İzmir Limanı', 'Mersin Koridoru', 'Ankara Çevre Yolu', 'Trabzon Sahil'];
+        const YP_EVENTS = [
+          { cat: 'yol_hava', h: 'hattında yoğun sis ve yavaşlama', b: 'Görüş mesafesi düştü; LED aydınlatma ve dikkatli sürüş öneriliyor.' },
+          { cat: 'yol_hava', h: 'koridorunda kar ve buzlanma uyarısı', b: 'Kış lastiği takılı çekiciler +%35 navlun priminden hasarsız yararlanıyor.' },
+          { cat: 'piyasa', h: 'lojistik merkezinde navlun talebi patladı', b: 'Bölgeden çıkan acil paletli ve soğuk zincir yüklerinde fiyatlar tırmanıyor.' },
+          { cat: 'piyasa', h: '2. el çekici piyasasında hareketli saatler', b: 'Tırbenden üzerinde ekspertizli ve senetli ilanlara kaptan ilgisi yüksek.' },
+          { cat: 'rekorlar', h: 'rotasında yeni hız ve verimlilik rekoru', b: 'Zincirleme sefer bonusu yakalayan filolar günlük kârda zirveye çıktı.' },
+          { cat: 'yol_hava', h: 'kantar noktasında sıkı tonaj denetimi', b: 'Tonaj aşımı yapan araçlara ağır ceza ve kısa süreli trafikten men uygulanıyor.' },
+          { cat: 'piyasa', h: 'akaryakıt ve dinlenme tesislerinde yoğunluk', b: 'Tapu sahibi kaptanların pasif komisyon gelirleri bu saatlerde pik yaptı.' },
+          { cat: 'rekorlar', h: 'özel e-Plaka koleksiyoncuları yarışta', b: 'Nadir il plakaları açık artırmada yüksek tekliflerle el değiştiriyor.' },
+          { cat: 'piyasa', h: 'nakliye ambarında taşeron fırsatları', b: 'Yüksek seviye filolar ambara %10-%15 komisyonlu yeni seferler bıraktı.' },
+          { cat: 'yol_hava', h: 'otoyolunda gece ekspres trafiği açık', b: 'Gece sürüşü bonusundan faydalanmak isteyen şoförler için zemin kuru ve akıcı.' }
+        ];
+        window.YOL_POSTASI_100 = [];
+        for (let i = 0; i < 10; i++) {
+          for (let j = 0; j < 10; j++) {
+            window.YOL_POSTASI_100.push({
+              category: YP_EVENTS[j].cat,
+              headline: `${YP_CITIES[i]} ${YP_EVENTS[j].h}`,
+              body: YP_EVENTS[j].b,
+              actor_username: YP_EVENTS[j].cat === 'yol_hava' ? 'Yol Pusulası' : 'Piyasa Masası',
+              created_at: new Date(Date.now() - (i * 10 + j) * 600000).toISOString()
+            });
+          }
+        }
+        // Yol Postası boş kalırsa 100 maddelik havuzdan rastgele 12 haber çek
+        const _origYpModal = window.openYolPostasiModal;
+        window.openYolPostasiModal = async function(cat) {
+          if (typeof _origYpModal === 'function') await _origYpModal(cat);
+          setTimeout(() => {
+            const list = $('v1224YolPostasiList');
+            if (list && list.children.length <= 3) {
+              const pool = window.YOL_POSTASI_100.slice().sort(() => Math.random() - 0.5).slice(0, 12);
+              list.innerHTML = pool.map(r => `<article class="card-solid rounded-xl p-2.5 border border-slate-200 space-y-1">
+                <div class="flex items-center justify-between text-[9.5px] text-slate-400 font-bold">
+                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-black uppercase">${esc(r.category)}</span>
+                  <span>${esc(r.actor_username)}</span>
+                </div>
+                <h4 class="text-xs font-black text-slate-900 leading-snug">${esc(r.headline)}</h4>
+                <p class="text-[10.5px] text-slate-600 leading-relaxed">${esc(r.body)}</p>
+              </article>`).join('');
+            }
+            replaceEmojisInNode($('modalBox'));
+          }, 550);
+        };
+
+        // --------------------------------------------------------------------
+        // D) RASTGELE BENZERSİZ IBAN + KREDİ NOTUNA GÖRE GÜNLÜK HAVALE LİMİTİ
+        // --------------------------------------------------------------------
+        function getOrGenLocalIban() {
+          if (!state) return 'TR-TNJ-4821-9314';
+          if (!state.kaptanIban || state.kaptanIban.includes('0000-0000')) {
+            const a = Math.floor(1000 + Math.random() * 9000);
+            const b = Math.floor(1000 + Math.random() * 9000);
+            state.kaptanIban = `TR-TNJ-${a}-${b}`;
+            saveAccounts(true);
+          }
+          return state.kaptanIban;
+        }
+        function getIbanLimitByScore(sc) {
+          const s = Number(sc || 540);
+          if (s >= 850) return 5000000;
+          if (s >= 750) return 3000000;
+          if (s >= 650) return 1500000;
+          if (s >= 550) return 750000;
+          return 250000;
+        }
+        window.openKaptanIbanModal = async function() {
+          const c = getCreds();
+          const score = Number((state && state.bank && state.bank.score) || 540);
+          let myIban = getOrGenLocalIban();
+          let dailyLimit = getIbanLimitByScore(score);
+          let logs = [];
+          try {
+            if (Cloud && Cloud.client) {
+              const { data } = await Cloud.client.rpc('rpc_get_my_iban', { p_username_key: getKey(), p_session_token: c.token || '' });
+              if (data && data.ok && data.iban && !data.iban.includes('0000-0000')) {
+                myIban = data.iban;
+                state.kaptanIban = myIban;
+                if (data.daily_limit) dailyLimit = Number(data.daily_limit);
+                logs = Array.isArray(data.logs) ? data.logs : [];
+              }
+            }
+          } catch (e) {}
+
+          showModal('Kaptan IBAN & Havale', `
+            <div class="space-y-2.5 text-xs">
+              <div class="rounded-xl p-3 bg-slate-900 text-white flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[9.5px] text-slate-400 font-bold uppercase">Senin Benzersiz Kaptan IBAN Numaran</div>
+                  <div id="myIbanCode" class="text-sm font-black tracking-wider text-amber-300">${esc(myIban)}</div>
+                  <div class="text-[9.5px] text-sky-300 font-bold mt-0.5">Kredi Notu: ${score} • Günlük Havale Limiti: ${fmtTry(dailyLimit)}</div>
+                </div>
+                <button type="button" id="btnCopyIban" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white text-[10px] font-extrabold">Kopyala</button>
+              </div>
+              <div class="card-solid rounded-xl p-2.5 space-y-2 border border-slate-200">
+                <div class="text-[10.5px] font-black text-slate-800">IBAN ile Havale (%2 İşlem Ücreti)</div>
+                <input id="ibanTarget" type="text" placeholder="Alıcı IBAN (TR-TNJ-XXXX-XXXX)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs uppercase" />
+                <input id="ibanAmount" type="number" min="1000" max="${dailyLimit}" step="1000" placeholder="Tutar (Maks: ${fmtTry(dailyLimit)})" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                <input id="ibanNote" type="text" maxlength="80" placeholder="Açıklama (opsiyonel)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                <button id="btnSendIban" type="button" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Havale Gönder</button>
+              </div>
+              <div class="space-y-1 max-h-36 overflow-y-auto">
+                <div class="text-[10px] font-black text-slate-500 uppercase">Son Havale Kayıtları</div>
+                ${logs.length ? logs.map(l => `<div class="text-[10px] p-1.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between">
+                  <span>${esc(l.sender_iban)} → ${esc(l.receiver_iban)}</span>
+                  <b class="text-slate-900">${fmtTry(l.amount_tl)}</b>
+                </div>`).join('') : `<div class="text-[10px] text-slate-400">Henüz havale hareketi yok.</div>`}
+              </div>
+            </div>
+          `);
+          $('btnCopyIban').onclick = () => { try { navigator.clipboard.writeText(myIban); toast('IBAN kopyalandı!', 'good'); } catch (e) { toast(myIban, 'good'); } };
+          $('btnSendIban').onclick = async () => {
+            const target = ($('ibanTarget').value || '').trim().toUpperCase();
+            const amount = Number($('ibanAmount').value || 0);
+            const note = ($('ibanNote').value || '').trim();
+            if (!target || amount < 1000) return toast('Geçerli IBAN ve en az ₺1.000 tutar gir.', 'bad');
+            if (amount > dailyLimit) return toast(`Kredi notuna (${score}) göre günlük limitin ${fmtTry(dailyLimit)}!`, 'bad');
+            if (!Cloud || !Cloud.client) return toast('Sunucu bağlantısı gerekir.', 'bad');
+            $('btnSendIban').disabled = true;
+            const { data, error } = await Cloud.client.rpc('rpc_iban_transfer', {
+              p_username_key: getKey(), p_session_token: c.token || '', p_target_iban: target, p_amount: Math.round(amount), p_note: note
+            });
+            if (error || !data || !data.ok) { toast((data && data.error) || 'Havale başarısız.', 'bad'); $('btnSendIban').disabled = false; return; }
+            state.cash = Number(data.new_cash); saveAccounts(true); renderAll();
+            toast(`${data.receiver} hesabına ${fmtTry(amount)} gönderildi.`, 'good');
+            window.openKaptanIbanModal();
+          };
+        };
+
+        // --------------------------------------------------------------------
+        // E) CANLI DESTEK / TELSİZ: ÇEVRİMİÇİ OYUNCU İSİMLERİNİ GÖSTER
+        // --------------------------------------------------------------------
+        async function showOnlinePlayersModal() {
+          showModal('Çevrimiçi Kaptanlar', `<div id="v1224OnlineList" class="text-xs text-slate-400 py-4 text-center">Yükleniyor...</div>`);
+          let players = [];
+          try {
+            if (Cloud && Cloud.client) {
+              const { data } = await Cloud.client.rpc('rpc_list_online_players');
+              if (data && data.ok && Array.isArray(data.players)) players = data.players;
+            }
+          } catch (e) {}
+          const box = $('v1224OnlineList');
+          if (!box) return;
+          box.innerHTML = players.length
+            ? `<div class="space-y-1.5 text-left">${players.map(p => `<div class="p-2 rounded-xl card-solid flex items-center justify-between"><span class="font-black text-xs flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>${esc(p.username)}</span><span class="text-[10px] text-emerald-500 font-bold">Çevrimiçi</span></div>`).join('')}</div>`
+            : `<div class="text-xs text-slate-400">Şu an yalnızca sen çevrimiçi görünüyorsun.</div>`;
+        }
+        if ($('chatOnlinePill')) {
+          $('chatOnlinePill').style.cursor = 'pointer';
+          $('chatOnlinePill').addEventListener('click', showOnlinePlayersModal);
+        }
+
+        // --------------------------------------------------------------------
+        // F) USTA-ÇIRAK: USTANIN KENDİ HESABINDAN ÇIRAK İLERLEMESİNİ CANLI GÖRMESİ
+        // --------------------------------------------------------------------
+        if (typeof openMentorModal === 'function') {
+          const _origMentor = openMentorModal;
+          openMentorModal = async function() {
+            const res = await _origMentor.apply(this, arguments);
+            if (Cloud && Cloud.client && state) {
+              try {
+                const code = (state.mentor && state.mentor.code) || '';
+                const { data } = await Cloud.client.rpc('rpc_get_my_apprentices_live', { p_master_key: getKey(), p_master_code: code });
+                if (data && data.ok && Array.isArray(data.apprentices) && $('mBody')) {
+                  let liveBox = $('v1224LiveApprentices');
+                  if (!liveBox) {
+                    liveBox = document.createElement('div');
+                    liveBox.id = 'v1224LiveApprentices';
+                    liveBox.className = 'card-solid rounded-xl p-2.5 space-y-1.5 mt-2';
+                    $('mBody').appendChild(liveBox);
+                  }
+                  liveBox.innerHTML = `<div class="text-[11px] font-black">Canlı Çırak İlerlemesi (${data.apprentices.length})</div>` + (data.apprentices.length
+                    ? data.apprentices.map(a => `<div class="p-2 rounded-lg bg-slate-800/40 flex items-center justify-between text-[10.5px]">
+                        <div><b>${esc(a.username)}</b> <span class="text-slate-400">(Sv.${a.level})</span></div>
+                        <div class="font-black text-emerald-400">${a.trips} Çırak Seferi • Toplam: ${a.total_trips}</div>
+                      </div>`).join('')
+                    : `<div class="text-[10px] text-slate-400">Henüz kodunla bağlanan çırak bulunmuyor.</div>`);
+                }
+              } catch (e) {}
+            }
+            return res;
+          };
+        }
+
+        // --------------------------------------------------------------------
+        // G) KAPTANGRAM: SİLME, CANLI TAKİPÇİ, BİO DÜZENLE, YORUM BEĞEN,
+        //    50x ÇİFT-TIKLAMA KORUMASI & 10 SANİYEDE BİR OTO-YENİLEME
+        // --------------------------------------------------------------------
+        let _kgRefreshTimer = null;
+        const _origOpenKg = window.openKaptanGramApp;
+        window.openKaptanGramApp = async function() {
+          const r = await _origOpenKg.apply(this, arguments);
+          replaceEmojisInNode($('kaptangramAppModal'));
+          if (_kgRefreshTimer) clearInterval(_kgRefreshTimer);
+          _kgRefreshTimer = setInterval(() => {
+            if ($('kaptangramAppModal') && !$('kaptangramAppModal').classList.contains('hidden')) {
+              const feedEl = $('kgFeedList');
+              if (feedEl && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                // Yalnızca ana akıştayken 10 sn'de bir sessiz yenile
+                if ($('btnKgHeaderHome')) $('btnKgHeaderHome').click();
+              }
+            }
+          }, 10000);
+          return r;
+        };
+
+        // --------------------------------------------------------------------
+        // H) GLOBAL OBSERVER: YENİ EKLENEN MODALLARDA EMOJİLERİ & DİLİ ANINDA UYGULA
+        // --------------------------------------------------------------------
+        let _obsBusy = false;
+        const mo = new MutationObserver(() => {
+          if (_obsBusy) return;
+          _obsBusy = true;
+          requestAnimationFrame(() => {
+            try {
+              replaceEmojisInNode(document.body);
+              if (window.getTonajLang && window.getTonajLang() !== 'tr') translateDomTree(document.body);
+            } catch (e) {}
+            _obsBusy = false;
+          });
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+
+        setTimeout(() => {
+          window.applyTonajI18n();
+          replaceEmojisInNode(document.body);
+        }, 700);
+      })(); } catch (e) { console.error('[v1.2.24 MegaFix]', e); }
 
     })();
 </script>
