@@ -1498,6 +1498,106 @@
       border-bottom: 4px solid #D1D5DB !important;
     }
 
+  
+    /* ======================================================================
+       v1.2.24 KAPSAMLI GECE & GÜNDÜZ TEMA + YERLEŞİM İYİLEŞTİRMELERİ
+       ====================================================================== */
+    /* Masaüstü dış zemin gece modunda koyu lacivert (beyaz kenarlık yok) */
+    html[data-theme="dark"],
+    html[data-theme="dark"] body {
+      background-color: #070C18 !important;
+      color-scheme: dark;
+    }
+    /* Arka plan görselleri üzerine koyu lacivert overlay (Ana Sayfa, Garaj, Pazar, Birlik, Profil Vitrini) */
+    [data-theme="dark"] .bg-scene {
+      filter: brightness(0.32) contrast(1.12) saturate(0.75) !important;
+    }
+    [data-theme="dark"] .studio-thumb-wrap {
+      background: rgba(15, 23, 42, 0.72) !important;
+      border-color: #263654 !important;
+    }
+    /* Koyu tema checkbox (Kargo Sigortası & Tonaj Aşımı bembeyaz parlamasın) */
+    [data-theme="dark"] input[type="checkbox"] {
+      accent-color: #F97316 !important;
+      background-color: #0F172A !important;
+      border-color: #334870 !important;
+      color-scheme: dark !important;
+    }
+    /* Koyu tema <select> okları açık renkli ve net görünür */
+    [data-theme="dark"] select {
+      color-scheme: dark !important;
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #334870 !important;
+    }
+    /* Toast bildirimleri opak — üst HUD yazılarıyla karışmaz */
+    #toast, #toastBox, .toast-pill {
+      background-color: rgba(15, 23, 42, 0.96) !important;
+      color: #F8FAFC !important;
+      backdrop-filter: blur(8px) !important;
+      z-index: 12000 !important;
+    }
+    /* Ayarlar & Genel Modal: kaydırılabilir gövde + altta kesilmeyen sabit Kapat çubuğu */
+    #modalBox > div {
+      max-height: 86vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #modalBody {
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+    }
+    #modalBox > div > div:last-child {
+      flex-shrink: 0 !important;
+    }
+    /* Banka Yenile butonu ikonu dikey sıkışmasın */
+    button svg, button img {
+      flex-shrink: 0;
+    }
+    /* Birlik & Banka aktif sekme net vurgu (Gece modu) */
+    [data-theme="dark"] .msub-btn.bg-\[\#f97316\],
+    [data-theme="dark"] .coop-tab.active,
+    [data-theme="dark"] .bank-tab.active {
+      background-color: #EA580C !important;
+      color: #FFFFFF !important;
+      border-bottom: 3px solid #9A3412 !important;
+    }
+    /* KAPTANGRAM GECE MODU — Tek Parça Koyu Instagram Teması */
+    [data-theme="dark"] #kaptangramAppModal .kg-root,
+    [data-theme="dark"] #kaptangramAppModal #kgAppBody {
+      background-color: #0B1120 !important;
+      color: #F8FAFC !important;
+    }
+    [data-theme="dark"] #kaptangramAppModal .kg-ig-header,
+    [data-theme="dark"] #kaptangramAppModal .kg-bottom-nav,
+    [data-theme="dark"] #kaptangramAppModal .kg-card,
+    [data-theme="dark"] #kaptangramAppModal .bg-white {
+      background-color: #11192C !important;
+      color: #F8FAFC !important;
+      border-color: #24324D !important;
+    }
+    [data-theme="dark"] #kaptangramAppModal .kg-post-body {
+      background-color: #18233C !important;
+      color: #F8FAFC !important;
+      border-color: #2B3E63 !important;
+    }
+    [data-theme="dark"] #kaptangramAppModal .kg-note-bubble {
+      background-color: #1E293B !important;
+      color: #F8FAFC !important;
+      border-color: #334870 !important;
+    }
+    [data-theme="dark"] #kaptangramAppModal .kg-dark { color: #F8FAFC !important; }
+    [data-theme="dark"] #kaptangramAppModal .kg-muted { color: #94A3B8 !important; }
+    [data-theme="dark"] #kaptangramAppModal .kg-ig-header svg { stroke: #F8FAFC !important; }
+    [data-theme="dark"] #kaptangramAppModal .kg-nav-btn { color: #CBD5E1 !important; }
+    [data-theme="dark"] #kaptangramAppModal .kg-input {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #334870 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1897,9 +1997,8 @@
           <button type="button" data-setrole="driver" class="role-sw-btn py-1.5 rounded-lg transition-all">Şoför Modu</button>
           <button type="button" data-setrole="owner" class="role-sw-btn py-1.5 rounded-lg transition-all">Patron Modu</button>
         </div>
-        <div class="grid grid-cols-4 gap-1 bg-white/90 p-1 rounded-xl border border-slate-200 text-[10px] font-extrabold">
-          <button data-msub="used" class="msub-btn py-1.5 rounded-lg bg-[#f97316] text-white">2. El</button>
-          <button data-msub="new" class="msub-btn py-1.5 rounded-lg text-slate-500">Galeri</button>
+        <div class="grid grid-cols-3 gap-1 bg-white/90 p-1 rounded-xl border border-slate-200 text-[10px] font-extrabold">
+          <button data-msub="new" class="msub-btn py-1.5 rounded-lg bg-[#f97316] text-white">Galeri</button>
           <button data-msub="lease" class="msub-btn py-1.5 rounded-lg text-slate-500">Kiralama</button>
           <button data-msub="store" class="msub-btn py-1.5 rounded-lg text-slate-500">Mağaza</button>
         </div>
@@ -2149,12 +2248,12 @@
               <div class="cockpit-app-sub">Ekipman</div>
             </button>
             <button type="button" id="tileTirbendenPortal" class="cockpit-app-tile border-amber-400">
-              <div class="cockpit-app-icon bg-amber-100 text-amber-800">🚛</div>
+              <div class="cockpit-app-icon p-0 bg-transparent"><img src="assets/icons/ic_tirbenden_app.webp" class="w-9 h-9 object-contain" alt="Tırbenden" /></div>
               <div class="cockpit-app-title">Tırbenden</div>
               <div class="cockpit-app-sub">2. El Portal</div>
             </button>
             <button type="button" id="tileEPlaka" class="cockpit-app-tile border-sky-400">
-              <div class="cockpit-app-icon bg-sky-100 text-sky-800">🏷️</div>
+              <div class="cockpit-app-icon p-0 bg-transparent"><img src="assets/icons/ic_eplaka.webp" class="w-9 h-9 object-contain" alt="e-Plaka" /></div>
               <div class="cockpit-app-title">e-Plaka</div>
               <div class="cockpit-app-sub">Müzayede</div>
             </button>
@@ -2164,22 +2263,22 @@
               <div class="cockpit-app-sub">Kayıtlar</div>
             </button>
             <button type="button" id="tileYolPostasi" class="cockpit-app-tile border-amber-400">
-              <div class="cockpit-app-icon bg-amber-100 text-amber-800">📰</div>
+              <div class="cockpit-app-icon p-0 bg-transparent"><img src="assets/icons/ic_yol_postasi.webp" class="w-9 h-9 object-contain" alt="Yol Postası" /></div>
               <div class="cockpit-app-title" data-i18n="app_yol_postasi">Yol Postası</div>
               <div class="cockpit-app-sub" data-i18n="app_yol_postasi_sub">Canlı Bülten</div>
             </button>
             <button type="button" id="tileTesisler" class="cockpit-app-tile border-emerald-400">
-              <div class="cockpit-app-icon bg-emerald-100 text-emerald-800">⛽</div>
+              <div class="cockpit-app-icon p-0 bg-transparent"><img src="assets/icons/ic_tesisler.webp" class="w-9 h-9 object-contain" alt="Tesisler" /></div>
               <div class="cockpit-app-title" data-i18n="app_tesisler">Tesisler & Tapu</div>
               <div class="cockpit-app-sub" data-i18n="app_tesisler_sub">Pasif Gelir</div>
             </button>
             <button type="button" id="tileKaptanGram" class="cockpit-app-tile border-pink-400">
-              <div class="cockpit-app-icon bg-pink-100 text-pink-700">📸</div>
+              <div class="cockpit-app-icon p-0 bg-transparent"><img src="assets/icons/ic_kaptangram_app.webp" class="w-9 h-9 object-contain" alt="KaptanGram" /></div>
               <div class="cockpit-app-title" data-i18n="app_kaptangram">KaptanGram</div>
               <div class="cockpit-app-sub" data-i18n="app_kaptangram_sub">Tır Akışı</div>
             </button>
             <button type="button" id="tileNakliyeAmbari" class="cockpit-app-tile border-indigo-400">
-              <div class="cockpit-app-icon bg-indigo-100 text-indigo-800">📦</div>
+              <div class="cockpit-app-icon p-0 bg-transparent"><img src="assets/icons/ic_nakliye_ambari.webp" class="w-9 h-9 object-contain" alt="Nakliye Ambarı" /></div>
               <div class="cockpit-app-title" data-i18n="app_ambar">Nakliye Ambarı</div>
               <div class="cockpit-app-sub" data-i18n="app_ambar_sub">Taşeron İş</div>
             </button>
@@ -2312,7 +2411,7 @@
     <!-- =================================================== -->
     <!-- v1.2.24 TIRBENDEN.COM (ORİJİNAL HİBRİT WEB PORTALI) -->
     <!-- =================================================== -->
-    <div id="tirbendenPortalModal" class="hidden fixed inset-0 z-[10050] flex flex-col" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#141A28;">
+    <div id="tirbendenPortalModal" class="hidden fixed inset-0 z-[80] flex flex-col" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#141A28;">
       <div class="tb-portal-root flex-1 flex flex-col max-w-md w-full mx-auto overflow-hidden relative">
         <!-- 1.1 Mini Tarayıcı Barı (#141A28) -->
         <div class="tb-browser-bar px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] shrink-0">
@@ -2336,7 +2435,7 @@
     <!-- =================================================== -->
     <!-- v1.2.24 KAPTANGRAM (INSTAGRAM TARZI SADECE YAZI AĞI)-->
     <!-- =================================================== -->
-    <div id="kaptangramAppModal" class="hidden fixed inset-0 z-[10060] flex flex-col" style="padding-top:env(safe-area-inset-top,0px);background:#141A28;">
+    <div id="kaptangramAppModal" class="hidden fixed inset-0 z-[80] flex flex-col" style="padding-top:env(safe-area-inset-top,0px);background:#141A28;">
       <div class="kg-root flex-1 flex flex-col max-w-md w-full mx-auto overflow-hidden relative">
         <!-- 2.1 Üst TONAJ Dönüş Şeridi (#141A28) -->
         <div class="kg-top-bar px-3 py-1.5 flex items-center justify-between text-[11px] shrink-0">
@@ -3124,10 +3223,10 @@
       }
 
       const MOD_CATS = [
-        { id: 'motor',   name: 'Motor / ECU',        baseCost: 2200, vals: [0, 2, 4.5, 7, 10, 13], unit: '% Hız/BG' },
-        { id: 'bullbar', name: 'Ön Koruma (Bullbar)',baseCost: 2000, vals: [0, 2, 4, 6, 8, 10],     unit: '% Güvenlik' },
-        { id: 'lights',  name: 'LED Aydınlatma',     baseCost: 1700, vals: [0, 2, 4, 6, 8.5, 11],   unit: '% Gece/Hava' },
-        { id: 'wheels',  name: 'Süspansiyon & Jant', baseCost: 2400, vals: [0, 2, 4.5, 7, 9.5, 12], unit: '% Dayanım' }
+        { id: 'motor',   name: 'Motor / ECU',        baseCost: 65000, vals: [0, 2, 4.5, 7, 10, 13], unit: '% Hız/BG' },
+        { id: 'bullbar', name: 'Ön Koruma (Bullbar)',baseCost: 52000, vals: [0, 2, 4, 6, 8, 10],     unit: '% Güvenlik' },
+        { id: 'lights',  name: 'LED Aydınlatma',     baseCost: 42000, vals: [0, 2, 4, 6, 8.5, 11],   unit: '% Gece/Hava' },
+        { id: 'wheels',  name: 'Süspansiyon & Jant', baseCost: 68000, vals: [0, 2, 4.5, 7, 9.5, 12], unit: '% Dayanım' }
       ];
       function getModVal(v, id) {
         if (!v || !v.mods) return 0;
@@ -10424,15 +10523,15 @@
           $('subHeaderRight').innerHTML = `<button id="btnHowToPlay" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold text-sky-700">Nasıl Oynanır?</button><button id="btnOpenSettings" class="btn-soft px-2 py-1 rounded-lg text-[10px] font-extrabold">${ico('icon_gear', 'w-3.5 h-3.5')} Ayarlar</button>`;
           $('btnOpenSettings').addEventListener('click', openSettingsModal);
           $('btnHowToPlay').addEventListener('click', () => {
-            showModal('TONAJ — Nasıl Oynanır?', `
+            showModal('TONAJ — Nasıl Oynanır? (v1.2.24)', `
               <div class="space-y-2.5 text-[11px] text-slate-700 leading-relaxed">
-                <div><b class="text-slate-900">1. Başlangıç & Ehliyetler:</b> İlk girişte <b>Gelişim → Ehliyetler</b> sekmesinden 1 adet ücretsiz başlangıç ehliyeti (Kamyonet, Kamyon veya Tır) seç.</div>
-                <div><b class="text-slate-900">2. Seferler & 60sn Yol Olayları:</b> <b>Seferler</b> ekranından yük seçip yola çık. 60 saniyelik sürüşte <b>15 saniyelik</b> stratejik yol olayları çıkar; garaj modifiyelerin ve yeteneklerin ihtimalleri canlı iyileştirir. Envanterindeki <i>Tamir Kiti / Yakıt Katkısı / Kahve</i> ile <b>%100 Hasarsız Joker</b> kullanabilir, art arda 3 temiz kararla <b>Usta Şoför Serisi (+%5 prim)</b> kazanabilirsin.</div>
-                <div><b class="text-slate-900">3. Yol Haritası, İhaleler & Zincirleme Sefer:</b> Haritadan şehirlerin canlı hava durumunu ve mazot fiyatlarını takip et. Son vardığın şehirden boş hareket etmeden üst üste sefer alarak <b>+%25'e kadar Zincirleme Sefer Bonusu</b> kazan.</div>
-                <div><b class="text-slate-900">4. Garaj, 2. El Ekspertiz & Kiralama:</b> Yakıtını ucuz şehirde <b>Yedek Depo</b>'ya stokla, aracını modifiye et. 2. El araç alırken ekspertiz yaptırıp hasarına göre pazarlık et veya <b>Kiralama</b> sekmesinden 24 saatlik tır kirala.</div>
-                <div><b class="text-slate-900">5. Şirket, Birlik & Ses/Bildirimler:</b> Patron olarak şirket kurup şoför alabilir, muhasebeciyle vergi cezalarından korunabilirsin. <b>Ayarlar</b>'dan Push Bildirimleri, Telsiz Konuşmaları ve Arka Plan Müziğini yönetebilirsin.</div>
-              </div>`,
-              `<button id="htpClose" class="btn-brand text-xs font-extrabold px-4 py-2 rounded-xl">Anladım</button>`);
+                <div><b class="text-slate-900">1. Başlangıç, Ehliyetler & Güçlendirmeler:</b> İlk girişte <b>Gelişim → Ehliyetler</b> sekmesinden ücretsiz başlangıç ehliyetini seç. Sefer gelirlerinle garajdan <b>Motor/ECU, Bullbar, LED, Süspansiyon</b> ve <b>Kış Lastiği & Kar Zinciri</b> alabilir; <b>Kişilik Yetenekleri</b>ni (Ekonomik Sürüş, Pazarlık, Ekspertiz) gerçekçi Türkiye ekonomisine göre kademeli yükseltebilirsin.</div>
+                <div><b class="text-slate-900">2. Seferler, Dinamik Hava & Tonaj Aşımı:</b> <b>Seferler</b> ekranından ₺/dk verimliliğine göre yük seç. Karlı/fırtınalı rotalar <b>+%35 prim</b> verir (kış lastiği yoksa +%20 gecikme riski). İstersen <b>Tonaj Aşımı (+%35)</b> açabilirsin; ancak kantar/jandarma denetimi para cezası, kısa men ve <b>-15 İtibar</b> getirir (60 İtibar altında Kurumsal İhaleler kilitlenir).</div>
+                <div><b class="text-slate-900">3. Tırbenden.com (2. El Araç Portalı):</b> Oyuncular arası 2. el ticaret yalnızca <b>Tırbenden.com</b> üzerinden yapılır. Sabit <b>₺500</b> ilan ücretiyle boşta ve rehinsiz aracını ilana çıkarabilirsin; stok görsel ve gerçek yükseltmeler otomatik çekilir, araç satış süresince garajdan ayrılır ve <b>İlanı Sil/Kaldır</b> dersen anında garajına döner. <b>TIR360 Ekspertiz (₺7.500)</b>, <b>Dijital Noter Senetli Satış</b> (24 saat gecikmede otomatik haciz & -80 kredi puanı) ve şirket/birlik reklamı için <b>Canlı Destek</b> desteklenir.</div>
+                <div><b class="text-slate-900">4. KaptanGram (Sadece Yazı Sosyal Ağı):</b> Fotoğrafsız, tamamen yazılı şoför sosyal ağıdır. 24 saatlik <b>Kısa Yol Notu</b> bırakabilir, 280 karakterlik <b>#etiket</b> ve <b>@kaptan</b> paylaşımları yapabilir, beğeni/yorum/tekrar paylaşım kullanabilir ve kaptan profillerinden doğrudan aktif Tırbenden ilanlarına geçebilirsin.</div>
+                <div><b class="text-slate-900">5. Güncel Sistemler (e-Plaka, Tesis, Banka & Tema):</b> <b>e-Plaka</b> ile özel il plakası müzayedesine katıl, <b>Tesisler & Tapu</b> ile geçiş noktalarından pasif gelir topla, <b>Nakliye Ambarı</b>'nda taşeron iş ver/al, <b>Banka</b>'dan <b>Noter Senetlerim, Kaptan IBAN Havale</b> ve <b>Kasko</b> yönet. <b>Ayarlar</b> menüsünden <b>Gece / Gündüz / Otomatik</b> tema, dil (TR/EN/DE) ve <b>Hızlı Kısayolları Sabitle</b> ayarlarını dilediğin gibi özelleştirebilirsin.</div>
+              </div>
+            `);
             $('htpClose').addEventListener('click', hideModal);
           });
 
@@ -10661,7 +10760,7 @@
             const lv = state.skills[sk.id] || 1;
             const progObj = state.activeUpgrades.find(u => u.applyType === 'skill' && u.key === sk.id);
             const SKILL_WAITS = { 1: 180, 2: 480, 3: 1200, 4: 3600 };
-            const cost = lv * 3800, waitSec = SKILL_WAITS[lv] || 3600;
+            const SKILL_COSTS = { 1: 45000, 2: 115000, 3: 240000, 4: 480000 }; const cost = SKILL_COSTS[lv] || (lv * 125000), waitSec = SKILL_WAITS[lv] || 3600;
             const waitLabel = waitSec >= 3600 ? '1sa 0dk' : `${Math.round(waitSec / 60)} dk`;
             const btnTxt = progObj ? fmtSec((progObj.endsAt - now) / 1000) : (lv >= 5 ? 'MAKS' : '₺' + fmt(cost));
             const row = document.createElement('div');
@@ -20272,10 +20371,11 @@
           const vehs = (typeof getRoleVehicles === 'function') ? getRoleVehicles() : (state.vehicles || []);
           const needMaint = vehs.some(v => (v.cond ?? 100) < 75 || (((v.career && v.career.totalKm) || 0) - (v.lastServiceKm || 0)) >= 10000);
           const lowFuel = vehs.some(v => (v.fuel ?? 100) < 30);
-          const wheelReady = !state.lastWheelAt || (Date.now() - Number(state.lastWheelAt || 0)) >= 12 * 3600 * 1000;
+          const wheelReady = typeof state.wheelNextAt === 'number' ? (Date.now() >= state.wheelNextAt) : false;
+          const streakUnclaimed = !!(state.dailyStreak && typeof getTodayKey === 'function' && state.dailyStreak.lastClaimDate !== getTodayKey());
           const comebackReady = !!window._v1223ComebackEligible && !state._comebackClaimedToday;
           const unclaimedQuest = (state.quests || []).some(q => q && q.prog >= q.goal && !q.claimed);
-          const rewardReady = wheelReady || comebackReady || unclaimedQuest;
+          const rewardReady = wheelReady || streakUnclaimed || comebackReady || unclaimedQuest;
           const idleOwner = state.role === 'owner' && vehs.some(v => !v.busy);
 
           const badges = [];
@@ -20668,7 +20768,7 @@
                   const sold = !!it.owner_key;
                   return `<div class="card-light rounded-xl p-2 flex items-center justify-between gap-2 border border-amber-300/80">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
-                      <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0 border border-amber-300"><img src="assets/veh_${escHtml(it.img_key)}_white.webp" onerror="this.src='${ASSETS.logo}'" class="studio-thumb-img" /></div>
+                      <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0 border border-amber-300"><img src="${it.id && it.id.startsWith('ooo_') ? 'assets/veh_' + escHtml(it.id) + '.webp' : 'assets/veh_' + escHtml(it.img_key) + '_white.webp'}" onerror="this.src='${ASSETS.logo}'" class="studio-thumb-img" /></div>
                       <div class="min-w-0">
                         <div class="flex items-center gap-1 flex-wrap"><span class="text-[10.5px] font-black text-slate-900 truncate">${escHtml(it.brand)} ${escHtml(it.model)}</span><span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black">1/1 TEK ÖRNEK</span></div>
                         <div class="text-[9.5px] font-bold text-emerald-700">${it.hp} BG • ${escHtml(it.buff_label)}</div>
@@ -21822,23 +21922,32 @@
             </div>`;
         }
 
-        // #contractModal içine Tonaj Aşımı (+%35) seçeneği ekle
+        // #contractModal içine Tonaj Aşımı (+%35) kartını #cdBody altına tam genişlikli satır olarak ekle
         function injectOverloadToggle() {
-          const cm = $('contractModal');
-          if (!cm || $('v1224OverloadWrap')) return;
-          const btnStart = $('btnStartContract') || cm.querySelector('button.btn-brand');
-          if (!btnStart || !btnStart.parentElement) return;
-          const wrap = document.createElement('label');
-          wrap.id = 'v1224OverloadWrap';
-          wrap.className = 'flex items-start gap-2 p-2 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer text-[10.5px] mb-2';
-          wrap.innerHTML = `<input id="chkTonajOverload" type="checkbox" class="mt-0.5 accent-orange-600" />
-            <div>
-              <div class="font-black text-amber-950">⚖️ ${window.t('overload_label')}</div>
-              <div class="text-[9.5px] text-amber-800 font-semibold">Jandarma/Kantar denetimi riski: Yakalanırsan para cezası, kısa trafikten men ve -15 İtibar!</div>
-            </div>`;
-          btnStart.parentElement.insertBefore(wrap, btnStart);
+          const cdBody = $('cdBody');
+          if (!cdBody) return;
+          let wrap = $('v1224OverloadWrap');
+          if (!wrap) {
+            wrap = document.createElement('label');
+            wrap.id = 'v1224OverloadWrap';
+            wrap.className = 'w-full flex items-start gap-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer text-[10.5px] mt-2';
+            wrap.innerHTML = `<input id="chkTonajOverload" type="checkbox" class="tonaj-chk mt-0.5 shrink-0 w-4 h-4 accent-orange-500 rounded" />
+              <div class="min-w-0">
+                <div class="font-black text-amber-950 leading-snug">⚖️ ${window.t('overload_label')}</div>
+                <div class="text-[9.5px] text-amber-800 font-semibold leading-snug mt-0.5">Jandarma/Kantar denetimi riski: Yakalanırsan para cezası, kısa trafikten men ve -15 İtibar!</div>
+              </div>`;
+          }
+          if (wrap.parentElement !== cdBody) cdBody.appendChild(wrap);
         }
         injectOverloadToggle();
+        if (typeof openContractDetail === 'function') {
+          const _origOpenCD1224 = openContractDetail;
+          openContractDetail = function() {
+            const r = _origOpenCD1224.apply(this, arguments);
+            setTimeout(injectOverloadToggle, 10);
+            return r;
+          };
+        }
 
         // --------------------------------------------------------------------
         // 6. DİNAMİK HAVA DURUMU & KIŞ LASTİĞİ / KAR ZİNCİRİ
@@ -21896,9 +22005,10 @@
             card.id = 'v1224WinterKitCard';
             card.className = 'card-solid rounded-2xl p-2.5 flex items-center justify-between gap-2 border border-cyan-200';
             const refBtn = $('btnRefuel');
-            const anchorBox = refBtn ? refBtn.closest('.card-solid') : null;
-            if (anchorBox && anchorBox.parentElement) {
-              anchorBox.parentElement.insertBefore(card, anchorBox.nextSibling);
+            const gridBox = refBtn ? refBtn.closest('.grid') : null;
+            if (gridBox && gridBox.parentElement) {
+              card.className = 'card-solid rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 border border-cyan-200 w-full';
+              gridBox.parentElement.insertBefore(card, gridBox.nextSibling);
             } else {
               g.appendChild(card);
             }
@@ -22165,13 +22275,14 @@
 
         // Parodi markalar için mevcut stok görselleri
         const STOCK_IMGS = {
-          atlas: 'assets/trucks/atlas_olimpos.webp',
-          dolvo: 'assets/trucks/dolvo_fh.webp',
-          skaniya: 'assets/trucks/skaniya_s730.webp',
-          merseles: 'assets/trucks/merseles_actros.webp',
-          iveko: 'assets/trucks/iveko_sway.webp',
-          frod: 'assets/trucks/frod_fmax.webp',
-          max: 'assets/trucks/max_tgx.webp'
+          atlas: 'assets/veh_atlas_imp_white.webp',
+          dolvo: 'assets/veh_dolvo_480_white.webp',
+          skaniya: 'assets/veh_skan_580_white.webp',
+          merseles: 'assets/veh_mers_530_white.webp',
+          iveko: 'assets/veh_iveko_ec_white.webp',
+          frod: 'assets/veh_frod_fmax_white.webp',
+          max: 'assets/veh_max_500_white.webp',
+          kartal: 'assets/veh_kartal_s1_white.webp'
         };
         const getVehicleStockImg = (v) => {
           if (v && (v.img || v.image)) return v.img || v.image;
@@ -22202,48 +22313,7 @@
         let _tbAdTimer = null;
         let _tbFilter = { view: 'home', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: '' };
 
-        const DEFAULT_TB_LISTINGS = [
-          {
-            id: 'demo-tb-1', listing_no: 1048291, seller_id: 'kaptan_emre', seller_username: 'KaptanEmre', seller_badge: 'PRO Galeri',
-            vehicle_id: 'v-demo-1', category: 'cekici', brand: 'Atlas', title: 'HATASIZ BOYASIZ Atlas Olimpos 730 V12 — Full Paket',
-            description: 'Tek elden uzun yol çalışmış, bakımları yetkili serviste yapılmış, lastikler %90, alıcısına şimdiden hayırlı olsun.',
-            year_model: 2025, km_total: 84200, hp_power: 730, condition_pct: 96, price_tl: 6450000,
-            allow_trade: true, allow_bargain: true, allow_senet: true, senet_down_pct: 40, senet_days: 5,
-            stock_image_key: '', auto_upgrades_json: ['Sv.5 Turbo', 'Retarder', 'Kış Lastiği & Kar Zinciri', 'Oto-Pilot PRO'],
-            is_vitrin: true, is_urgent: true, is_yellow_row: true, is_inspected: true, is_one_of_one: false,
-            seller_type: 'galeri', city_name: 'İstanbul', status: 'active', created_at: new Date().toISOString()
-          },
-          {
-            id: 'demo-tb-2', listing_no: 1048304, seller_id: 'bolu_bey', seller_username: 'BoluBeyi', seller_badge: 'T-İDS ✓',
-            vehicle_id: 'v-demo-2', category: 'cekici', brand: 'Skaniya', title: '1/1 KOLEKSİYON Skaniya V8 Black Edition — Nadir',
-            description: 'Sadece 1 adet üretilen özel seri. Bolu tırmanışında rakiplerini geride bırakır. Ciddi alıcılar telsizden ulaşsın.',
-            year_model: 2026, km_total: 19400, hp_power: 770, condition_pct: 99, price_tl: 7650000,
-            allow_trade: false, allow_bargain: true, allow_senet: false, senet_down_pct: 50, senet_days: 3,
-            stock_image_key: '', auto_upgrades_json: ['Sv.5 Turbo', 'Retarder', 'Yedek Yakıt Deposu'],
-            is_vitrin: true, is_urgent: false, is_yellow_row: true, is_inspected: true, is_one_of_one: true,
-            seller_type: 'sahibinden', city_name: 'Bolu', status: 'active', created_at: new Date(Date.now() - 3600000).toISOString()
-          },
-          {
-            id: 'demo-tb-3', listing_no: 1048319, seller_id: 'anadolu_filo', seller_username: 'AnadoluFilo', seller_badge: 'PRO Galeri',
-            vehicle_id: 'v-demo-3', category: 'kamyon', brand: 'Frod', title: 'ACİL SATILIK Frod F-Max 500 — Noter Senetli',
-            description: 'Filo yenileme nedeniyle acil satılıktır. %35 peşinatla noter huzurunda 5 gün vadeli senet yapılır.',
-            year_model: 2024, km_total: 162000, hp_power: 500, condition_pct: 89, price_tl: 2350000,
-            allow_trade: true, allow_bargain: true, allow_senet: true, senet_down_pct: 35, senet_days: 5,
-            stock_image_key: '', auto_upgrades_json: ['Retarder', 'ADR Paketi'],
-            is_vitrin: true, is_urgent: true, is_yellow_row: false, is_inspected: false, is_one_of_one: false,
-            seller_type: 'galeri', city_name: 'Ankara', status: 'active', created_at: new Date(Date.now() - 7200000).toISOString()
-          },
-          {
-            id: 'demo-tb-4', listing_no: 1048355, seller_id: 'ege_trans', seller_username: 'EgeTrans35', seller_badge: 'T-İDS ✓',
-            vehicle_id: 'v-demo-4', category: 'cekici', brand: 'Dolvo', title: 'Sahibinden Temiz Dolvo FH 540 — Standart Fabrika',
-            description: 'Masrafsız, muayenesi yeni. Takas düşünülür.',
-            year_model: 2023, km_total: 218000, hp_power: 540, condition_pct: 87, price_tl: 4150000,
-            allow_trade: true, allow_bargain: true, allow_senet: true, senet_down_pct: 40, senet_days: 4,
-            stock_image_key: '', auto_upgrades_json: [],
-            is_vitrin: false, is_urgent: false, is_yellow_row: false, is_inspected: true, is_one_of_one: false,
-            seller_type: 'sahibinden', city_name: 'İzmir', status: 'active', created_at: new Date(Date.now() - 14400000).toISOString()
-          }
-        ];
+        const DEFAULT_TB_LISTINGS = []; // Sadece gerçek oyuncu ilanları
 
         async function loadTirbendenData() {
           let dbListings = [];
@@ -22381,7 +22451,7 @@
                 <button type="button" id="btnTbSeeAll" class="text-[10.5px] font-extrabold tb-blue">Tüm İlanları Gör ›</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                ${vitrinItems.map(item => `
+                ${vitrinItems.length ? vitrinItems.map(item => `
                   <button type="button" data-tbopen="${esc(item.id)}" class="tb-card rounded-xl overflow-hidden text-left flex flex-col" style="border:2px solid #FACC15 !important;">
                     <div class="relative bg-slate-100 h-24 flex items-center justify-center p-1.5">
                       <img src="${esc(getVehicleStockImg(item))}" class="max-h-20 object-contain" alt="" />
@@ -22398,7 +22468,7 @@
                       <div class="text-[11.5px] font-black tb-price pt-0.5">${fmtTry(item.price_tl)}</div>
                     </div>
                   </button>
-                `).join('')}
+                `).join('') : `<div class="col-span-2 tb-card rounded-xl p-4 text-center text-xs tb-muted font-bold">Şu an yayında oyuncu ilanı yok, ilk ilanı sen ver!</div>`}
               </div>
             </div>
           `;
@@ -22489,7 +22559,7 @@
                     </div>
                   </div>
                 </button>`;
-              }).join('') : `<div class="tb-card rounded-xl p-6 text-center text-xs tb-muted font-bold">Arama kriterlerine uygun aktif ilan bulunamadı.</div>`}
+              }).join('') : `<div class="tb-card rounded-xl p-6 text-center text-xs tb-muted font-bold">Şu an yayında oyuncu ilanı yok, ilk ilanı sen ver!</div>`}
             </div>
           `;
           $('btnTbBackHome').onclick = () => renderTbHome();
@@ -22566,6 +22636,7 @@
 
             <!-- 1.3 Aksiyonlar (3D Butonlar) -->
             <div class="space-y-2 pb-4">
+              ${String(item.seller_id || '').toLowerCase() === getKey() ? `<button type="button" id="btnTbDeleteMyListing" class="w-full py-2.5 rounded-xl text-[11px] font-black text-white" style="background:#DC2626;border-bottom:4px solid #991B1B;">🗑️ İLANI SİL / KALDIR (ARACI GARAJA İADE ET)</button>` : ''}
               <button type="button" id="btnTbEkspertiz" class="tb-btn-3d-amber w-full py-2.5 rounded-xl text-[11px] font-black">🔍 TIR360 SANAYİ EKSPERTİZ RAPORUNU AÇ (₺7.500)</button>
               ${item.allow_senet ? `<button type="button" id="btnTbBuySenet" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">📜 NOTERDE SENETLE SATIN AL (Peşinat: ${fmtTry(downTl)} • ${item.senet_days} Gün x ${fmtTry(dailyTl)})</button>` : ''}
               <button type="button" id="btnTbBuyCash" class="tb-btn-3d-green w-full py-2.5 rounded-xl text-[11px] font-black">💵 HEMEN NAKİT AL (${fmtTry(item.price_tl)})</button>
@@ -22578,6 +22649,26 @@
             $('tirbendenPortalModal').classList.add('hidden');
             window.openKaptanGramApp('profile', item.seller_id || item.seller_username);
           };
+          if ($('btnTbDeleteMyListing')) {
+            $('btnTbDeleteMyListing').onclick = async () => {
+              const c = getCreds();
+              if (Cloud && Cloud.client && c.token && !String(item.id).startsWith('local-')) {
+                const { data, error } = await Cloud.client.rpc('delete_tirbenden_listing', {
+                  p_username_key: getKey(), p_session_token: c.token, p_listing_id: item.id
+                });
+                if (error || !data || !data.ok) return toast((data && data.error) || 'İlan kaldırılamadı.', 'bad');
+              }
+              // Aracı garaja anında iade et
+              if (state && Array.isArray(state.vehicles)) {
+                const v = state.vehicles.find(x => String(x.uid || x.id) === String(item.vehicle_id));
+                if (v) { v.listedInTirbenden = false; v.busy = false; }
+              }
+              _tbListings = _tbListings.filter(x => String(x.id) !== String(item.id));
+              saveAccounts(true); renderAll();
+              toast('İlan kaldırıldı ve aracın anında garajına geri döndü!', 'good');
+              renderTbHome();
+            };
+          }
           $('btnTbBargain').onclick = () => {
             toast(`Telsiz üzerinden @${item.seller_username} kaptanına pazarlık talebi iletildi!`, 'good');
           };
@@ -22632,7 +22723,7 @@
           _tbFilter.view = 'wizard';
           updateTbHeaderBar('tirbenden.com/ilan-ver');
           const body = $('tbPortalBody');
-          const idleVehicles = ((state && state.vehicles) || []).filter(v => !v.busy && !v.pledged);
+          const idleVehicles = ((state && state.vehicles) || []).filter(v => !v.busy && !v.pledged && !v.listedInTirbenden);
           const d = draft || {
             vehicle: idleVehicles[0] || null,
             title: '', price: 3850000, desc: '',
@@ -22730,7 +22821,7 @@
             };
           } else {
             const dCost = (d.vitrin?15:0) + (d.urgent?10:0) + (d.yellow?5:0);
-            const cCost = d.inspect ? 7500 : 0;
+            const cCost = 500 + (d.inspect ? 7500 : 0);
             body.innerHTML = `
               <div class="flex items-center justify-between">
                 <button type="button" id="btnWizBack3" class="text-[11px] font-extrabold tb-blue">‹ Adım 2</button>
@@ -22753,7 +22844,7 @@
                   </div>
                 </div>
               </div>
-              <button type="button" id="btnWizPublish" class="tb-btn-3d-green w-full py-3 rounded-xl text-xs font-black">🚀 İLANI YAYINLA ${dCost||cCost ? `(${dCost?dCost+' 💎':''}${dCost&&cCost?' + ':''}${cCost?fmtTry(cCost):''})` : '(Ücretsiz)'}</button>
+              <button type="button" id="btnWizPublish" class="tb-btn-3d-green w-full py-3 rounded-xl text-xs font-black">🚀 İLANI YAYINLA (İlan Ücreti: ₺500${d.inspect?' + ₺7.500 Ekspertiz':''}${dCost?' + '+dCost+' 💎':''})</button>
             `;
             $('btnWizBack3').onclick = () => renderTbWizard(2, d);
             ['dopVitrin','dopUrgent','dopYellow','dopInspect'].forEach(id => {
@@ -22764,6 +22855,7 @@
               };
             });
             $('btnWizPublish').onclick = async () => {
+              if ((state.cash || 0) < cCost) return toast(`Yetersiz bakiye! İlan ücreti ve seçili hizmetler için ${fmtTry(cCost)} gerekiyor.`, 'bad');
               const c = getCreds();
               const ups = extractRealUpgrades(d.vehicle);
               if (Cloud && Cloud.client && c.token) {
@@ -22796,8 +22888,12 @@
                   created_at: new Date().toISOString()
                 });
               }
+              if (d.vehicle) {
+                d.vehicle.listedInTirbenden = true;
+                d.vehicle.busy = true;
+              }
               saveAccounts(true); renderAll();
-              toast('İlanın tırbenden.com üzerinde yayına alındı!', 'good');
+              toast('İlanın ₺500 ücretle tırbenden.com üzerinde yayına alındı! Araç satış süresince garajdan çekildi.', 'good');
               renderTbHome();
             };
           }
@@ -22805,6 +22901,7 @@
 
         window.openTirbendenPortal = async function(filterSeller) {
           $('tirbendenPortalModal').classList.remove('hidden');
+          updateTbHeaderBar('tirbenden.com');
           await loadTirbendenData();
           if (filterSeller) {
             _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: filterSeller };
@@ -22841,29 +22938,8 @@
         let _kgLiked = new Set();
         let _kgFollowing = new Set();
 
-        const DEFAULT_KG_NOTES = [
-          { user_id: 'bolu_bey', username: 'BoluBeyi', note_text: 'Bolu sisli 🌫️' },
-          { user_id: 'kaptan_emre', username: 'KaptanEmre', note_text: 'V12 ilanda 🔥' },
-          { user_id: 'anadolu_filo', username: 'AnadoluFilo', note_text: 'Konvoy 22:00' },
-          { user_id: 'ege_trans', username: 'EgeTrans35', note_text: 'İzmir → Münih' }
-        ];
-        const DEFAULT_KG_POSTS = [
-          {
-            id: 'kg-demo-1', author_id: 'kaptan_emre', author_username: 'KaptanEmre', author_badge: 'PRO',
-            city_name: 'Bolu', content: 'Bolu Dağı tünel çıkışında yoğun kar başladı! Kış lastiği olmayan arkadaşlar #BoluKoridoru yerine alternatif rota kullansın. @BoluBeyi çaylar hazır mı? #TonajOnline',
-            repost_of_id: null, like_count: 62, comment_count: 14, repost_count: 9, created_at: new Date(Date.now() - 900000).toISOString(),
-            comments: [
-              { author_username: 'BoluBeyi', content: 'Semaver kaynıyor abi, tesise beklerim!', like_count: 8 },
-              { author_username: 'EgeTrans35', content: 'Bilgi için sağ ol kaptan, zincirleri taktım.', like_count: 4 }
-            ]
-          },
-          {
-            id: 'kg-demo-2', author_id: 'bolu_bey', author_username: 'BoluBeyi', author_badge: 'T-İDS',
-            city_name: 'İstanbul', content: '1/1 Skaniya V8 Black Edition sonunda #Tirbenden vitrininde! İncelemek isteyenler profilimdeki ilandan bakabilir. #LojistikBaronu',
-            repost_of_id: null, repost_by: 'AnadoluFilo', like_count: 94, comment_count: 21, repost_count: 18, created_at: new Date(Date.now() - 3600000).toISOString(),
-            comments: [{ author_username: 'AnadoluFilo', content: 'Efsane makine, alana şimdiden hayırlı olsun.', like_count: 11 }]
-          }
-        ];
+        const DEFAULT_KG_NOTES = [];
+        const DEFAULT_KG_POSTS = [];
 
         function linkifyKgText(text) {
           return esc(text)
@@ -22993,21 +23069,21 @@
           body.innerHTML = `
             <!-- 2.2 Üst Şerit: Instagram Notes Tarzı Kısa Yol Notları -->
             <div class="px-3 py-3 border-b border-slate-100 flex items-end gap-3 overflow-x-auto bg-white">
-              <button type="button" id="btnKgAddNote" class="flex flex-col items-center shrink-0 w-16">
-                <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-bold mb-1 truncate max-w-[64px]">Not bırak...</div>
+              <button type="button" id="btnKgAddNote" class="flex flex-col items-center shrink-0 w-24">
+                <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-bold mb-1 truncate max-w-[92px]">Not bırak...</div>
                 <div class="w-12 h-12 rounded-full bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center text-lg font-black kg-dark">+</div>
-                <span class="text-[9.5px] font-bold kg-muted mt-1 truncate max-w-[64px]">Notun</span>
+                <span class="text-[9.5px] font-bold kg-muted mt-1 truncate max-w-[92px]">Notun</span>
               </button>
               ${_kgNotes.map(n => `
-                <button type="button" data-kgprof="${esc(n.user_id)}" class="flex flex-col items-center shrink-0 w-16">
-                  <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-extrabold mb-1 truncate max-w-[66px]">${esc(n.note_text)}</div>
+                <button type="button" data-kgprof="${esc(n.user_id)}" class="flex flex-col items-center shrink-0 w-24">
+                  <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-extrabold mb-1 truncate max-w-[96px]">${esc(n.note_text)}</div>
                   <div class="kg-note-ring w-12 h-12"><div class="w-full h-full rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center">${esc(String(n.username||'K').slice(0,2).toUpperCase())}</div></div>
-                  <span class="text-[9.5px] font-bold kg-dark mt-1 truncate max-w-[64px]">${esc(n.username)}</span>
+                  <span class="text-[9.5px] font-bold kg-dark mt-1 truncate max-w-[92px]">${esc(n.username)}</span>
                 </button>
               `).join('')}
             </div>
             <!-- Gönderi Akışı -->
-            <div id="kgFeedList">${_kgPosts.map(renderKgPostCard).join('')}</div>
+            <div id="kgFeedList">${_kgPosts.length ? _kgPosts.map(renderKgPostCard).join('') : `<div class="p-8 text-center text-xs kg-muted font-bold">Henüz paylaşım yok, yoldan ilk notu sen bırak!</div>`}</div>
           `;
           $('btnKgAddNote').onclick = () => openKgNoteModal();
           bindKgPostActions(body);
@@ -23149,9 +23225,7 @@
           $('kgAppBody').innerHTML = `
             <div class="p-3.5 space-y-2.5">
               <div class="text-xs font-black kg-dark">Bildirimler</div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs kg-dark">❤️ <b>KaptanEmre</b> yazını beğendi • 5dk</div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs kg-dark">↻ <b>BoluBeyi</b> yazını tekrar paylaştı • 18dk</div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs kg-dark">👤 <b>AnadoluFilo</b> seni takip etmeye başladı • 1sa</div>
+              <div class="p-6 text-center text-xs kg-muted font-bold">Henüz yeni bildirim yok.</div>
             </div>`;
         }
 
