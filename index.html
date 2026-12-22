@@ -1188,6 +1188,316 @@
       color: #B91C1C !important;
     }
 
+  
+    /* ======================================================================
+       v1.2.24 DARK MODE MATTE COCKPIT & ZERO-INNER-GLOW OVERHAUL
+       Tüm buton ve kartlar Ehliyet/Şirket/Banka mat kokpit diline sabitlenir.
+       ====================================================================== */
+    [data-theme="dark"] .card-solid,
+    [data-theme="dark"] .card-light,
+    [data-theme="dark"] .inner-depth,
+    [data-theme="dark"] .cockpit-app-tile,
+    [data-theme="dark"] .cockpit-app-icon,
+    [data-theme="dark"] .btn-soft,
+    [data-theme="dark"] .btn-brand,
+    [data-theme="dark"] .chat-bub,
+    [data-theme="dark"] .chat-bub-pro {
+      box-shadow: 0 3px 0 #070C18 !important;
+    }
+    [data-theme="dark"] .card-solid,
+    [data-theme="dark"] .card-light {
+      background: #131C31 !important;
+      background-image: none !important;
+      border: 1.5px solid #24324D !important;
+      color: #F8FAFC !important;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important;
+    }
+    [data-theme="dark"] .cockpit-app-tile {
+      background: #131C31 !important;
+      border-width: 1.5px !important;
+      border-bottom-width: 3px !important;
+      box-shadow: none !important;
+    }
+    [data-theme="dark"] .cockpit-app-icon {
+      box-shadow: none !important;
+    }
+    [data-theme="dark"] .btn-soft {
+      background: #131C31 !important;
+      background-image: none !important;
+      border: 1.5px solid #2D3F61 !important;
+      border-bottom: 3px solid #09101E !important;
+      color: #F1F5F9 !important;
+      box-shadow: none !important;
+    }
+    [data-theme="dark"] .btn-soft:active:not(:disabled) {
+      background: #1A2742 !important;
+      transform: translateY(1.5px) !important;
+      border-bottom-width: 1.5px !important;
+    }
+    [data-theme="dark"] .btn-brand {
+      background: #EA580C !important;
+      background-image: none !important;
+      border: 1px solid #C2410C !important;
+      border-bottom: 4px solid #9A3412 !important;
+      color: #FFFFFF !important;
+      box-shadow: none !important;
+    }
+    [data-theme="dark"] .btn-brand:active:not(:disabled) {
+      transform: translateY(2px) !important;
+      border-bottom-width: 1px !important;
+    }
+    /* Telsiz İletişim (Chat Drawer) Balonları & Sekme Çubuğu */
+    [data-theme="dark"] #chatDrawer > div {
+      background: #0F172A !important;
+      border-color: #24324D !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55) !important;
+    }
+    [data-theme="dark"] .chat-bub {
+      background: #18243E !important;
+      background-image: none !important;
+      border: 1.5px solid #334870 !important;
+      color: #F8FAFC !important;
+      box-shadow: none !important;
+    }
+    [data-theme="dark"] .chat-bub-pro {
+      background: #281F12 !important;
+      background-image: none !important;
+      border: 1.5px solid #D97706 !important;
+      color: #FEF3C7 !important;
+      box-shadow: none !important;
+    }
+    [data-theme="dark"] #chatDrawer .ch-btn {
+      color: #94A3B8 !important;
+      background: transparent !important;
+    }
+    [data-theme="dark"] #chatDrawer .ch-btn.bg-white,
+    [data-theme="dark"] #chatDrawer .ch-btn.active {
+      background: #1E293B !important;
+      color: #F8FAFC !important;
+    }
+    /* Eksik kalan tüm açık pastel & opaklık arka plan sınıfları (Finans teal, chat tab bar, amber/sky vb.) */
+    [data-theme="dark"] .bg-teal-100,
+    [data-theme="dark"] .bg-teal-50,
+    [data-theme="dark"] .bg-teal-50\/40 {
+      background-color: #132C2E !important;
+      background-image: none !important;
+      border-color: #1F5459 !important;
+    }
+    [data-theme="dark"] .bg-slate-200\/80,
+    [data-theme="dark"] .bg-slate-200\/90,
+    [data-theme="dark"] .bg-slate-50\/95 {
+      background-color: #0F172A !important;
+      background-image: none !important;
+      border-color: #24324D !important;
+    }
+    [data-theme="dark"] .bg-amber-100\/80,
+    [data-theme="dark"] .bg-amber-200,
+    [data-theme="dark"] .bg-amber-300,
+    [data-theme="dark"] .bg-amber-50\/40,
+    [data-theme="dark"] .bg-amber-50\/50,
+    [data-theme="dark"] .bg-amber-50\/60,
+    [data-theme="dark"] .bg-amber-50\/70,
+    [data-theme="dark"] .bg-amber-50\/80,
+    [data-theme="dark"] .bg-orange-50\/40,
+    [data-theme="dark"] .bg-orange-50\/60,
+    [data-theme="dark"] .bg-orange-50\/70,
+    [data-theme="dark"] .bg-orange-50\/95 {
+      background-color: #281F12 !important;
+      background-image: none !important;
+      border-color: #78491A !important;
+      color: #FDE68A !important;
+    }
+    [data-theme="dark"] .bg-sky-200,
+    [data-theme="dark"] .bg-sky-50\/30,
+    [data-theme="dark"] .bg-sky-50\/50,
+    [data-theme="dark"] .bg-sky-50\/60,
+    [data-theme="dark"] .bg-blue-50\/20 {
+      background-color: #132845 !important;
+      background-image: none !important;
+      border-color: #264B7A !important;
+    }
+    [data-theme="dark"] .bg-emerald-50\/30,
+    [data-theme="dark"] .bg-emerald-50\/50,
+    [data-theme="dark"] .bg-emerald-50\/60,
+    [data-theme="dark"] .bg-emerald-50\/70 {
+      background-color: #122B24 !important;
+      background-image: none !important;
+      border-color: #1F5C4A !important;
+    }
+    [data-theme="dark"] .bg-indigo-50\/30,
+    [data-theme="dark"] .bg-indigo-50\/40,
+    [data-theme="dark"] .bg-indigo-50\/50 {
+      background-color: #1E1F42 !important;
+      background-image: none !important;
+      border-color: #3D3F7A !important;
+    }
+    [data-theme="dark"] .bg-rose-50\/20,
+    [data-theme="dark"] .bg-rose-50\/30,
+    [data-theme="dark"] .bg-rose-50\/40 {
+      background-color: #2F1722 !important;
+      background-image: none !important;
+      border-color: #6B2842 !important;
+    }
+    [data-theme="dark"] .job-tab-btn,
+    [data-theme="dark"] .pool-tab-btn,
+    [data-theme="dark"] [data-jobtab],
+    [data-theme="dark"] [data-pooltab] {
+      color: #CBD5E1 !important;
+    }
+    [data-theme="dark"] .job-tab-btn.active,
+    [data-theme="dark"] .pool-tab-btn.active,
+    [data-theme="dark"] .tab-active-instant {
+      background: #EA580C !important;
+      color: #FFFFFF !important;
+    }
+    /* Koyu modda hiçbir zaman beyaz üstüne sarı/beyaz yazı olmasın: özel portalları izole et */
+    #tirbendenPortalModal,
+    #tirbendenPortalModal * {
+      box-shadow: none;
+    }
+    #tirbendenPortalModal .tb-portal-root {
+      background-color: #F4F5F7 !important;
+      color: #111827 !important;
+    }
+    #tirbendenPortalModal .tb-card {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+      border: 1px solid #E5E7EB !important;
+    }
+    #tirbendenPortalModal .tb-vitrin-row {
+      background-color: #FFFACD !important;
+      color: #111827 !important;
+      border: 1.5px solid #FACC15 !important;
+    }
+    #tirbendenPortalModal .tb-upgrade-box {
+      background-color: #FFFBEB !important;
+      color: #111827 !important;
+      border: 1px solid #FDE68A !important;
+    }
+    #tirbendenPortalModal .tb-muted { color: #4B5563 !important; }
+    #tirbendenPortalModal .tb-dark { color: #111827 !important; }
+    #tirbendenPortalModal .tb-price { color: #DC2626 !important; }
+    #tirbendenPortalModal .tb-blue { color: #1D4ED8 !important; }
+    #tirbendenPortalModal .tb-green { color: #15803D !important; }
+    #tirbendenPortalModal .tb-browser-bar {
+      background-color: #141A28 !important;
+      color: #F8FAFC !important;
+    }
+    #tirbendenPortalModal .tb-web-header {
+      background-color: #3F475F !important;
+      color: #FFFFFF !important;
+    }
+    #tirbendenPortalModal .tb-logo {
+      background-color: #FFE800 !important;
+      color: #111827 !important;
+    }
+    #tirbendenPortalModal .tb-search {
+      background-color: #2B3245 !important;
+      color: #FFFFFF !important;
+      border: 1px solid #525C7A !important;
+    }
+    #tirbendenPortalModal .tb-input {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+      border: 1.5px solid #CBD5E1 !important;
+    }
+    #tirbendenPortalModal .tb-btn-3d-blue {
+      background-color: #2563EB !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #1D4ED8 !important;
+    }
+    #tirbendenPortalModal .tb-btn-3d-orange {
+      background-color: #EA580C !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #C2410C !important;
+    }
+    #tirbendenPortalModal .tb-btn-3d-green {
+      background-color: #16A34A !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #15803D !important;
+    }
+    #tirbendenPortalModal .tb-btn-3d-amber {
+      background-color: #D97706 !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #B45309 !important;
+    }
+    #tirbendenPortalModal .tb-btn-3d-slate {
+      background-color: #334155 !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #1E293B !important;
+    }
+    #tirbendenPortalModal button:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    /* KAPTANGRAM — Doğrudan Instagram Temiz Beyaz Arayüz Estetiği (Koyu moddan izole) */
+    #kaptangramAppModal .kg-root {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+    }
+    #kaptangramAppModal .kg-top-bar {
+      background-color: #141A28 !important;
+      color: #F8FAFC !important;
+    }
+    #kaptangramAppModal .kg-ig-header {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+      border-bottom: 1px solid #E5E7EB !important;
+    }
+    #kaptangramAppModal .kg-post-body {
+      background-color: #F8F9FC !important;
+      color: #111827 !important;
+      border: 1px solid #E5E7EB !important;
+    }
+    #kaptangramAppModal .kg-note-ring {
+      background: linear-gradient(45deg, #E1306C, #F77737, #833AB4) !important;
+      padding: 2.5px;
+      border-radius: 9999px;
+    }
+    #kaptangramAppModal .kg-note-bubble {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.08) !important;
+    }
+    #kaptangramAppModal .kg-dark { color: #111827 !important; }
+    #kaptangramAppModal .kg-muted { color: #6B7280 !important; }
+    #kaptangramAppModal .kg-link { color: #0095F6 !important; }
+    #kaptangramAppModal .kg-card {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+      border-bottom: 1px solid #F1F5F9 !important;
+    }
+    #kaptangramAppModal .kg-input {
+      background-color: #F8FAFC !important;
+      color: #111827 !important;
+      border: 1.5px solid #CBD5E1 !important;
+    }
+    #kaptangramAppModal .kg-bottom-nav {
+      background-color: #FFFFFF !important;
+      color: #111827 !important;
+      border-top: 1px solid #E5E7EB !important;
+      min-height: 64px !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+    #kaptangramAppModal .kg-compose-fab {
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%) !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #BE185D !important;
+      min-width: 48px !important;
+      min-height: 44px !important;
+    }
+    #kaptangramAppModal .kg-btn-follow {
+      background-color: #0095F6 !important;
+      color: #FFFFFF !important;
+      border-bottom: 4px solid #0284C7 !important;
+    }
+    #kaptangramAppModal .kg-btn-gray {
+      background-color: #EFEFEF !important;
+      color: #111827 !important;
+      border-bottom: 4px solid #D1D5DB !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1809,7 +2119,7 @@
           <div class="text-[10px] font-black uppercase tracking-wider text-slate-500 px-1">İş & Finans</div>
           <div class="grid grid-cols-4 gap-2">
             <button id="tileLicenses" data-sub="licenses" class="sub-btn cockpit-app-tile">
-              <div class="cockpit-app-icon bg-sky-100 text-sky-700">🪪</div>
+              <div class="cockpit-app-icon bg-sky-100 text-sky-700">📋</div>
               <div class="cockpit-app-title">Ehliyet</div>
               <div class="cockpit-app-sub" id="tileLicTxt">0 / 3</div>
             </button>
@@ -1838,8 +2148,13 @@
               <div class="cockpit-app-title">Market</div>
               <div class="cockpit-app-sub">Ekipman</div>
             </button>
+            <button type="button" id="tileTirbendenPortal" class="cockpit-app-tile border-amber-400">
+              <div class="cockpit-app-icon bg-amber-100 text-amber-800">🚛</div>
+              <div class="cockpit-app-title">Tırbenden</div>
+              <div class="cockpit-app-sub">2. El Portal</div>
+            </button>
             <button type="button" id="tileEPlaka" class="cockpit-app-tile border-sky-400">
-              <div class="cockpit-app-icon bg-sky-100 text-sky-800">🪪</div>
+              <div class="cockpit-app-icon bg-sky-100 text-sky-800">🏷️</div>
               <div class="cockpit-app-title">e-Plaka</div>
               <div class="cockpit-app-sub">Müzayede</div>
             </button>
@@ -1993,7 +2308,85 @@
     <!-- =================================================== -->
     <!-- DEDICATED SUBSCREEN OVERLAY                         -->
     <!-- =================================================== -->
-    <div id="subScreen" class="hidden fixed inset-0 bg-[#f1f5f9] flex flex-col sub-anim" style="z-index:9000;background-color:#f1f5f9;">
+    
+    <!-- =================================================== -->
+    <!-- v1.2.24 TIRBENDEN.COM (ORİJİNAL HİBRİT WEB PORTALI) -->
+    <!-- =================================================== -->
+    <div id="tirbendenPortalModal" class="hidden fixed inset-0 z-[10050] flex flex-col" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#141A28;">
+      <div class="tb-portal-root flex-1 flex flex-col max-w-md w-full mx-auto overflow-hidden relative">
+        <!-- 1.1 Mini Tarayıcı Barı (#141A28) -->
+        <div class="tb-browser-bar px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] shrink-0">
+          <button type="button" id="btnTbCloseToGame" class="px-2 py-1 rounded-lg font-black text-white bg-slate-800 border border-slate-700 shrink-0">← TONAJ</button>
+          <div class="flex-1 min-w-0 px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-[10px] font-bold text-slate-200 truncate text-center">
+            🔒 <span id="tbAddressBar">tirbenden.com</span>
+          </div>
+          <div id="tbLiveBalance" class="font-black text-amber-300 text-[10.5px] shrink-0">₺0</div>
+        </div>
+        <!-- 1.1 Klasik Web Header (#3F475F) -->
+        <div class="tb-web-header px-2.5 py-2 flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnTbHomeLogo" class="tb-logo px-2 py-1 rounded font-black text-[11px] tracking-tight shrink-0">tırbenden.com</button>
+          <input id="tbSearchInput" type="text" placeholder="Marka, ilan no, plaka..." class="tb-search flex-1 min-w-0 px-2.5 py-1.5 rounded text-[11px] font-semibold outline-none" />
+          <button type="button" id="btnTbOpenWizard" class="tb-btn-3d-blue px-2.5 py-1.5 rounded-lg text-[10.5px] font-black shrink-0">+ İlan Ver</button>
+        </div>
+        <!-- Dinamik Portal İçeriği -->
+        <div id="tbPortalBody" class="flex-1 overflow-y-auto p-2.5 space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- v1.2.24 KAPTANGRAM (INSTAGRAM TARZI SADECE YAZI AĞI)-->
+    <!-- =================================================== -->
+    <div id="kaptangramAppModal" class="hidden fixed inset-0 z-[10060] flex flex-col" style="padding-top:env(safe-area-inset-top,0px);background:#141A28;">
+      <div class="kg-root flex-1 flex flex-col max-w-md w-full mx-auto overflow-hidden relative">
+        <!-- 2.1 Üst TONAJ Dönüş Şeridi (#141A28) -->
+        <div class="kg-top-bar px-3 py-1.5 flex items-center justify-between text-[11px] shrink-0">
+          <button type="button" id="btnKgCloseToGame" class="font-black text-white">← TONAJ Online'a Dön</button>
+          <span id="kgTopHandle" class="text-[10.5px] font-bold text-slate-300">@kaptan</span>
+        </div>
+        <!-- 2.1 Temiz Beyaz Instagram Header -->
+        <div class="kg-ig-header px-3.5 py-2.5 flex items-center justify-between shrink-0">
+          <button type="button" id="btnKgHeaderHome" class="text-lg font-black tracking-tight kg-dark flex items-center gap-0.5">
+            <span>Kaptangram</span><span style="color:#E1306C;">.</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnKgHeaderNotif" class="relative p-1.5 rounded-full hover:bg-slate-100" aria-label="Bildirimler">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span class="absolute top-1 right-1 w-2 h-2 rounded-full" style="background:#E1306C;"></span>
+            </button>
+            <button type="button" id="btnKgHeaderCompose" class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-lg text-white" style="background:#E1306C;">+</button>
+          </div>
+        </div>
+        <!-- Dinamik Akış / Gündem / Detay / Profil Alanı -->
+        <div id="kgAppBody" class="flex-1 overflow-y-auto bg-white"></div>
+        <!-- 2.5 Büyük & Başparmak Dostu Alt Navigasyon Barı (min-h 64px + safe-area) -->
+        <nav class="kg-bottom-nav grid grid-cols-5 items-center px-1 shrink-0">
+          <button type="button" data-kgtab="feed" class="kg-nav-btn min-w-[60px] min-h-[52px] flex flex-col items-center justify-center gap-0.5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5.5v-6.5h-5V22H4a1 1 0 0 1-1-1v-10.5z"/></svg>
+            <span class="text-[11px] font-extrabold">Akış</span>
+          </button>
+          <button type="button" data-kgtab="explore" class="kg-nav-btn min-w-[60px] min-h-[52px] flex flex-col items-center justify-center gap-0.5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <span class="text-[11px] font-bold">Gündem</span>
+          </button>
+          <div class="flex items-center justify-center">
+            <button type="button" id="btnKgNavCompose" class="kg-compose-fab rounded-xl flex items-center justify-center px-3 font-black text-xl active:translate-y-0.5" aria-label="Yazı Paylaş">+</button>
+          </div>
+          <button type="button" data-kgtab="notifs" class="kg-nav-btn relative min-w-[60px] min-h-[52px] flex flex-col items-center justify-center gap-0.5">
+            <div class="relative">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span class="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white" style="background:#E1306C;"></span>
+            </div>
+            <span class="text-[11px] font-bold">Bildirim</span>
+          </button>
+          <button type="button" data-kgtab="profile" class="kg-nav-btn min-w-[60px] min-h-[52px] flex flex-col items-center justify-center gap-0.5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="text-[11px] font-bold">Profil</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+<div id="subScreen" class="hidden fixed inset-0 bg-[#f1f5f9] flex flex-col sub-anim" style="z-index:9000;background-color:#f1f5f9;">
       <div class="px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between">
         <button id="btnCloseSub" class="btn-soft text-xs font-extrabold px-2.5 py-1 rounded-lg">‹ Geri</button>
         <h3 id="subTitle" class="text-xs font-black text-slate-900 uppercase tracking-wide">Pencere</h3>
@@ -20339,7 +20732,7 @@
               <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-[10px] font-black">
                 <button type="button" data-eptab="auction" class="ep-tab py-1.5 rounded-lg ${activeTab === 'auction' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">🔨 Müzayede</button>
                 <button type="button" data-eptab="custom" class="ep-tab py-1.5 rounded-lg ${activeTab === 'custom' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">✨ Özel Sipariş</button>
-                <button type="button" data-eptab="inv" class="ep-tab py-1.5 rounded-lg ${activeTab === 'inv' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">🪪 Envanterim</button>
+                <button type="button" data-eptab="inv" class="ep-tab py-1.5 rounded-lg ${activeTab === 'inv' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">🏷️ Envanterim</button>
               </div>
               <div id="ePlakaBody" class="space-y-2 max-h-[55vh] overflow-y-auto scroll-clean pb-2">Yükleniyor...</div>
             </div>`,
@@ -21752,6 +22145,1131 @@
         }, 600);
         setInterval(refreshFlasIhaleBanner, 30000);
       })(); } catch (e) { console.error('[v1.2.24 initTonajV1224Faz3]', e); }
+
+
+      // ======================================================================
+      // TONAJ Online v1.2.24 — TIRBENDEN.COM (HİBRİT PORTAL) & KAPTANGRAM (YAZI AĞI)
+      // ======================================================================
+      try { (function initTonajTirbendenKaptangram() {
+        const getCreds = () => (Cloud && Cloud.getAuthCreds) ? Cloud.getAuthCreds() : { token: '', pwHash: '' };
+        const getKey = () => String((state && state.username) || 'kaptan').trim().toLowerCase();
+        const getUser = () => String((state && state.username) || 'Kaptan').trim();
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+        const fmtTry = (n) => '₺' + Number(n || 0).toLocaleString('tr-TR');
+        const fmtShortTry = (n) => {
+          const v = Number(n || 0);
+          if (v >= 1000000) return '₺' + (v / 1000000).toFixed(2) + 'M';
+          if (v >= 1000) return '₺' + Math.round(v / 1000) + 'B';
+          return '₺' + v;
+        };
+
+        // Parodi markalar için mevcut stok görselleri
+        const STOCK_IMGS = {
+          atlas: 'assets/trucks/atlas_olimpos.webp',
+          dolvo: 'assets/trucks/dolvo_fh.webp',
+          skaniya: 'assets/trucks/skaniya_s730.webp',
+          merseles: 'assets/trucks/merseles_actros.webp',
+          iveko: 'assets/trucks/iveko_sway.webp',
+          frod: 'assets/trucks/frod_fmax.webp',
+          max: 'assets/trucks/max_tgx.webp'
+        };
+        const getVehicleStockImg = (v) => {
+          if (v && (v.img || v.image)) return v.img || v.image;
+          const nm = String((v && (v.name || v.brand)) || '').toLowerCase();
+          for (const k of Object.keys(STOCK_IMGS)) { if (nm.includes(k)) return STOCK_IMGS[k]; }
+          return (state && state.vehicles && state.vehicles[0] && (state.vehicles[0].img || state.vehicles[0].image)) || 'assets/icons/ic_truck.webp';
+        };
+        const extractRealUpgrades = (v) => {
+          if (!v) return [];
+          const out = [];
+          const up = v.upgrades || {};
+          if (Number(up.turbo || 0) > 0) out.push(`Sv.${up.turbo} Turbo`);
+          if (up.retarder) out.push('Retarder');
+          if (v.winterKit) out.push('Kış Lastiği & Kar Zinciri');
+          if (up.autopilot) out.push('Oto-Pilot PRO');
+          if (up.reserveTank) out.push('Yedek Yakıt Deposu');
+          if (up.adr) out.push('ADR Paketi');
+          if (Number(v.engineLv || 0) > 1) out.push(`Sv.${v.engineLv} Motor`);
+          return out;
+        };
+
+        // ====================================================================
+        // BÖLÜM 1: TIRBENDEN.COM (ORİJİNAL HİBRİT — MOBİL-İÇİ WEB PORTALI)
+        // ====================================================================
+        let _tbListings = [];
+        let _tbAds = [];
+        let _tbAdIdx = 0;
+        let _tbAdTimer = null;
+        let _tbFilter = { view: 'home', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: '' };
+
+        const DEFAULT_TB_LISTINGS = [
+          {
+            id: 'demo-tb-1', listing_no: 1048291, seller_id: 'kaptan_emre', seller_username: 'KaptanEmre', seller_badge: 'PRO Galeri',
+            vehicle_id: 'v-demo-1', category: 'cekici', brand: 'Atlas', title: 'HATASIZ BOYASIZ Atlas Olimpos 730 V12 — Full Paket',
+            description: 'Tek elden uzun yol çalışmış, bakımları yetkili serviste yapılmış, lastikler %90, alıcısına şimdiden hayırlı olsun.',
+            year_model: 2025, km_total: 84200, hp_power: 730, condition_pct: 96, price_tl: 6450000,
+            allow_trade: true, allow_bargain: true, allow_senet: true, senet_down_pct: 40, senet_days: 5,
+            stock_image_key: '', auto_upgrades_json: ['Sv.5 Turbo', 'Retarder', 'Kış Lastiği & Kar Zinciri', 'Oto-Pilot PRO'],
+            is_vitrin: true, is_urgent: true, is_yellow_row: true, is_inspected: true, is_one_of_one: false,
+            seller_type: 'galeri', city_name: 'İstanbul', status: 'active', created_at: new Date().toISOString()
+          },
+          {
+            id: 'demo-tb-2', listing_no: 1048304, seller_id: 'bolu_bey', seller_username: 'BoluBeyi', seller_badge: 'T-İDS ✓',
+            vehicle_id: 'v-demo-2', category: 'cekici', brand: 'Skaniya', title: '1/1 KOLEKSİYON Skaniya V8 Black Edition — Nadir',
+            description: 'Sadece 1 adet üretilen özel seri. Bolu tırmanışında rakiplerini geride bırakır. Ciddi alıcılar telsizden ulaşsın.',
+            year_model: 2026, km_total: 19400, hp_power: 770, condition_pct: 99, price_tl: 7650000,
+            allow_trade: false, allow_bargain: true, allow_senet: false, senet_down_pct: 50, senet_days: 3,
+            stock_image_key: '', auto_upgrades_json: ['Sv.5 Turbo', 'Retarder', 'Yedek Yakıt Deposu'],
+            is_vitrin: true, is_urgent: false, is_yellow_row: true, is_inspected: true, is_one_of_one: true,
+            seller_type: 'sahibinden', city_name: 'Bolu', status: 'active', created_at: new Date(Date.now() - 3600000).toISOString()
+          },
+          {
+            id: 'demo-tb-3', listing_no: 1048319, seller_id: 'anadolu_filo', seller_username: 'AnadoluFilo', seller_badge: 'PRO Galeri',
+            vehicle_id: 'v-demo-3', category: 'kamyon', brand: 'Frod', title: 'ACİL SATILIK Frod F-Max 500 — Noter Senetli',
+            description: 'Filo yenileme nedeniyle acil satılıktır. %35 peşinatla noter huzurunda 5 gün vadeli senet yapılır.',
+            year_model: 2024, km_total: 162000, hp_power: 500, condition_pct: 89, price_tl: 2350000,
+            allow_trade: true, allow_bargain: true, allow_senet: true, senet_down_pct: 35, senet_days: 5,
+            stock_image_key: '', auto_upgrades_json: ['Retarder', 'ADR Paketi'],
+            is_vitrin: true, is_urgent: true, is_yellow_row: false, is_inspected: false, is_one_of_one: false,
+            seller_type: 'galeri', city_name: 'Ankara', status: 'active', created_at: new Date(Date.now() - 7200000).toISOString()
+          },
+          {
+            id: 'demo-tb-4', listing_no: 1048355, seller_id: 'ege_trans', seller_username: 'EgeTrans35', seller_badge: 'T-İDS ✓',
+            vehicle_id: 'v-demo-4', category: 'cekici', brand: 'Dolvo', title: 'Sahibinden Temiz Dolvo FH 540 — Standart Fabrika',
+            description: 'Masrafsız, muayenesi yeni. Takas düşünülür.',
+            year_model: 2023, km_total: 218000, hp_power: 540, condition_pct: 87, price_tl: 4150000,
+            allow_trade: true, allow_bargain: true, allow_senet: true, senet_down_pct: 40, senet_days: 4,
+            stock_image_key: '', auto_upgrades_json: [],
+            is_vitrin: false, is_urgent: false, is_yellow_row: false, is_inspected: true, is_one_of_one: false,
+            seller_type: 'sahibinden', city_name: 'İzmir', status: 'active', created_at: new Date(Date.now() - 14400000).toISOString()
+          }
+        ];
+
+        async function loadTirbendenData() {
+          let dbListings = [];
+          let dbAds = [];
+          try {
+            if (Cloud && Cloud.client) {
+              const r1 = await Cloud.client.from('tirbenden_listings').select('*').eq('status', 'active').order('is_vitrin', { ascending: false }).order('created_at', { ascending: false }).limit(60);
+              if (!r1.error && Array.isArray(r1.data)) dbListings = r1.data;
+              const r2 = await Cloud.client.from('tirbenden_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(10);
+              if (!r2.error && Array.isArray(r2.data)) dbAds = r2.data;
+            }
+          } catch (e) {}
+          _tbListings = dbListings.length ? dbListings.concat(DEFAULT_TB_LISTINGS) : DEFAULT_TB_LISTINGS.slice();
+          // Varsayılan "Reklam Ver" çağrısı her zaman slaytların son kartı olarak bulunur
+          const defaultAd = {
+            id: 'default-cta',
+            ad_type: 'system',
+            title: 'ŞİRKETİNİ VEYA BİRLİĞİNİ BURADA TANIT!',
+            subtitle: "Oyunculara özel şirket, filo ve birlik davet reklamı vermek için Canlı Destek'e ulaşabilirsiniz.",
+            cta_label: "Canlı Destek'e Ulaş ›",
+            target_type: 'support',
+            target_id: ''
+          };
+          _tbAds = dbAds.concat([defaultAd]);
+        }
+
+        function openLiveSupportFromAd() {
+          $('tirbendenPortalModal').classList.add('hidden');
+          if ($('tileBugReport')) { $('tileBugReport').click(); return; }
+          if (typeof toast === 'function') toast('Canlı Destek / Destek Talebi açıldı.', 'good');
+        }
+
+        function renderTbBannerHtml() {
+          const ad = _tbAds[_tbAdIdx % Math.max(1, _tbAds.length)] || {
+            title: 'ŞİRKETİNİ VEYA BİRLİĞİNİ BURADA TANIT!',
+            subtitle: "Oyunculara özel şirket, filo ve birlik davet reklamı vermek için Canlı Destek'e ulaşabilirsiniz.",
+            cta_label: "Canlı Destek'e Ulaş ›",
+            target_type: 'support'
+          };
+          return `<div id="tbSponsoredBanner" class="rounded-xl p-3 relative overflow-hidden" style="background:linear-gradient(135deg,#1E293B 0%,#334155 100%);border:1.5px solid #F59E0B;">
+            <span class="absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase" style="background:#FFE800;color:#111827;">Reklam Ver</span>
+            <div class="pr-16 space-y-1">
+              <div class="text-[11.5px] font-black text-amber-300 leading-tight">${esc(ad.title)}</div>
+              <div class="text-[10px] text-slate-200 leading-snug">${esc(ad.subtitle)}</div>
+            </div>
+            <div class="mt-2 flex items-center justify-between">
+              <button type="button" id="btnTbBannerCta" class="tb-btn-3d-orange px-3 py-1 rounded-lg text-[10.5px] font-black">${esc(ad.cta_label || "Canlı Destek'e Ulaş ›")}</button>
+              <span class="text-[9px] text-slate-300 font-bold">${(_tbAdIdx % Math.max(1, _tbAds.length)) + 1}/${Math.max(1, _tbAds.length)}</span>
+            </div>
+          </div>`;
+        }
+
+        function bindTbBannerCta() {
+          const btn = $('btnTbBannerCta');
+          if (!btn) return;
+          btn.onclick = () => {
+            const ad = _tbAds[_tbAdIdx % Math.max(1, _tbAds.length)];
+            if (!ad || ad.target_type === 'support') return openLiveSupportFromAd();
+            if (ad.target_type === 'profile' && ad.target_id) {
+              $('tirbendenPortalModal').classList.add('hidden');
+              return window.openKaptanGramApp('profile', ad.target_id);
+            }
+            openLiveSupportFromAd();
+          };
+        }
+
+        function updateTbHeaderBar(urlPath) {
+          if ($('tbAddressBar')) $('tbAddressBar').textContent = urlPath || 'tirbenden.com';
+          if ($('tbLiveBalance')) $('tbLiveBalance').textContent = fmtShortTry(state && state.cash);
+        }
+
+        function renderTbHome() {
+          _tbFilter.view = 'home';
+          updateTbHeaderBar('tirbenden.com');
+          const body = $('tbPortalBody');
+          if (!body) return;
+          const urgentCnt = _tbListings.filter(x => x.is_urgent).length;
+          const last48Cnt = _tbListings.filter(x => (Date.now() - new Date(x.created_at || 0).getTime()) <= 48 * 3600000).length;
+          const inspCnt = _tbListings.filter(x => x.is_inspected).length;
+          const rareCnt = _tbListings.filter(x => x.is_one_of_one).length;
+          const countCat = (c) => c === 'senet' ? _tbListings.filter(x => x.allow_senet).length : _tbListings.filter(x => x.category === c).length;
+          const vitrinItems = _tbListings.filter(x => x.is_vitrin).slice(0, 6);
+
+          body.innerHTML = `
+            <!-- 1.2.1 4'lü Hızlı Filtre Şeridi -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-tbquick="urgent" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #DC2626 !important;">
+                <div class="text-[9px] font-black" style="color:#DC2626;">ACİL ACİL</div>
+                <div class="text-[11px] font-black tb-dark">${urgentCnt} İlan</div>
+              </button>
+              <button type="button" data-tbquick="48h" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #2563EB !important;">
+                <div class="text-[9px] font-black" style="color:#2563EB;">SON 48 SAAT</div>
+                <div class="text-[11px] font-black tb-dark">${last48Cnt} İlan</div>
+              </button>
+              <button type="button" data-tbquick="inspected" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #16A34A !important;">
+                <div class="text-[9px] font-black" style="color:#16A34A;">TIR360</div>
+                <div class="text-[11px] font-black tb-dark">${inspCnt} Rapor</div>
+              </button>
+              <button type="button" data-tbquick="rare" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #EA580C !important;">
+                <div class="text-[9px] font-black" style="color:#EA580C;">1/1 NADİR</div>
+                <div class="text-[11px] font-black tb-dark">${rareCnt} Özel</div>
+              </button>
+            </div>
+
+            <!-- 1.2.2 Sponsorlu Reklam Alanı -->
+            <div id="tbBannerHost">${renderTbBannerHtml()}</div>
+
+            <!-- 1.2.3 2 Sütunlu İkonlu Kategoriler -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-black tb-dark px-0.5">Kategoriler</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${[
+                  { id: 'cekici', icon: '🚛', name: 'Çekici / Tırlar', cnt: countCat('cekici') },
+                  { id: 'kamyon', icon: '🚚', name: 'Kamyon & Kamyonet', cnt: countCat('kamyon') },
+                  { id: 'dorse', icon: '📦', name: 'Dorseler', cnt: countCat('dorse') },
+                  { id: 'eplaka', icon: '🏷️', name: 'Özel e-Plaka', cnt: countCat('eplaka') },
+                  { id: 'tesis', icon: '⛽', name: 'Tesis & Tapu', cnt: countCat('tesis') },
+                  { id: 'senet', icon: '📜', name: 'Noter360 Senet', cnt: countCat('senet') }
+                ].map(cat => `
+                  <button type="button" data-tbcat="${cat.id}" class="tb-card rounded-lg p-2 flex items-center justify-between gap-1.5 text-left">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-base shrink-0">${cat.icon}</span>
+                      <span class="text-[10.5px] font-extrabold tb-dark truncate">${cat.name}</span>
+                    </div>
+                    <span class="text-[9.5px] font-black tb-blue shrink-0">(${cat.cnt})</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 1.2.4 Anasayfa Vitrini (2'li Grid) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-[11px] font-black tb-dark">⭐ Anasayfa Vitrini</span>
+                <button type="button" id="btnTbSeeAll" class="text-[10.5px] font-extrabold tb-blue">Tüm İlanları Gör ›</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${vitrinItems.map(item => `
+                  <button type="button" data-tbopen="${esc(item.id)}" class="tb-card rounded-xl overflow-hidden text-left flex flex-col" style="border:2px solid #FACC15 !important;">
+                    <div class="relative bg-slate-100 h-24 flex items-center justify-center p-1.5">
+                      <img src="${esc(getVehicleStockImg(item))}" class="max-h-20 object-contain" alt="" />
+                      <div class="absolute top-1 left-1 flex flex-wrap gap-0.5">
+                        <span class="px-1 py-0.5 rounded text-[8px] font-black" style="background:#FFE800;color:#111827;">VİTRİN</span>
+                        ${item.is_urgent ? `<span class="px-1 py-0.5 rounded text-[8px] font-black text-white" style="background:#DC2626;">ACİL!</span>` : ''}
+                        ${item.is_one_of_one ? `<span class="px-1 py-0.5 rounded text-[8px] font-black text-white" style="background:#EA580C;">1/1</span>` : ''}
+                        ${item.is_inspected ? `<span class="px-1 py-0.5 rounded text-[8px] font-black text-white" style="background:#16A34A;">EKSPR.</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="p-2 space-y-0.5 flex-1 flex flex-col justify-between">
+                      <div class="text-[10px] font-extrabold tb-dark line-clamp-2 leading-snug">${esc(item.title)}</div>
+                      <div class="text-[9px] tb-muted">${item.year_model} • ${Number(item.km_total || 0).toLocaleString('tr-TR')} km</div>
+                      <div class="text-[11.5px] font-black tb-price pt-0.5">${fmtTry(item.price_tl)}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+          bindTbBannerCta();
+          body.querySelectorAll('[data-tbquick]').forEach(b => {
+            b.onclick = () => {
+              const q = b.getAttribute('data-tbquick');
+              _tbFilter = { view: 'list', cat: 'all', tab: q === 'rare' ? 'rare' : 'all', chip: q === 'urgent' ? 'urgent' : q === 'inspected' ? 'inspected' : '', sort: 'new', query: '', seller: '' };
+              renderTbList();
+            };
+          });
+          body.querySelectorAll('[data-tbcat]').forEach(b => {
+            b.onclick = () => {
+              const c = b.getAttribute('data-tbcat');
+              if (c === 'eplaka') { $('tirbendenPortalModal').classList.add('hidden'); if ($('tileEPlaka')) $('tileEPlaka').click(); return; }
+              if (c === 'tesis') { $('tirbendenPortalModal').classList.add('hidden'); if ($('tileTesisler')) $('tileTesisler').click(); return; }
+              _tbFilter = { view: 'list', cat: c === 'senet' ? 'all' : c, tab: 'all', chip: c === 'senet' ? 'senet' : '', sort: 'new', query: '', seller: '' };
+              renderTbList();
+            };
+          });
+          if ($('btnTbSeeAll')) $('btnTbSeeAll').onclick = () => { _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: '' }; renderTbList(); };
+          body.querySelectorAll('[data-tbopen]').forEach(b => {
+            b.onclick = () => renderTbDetail(b.getAttribute('data-tbopen'));
+          });
+        }
+
+        function renderTbList() {
+          _tbFilter.view = 'list';
+          updateTbHeaderBar(_tbFilter.seller ? `tirbenden.com/kullanici/${_tbFilter.seller}` : 'tirbenden.com/ilanlar');
+          const body = $('tbPortalBody');
+          if (!body) return;
+          let items = _tbListings.slice();
+          if (_tbFilter.cat && _tbFilter.cat !== 'all') items = items.filter(x => x.category === _tbFilter.cat);
+          if (_tbFilter.tab === 'sahibinden') items = items.filter(x => x.seller_type === 'sahibinden');
+          if (_tbFilter.tab === 'galeri') items = items.filter(x => x.seller_type === 'galeri');
+          if (_tbFilter.tab === 'rare') items = items.filter(x => x.is_one_of_one);
+          if (_tbFilter.chip === 'inspected') items = items.filter(x => x.is_inspected);
+          if (_tbFilter.chip === 'senet') items = items.filter(x => x.allow_senet);
+          if (_tbFilter.chip === 'urgent') items = items.filter(x => x.is_urgent);
+          if (_tbFilter.seller) items = items.filter(x => String(x.seller_id || '').toLowerCase() === _tbFilter.seller.toLowerCase() || String(x.seller_username || '').toLowerCase() === _tbFilter.seller.toLowerCase());
+          if (_tbFilter.query) {
+            const q = _tbFilter.query.toLowerCase();
+            items = items.filter(x => `${x.title} ${x.brand} ${x.listing_no} ${x.city_name}`.toLowerCase().includes(q));
+          }
+          if (_tbFilter.sort === 'asc') items.sort((a, b) => Number(a.price_tl) - Number(b.price_tl));
+          else if (_tbFilter.sort === 'desc') items.sort((a, b) => Number(b.price_tl) - Number(a.price_tl));
+
+          body.innerHTML = `
+            <div class="flex items-center justify-between">
+              <button type="button" id="btnTbBackHome" class="text-[11px] font-extrabold tb-blue">‹ Ana Sayfa</button>
+              <span class="text-[10.5px] font-bold tb-muted">${items.length} ilan listeleniyor</span>
+            </div>
+            <!-- 1.3 Klasik Web Sekmeleri -->
+            <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-lg border border-slate-200 text-[10px] font-extrabold">
+              ${[['all','Tümü'],['sahibinden','Sahibinden'],['galeri','Galeriden'],['rare','1/1 Nadir']].map(([k, lbl]) => `
+                <button type="button" data-tbtab="${k}" class="py-1.5 rounded ${ _tbFilter.tab === k ? 'bg-slate-800 text-white' : 'tb-dark' }">${lbl}</button>
+              `).join('')}
+            </div>
+            <!-- Hızlı Filtre Çipleri -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[10px] font-extrabold">
+              <button type="button" data-tbchip="inspected" class="px-2.5 py-1 rounded-full shrink-0 border ${ _tbFilter.chip==='inspected' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white tb-dark border-slate-300' }">Ekspertizli ✓</button>
+              <button type="button" data-tbchip="senet" class="px-2.5 py-1 rounded-full shrink-0 border ${ _tbFilter.chip==='senet' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white tb-dark border-slate-300' }">Senetli</button>
+              <button type="button" data-tbchip="urgent" class="px-2.5 py-1 rounded-full shrink-0 border ${ _tbFilter.chip==='urgent' ? 'bg-red-600 text-white border-red-600' : 'bg-white tb-dark border-slate-300' }">Acil</button>
+              <button type="button" id="btnTbToggleSort" class="px-2.5 py-1 rounded-full shrink-0 border bg-white tb-dark border-slate-300">Sırala: Fiyat ${_tbFilter.sort==='asc'?'↑':_tbFilter.sort==='desc'?'↓':'↕'}</button>
+            </div>
+            <!-- İlan Satırları (Kart-Tablo Hibriti) -->
+            <div class="space-y-2">
+              ${items.length ? items.map(item => {
+                const ups = Array.isArray(item.auto_upgrades_json) ? item.auto_upgrades_json : [];
+                const rowCls = (item.is_vitrin || item.is_yellow_row) ? 'tb-vitrin-row' : 'tb-card';
+                return `<button type="button" data-tbopen="${esc(item.id)}" class="${rowCls} w-full rounded-xl p-2 flex gap-2.5 text-left">
+                  <div class="w-20 h-20 rounded-lg bg-slate-100 flex items-center justify-center p-1 shrink-0 relative">
+                    <img src="${esc(getVehicleStockImg(item))}" class="max-h-16 object-contain" alt="" />
+                    ${item.is_urgent ? `<span class="absolute top-0.5 left-0.5 px-1 rounded text-[7.5px] font-black text-white" style="background:#DC2626;">ACİL</span>` : ''}
+                  </div>
+                  <div class="flex-1 min-w-0 space-y-0.5">
+                    <div class="text-[11px] font-black tb-dark leading-snug line-clamp-2">${esc(item.title)}</div>
+                    <div class="text-[9.5px] tb-muted font-semibold">${item.year_model} • ${Number(item.km_total||0).toLocaleString('tr-TR')} km • ${item.hp_power||500} BG • ${esc(item.city_name||'İstanbul')}</div>
+                    <div class="flex flex-wrap gap-1 pt-0.5">
+                      ${item.is_inspected ? `<span class="px-1.5 py-0.5 rounded text-[8.5px] font-black bg-emerald-100 text-emerald-800">Ekspertizli ✓</span>` : ''}
+                      ${item.allow_senet ? `<span class="px-1.5 py-0.5 rounded text-[8.5px] font-black bg-blue-100 text-blue-800">Senetli</span>` : ''}
+                      ${ups.slice(0,2).map(u => `<span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold bg-amber-100 text-amber-900">${esc(u)}</span>`).join('')}
+                    </div>
+                    <div class="flex items-center justify-between pt-0.5">
+                      <span class="text-[9px] tb-muted">#${item.listing_no || '1048200'}</span>
+                      <span class="text-xs font-black tb-price">${fmtTry(item.price_tl)}</span>
+                    </div>
+                  </div>
+                </button>`;
+              }).join('') : `<div class="tb-card rounded-xl p-6 text-center text-xs tb-muted font-bold">Arama kriterlerine uygun aktif ilan bulunamadı.</div>`}
+            </div>
+          `;
+          $('btnTbBackHome').onclick = () => renderTbHome();
+          body.querySelectorAll('[data-tbtab]').forEach(b => { b.onclick = () => { _tbFilter.tab = b.getAttribute('data-tbtab'); renderTbList(); }; });
+          body.querySelectorAll('[data-tbchip]').forEach(b => {
+            b.onclick = () => {
+              const ch = b.getAttribute('data-tbchip');
+              _tbFilter.chip = _tbFilter.chip === ch ? '' : ch;
+              renderTbList();
+            };
+          });
+          $('btnTbToggleSort').onclick = () => {
+            _tbFilter.sort = _tbFilter.sort === 'asc' ? 'desc' : 'asc';
+            renderTbList();
+          };
+          body.querySelectorAll('[data-tbopen]').forEach(b => { b.onclick = () => renderTbDetail(b.getAttribute('data-tbopen')); });
+        }
+
+        function renderTbDetail(id) {
+          const item = _tbListings.find(x => String(x.id) === String(id));
+          if (!item) return renderTbHome();
+          _tbFilter.view = 'detail';
+          updateTbHeaderBar(`tirbenden.com/ilan/${item.listing_no || '1048291'}`);
+          const body = $('tbPortalBody');
+          const ups = Array.isArray(item.auto_upgrades_json) ? item.auto_upgrades_json : [];
+          const downTl = Math.round(Number(item.price_tl) * Number(item.senet_down_pct || 40) / 100);
+          const dailyTl = Math.ceil((Number(item.price_tl) - downTl) / Math.max(1, Number(item.senet_days || 5)));
+
+          body.innerHTML = `
+            <div class="flex items-center justify-between">
+              <button type="button" id="btnTbBackList" class="text-[11px] font-extrabold tb-blue">‹ Listeye Dön</button>
+              <span class="text-[10px] font-bold tb-muted">İlan No: #${item.listing_no || '1048291'}</span>
+            </div>
+
+            <!-- Stok Görsel (Otomatik — Fotoğraf yükleme yok) -->
+            <div class="tb-card rounded-xl overflow-hidden">
+              <div class="relative bg-slate-100 h-44 flex items-center justify-center p-3">
+                <img src="${esc(getVehicleStockImg(item))}" class="max-h-36 object-contain" alt="" />
+                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[9px] font-bold">Stok Görsel (Otomatik)</span>
+              </div>
+              <div class="p-3 space-y-1.5">
+                <div class="text-sm font-black tb-dark leading-snug">${esc(item.title)}</div>
+                <div class="text-lg font-black tb-price">${fmtTry(item.price_tl)}</div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[10px] pt-1">
+                  <div class="p-1.5 rounded bg-slate-100"><div class="tb-muted text-[9px]">Model</div><div class="font-black tb-dark">${item.year_model}</div></div>
+                  <div class="p-1.5 rounded bg-slate-100"><div class="tb-muted text-[9px]">Kilometre</div><div class="font-black tb-dark">${Number(item.km_total||0).toLocaleString('tr-TR')}</div></div>
+                  <div class="p-1.5 rounded bg-slate-100"><div class="tb-muted text-[9px]">Güç / Kond.</div><div class="font-black tb-dark">${item.hp_power||500} BG • %${item.condition_pct||90}</div></div>
+                </div>
+                <p class="text-[11px] tb-muted leading-relaxed pt-1">${esc(item.description || '')}</p>
+              </div>
+            </div>
+
+            <!-- 1.3 Otomatik Çekilen Yükseltmeler (#FFFBEB kutu) -->
+            <div class="tb-upgrade-box rounded-xl p-3 space-y-1.5">
+              <div class="text-[11px] font-black tb-dark">🔧 Garajdan Otomatik Çekilen Yükseltmeler</div>
+              ${ups.length
+                ? `<div class="grid grid-cols-2 gap-1.5">${ups.map(u => `<div class="text-[10.5px] font-extrabold tb-green">✓ ${esc(u)}</div>`).join('')}</div>`
+                : `<div class="text-[11px] font-bold tb-muted">Standart Fabrika Çıkışı</div>`
+              }
+            </div>
+
+            <!-- Satıcı Kartı + Kaptangram Profil Geçişi -->
+            <div class="tb-card rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-black tb-dark flex items-center gap-1.5">
+                  <span>${esc(item.seller_username)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-blue-100 text-blue-800">${esc(item.seller_badge || 'T-İDS ✓')}</span>
+                </div>
+                <div class="text-[10px] tb-muted font-semibold">Noter Devri: 14 Başarılı • İtibar: 98/100 • ${esc(item.city_name || 'İstanbul')}</div>
+                <button type="button" id="btnTbSellerKg" class="text-[10.5px] font-extrabold tb-blue mt-1">📸 @${esc(item.seller_id)} Kaptangram Profiline Git ›</button>
+              </div>
+              <button type="button" id="btnTbBargain" class="tb-btn-3d-slate px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0">Pazarlık Yap</button>
+            </div>
+
+            <!-- 1.3 Aksiyonlar (3D Butonlar) -->
+            <div class="space-y-2 pb-4">
+              <button type="button" id="btnTbEkspertiz" class="tb-btn-3d-amber w-full py-2.5 rounded-xl text-[11px] font-black">🔍 TIR360 SANAYİ EKSPERTİZ RAPORUNU AÇ (₺7.500)</button>
+              ${item.allow_senet ? `<button type="button" id="btnTbBuySenet" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">📜 NOTERDE SENETLE SATIN AL (Peşinat: ${fmtTry(downTl)} • ${item.senet_days} Gün x ${fmtTry(dailyTl)})</button>` : ''}
+              <button type="button" id="btnTbBuyCash" class="tb-btn-3d-green w-full py-2.5 rounded-xl text-[11px] font-black">💵 HEMEN NAKİT AL (${fmtTry(item.price_tl)})</button>
+              ${item.allow_trade ? `<button type="button" id="btnTbOfferTrade" class="tb-btn-3d-slate w-full py-2 rounded-xl text-[11px] font-black">🔄 TAKAS TEKLİF ET</button>` : ''}
+            </div>
+          `;
+
+          $('btnTbBackList').onclick = () => renderTbList();
+          $('btnTbSellerKg').onclick = () => {
+            $('tirbendenPortalModal').classList.add('hidden');
+            window.openKaptanGramApp('profile', item.seller_id || item.seller_username);
+          };
+          $('btnTbBargain').onclick = () => {
+            toast(`Telsiz üzerinden @${item.seller_username} kaptanına pazarlık talebi iletildi!`, 'good');
+          };
+          $('btnTbEkspertiz').onclick = () => {
+            if ((state.cash || 0) < 7500) return toast('Ekspertiz için ₺7.500 gerekiyor.', 'bad');
+            state.cash -= 7500;
+            saveAccounts(true); renderAll(); updateTbHeaderBar(`tirbenden.com/ilan/${item.listing_no}`);
+            showModal('🔍 TIR360 Sanayi Ekspertiz Raporu', `
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 font-black text-emerald-800 text-center">ONAYLI TIR360 EKSPERTİZ RAPORU</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="p-2 rounded-lg bg-slate-100"><b>Motor Performansı:</b> %${Math.min(99, (item.condition_pct||90)+2)}</div>
+                  <div class="p-2 rounded-lg bg-slate-100"><b>Şanzıman & Retarder:</b> Sorunsuz ✓</div>
+                  <div class="p-2 rounded-lg bg-slate-100"><b>KM Orijinalliği:</b> ${Number(item.km_total||0).toLocaleString('tr-TR')} km (Orijinal)</div>
+                  <div class="p-2 rounded-lg bg-slate-100"><b>Tramer Kaydı:</b> Hasar Kayıtsız</div>
+                </div>
+              </div>
+            `);
+          };
+          const executeBuy = async (useSenet) => {
+            const c = getCreds();
+            const payNow = useSenet ? downTl : Number(item.price_tl);
+            if ((state.cash || 0) < payNow) return toast(`Bakiye yetersiz! Gereken: ${fmtTry(payNow)}`, 'bad');
+            if (!String(item.id).startsWith('demo-') && Cloud && Cloud.client && c.token) {
+              const { data, error } = await Cloud.client.rpc('buy_tirbenden_vehicle', {
+                p_username_key: getKey(), p_session_token: c.token, p_listing_id: item.id, p_use_senet: useSenet
+              });
+              if (error || !data || !data.ok) return toast((data && data.error) || 'Noter devri başarısız.', 'bad');
+              state.cash = Number(data.new_cash);
+            } else {
+              state.cash -= payNow;
+            }
+            if (Array.isArray(state.vehicles)) {
+              state.vehicles.push({
+                uid: 'tb_' + Date.now(), name: item.title.slice(0, 32), brand: item.brand || 'Atlas',
+                img: getVehicleStockImg(item), cond: item.condition_pct || 92, fuel: 100,
+                pledged: !!useSenet, km: item.km_total || 50000
+              });
+            }
+            _tbListings = _tbListings.filter(x => x.id !== item.id);
+            saveAccounts(true); renderAll();
+            toast(useSenet ? 'Noterde senetli devir tamamlandı! Araç garajında (Rehinli).' : 'Noter devri tamamlandı! Yeni aracın garajında.', 'good');
+            renderTbHome();
+          };
+          $('btnTbBuyCash').onclick = () => executeBuy(false);
+          if ($('btnTbBuySenet')) $('btnTbBuySenet').onclick = () => executeBuy(true);
+          if ($('btnTbOfferTrade')) $('btnTbOfferTrade').onclick = () => toast('Takas teklifin satıcıya telsiz bildirimi olarak gönderildi!', 'good');
+        }
+
+        // 1.4 3 Adımlı "+ İlan Ver" Sihirbazı
+        function renderTbWizard(step, draft) {
+          _tbFilter.view = 'wizard';
+          updateTbHeaderBar('tirbenden.com/ilan-ver');
+          const body = $('tbPortalBody');
+          const idleVehicles = ((state && state.vehicles) || []).filter(v => !v.busy && !v.pledged);
+          const d = draft || {
+            vehicle: idleVehicles[0] || null,
+            title: '', price: 3850000, desc: '',
+            allowTrade: true, allowBargain: true, allowSenet: false, downPct: 40, senetDays: 5,
+            vitrin: false, urgent: false, yellow: false, inspect: false
+          };
+          if (step === 1) {
+            body.innerHTML = `
+              <div class="flex items-center justify-between">
+                <button type="button" id="btnWizCancel" class="text-[11px] font-extrabold tb-blue">‹ Vazgeç</button>
+                <span class="text-[10.5px] font-black tb-dark">Adım 1/3: Garajdan Varlık Seç</span>
+              </div>
+              <div class="space-y-2">
+                ${idleVehicles.length ? idleVehicles.map((v, idx) => {
+                  const ups = extractRealUpgrades(v);
+                  const sel = d.vehicle && d.vehicle.uid === v.uid;
+                  return `<button type="button" data-wizv="${idx}" class="tb-card w-full rounded-xl p-2.5 flex items-center gap-2.5 text-left" style="${sel ? 'border:2px solid #2563EB !important;background:#EFF6FF !important;' : ''}">
+                    <img src="${esc(getVehicleStockImg(v))}" class="w-16 h-12 object-contain shrink-0" alt="" />
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs font-black tb-dark truncate">${esc(v.name || 'Kaptan Aracı')}</div>
+                      <div class="text-[9.5px] tb-muted">Kondisyon: %${Math.round(v.cond || 90)} • Stok Görsel Kilitli ✓</div>
+                      <div class="text-[9.5px] tb-green font-bold truncate">${ups.length ? '✓ ' + ups.join(', ') : 'Standart Fabrika Çıkışı'}</div>
+                    </div>
+                  </button>`;
+                }).join('') : `<div class="tb-card rounded-xl p-4 text-center text-xs tb-muted font-bold">İlana koyulabilecek boşta ve rehinsiz aracın yok.</div>`}
+              </div>
+              ${idleVehicles.length ? `<button type="button" id="btnWizNext1" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-xs font-black">Devam Et (Adım 2/3) ›</button>` : ''}
+            `;
+            $('btnWizCancel').onclick = () => renderTbHome();
+            body.querySelectorAll('[data-wizv]').forEach(b => {
+              b.onclick = () => { d.vehicle = idleVehicles[Number(b.getAttribute('data-wizv'))]; renderTbWizard(1, d); };
+            });
+            if ($('btnWizNext1')) $('btnWizNext1').onclick = () => {
+              if (!d.title && d.vehicle) d.title = `Sahibinden Temiz ${d.vehicle.name || 'Çekici'}`;
+              renderTbWizard(2, d);
+            };
+          } else if (step === 2) {
+            body.innerHTML = `
+              <div class="flex items-center justify-between">
+                <button type="button" id="btnWizBack2" class="text-[11px] font-extrabold tb-blue">‹ Adım 1</button>
+                <span class="text-[10.5px] font-black tb-dark">Adım 2/3: Fiyat, Senet & Açıklama</span>
+              </div>
+              <div class="tb-card rounded-xl p-3 space-y-2.5 text-xs">
+                <div><label class="text-[10px] font-black tb-muted">İlan Başlığı</label>
+                  <input id="wizTitle" type="text" maxlength="85" value="${esc(d.title)}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold mt-0.5" /></div>
+                <div><label class="text-[10px] font-black tb-muted">Satış Fiyatı (TL)</label>
+                  <input id="wizPrice" type="number" min="50000" step="50000" value="${d.price}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-black mt-0.5" /></div>
+                <div class="flex gap-3 text-[11px] font-bold tb-dark">
+                  <label class="flex items-center gap-1.5"><input id="wizTrade" type="checkbox" ${d.allowTrade?'checked':''}/> Takasa Açık</label>
+                  <label class="flex items-center gap-1.5"><input id="wizBargain" type="checkbox" ${d.allowBargain?'checked':''}/> Pazarlık Var</label>
+                </div>
+                <div class="p-2.5 rounded-lg border border-blue-200 bg-blue-50 space-y-1.5">
+                  <label class="flex items-center gap-1.5 text-[11px] font-black tb-blue"><input id="wizSenet" type="checkbox" ${d.allowSenet?'checked':''}/> Noterde Senetli Satışa İzin Ver</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="wizDown" class="tb-input px-2 py-1 rounded text-[11px] font-bold">
+                      <option value="30" ${d.downPct==30?'selected':''}>%30 Peşinat</option>
+                      <option value="40" ${d.downPct==40?'selected':''}>%40 Peşinat</option>
+                      <option value="50" ${d.downPct==50?'selected':''}>%50 Peşinat</option>
+                    </select>
+                    <select id="wizDays" class="tb-input px-2 py-1 rounded text-[11px] font-bold">
+                      <option value="3" ${d.senetDays==3?'selected':''}>3 Gün Vade</option>
+                      <option value="5" ${d.senetDays==5?'selected':''}>5 Gün Vade</option>
+                    </select>
+                  </div>
+                  <div class="text-[9.5px] font-bold" style="color:#B91C1C;">⚠️ 24 saat gecikmede otomatik haciz ve alıcıya -80 Kredi Puanı uygulanır.</div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[10px] font-black tb-muted">İlan Açıklaması</label>
+                    <button type="button" id="btnGaleriAgzi" class="px-2 py-0.5 rounded text-[10px] font-black" style="background:#FFE800;color:#111827;">★ Galeri Ağzı Doldur</button>
+                  </div>
+                  <textarea id="wizDesc" rows="3" maxlength="380" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-[11px]">${esc(d.desc)}</textarea>
+                </div>
+              </div>
+              <button type="button" id="btnWizNext2" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-xs font-black">Devam Et (Doping & Önizleme) ›</button>
+            `;
+            $('btnWizBack2').onclick = () => renderTbWizard(1, d);
+            $('btnGaleriAgzi').onclick = () => {
+              const samples = [
+                'HATASIZ BOYASIZ TRAMERSİZ! İlk sahibinden uzun yol prensesi, bakımları aksatılmadan yetkili serviste yapıldı. Mazotunu koy Avrupa seferine çık, alıcısına şimdiden hayırlı uğurlu olsun!',
+                'DOSTA GİDER TEMİZ ÇEKİCİ! Bolu yokuşunda nefes kesmez, lastikler sıfır ayarında, kabin içi pırıl pırıl. Pazarlık araç başında sünnettir.'
+              ];
+              $('wizDesc').value = samples[Math.floor(Math.random() * samples.length)];
+            };
+            $('btnWizNext2').onclick = () => {
+              d.title = ($('wizTitle').value || '').trim() || 'Sahibinden Temiz Tır';
+              d.price = Math.max(50000, Number($('wizPrice').value || 1000000));
+              d.allowTrade = $('wizTrade').checked;
+              d.allowBargain = $('wizBargain').checked;
+              d.allowSenet = $('wizSenet').checked;
+              d.downPct = Number($('wizDown').value || 40);
+              d.senetDays = Number($('wizDays').value || 5);
+              d.desc = ($('wizDesc').value || '').trim();
+              renderTbWizard(3, d);
+            };
+          } else {
+            const dCost = (d.vitrin?15:0) + (d.urgent?10:0) + (d.yellow?5:0);
+            const cCost = d.inspect ? 7500 : 0;
+            body.innerHTML = `
+              <div class="flex items-center justify-between">
+                <button type="button" id="btnWizBack3" class="text-[11px] font-extrabold tb-blue">‹ Adım 2</button>
+                <span class="text-[10.5px] font-black tb-dark">Adım 3/3: Doping & Canlı Önizleme</span>
+              </div>
+              <div class="tb-card rounded-xl p-3 space-y-2 text-[11px] font-bold tb-dark">
+                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopVitrin" type="checkbox" ${d.vitrin?'checked':''}/> ⭐ Anasayfa Vitrini</span><span class="tb-blue">+15 💎</span></label>
+                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopUrgent" type="checkbox" ${d.urgent?'checked':''}/> 🚨 Acil Acil Rozeti</span><span class="tb-blue">+10 💎</span></label>
+                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopYellow" type="checkbox" ${d.yellow?'checked':''}/> 🟨 Sarı Kalın Satır</span><span class="tb-blue">+5 💎</span></label>
+                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopInspect" type="checkbox" ${d.inspect?'checked':''}/> 🔍 Önceden Sanayi Ekspertizi</span><span class="tb-price">+₺7.500</span></label>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[10px] font-black tb-muted">Canlı Liste Önizlemesi</div>
+                <div class="${(d.vitrin || d.yellow) ? 'tb-vitrin-row' : 'tb-card'} rounded-xl p-2 flex gap-2">
+                  <img src="${esc(getVehicleStockImg(d.vehicle))}" class="w-16 h-14 object-contain shrink-0" alt="" />
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[11px] font-black tb-dark truncate">${esc(d.title)}</div>
+                    <div class="text-[9.5px] tb-muted">${d.urgent?'ACİL! • ':''}${d.inspect?'Ekspertizli ✓ • ':''}${d.allowSenet?'Senetli':''}</div>
+                    <div class="text-xs font-black tb-price">${fmtTry(d.price)}</div>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btnWizPublish" class="tb-btn-3d-green w-full py-3 rounded-xl text-xs font-black">🚀 İLANI YAYINLA ${dCost||cCost ? `(${dCost?dCost+' 💎':''}${dCost&&cCost?' + ':''}${cCost?fmtTry(cCost):''})` : '(Ücretsiz)'}</button>
+            `;
+            $('btnWizBack3').onclick = () => renderTbWizard(2, d);
+            ['dopVitrin','dopUrgent','dopYellow','dopInspect'].forEach(id => {
+              $(id).onchange = () => {
+                d.vitrin = $('dopVitrin').checked; d.urgent = $('dopUrgent').checked;
+                d.yellow = $('dopYellow').checked; d.inspect = $('dopInspect').checked;
+                renderTbWizard(3, d);
+              };
+            });
+            $('btnWizPublish').onclick = async () => {
+              const c = getCreds();
+              const ups = extractRealUpgrades(d.vehicle);
+              if (Cloud && Cloud.client && c.token) {
+                const { data, error } = await Cloud.client.rpc('publish_tirbenden_listing', {
+                  p_username_key: getKey(), p_session_token: c.token,
+                  p_vehicle_id: String((d.vehicle && (d.vehicle.uid || d.vehicle.id)) || 'veh'),
+                  p_title: d.title, p_description: d.desc, p_price_tl: d.price,
+                  p_allow_trade: d.allowTrade, p_allow_bargain: d.allowBargain,
+                  p_allow_senet: d.allowSenet, p_senet_down_pct: d.downPct, p_senet_days: d.senetDays,
+                  p_is_vitrin: d.vitrin, p_is_urgent: d.urgent, p_is_yellow_row: d.yellow, p_pre_inspect: d.inspect,
+                  p_category: 'cekici', p_brand: (d.vehicle && d.vehicle.brand) || 'Atlas',
+                  p_stock_image_key: getVehicleStockImg(d.vehicle),
+                  p_city_name: (typeof CITIES !== 'undefined' && CITIES[state.currentCityId] && CITIES[state.currentCityId].name) || 'İstanbul'
+                });
+                if (error || !data || !data.ok) return toast((data && data.error) || 'İlan yayınlanamadı.', 'bad');
+                state.cash = Number(data.new_cash);
+                state.diamonds = Number(data.new_diamonds);
+                if (data.listing) _tbListings.unshift(data.listing);
+              } else {
+                _tbListings.unshift({
+                  id: 'local-' + Date.now(), listing_no: Math.floor(1050000 + Math.random()*9000),
+                  seller_id: getKey(), seller_username: getUser(), seller_badge: 'T-İDS ✓',
+                  vehicle_id: (d.vehicle && d.vehicle.uid) || 'v', category: 'cekici', brand: 'Atlas',
+                  title: d.title, description: d.desc, year_model: 2025, km_total: 42000, hp_power: 540,
+                  condition_pct: Math.round((d.vehicle && d.vehicle.cond) || 94), price_tl: d.price,
+                  allow_trade: d.allowTrade, allow_bargain: d.allowBargain, allow_senet: d.allowSenet,
+                  senet_down_pct: d.downPct, senet_days: d.senetDays, stock_image_key: getVehicleStockImg(d.vehicle),
+                  auto_upgrades_json: ups, is_vitrin: d.vitrin, is_urgent: d.urgent, is_yellow_row: d.yellow,
+                  is_inspected: d.inspect, seller_type: 'sahibinden', city_name: 'İstanbul', status: 'active',
+                  created_at: new Date().toISOString()
+                });
+              }
+              saveAccounts(true); renderAll();
+              toast('İlanın tırbenden.com üzerinde yayına alındı!', 'good');
+              renderTbHome();
+            };
+          }
+        }
+
+        window.openTirbendenPortal = async function(filterSeller) {
+          $('tirbendenPortalModal').classList.remove('hidden');
+          await loadTirbendenData();
+          if (filterSeller) {
+            _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: filterSeller };
+            renderTbList();
+          } else {
+            renderTbHome();
+          }
+          if (_tbAdTimer) clearInterval(_tbAdTimer);
+          _tbAdTimer = setInterval(() => {
+            if ($('tirbendenPortalModal').classList.contains('hidden') || _tbFilter.view !== 'home') return;
+            _tbAdIdx++;
+            const host = $('tbBannerHost');
+            if (host) { host.innerHTML = renderTbBannerHtml(); bindTbBannerCta(); }
+          }, 6000);
+        };
+
+        if ($('btnTbCloseToGame')) $('btnTbCloseToGame').onclick = () => { $('tirbendenPortalModal').classList.add('hidden'); if (_tbAdTimer) clearInterval(_tbAdTimer); };
+        if ($('btnTbHomeLogo')) $('btnTbHomeLogo').onclick = () => renderTbHome();
+        if ($('btnTbOpenWizard')) $('btnTbOpenWizard').onclick = () => renderTbWizard(1);
+        if ($('tbSearchInput')) $('tbSearchInput').oninput = (e) => {
+          _tbFilter.query = e.target.value.trim();
+          if (_tbFilter.query) renderTbList();
+        };
+        if ($('tileTirbendenPortal')) $('tileTirbendenPortal').onclick = () => window.openTirbendenPortal();
+
+        // ====================================================================
+        // BÖLÜM 2: KAPTANGRAM (INSTAGRAM TARZI — SADECE YAZI SOSYAL AĞI)
+        // ====================================================================
+        let _kgTab = 'feed';
+        let _kgProfileTarget = null;
+        let _kgPosts = [];
+        let _kgNotes = [];
+        let _kgBookmarks = new Set(JSON.parse(localStorage.getItem('kg_bookmarks') || '[]'));
+        let _kgLiked = new Set();
+        let _kgFollowing = new Set();
+
+        const DEFAULT_KG_NOTES = [
+          { user_id: 'bolu_bey', username: 'BoluBeyi', note_text: 'Bolu sisli 🌫️' },
+          { user_id: 'kaptan_emre', username: 'KaptanEmre', note_text: 'V12 ilanda 🔥' },
+          { user_id: 'anadolu_filo', username: 'AnadoluFilo', note_text: 'Konvoy 22:00' },
+          { user_id: 'ege_trans', username: 'EgeTrans35', note_text: 'İzmir → Münih' }
+        ];
+        const DEFAULT_KG_POSTS = [
+          {
+            id: 'kg-demo-1', author_id: 'kaptan_emre', author_username: 'KaptanEmre', author_badge: 'PRO',
+            city_name: 'Bolu', content: 'Bolu Dağı tünel çıkışında yoğun kar başladı! Kış lastiği olmayan arkadaşlar #BoluKoridoru yerine alternatif rota kullansın. @BoluBeyi çaylar hazır mı? #TonajOnline',
+            repost_of_id: null, like_count: 62, comment_count: 14, repost_count: 9, created_at: new Date(Date.now() - 900000).toISOString(),
+            comments: [
+              { author_username: 'BoluBeyi', content: 'Semaver kaynıyor abi, tesise beklerim!', like_count: 8 },
+              { author_username: 'EgeTrans35', content: 'Bilgi için sağ ol kaptan, zincirleri taktım.', like_count: 4 }
+            ]
+          },
+          {
+            id: 'kg-demo-2', author_id: 'bolu_bey', author_username: 'BoluBeyi', author_badge: 'T-İDS',
+            city_name: 'İstanbul', content: '1/1 Skaniya V8 Black Edition sonunda #Tirbenden vitrininde! İncelemek isteyenler profilimdeki ilandan bakabilir. #LojistikBaronu',
+            repost_of_id: null, repost_by: 'AnadoluFilo', like_count: 94, comment_count: 21, repost_count: 18, created_at: new Date(Date.now() - 3600000).toISOString(),
+            comments: [{ author_username: 'AnadoluFilo', content: 'Efsane makine, alana şimdiden hayırlı olsun.', like_count: 11 }]
+          }
+        ];
+
+        function linkifyKgText(text) {
+          return esc(text)
+            .replace(/(#[a-zA-Z0-9_ğüşöçıİĞÜŞÖÇ]+)/g, '<button type="button" data-kgtag="$1" class="kg-link font-bold">$1</button>')
+            .replace(/(@[a-zA-Z0-9_]+)/g, '<button type="button" data-kguser="$1" class="kg-link font-bold">$1</button>');
+        }
+
+        async function loadKgData() {
+          let dbPosts = [], dbNotes = [];
+          try {
+            if (Cloud && Cloud.client) {
+              const r1 = await Cloud.client.from('kaptangram_posts').select('*').order('created_at', { ascending: false }).limit(50);
+              if (!r1.error && Array.isArray(r1.data)) dbPosts = r1.data;
+              const r2 = await Cloud.client.from('kaptangram_notes').select('*').gt('expires_at', new Date().toISOString()).order('updated_at', { ascending: false }).limit(20);
+              if (!r2.error && Array.isArray(r2.data)) dbNotes = r2.data;
+            }
+          } catch (e) {}
+          _kgPosts = dbPosts.length ? dbPosts.concat(DEFAULT_KG_POSTS) : DEFAULT_KG_POSTS.slice();
+          _kgNotes = dbNotes.length ? dbNotes.concat(DEFAULT_KG_NOTES) : DEFAULT_KG_NOTES.slice();
+        }
+
+        function setKgActiveNav(tab) {
+          document.querySelectorAll('#kaptangramAppModal .kg-nav-btn').forEach(b => {
+            const on = b.getAttribute('data-kgtab') === tab;
+            b.style.color = on ? '#E1306C' : '#374151';
+          });
+        }
+
+        function renderKgPostCard(p) {
+          const liked = _kgLiked.has(p.id);
+          const saved = _kgBookmarks.has(p.id);
+          const initials = String(p.author_username || 'K').slice(0, 2).toUpperCase();
+          return `<article class="kg-card p-3.5 space-y-2.5">
+            ${p.repost_by ? `<div class="text-[10.5px] font-extrabold text-emerald-600">↻ @${esc(p.repost_by)} tekrar paylaştı</div>` : ''}
+            <div class="flex items-center justify-between">
+              <button type="button" data-kgprof="${esc(p.author_id)}" class="flex items-center gap-2.5 text-left">
+                <div class="kg-note-ring w-9 h-9 shrink-0"><div class="w-full h-full rounded-full bg-slate-900 text-white text-[11px] font-black flex items-center justify-center">${initials}</div></div>
+                <div>
+                  <div class="text-xs font-black kg-dark flex items-center gap-1">
+                    <span>${esc(p.author_username)}</span>
+                    <span class="px-1 py-0.5 rounded text-[8.5px] font-black text-white" style="background:#0095F6;">✓ ${esc(p.author_badge || 'T-İDS')}</span>
+                  </div>
+                  <div class="text-[10px] kg-muted font-semibold">${esc(p.city_name || 'Türkiye')} • Şimdi</div>
+                </div>
+              </button>
+            </div>
+            <!-- Fotoğrafsız, ferah tipografik metin kartı (#F8F9FC) -->
+            <div data-kgdetail="${esc(p.id)}" class="kg-post-body rounded-2xl p-3.5 text-[13px] leading-relaxed font-medium cursor-pointer">
+              ${linkifyKgText(p.content)}
+            </div>
+            <!-- Aksiyon Barı -->
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="flex items-center gap-4">
+                <button type="button" data-kglike="${esc(p.id)}" class="flex items-center gap-1 text-xs font-extrabold ${liked ? 'text-rose-600' : 'kg-dark'}">
+                  <span>${liked ? '❤️' : '🤍'}</span><span>${Number(p.like_count || 0)}</span>
+                </button>
+                <button type="button" data-kgdetail="${esc(p.id)}" class="flex items-center gap-1 text-xs font-extrabold kg-dark">
+                  <span>💬</span><span>${Number(p.comment_count || 0)}</span>
+                </button>
+                <button type="button" data-kgrepost="${esc(p.id)}" class="flex items-center gap-1 text-xs font-extrabold kg-dark">
+                  <span>↻</span><span>${Number(p.repost_count || 0)}</span>
+                </button>
+              </div>
+              <button type="button" data-kgsave="${esc(p.id)}" class="text-sm font-black">${saved ? '🔖' : '🏷️'}</button>
+            </div>
+            <div class="text-[11px] space-y-0.5">
+              <div class="font-black kg-dark">${Number(p.like_count || 0)} beğeni</div>
+              <button type="button" data-kgdetail="${esc(p.id)}" class="kg-muted font-semibold">${Number(p.comment_count || 0)} yorumun tümünü gör</button>
+            </div>
+          </article>`;
+        }
+
+        function bindKgPostActions(container) {
+          container.querySelectorAll('[data-kgprof]').forEach(b => {
+            b.onclick = () => { _kgProfileTarget = b.getAttribute('data-kgprof'); renderKgProfile(_kgProfileTarget); };
+          });
+          container.querySelectorAll('[data-kguser]').forEach(b => {
+            b.onclick = (e) => { e.stopPropagation(); const u = b.getAttribute('data-kguser').replace(/^@/, ''); _kgProfileTarget = u; renderKgProfile(u); };
+          });
+          container.querySelectorAll('[data-kgtag]').forEach(b => {
+            b.onclick = (e) => { e.stopPropagation(); renderKgExplore(b.getAttribute('data-kgtag')); };
+          });
+          container.querySelectorAll('[data-kgdetail]').forEach(b => {
+            b.onclick = () => renderKgDetail(b.getAttribute('data-kgdetail'));
+          });
+          container.querySelectorAll('[data-kglike]').forEach(b => {
+            b.onclick = async () => {
+              const pid = b.getAttribute('data-kglike');
+              const post = _kgPosts.find(x => x.id === pid);
+              if (!post) return;
+              if (_kgLiked.has(pid)) { _kgLiked.delete(pid); post.like_count = Math.max(0, (post.like_count||1)-1); }
+              else { _kgLiked.add(pid); post.like_count = (post.like_count||0)+1; }
+              const c = getCreds();
+              if (!String(pid).startsWith('kg-demo-') && Cloud && Cloud.client && c.token) {
+                Cloud.client.rpc('toggle_kaptangram_like', { p_username_key: getKey(), p_session_token: c.token, p_post_id: pid }).catch(() => {});
+              }
+              renderKgCurrentView();
+            };
+          });
+          container.querySelectorAll('[data-kgrepost]').forEach(b => {
+            b.onclick = async () => {
+              const pid = b.getAttribute('data-kgrepost');
+              const post = _kgPosts.find(x => x.id === pid);
+              if (!post) return;
+              post.repost_count = (post.repost_count || 0) + 1;
+              const c = getCreds();
+              if (!String(pid).startsWith('kg-demo-') && Cloud && Cloud.client && c.token) {
+                Cloud.client.rpc('toggle_kaptangram_repost', { p_username_key: getKey(), p_session_token: c.token, p_post_id: pid }).catch(() => {});
+              }
+              toast('Yazı tekrar paylaşıldı!', 'good');
+              renderKgCurrentView();
+            };
+          });
+          container.querySelectorAll('[data-kgsave]').forEach(b => {
+            b.onclick = () => {
+              const pid = b.getAttribute('data-kgsave');
+              if (_kgBookmarks.has(pid)) _kgBookmarks.delete(pid); else _kgBookmarks.add(pid);
+              localStorage.setItem('kg_bookmarks', JSON.stringify(Array.from(_kgBookmarks)));
+              renderKgCurrentView();
+            };
+          });
+        }
+
+        function renderKgFeed() {
+          _kgTab = 'feed'; setKgActiveNav('feed');
+          const body = $('kgAppBody');
+          body.innerHTML = `
+            <!-- 2.2 Üst Şerit: Instagram Notes Tarzı Kısa Yol Notları -->
+            <div class="px-3 py-3 border-b border-slate-100 flex items-end gap-3 overflow-x-auto bg-white">
+              <button type="button" id="btnKgAddNote" class="flex flex-col items-center shrink-0 w-16">
+                <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-bold mb-1 truncate max-w-[64px]">Not bırak...</div>
+                <div class="w-12 h-12 rounded-full bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center text-lg font-black kg-dark">+</div>
+                <span class="text-[9.5px] font-bold kg-muted mt-1 truncate max-w-[64px]">Notun</span>
+              </button>
+              ${_kgNotes.map(n => `
+                <button type="button" data-kgprof="${esc(n.user_id)}" class="flex flex-col items-center shrink-0 w-16">
+                  <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-extrabold mb-1 truncate max-w-[66px]">${esc(n.note_text)}</div>
+                  <div class="kg-note-ring w-12 h-12"><div class="w-full h-full rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center">${esc(String(n.username||'K').slice(0,2).toUpperCase())}</div></div>
+                  <span class="text-[9.5px] font-bold kg-dark mt-1 truncate max-w-[64px]">${esc(n.username)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <!-- Gönderi Akışı -->
+            <div id="kgFeedList">${_kgPosts.map(renderKgPostCard).join('')}</div>
+          `;
+          $('btnKgAddNote').onclick = () => openKgNoteModal();
+          bindKgPostActions(body);
+        }
+
+        function renderKgExplore(tagFilter) {
+          _kgTab = 'explore'; setKgActiveNav('explore');
+          const body = $('kgAppBody');
+          const tags = ['#BoluKoridoru', '#Tirbenden', '#TonajOnline', '#LojistikBaronu', '#Konvoy22'];
+          const list = tagFilter ? _kgPosts.filter(p => String(p.content||'').toLowerCase().includes(tagFilter.toLowerCase())) : _kgPosts;
+          body.innerHTML = `
+            <div class="p-3 space-y-2 border-b border-slate-100">
+              <div class="text-xs font-black kg-dark">🔥 Yol Gündemi & Etiketler</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-exptag="" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${!tagFilter ? 'text-white' : 'bg-slate-100 kg-dark'}" style="${!tagFilter?'background:#E1306C;':''}">Tümü</button>
+                ${tags.map(t => `<button type="button" data-exptag="${t}" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${tagFilter===t ? 'text-white' : 'bg-slate-100 kg-link'}" style="${tagFilter===t?'background:#E1306C;':''}">${t}</button>`).join('')}
+              </div>
+            </div>
+            <div>${list.map(renderKgPostCard).join('')}</div>
+          `;
+          body.querySelectorAll('[data-exptag]').forEach(b => { b.onclick = () => renderKgExplore(b.getAttribute('data-exptag')); });
+          bindKgPostActions(body);
+        }
+
+        function renderKgDetail(postId) {
+          const p = _kgPosts.find(x => x.id === postId);
+          if (!p) return renderKgFeed();
+          const cmts = Array.isArray(p.comments) ? p.comments : [];
+          const body = $('kgAppBody');
+          body.innerHTML = `
+            <div class="p-3 border-b border-slate-100 flex items-center justify-between">
+              <button type="button" id="btnKgBackFeed" class="text-xs font-black kg-link">‹ Akışa Dön</button>
+              <span class="text-xs font-black kg-dark">Gönderi Detayı</span>
+              <span class="w-10"></span>
+            </div>
+            ${renderKgPostCard(p)}
+            <div class="p-3.5 space-y-3 pb-16">
+              <div class="text-[11px] font-black kg-muted">Yorumlar (${cmts.length})</div>
+              ${cmts.length ? cmts.map((c, idx) => `
+                <div class="flex items-start justify-between gap-2 text-xs">
+                  <div class="space-y-0.5">
+                    <div><b class="kg-dark">${esc(c.author_username)}</b> <span class="kg-dark">${esc(c.content)}</span></div>
+                    <div class="flex items-center gap-3 text-[10px] kg-muted font-bold">
+                      <span>${Number(c.like_count||0)} beğeni</span>
+                      <button type="button" data-kgreply="${esc(c.author_username)}" class="kg-muted">Yanıtla</button>
+                    </div>
+                  </div>
+                  <button type="button" data-kgclike="${idx}" class="text-xs shrink-0">🤍</button>
+                </div>
+              `).join('') : `<div class="text-xs kg-muted">İlk yorumu sen bırak!</div>`}
+            </div>
+            <div class="sticky bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-2.5 flex items-center gap-2">
+              <input id="kgCommentIn" type="text" maxlength="200" placeholder="@${esc(p.author_username)} gönderisine yorum ekle..." class="kg-input flex-1 px-3 py-2 rounded-full text-xs" />
+              <button type="button" id="btnKgSendComment" class="font-black text-xs kg-link px-2">Paylaş</button>
+            </div>
+          `;
+          $('btnKgBackFeed').onclick = () => renderKgFeed();
+          body.querySelectorAll('[data-kgreply]').forEach(b => {
+            b.onclick = () => { $('kgCommentIn').value = `@${b.getAttribute('data-kgreply')} `; $('kgCommentIn').focus(); };
+          });
+          $('btnKgSendComment').onclick = async () => {
+            const txt = ($('kgCommentIn').value || '').trim();
+            if (!txt) return;
+            p.comments = Array.isArray(p.comments) ? p.comments : [];
+            p.comments.push({ author_username: getUser(), content: txt, like_count: 0 });
+            p.comment_count = (p.comment_count || 0) + 1;
+            const c = getCreds();
+            if (!String(p.id).startsWith('kg-demo-') && Cloud && Cloud.client && c.token) {
+              Cloud.client.rpc('add_kaptangram_comment', { p_username_key: getKey(), p_session_token: c.token, p_post_id: p.id, p_content: txt }).catch(() => {});
+            }
+            renderKgDetail(postId);
+          };
+          bindKgPostActions(body);
+        }
+
+        function renderKgProfile(targetId, subTab) {
+          _kgTab = 'profile'; setKgActiveNav('profile');
+          const key = String(targetId || getKey()).toLowerCase();
+          const isMe = key === getKey();
+          const displayName = isMe ? getUser() : (targetId || 'Kaptan');
+          const myPosts = _kgPosts.filter(p => String(p.author_id || '').toLowerCase() === key || String(p.author_username || '').toLowerCase() === key);
+          const activeAdsCnt = _tbListings.filter(l => String(l.seller_id || '').toLowerCase() === key || String(l.seller_username || '').toLowerCase() === key).length;
+          const isFol = _kgFollowing.has(key);
+          const tab = subTab || 'posts';
+          const body = $('kgAppBody');
+
+          body.innerHTML = `
+            <div class="p-4 space-y-3 border-b border-slate-100">
+              <div class="flex items-center gap-4">
+                <div class="kg-note-ring w-16 h-16 shrink-0"><div class="w-full h-full rounded-full bg-slate-900 text-white text-lg font-black flex items-center justify-center">${esc(displayName.slice(0,2).toUpperCase())}</div></div>
+                <div class="flex-1 grid grid-cols-3 text-center">
+                  <div><div class="text-sm font-black kg-dark">${myPosts.length}</div><div class="text-[10.5px] kg-muted">Gönderi</div></div>
+                  <div><div class="text-sm font-black kg-dark">${isMe ? 128 : (42 + (isFol?1:0))}</div><div class="text-[10.5px] kg-muted">Takipçi</div></div>
+                  <div><div class="text-sm font-black kg-dark">${isMe ? (34 + _kgFollowing.size) : 19}</div><div class="text-[10.5px] kg-muted">Takip</div></div>
+                </div>
+              </div>
+              <div class="space-y-0.5">
+                <div class="text-sm font-black kg-dark flex items-center gap-1.5">
+                  <span>${esc(displayName)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black text-white" style="background:#0095F6;">✓ PRO Galeri</span>
+                </div>
+                <div class="text-[11px] kg-muted font-semibold">Filo: ${(state && state.vehicles && isMe) ? state.vehicles.length : 4} Araç • İtibar: ${(state && isMe) ? (state.itibar||100) : 98}/100</div>
+                <div class="text-xs kg-dark">Uzun yol kaptanı • Türkiye & Avrupa hattı lojistik notları.</div>
+                <button type="button" id="btnKgToTirbenden" class="text-[11.5px] font-extrabold kg-link pt-0.5">🚛 tirbenden.com/${esc(key)} • ${activeAdsCnt} Aktif İlan ›</button>
+              </div>
+              ${!isMe ? `
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" id="btnKgFollow" class="kg-btn-follow py-2 rounded-xl text-xs font-black">${isFol ? 'Takip Ediliyor ✓' : 'Takip Et'}</button>
+                  <button type="button" id="btnKgTelsizMsg" class="kg-btn-gray py-2 rounded-xl text-xs font-black">Telsiz Mesaj</button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="grid grid-cols-3 border-b border-slate-200 text-xs font-black text-center">
+              ${[['posts','Yazılar'],['reposts','Tekrar Payl.'],['likes','Beğeniler']].map(([k, lbl]) => `
+                <button type="button" data-kgptab="${k}" class="py-2.5 ${tab===k ? 'kg-dark border-b-2 border-slate-900' : 'kg-muted'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div>${(tab==='posts' ? myPosts : tab==='likes' ? _kgPosts.filter(p => _kgLiked.has(p.id)) : _kgPosts.filter(p => p.repost_by)).map(renderKgPostCard).join('') || `<div class="p-6 text-center text-xs kg-muted font-bold">Henüz yazı bulunmuyor.</div>`}</div>
+          `;
+          $('btnKgToTirbenden').onclick = () => {
+            $('kaptangramAppModal').classList.add('hidden');
+            window.openTirbendenPortal(key);
+          };
+          if ($('btnKgFollow')) $('btnKgFollow').onclick = () => {
+            if (_kgFollowing.has(key)) _kgFollowing.delete(key); else _kgFollowing.add(key);
+            const c = getCreds();
+            if (Cloud && Cloud.client && c.token) {
+              Cloud.client.rpc('toggle_kaptangram_follow', { p_username_key: getKey(), p_session_token: c.token, p_target_user_id: key }).catch(() => {});
+            }
+            renderKgProfile(targetId, tab);
+          };
+          if ($('btnKgTelsizMsg')) $('btnKgTelsizMsg').onclick = () => toast(`@${displayName} kaptanına telsiz mesaj penceresi hazır!`, 'good');
+          body.querySelectorAll('[data-kgptab]').forEach(b => { b.onclick = () => renderKgProfile(targetId, b.getAttribute('data-kgptab')); });
+          bindKgPostActions(body);
+        }
+
+        function renderKgNotifs() {
+          _kgTab = 'notifs'; setKgActiveNav('notifs');
+          $('kgAppBody').innerHTML = `
+            <div class="p-3.5 space-y-2.5">
+              <div class="text-xs font-black kg-dark">Bildirimler</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs kg-dark">❤️ <b>KaptanEmre</b> yazını beğendi • 5dk</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs kg-dark">↻ <b>BoluBeyi</b> yazını tekrar paylaştı • 18dk</div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs kg-dark">👤 <b>AnadoluFilo</b> seni takip etmeye başladı • 1sa</div>
+            </div>`;
+        }
+
+        function openKgComposeModal() {
+          // Fotoğraf ekleme butonu KESİNLİKLE yok — sadece yazı (max 280 karakter)
+          showModal('✍️ Yeni Yazı Paylaş', `
+            <div class="space-y-2.5 text-xs">
+              <textarea id="kgNewPostText" rows="4" maxlength="280" placeholder="Yol durumu, filo haberi veya kısa bir kaptan notu yaz... (#etiket ve @kaptan desteklenir)" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
+              <div class="flex items-center justify-between text-[10.5px]">
+                <div class="flex flex-wrap gap-1">
+                  ${['#TonajOnline','#BoluKoridoru','#Tirbenden'].map(tg => `<button type="button" data-inskg="${tg}" class="px-2 py-0.5 rounded-full bg-slate-100 text-blue-600 font-bold">${tg}</button>`).join('')}
+                </div>
+                <span id="kgCharCnt" class="font-black text-slate-500">0/280</span>
+              </div>
+              <button type="button" id="btnKgPublishPost" class="btn-brand w-full py-2.5 rounded-xl text-xs font-black">Paylaş</button>
+            </div>
+          `);
+          $('kgNewPostText').oninput = () => { $('kgCharCnt').textContent = `${$('kgNewPostText').value.length}/280`; };
+          document.querySelectorAll('[data-inskg]').forEach(b => {
+            b.onclick = () => { $('kgNewPostText').value = ($('kgNewPostText').value + ' ' + b.getAttribute('data-inskg')).trim().slice(0,280); $('kgCharCnt').textContent = `${$('kgNewPostText').value.length}/280`; };
+          });
+          $('btnKgPublishPost').onclick = async () => {
+            const txt = ($('kgNewPostText').value || '').trim();
+            if (!txt) return toast('Boş yazı paylaşılamaz.', 'bad');
+            const city = (typeof CITIES !== 'undefined' && CITIES[state.currentCityId] && CITIES[state.currentCityId].name) || 'İstanbul';
+            const c = getCreds();
+            let newPost = {
+              id: 'kg-loc-' + Date.now(), author_id: getKey(), author_username: getUser(),
+              author_badge: (state && state.isPro) ? 'PRO' : 'T-İDS', city_name: city,
+              content: txt, like_count: 0, comment_count: 0, repost_count: 0, created_at: new Date().toISOString(), comments: []
+            };
+            if (Cloud && Cloud.client && c.token) {
+              const { data } = await Cloud.client.rpc('publish_kaptangram_post', { p_username_key: getKey(), p_session_token: c.token, p_content: txt, p_city_name: city });
+              if (data && data.ok && data.post) newPost = Object.assign(newPost, data.post);
+            }
+            _kgPosts.unshift(newPost);
+            closeModal();
+            toast('Yazın Kaptangram akışında yayınlandı!', 'good');
+            renderKgFeed();
+          };
+        }
+
+        function openKgNoteModal() {
+          showModal('💬 24 Saatlik Kısa Yol Notu', `
+            <div class="space-y-2.5 text-xs">
+              <input id="kgNoteInput" type="text" maxlength="32" placeholder="Örn: Bolu sisli, Konvoy 22:00..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <div class="text-[10px] text-slate-500">Maksimum 32 karakter • 24 saat görünür kalır.</div>
+              <button type="button" id="btnKgSaveNote" class="btn-brand w-full py-2 rounded-xl text-xs font-black">Notu Paylaş</button>
+            </div>
+          `);
+          $('btnKgSaveNote').onclick = async () => {
+            const txt = ($('kgNoteInput').value || '').trim();
+            if (!txt) return;
+            const c = getCreds();
+            if (Cloud && Cloud.client && c.token) {
+              Cloud.client.rpc('publish_kaptangram_note', { p_username_key: getKey(), p_session_token: c.token, p_note_text: txt }).catch(() => {});
+            }
+            _kgNotes = _kgNotes.filter(n => n.user_id !== getKey());
+            _kgNotes.unshift({ user_id: getKey(), username: getUser(), note_text: txt });
+            closeModal();
+            toast('24 saatlik yol notun yayında!', 'good');
+            renderKgFeed();
+          };
+        }
+
+        function renderKgCurrentView() {
+          if (_kgTab === 'explore') renderKgExplore();
+          else if (_kgTab === 'notifs') renderKgNotifs();
+          else if (_kgTab === 'profile') renderKgProfile(_kgProfileTarget);
+          else renderKgFeed();
+        }
+
+        window.openKaptanGramApp = async function(tab, targetUser) {
+          $('kaptangramAppModal').classList.remove('hidden');
+          if ($('kgTopHandle')) $('kgTopHandle').textContent = '@' + getKey();
+          await loadKgData();
+          if (tab === 'profile') { _kgProfileTarget = targetUser || getKey(); renderKgProfile(_kgProfileTarget); }
+          else renderKgFeed();
+        };
+        // Kokpit KaptanGram butonunu doğrudan yeni Instagram tarzı Kaptangram uygulamasına bağla
+        window.openKaptanGramModal = () => window.openKaptanGramApp('feed');
+        if ($('tileKaptanGram')) $('tileKaptanGram').onclick = () => window.openKaptanGramApp('feed');
+
+        if ($('btnKgCloseToGame')) $('btnKgCloseToGame').onclick = () => $('kaptangramAppModal').classList.add('hidden');
+        if ($('btnKgHeaderHome')) $('btnKgHeaderHome').onclick = () => renderKgFeed();
+        if ($('btnKgHeaderNotif')) $('btnKgHeaderNotif').onclick = () => renderKgNotifs();
+        if ($('btnKgHeaderCompose')) $('btnKgHeaderCompose').onclick = () => openKgComposeModal();
+        if ($('btnKgNavCompose')) $('btnKgNavCompose').onclick = () => openKgComposeModal();
+        document.querySelectorAll('#kaptangramAppModal .kg-nav-btn').forEach(b => {
+          b.onclick = () => {
+            const t = b.getAttribute('data-kgtab');
+            if (t === 'feed') renderKgFeed();
+            else if (t === 'explore') renderKgExplore();
+            else if (t === 'notifs') renderKgNotifs();
+            else if (t === 'profile') { _kgProfileTarget = getKey(); renderKgProfile(getKey()); }
+          };
+        });
+
+        // Pazar -> 2. El ekranına "Tırbenden.com Web Portalını Aç" 3D banner butonu ekle
+        const _origRenderMarketTK = (typeof renderMarketView === 'function') ? renderMarketView : null;
+        if (_origRenderMarketTK) {
+          renderMarketView = function() {
+            const r = _origRenderMarketTK.apply(this, arguments);
+            const mv = $('view-market');
+            if (mv && !$('btnLaunchTirbendenBanner')) {
+              const bar = document.createElement('button');
+              bar.id = 'btnLaunchTirbendenBanner';
+              bar.type = 'button';
+              bar.className = 'w-full rounded-xl p-2.5 flex items-center justify-between gap-2 text-left mb-2';
+              bar.style.cssText = 'background:#3F475F;color:#FFFFFF;border-bottom:4px solid #1E2436;';
+              bar.innerHTML = `<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded font-black text-[11px]" style="background:#FFE800;color:#111827;">tırbenden.com</span><span class="text-[11px] font-extrabold">2. El Tır & Noter Portalını Aç</span></div><span class="text-xs font-black text-amber-300">Aç ›</span>`;
+              bar.onclick = () => window.openTirbendenPortal();
+              mv.insertBefore(bar, mv.firstChild);
+            }
+            return r;
+          };
+        }
+      })(); } catch (e) { console.error('[v1.2.24 Tirbenden/Kaptangram]', e); }
 
     })();
 </script>
