@@ -6150,7 +6150,7 @@
           const models = VEHICLE_MODELS.filter(m => m.classId === classId && !m.realMoneyTL);
           const npcModel = models[Math.floor(Math.random() * models.length)] || VEHICLE_MODELS[0];
           const cargo = classId === 'semi' ? CARGO_TYPES[Math.floor(Math.random() * CARGO_TYPES.length)] : CARGO_TYPES[0];
-          const cargoDetail = pickCargoSubtype(cargo, reqClass || (typeof v !== 'undefined' && v ? v.classId : ''));
+          const cargoDetail = pickCargoSubtype(cargo, classId);
           const hz = state.hotZones.find(h => h.toId === dest.id);
           const hotBonus = hz ? hz.bonus : 0;
           const basePay = Math.round((24000 + km * 115) * cargo.payMult * (1 + hotBonus / 100) * 0.85); // v1.2.24 Gerçekçi TR lojistik getirisi
@@ -9165,7 +9165,7 @@
           const models = VEHICLE_MODELS.filter(m => m.classId === classId && !m.realMoneyTL);
           const npcModel = models[Math.floor(Math.random() * models.length)] || VEHICLE_MODELS[0];
           const cargo = classId === 'semi' ? CARGO_TYPES[Math.floor(Math.random() * CARGO_TYPES.length)] : CARGO_TYPES[0];
-          const cargoDetail = pickCargoSubtype(cargo, reqClass || (typeof v !== 'undefined' && v ? v.classId : ''));
+          const cargoDetail = pickCargoSubtype(cargo, classId);
           const hz = (state.hotZones || []).find(h => h.toId === dest.id);
           const hotBonus = hz ? hz.bonus : 0;
           const basePay = Math.round((1250 + km * 5.8) * cargo.payMult * (1 + hotBonus / 100) * 0.85);
