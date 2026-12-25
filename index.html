@@ -13468,21 +13468,21 @@
 
       function init() {
         // Apply generated background & logo
-        $('appShell').style.backgroundImage = `url(${ASSETS.bg})`;
+        if ($('appShell')) $('appShell').style.backgroundImage = `url(${ASSETS.bg})`;
         if ($('splashWordmarkImg')) $('splashWordmarkImg').src = ASSETS.wordmark;
-        $('hudAvatarImg').src = ASSETS.avatars[0];
-        $('authScreen').style.backgroundImage = `linear-gradient(180deg, rgba(240,247,255,0.68) 0%, rgba(255,255,255,0.74) 52%, rgba(241,245,249,0.88) 100%), url(${ASSETS.bg})`;
-        $('navCenterLogo').src = 'assets/seferler_globe_logo.webp';
-        $('hudWordmark').src = 'assets/tonaj_t_emblem.webp';
-        $('hudProFrame').src = ASSETS.proFrame;
-        $('hudIconTl').src = ASSETS.icons.icon_tl;
-        $('hudIconSleep').src = ASSETS.icons.icon_sleep;
-        $('hudIconGem').src = ASSETS.icons.icon_gem;
-        $('hudRadioIcon').src = ASSETS.icons.icon_radio;
-        $('hudInvIcon').src = ASSETS.icons.icon_bag;
-        $('chatHdrIcon').src = ASSETS.icons.icon_radio;
-        $('chatEmojiIcon').src = ASSETS.icons.icon_emoji;
-        $('btnOpenInv').addEventListener('click', openInventoryModal);
+        if ($('hudAvatarImg')) $('hudAvatarImg').src = ASSETS.avatars[0];
+        if ($('authScreen')) $('authScreen').style.backgroundImage = `linear-gradient(180deg, rgba(240,247,255,0.68) 0%, rgba(255,255,255,0.74) 52%, rgba(241,245,249,0.88) 100%), url(${ASSETS.bg})`;
+        if ($('navCenterLogo')) $('navCenterLogo').src = 'assets/seferler_globe_logo.webp';
+        if ($('hudWordmark')) $('hudWordmark').src = 'assets/tonaj_t_emblem.webp';
+        if ($('hudProFrame')) $('hudProFrame').src = ASSETS.proFrame;
+        if ($('hudIconTl')) $('hudIconTl').src = ASSETS.icons.icon_tl;
+        if ($('hudIconSleep')) $('hudIconSleep').src = ASSETS.icons.icon_sleep;
+        if ($('hudIconGem')) $('hudIconGem').src = ASSETS.icons.icon_gem;
+        if ($('hudRadioIcon')) $('hudRadioIcon').src = ASSETS.icons.icon_radio;
+        if ($('hudInvIcon')) $('hudInvIcon').src = ASSETS.icons.icon_bag;
+        if ($('chatHdrIcon')) $('chatHdrIcon').src = ASSETS.icons.icon_radio;
+        if ($('chatEmojiIcon')) $('chatEmojiIcon').src = ASSETS.icons.icon_emoji;
+        if ($('btnOpenInv')) $('btnOpenInv').addEventListener('click', openInventoryModal);
         $('chatInput').addEventListener('input', () => {
           const el = $('chatInput');
           el.style.height = 'auto';
@@ -13512,7 +13512,7 @@
           if (!isPool && state && state.tutorialStep === 5) syncTutorial();
         }));
         document.querySelectorAll('[data-ico]').forEach(el => { if (ASSETS.icons[el.dataset.ico]) el.src = ASSETS.icons[el.dataset.ico]; });
-        $('btnOpenSleep').addEventListener('click', openSleepModal);
+        if ($('btnOpenSleep')) $('btnOpenSleep').addEventListener('click', openSleepModal);
 
         // Chat Emoji Picker (for unlocked writers)
         const CHAT_EMOJIS = ['🚛', '🛣️', '⛽', '💰', '🔥', '👍', '🤝', '😎', '🏆', '⚡', '☕', '👋'];
