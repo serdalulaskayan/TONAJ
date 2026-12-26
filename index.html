@@ -1649,12 +1649,71 @@
     [data-theme="dark"] #bgTint {
       background: linear-gradient(180deg, rgba(7,12,24,0.38) 0%, rgba(11,17,32,0.52) 55%, rgba(7,12,24,0.68) 100%) !important;
     }
-    /* Aydınlık modda üst header kullanıcı adı okunabilirliği */
-    [data-theme="light"] #hudName, body:not([data-theme="dark"]) #hudName {
+    /* Aydınlık/Koyu mod üst header kullanıcı adı okunabilirliği (html attribute specificity fix) */
+    html:not([data-theme="dark"]) #hudName {
       color: #0F172A !important;
     }
-    [data-theme="dark"] #hudName {
+    html[data-theme="dark"] #hudName {
       color: #F8FAFC !important;
+    }
+    /* Koyu mod dış çerçeve beyaz border düzeltmesi */
+    html[data-theme="dark"] #appShell {
+      border-color: #1E293B !important;
+    }
+    /* Toast konumu: üst HUD para/yorgunluk barını örtmesin */
+    body:not(.auth-active) #toastWrap {
+      top: 108px !important;
+    }
+    /* Koyu mod Liderlik Tablosu ilk 3 sıra yüksek kontrast */
+    html[data-theme="dark"] #rankListBox button[class*="from-amber-200"],
+    html[data-theme="dark"] #rankListBox div[class*="from-amber-200"] {
+      background: linear-gradient(90deg, #3A2A0E 0%, #241B0B 100%) !important;
+      border-color: #F59E0B !important;
+      color: #FEF3C7 !important;
+    }
+    html[data-theme="dark"] #rankListBox button[class*="from-slate-200"],
+    html[data-theme="dark"] #rankListBox div[class*="from-slate-200"] {
+      background: linear-gradient(90deg, #273549 0%, #172133 100%) !important;
+      border-color: #94A3B8 !important;
+      color: #F1F5F9 !important;
+    }
+    html[data-theme="dark"] #rankListBox button[class*="from-orange-200"],
+    html[data-theme="dark"] #rankListBox div[class*="from-orange-200"] {
+      background: linear-gradient(90deg, #3B1F11 0%, #24130B 100%) !important;
+      border-color: #FB923C !important;
+      color: #FFEDD5 !important;
+    }
+    html[data-theme="dark"] #rankListBox button[class*="from-amber-200"] *,
+    html[data-theme="dark"] #rankListBox button[class*="from-slate-200"] *,
+    html[data-theme="dark"] #rankListBox button[class*="from-orange-200"] * {
+      color: inherit;
+    }
+    /* Kasa / Sandık kartları koyu & aydınlık kontrast */
+    .crate-card-btn {
+      background-color: #FFFFFF;
+      border-color: #FCD34D;
+      color: #0F172A;
+    }
+    .crate-card-btn:hover {
+      background-color: #FFFBEB;
+      border-color: #F97316;
+    }
+    html[data-theme="dark"] .crate-card-btn {
+      background-color: #16223A !important;
+      border-color: #D97706 !important;
+      color: #F8FAFC !important;
+    }
+    html[data-theme="dark"] .crate-card-btn:hover {
+      background-color: #1E2E4D !important;
+      border-color: #F59E0B !important;
+    }
+    html[data-theme="dark"] .crate-card-btn .crate-title {
+      color: #F8FAFC !important;
+    }
+    /* Kış Lastiği kartı tam genişlik (sağ kolon boşluğu olmasın) */
+    #winterTireCard, .winter-tire-card {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
     }
     /* Koyu modda Birlikler Arası Kardeşlik (İttifak) metin kontrastı */
     [data-theme="dark"] .text-teal-950 { color: #CCFBF1 !important; }
@@ -6071,7 +6130,23 @@
         setTimeout(dismiss, 2200);
       }
 
-      function showModal(title, body, actions) {
+      window._modalQueue = window._modalQueue || [];
+      window.queueModal = function(title, body, actions) {
+        if ($('modalBox') && !$('modalBox').classList.contains('hidden')) {
+          window._modalQueue.push({ title, body, actions });
+          return;
+        }
+        showModal(title, body, actions);
+      };
+      function showModal(title, body, actions, _fromQueue) {
+        if (!_fromQueue && $('modalBox') && !$('modalBox').classList.contains('hidden')) {
+          const curT = ($('mTitle') && $('mTitle').textContent) || '';
+          const isAutoNotice = /Seviye Atladın|Hoş Geldin|Duyuru|Bildirim|Ödül|Geri Döndün/i.test(String(title || ''));
+          if (isAutoNotice && curT !== title) {
+            window._modalQueue.push({ title, body, actions });
+            return;
+          }
+        }
         $('mTitle').textContent = title;
         $('mBody').innerHTML = body;
         $('mActions').innerHTML = (actions !== undefined && actions !== null && String(actions).trim() !== '')
@@ -6090,7 +6165,13 @@
           });
         }
       }
-      function hideModal() { $('modalBox').classList.add('hidden'); }
+      function hideModal() {
+        $('modalBox').classList.add('hidden');
+        if (Array.isArray(window._modalQueue) && window._modalQueue.length > 0) {
+          const next = window._modalQueue.shift();
+          setTimeout(() => showModal(next.title, next.body, next.actions, true), 160);
+        }
+      }
       window.hideModal = hideModal;
       window.closeModal = hideModal;
 
@@ -7940,14 +8021,16 @@
                 <option value="vip">VIP Otel (₺950 • -%10 Süre, -%18 Yorgunluk)</option>
               </select>
             </div>
+            <div id="sleepOptionsList" class="space-y-2">
             ${[
-              { m: 5,  cut: 20, label: 'Kısa Şekerleme (5 dk)' },
-              { m: 15, cut: 45, label: 'Kabin Molası (15 dk)' },
-              { m: 30, cut: 75, label: 'Derin Uyku (30 dk)' },
-              { m: 60, cut: 100, label: 'Tam Dinlenme (60 dk)' }
-            ].map(o => `<button data-slp="${o.m}" data-cut="${o.cut}" class="btn-soft w-full p-2.5 rounded-xl flex justify-between items-center font-extrabold hover:border-indigo-400">
-              <span>${o.label}</span><span class="text-emerald-600">-%${o.cut} Yorgunluk</span>
+              { m: 5,  cut: 20, name: 'Kısa Şekerleme' },
+              { m: 15, cut: 45, name: 'Kabin Molası' },
+              { m: 30, cut: 75, name: 'Derin Uyku' },
+              { m: 60, cut: 100, name: 'Tam Dinlenme' }
+            ].map(o => `<button data-slp="${o.m}" data-basem="${o.m}" data-basecut="${o.cut}" data-name="${o.name}" data-cut="${o.cut}" class="btn-soft w-full p-2.5 rounded-xl flex justify-between items-center font-extrabold hover:border-indigo-400">
+              <span class="slp-lbl">${o.name} (${o.m} dk)</span><span class="slp-val text-emerald-600">-%${o.cut} Yorgunluk • ₺0</span>
             </button>`).join('')}
+            </div>
           </div>`,
           `<button id="btnSlpClose" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
         $('btnSlpClose').addEventListener('click', hideModal);
@@ -7966,6 +8049,24 @@
           });
           $('btnSlpWake').addEventListener('click', () => { state.sleepUntil = 0; state.sleepCut = 0; Cloud.cancelPushByTitle(state.username, 'Dinlenme Tamamlandı!', state.sleepRefId); state.sleepRefId = null; saveAccounts(); renderAll(); hideModal(); toast('Erken uyandın, dinlenme bildirimi iptal edildi.', 'info'); });
         } else {
+          const syncSleepCards = () => {
+            const fac = $('selRestFacility') ? $('selRestFacility').value : 'park';
+            const timeMult = fac === 'vip' ? 0.90 : 1.0;
+            const cutBonus = fac === 'vip' ? 1.18 : (fac === 'tesis' ? 1.12 : 1.0);
+            const facCost = fac === 'vip' ? 950 : (fac === 'tesis' ? 350 : 0);
+            document.querySelectorAll('#sleepOptionsList [data-slp]').forEach(b => {
+              const effM = Math.max(1, Math.round(Number(b.dataset.basem) * timeMult));
+              const effCut = Math.min(100, Math.round(Number(b.dataset.basecut) * cutBonus));
+              b.dataset.slp = String(effM);
+              b.dataset.cut = String(effCut);
+              const lEl = b.querySelector('.slp-lbl');
+              const vEl = b.querySelector('.slp-val');
+              if (lEl) lEl.textContent = `${b.dataset.name} (${effM} dk)`;
+              if (vEl) vEl.textContent = `-%${effCut} Yorgunluk • ${facCost > 0 ? '₺' + fmt(facCost) : 'Ücretsiz'}`;
+            });
+          };
+          if ($('selRestFacility')) $('selRestFacility').addEventListener('change', syncSleepCards);
+          syncSleepCards();
           document.querySelectorAll('[data-slp]').forEach(b => b.addEventListener('click', () => {
             if (state.fatigue <= 0) return toast('Zaten dinçsin!', 'info');
             const fac = $('selRestFacility') ? $('selRestFacility').value : 'park';
@@ -8814,8 +8915,9 @@
               const hits = _placedLbls.some(o => Math.abs(o.x - lx) < 42 && Math.abs(o.y - ly) < 11.5);
               if (!hits) { best = { dx: lx - p.x, dy: ly - p.y }; break; }
             }
-            const lx = +(Math.max(24, Math.min(416, p.x + best.dx))).toFixed(1);
-            const ly = +(Math.max(11, Math.min(214, p.y + best.dy))).toFixed(1);
+            const _cityAdj = { tr_29: { dx: -16, dy: 12 }, tr_75: { dx: 18, dy: -8 }, tr_78: { dx: -14, dy: -9 } }[c.id] || { dx: 0, dy: 0 };
+            const lx = +(Math.max(24, Math.min(416, p.x + best.dx + _cityAdj.dx))).toFixed(1);
+            const ly = +(Math.max(11, Math.min(214, p.y + best.dy + _cityAdj.dy))).toFixed(1);
             _placedLbls.push({ x: lx, y: ly });
             return `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#e05a17" stroke="#fff" stroke-width="1.3" />
              <text x="${lx}" y="${ly}" text-anchor="middle" font-size="8.0" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="2.4" paint-order="stroke">${c.name}</text>`;
@@ -9334,9 +9436,10 @@
           if ($('btnCabinCustom')) $('btnCabinCustom').onclick = () => { if (_vOnTrip) return toast('Seferdeki aracın kabini düzenlenemez!', 'warn'); openCabinCustomModal(); };
           if ($('btnWashVeh')) $('btnWashVeh').onclick = () => { if (_vOnTrip) return toast('Seferdeki araç yıkanamaz!', 'warn'); washAndWaxVehicle(v); };
           if ($('btnPhotoCard')) $('btnPhotoCard').onclick = () => openGaragePhotoCardModal(v);
+          const _segMult = v.classId === 'semi' ? 2.4 : (v.classId === 'truck' ? 1.6 : 1.0);
           if ($('btnPeriodicSvc')) $('btnPeriodicSvc').onclick = () => {
             if (_kmSinceSvc < 8000) return toast(`Periyodik yağ/filtre bakımına daha ${fmt(10000 - _kmSinceSvc)} km var.`, 'info');
-            const svcCost = 2200;
+            const svcCost = v.classId === 'semi' ? 16500 : (v.classId === 'truck' ? 9500 : 4500);
             if (state.cash < svcCost) return toast(`₺${fmt(svcCost)} gerekli!`, 'bad');
             confirmBuy(`${v.name} 10.000 km Periyodik Yağ & Filtre Bakımı`, `₺${fmt(svcCost)}`, () => {
               state.cash -= svcCost; v.lastServiceKm = _curVehKm; v.cond = Math.min(getVehMaxCond(v), (v.cond || 100) + 12);
@@ -9347,14 +9450,16 @@
           };
           $('gFuelPct').textContent = v.fuel + '%'; $('gFuelBar').style.width = v.fuel + '%';
           const _isEmergFuel = (v.fuel || 0) <= 0;
-          const fc = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * coopCut * (_isEmergFuel ? 1.15 : 1));
+          const _fuelUnit = v.classId === 'semi' ? 1.15 : (v.classId === 'truck' ? 0.75 : 0.45);
+          const fc = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * _fuelUnit) * coopCut * (_isEmergFuel ? 1.15 : 1));
           $('btnRefuel').textContent = fc > 0 ? (_isEmergFuel ? `Acil Doldur +%15 (₺${fmt(fc)})` : `Doldur (₺${fmt(fc)})`) : 'Dolu';
           const _maxC = getVehMaxCond(v);
           if (v.cond > _maxC) v.cond = _maxC;
           $('gCondPct').textContent = _maxC < 100 ? `${v.cond}% (Maks %${_maxC})` : `${v.cond}%`;
           $('gCondBar').style.width = v.cond + '%';
           const mechCut = 1 - getCompanyMechanicDiscountPct() / 100;
-          const rc = Math.max(0, Math.round((_maxC - v.cond) * 420 * coopCut * mechCut));
+          const _repPerPt = v.classId === 'semi' ? 1450 : (v.classId === 'truck' ? 920 : 550);
+          const rc = Math.max(0, Math.round((_maxC - v.cond) * _repPerPt * coopCut * mechCut));
           const mechTag = getCompanyMechanicDiscountPct() > 0 ? ` (-%${getCompanyMechanicDiscountPct()})` : '';
           $('btnRepair').textContent = rc > 0 ? `Bakım (₺${fmt(rc)})${mechTag}` : (_maxC < 100 ? `Maks (%${_maxC})` : 'Tam');
 
@@ -10004,9 +10109,9 @@
         const ls = $('msub-lease');
         if (ls) {
           const LEASE_OFFERS = [
-            { id: 'ls_van_stock', modelId: 'frod_tr', daily: 1800, label: 'Frod Transit (Stok Kamyonet)' },
-            { id: 'ls_trk_stock', modelId: 'iveko_ec', daily: 3200, label: 'Iveko EuroCargo (Stok Kamyon)' },
-            { id: 'ls_sem_stock', modelId: 'dolvo_480', daily: 5400, label: 'Dolvo FH-480 (Stok Tır)' }
+            { id: 'ls_van_stock', modelId: 'frod_tr', daily: 14500, label: 'Frod Transit (Stok Kamyonet • Yakıt/Bakım Hariç)' },
+            { id: 'ls_trk_stock', modelId: 'iveko_ec', daily: 28500, label: 'Iveko EuroCargo (Stok Kamyon • Yakıt/Bakım Hariç)' },
+            { id: 'ls_sem_stock', modelId: 'dolvo_480', daily: 52000, label: 'Dolvo FH-480 (Stok Tır • Yakıt/Bakım Hariç)' }
           ];
           const myLeased = (state.vehicles || []).filter(v => v.leaseEndsAt && v.leaseEndsAt > Date.now());
           const myIdleListable = getRoleVehicles().filter(v => !v.busy && !v.leaseEndsAt && !isVehicleRentedOut(v));
@@ -10211,10 +10316,10 @@
             </div>
             <div class="grid grid-cols-3 gap-2">
               ${MARKET_CRATES.map(cr => `
-                <button type="button" data-opencrate="${cr.id}" class="bg-white/95 hover:bg-amber-50 border border-amber-200 hover:border-[#f97316] rounded-xl p-2 flex flex-col items-center text-center gap-1 transition active:scale-95 shadow-sm">
+                <button type="button" data-opencrate="${cr.id}" class="crate-card-btn border-2 rounded-xl p-2 flex flex-col items-center text-center gap-1 transition active:scale-95 shadow-sm">
                   <img src="${cr.img}" alt="${cr.name}" class="w-14 h-14 object-contain drop-shadow-sm" />
-                  <div class="text-[10px] font-black text-slate-900 leading-tight line-clamp-2">${cr.name}</div>
-                  <div class="text-[10px] font-black px-2 py-0.5 rounded-lg w-full ${cr.cur === 'cash' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">${cr.cur === 'cash' ? '₺' + fmt(cr.price) : cr.price + ' Elmas'}</div>
+                  <div class="crate-title text-[10px] font-black leading-tight line-clamp-2">${cr.name}</div>
+                  <div class="text-[10px] font-black px-2 py-0.5 rounded-lg w-full ${cr.cur === 'cash' ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-slate-950 border border-amber-500'}">${cr.cur === 'cash' ? '₺' + fmt(cr.price) : cr.price + ' Elmas'}</div>
                 </button>`).join('')}
             </div>
           </div>
@@ -11457,10 +11562,23 @@
                     </div>
                     <span class="text-xs font-black text-slate-800 shrink-0">₺${fmt(npcDrvDaily)}/gün</span>
                   </div>` : ''}
-                  ${totalDaily > 0 ? `
-                    <button id="btnPayPayroll" ${payrollPaid ? 'disabled' : ''} class="${payrollPaid ? 'btn-soft opacity-60' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">
-                      ${payrollPaid ? `Bugünkü Personel Maaşları Ödendi (₺${fmt(totalDaily)})` : `Günlük Maaşları Öde (₺${fmt(totalDaily)})`}
-                    </button>` : ''}
+                  ${(() => {
+                    if (totalDaily <= 0) return '';
+                    const _todayIso = getTRNow().isoDate;
+                    const _lastIso = c.lastPayrollDate || '';
+                    let _daysOwed = 1;
+                    if (!payrollPaid && _lastIso) {
+                      const _d1 = new Date(_lastIso + 'T00:00:00Z').getTime();
+                      const _d2 = new Date(_todayIso + 'T00:00:00Z').getTime();
+                      if (Number.isFinite(_d1) && Number.isFinite(_d2) && _d2 > _d1) {
+                        _daysOwed = Math.max(1, Math.min(30, Math.round((_d2 - _d1) / 86400000)));
+                      }
+                    }
+                    const _owedTotal = totalDaily * _daysOwed;
+                    return `<button id="btnPayPayroll" data-daysowed="${_daysOwed}" ${payrollPaid ? 'disabled' : ''} class="${payrollPaid ? 'btn-soft opacity-60' : 'btn-brand'} w-full py-2 rounded-xl text-xs font-extrabold">
+                      ${payrollPaid ? `Bugünkü Personel Maaşları Ödendi (₺${fmt(totalDaily)})` : (_daysOwed > 1 ? `Biriken ${_daysOwed} Günlük Maaşları Öde (₺${fmt(_owedTotal)})` : `Günlük Maaşları Öde (₺${fmt(_owedTotal)})`)}
+                    </button>`;
+                  })()}
                 </div>
 
                 <div class="card-solid rounded-2xl p-3 space-y-2 border-amber-200 bg-amber-50/40">
@@ -11517,6 +11635,20 @@
               }
               state.cash += t.payout;
               grantXp(t.xp || 20);
+              if (state.company && t.npcDriverId) {
+                const _nd = (state.company.npcDrivers || []).find(x => x.id === t.npcDriverId);
+                if (_nd) {
+                  _nd.xp = Number(_nd.xp || 0) + 35;
+                  const _need = (Number(_nd.level || 1)) * 100;
+                  if (_nd.xp >= _need) {
+                    _nd.xp -= _need;
+                    _nd.level = Number(_nd.level || 1) + 1;
+                    _nd.skillPoints = Number(_nd.skillPoints || 0) + 1;
+                    pushNotification('NPC Şoför Seviye Atladı!', `${_nd.name} Sv.${_nd.level} oldu (+1 Yetenek Puanı)!`, 'good');
+                  }
+                  Cloud.upsertCompany(state.company).catch(() => {});
+                }
+              }
               if (state.company) {
                 if (t.npcDriverId) {
                   const ndObj = (state.company.npcDrivers || []).find(x => x.id === t.npcDriverId);
@@ -11639,12 +11771,14 @@
             });
             if ($('btnPayPayroll')) $('btnPayPayroll').addEventListener('click', () => {
               const stf = state.company.staff || { accountant: false, mechanicLv: 0 };
-              const tot = (state.company.npcDrivers || []).length * 600 + (stf.accountant ? 1200 : 0) + (stf.mechanicLv > 0 ? (700 + stf.mechanicLv * 150) : 0);
-              if (state.cash < tot) return toast(`Günlük maaşlar için ₺${fmt(tot)} gerekli!`, 'bad');
+              const dailyTot = (state.company.npcDrivers || []).length * 600 + (stf.accountant ? 1200 : 0) + (stf.mechanicLv > 0 ? (700 + stf.mechanicLv * 150) : 0);
+              const daysOwed = Math.max(1, Number($('btnPayPayroll').dataset.daysowed || 1));
+              const tot = dailyTot * daysOwed;
+              if (state.cash < tot) return toast(`${daysOwed} günlük birikmiş maaş için ₺${fmt(tot)} gerekli!`, 'bad');
               state.cash -= tot; state.company.lastPayrollDate = getTRNow().isoDate;
               Cloud.upsertCompany(state.company).catch(() => {});
-              saveAccounts(); renderHUD(); openSub('company'); AudioSys.play('cash');
-              toast(`Bugünkü personel maaşları ödendi (-₺${fmt(tot)})!`, 'good');
+              saveAccounts(true); renderHUD(); openSub('company'); AudioSys.play('cash');
+              toast(`${daysOwed} günlük personel maaşları ödendi (-₺${fmt(tot)})!`, 'good');
             });
             if ($('btnPayCompTax')) $('btnPayCompTax').addEventListener('click', () => {
               const tot = (state.company.taxes || []).reduce((a, x) => a + Number(x.taxAmt || 0), 0);
@@ -12323,6 +12457,10 @@
           renderMapCityChips();
 
         } else if (type === 'tenders') {
+          if (getPlayerLevel() < 5) {
+            $('subScreen').classList.add('hidden');
+            return toast("Kurumsal İhaleler Seviye 5'te açılır! Sefer yaparak seviye atla.", "warn");
+          }
           $('subTitle').textContent = 'Günlük Kurumsal İhaleler';
           const ALL_TENDERS = [
             { id: 'tn_auto', title: 'Bursa Otomotiv Parça Taahhüdü', targetCount: 3, reward: 18500, penalty: 4500, days: 3, desc: 'Hedef: 3 gün içinde herhangi 3 sefer tamamla (şehir/yük fark etmez). Bitirince +₺18.500 prim anında hesabına yatar.' },
@@ -13189,6 +13327,10 @@
             <div class="text-center text-[10px] font-mono font-bold text-slate-400 pt-1 pb-6">Sürüm: <b class="text-slate-600">v1.2.24</b></div>
           </div>`,
           `<button id="stDone" class="btn-brand text-xs font-bold px-4 py-2 rounded-lg">Kapat</button>`);
+        if (typeof window.applyTonajTheme === 'function') window.applyTonajTheme(localStorage.getItem('tonaj_theme') || 'light');
+        document.querySelectorAll('.st-theme-btn').forEach(b => {
+          b.onclick = () => { if (typeof window.applyTonajTheme === 'function') window.applyTonajTheme(b.dataset.tonajtheme); };
+        });
         $('stPrivacy').addEventListener('click', openPrivacyPolicyModal);
         $('stSfx').addEventListener('click', () => { state.settings.sfx = state.settings.sfx === false ? true : false; if (state.settings.sfx) AudioSys.play('ui_click'); saveAccounts(); openSettingsModal(); });
         $('stVoice').addEventListener('click', () => { state.settings.voice = state.settings.voice === false ? true : false; if (!state.settings.voice) AudioSys.stopVoice(); saveAccounts(); openSettingsModal(); });
@@ -13974,7 +14116,8 @@
           const v = state.vehicles.find(x => x.uid === state.selectedGarageUid); if (!v || v.fuel >= 100) return;
           if (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)) return toast('Seferdeki araca müdahale edilemez!', 'warn');
           const isEmerg = (v.fuel || 0) <= 0;
-          const cost = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * 0.25) * (1 - getCoopBuffPct() / 100) * (isEmerg ? 1.15 : 1));
+          const _fuelUnit = v.classId === 'semi' ? 1.15 : (v.classId === 'truck' ? 0.75 : 0.45);
+          const cost = Math.round((100 - v.fuel) * (getEffFuelPrice(state.cityId) * _fuelUnit) * (1 - getCoopBuffPct() / 100) * (isEmerg ? 1.15 : 1));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= cost; v.fuel = 100;
           logFinance('fuel', -cost, isEmerg ? `Acil Yakıt (+%15): ${v.name}` : `Yakıt: ${v.name}`);
@@ -13986,7 +14129,8 @@
           const maxC = getVehMaxCond(v);
           if (v.cond >= maxC) return toast(maxC < 100 ? `Yüksek km yıpranması nedeniyle bu araç en fazla %${maxC} kondisyona çıkabilir.` : 'Araç kondisyonu zaten tam!', 'info');
           if (v.busy || (state.activeTrips || []).some(at => at.vehUid === v.uid)) return toast('Seferdeki araç tamir edilemez!', 'warn');
-          const cost = Math.max(0, Math.round((maxC - v.cond) * 420 * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100)));
+          const _repPerPt = v.classId === 'semi' ? 1450 : (v.classId === 'truck' ? 920 : 550);
+          const cost = Math.max(0, Math.round((maxC - v.cond) * _repPerPt * (1 - getCoopBuffPct() / 100) * (1 - getCompanyMechanicDiscountPct() / 100)));
           if (state.cash < cost) return toast('Yetersiz bakiye!', 'bad');
           state.cash -= cost; v.cond = maxC; saveAccounts(); renderAll(); AudioSys.play('garage_upgrade');
         });
@@ -14019,6 +14163,15 @@
             saveAccounts(); Cloud.pushState(); hideModal(); renderAll(); toast(`₺${fmt(p)} fiyatla 2. el pazarına eklendi!`, 'good');
           });
           $('btnSellDealer').addEventListener('click', () => {
+            if ((v.isOneOfOne || v.oneOfOneId) && Cloud && Cloud.isOnline() && Cloud.client) {
+              const _cr = Cloud.getAuthCreds ? Cloud.getAuthCreds() : {};
+              Cloud.client.rpc('rpc_release_one_of_one', {
+                p_username_key: currentKey || '',
+                p_session_token: (_cr && _cr.token) || '',
+                p_item_id: v.oneOfOneId || '',
+                p_model_name: v.name || ''
+              }).catch(() => {});
+            }
             if (isVehicleLeased(v) || isVehicleRentedOut(v)) return toast('Kiralık araç galeriye satılamaz!', 'bad');
             state.vehicles = state.vehicles.filter(x => x.uid !== v.uid); state.cash += dealerInstant;
             saveAccounts(); Cloud.pushState(); hideModal(); renderAll(); AudioSys.play('cash'); toast(`Galeriye ₺${fmt(dealerInstant)} nakit satıldı!`, 'good');
@@ -14258,8 +14411,8 @@
                 ${ico('icon_video', 'w-3.5 h-3.5')} Reklam İzle & Tekrar Çevir 
               </button>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 max-h-40 overflow-y-auto scroll-clean">
-              <div class="text-[10px] font-black uppercase text-slate-500 mb-1">Ödüller & İhtimaller</div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+              <div class="text-[10px] font-black uppercase text-slate-500 mb-1">Ödüller & İhtimaller (Toplam %100)</div>
               ${WHEEL_REWARDS.map(r => `
                 <div class="flex items-center justify-between text-[11px] ${r.type === 'atlas' ? 'text-amber-800 font-black bg-amber-100/80 px-1.5 py-0.5 rounded-lg border border-amber-300' : 'text-slate-700 font-semibold'}">
                   <span>${r.type === 'atlas' ? '[ÖZEL] ' : '• '}${r.label}</span>
@@ -16062,12 +16215,12 @@
                     </div>
                     ${workers.map(w => `
                       <div class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-[11px] space-y-1.5" data-wcard="${escHtml(w.name)}">
-                        <button type="button" data-cmem="${escHtml(w.name)}" class="w-full flex items-center justify-between text-left gap-2">
-                          <span class="font-extrabold text-slate-900 truncate">${escHtml(w.name)}</span>
-                          <span class="text-[9.5px] font-bold text-emerald-700 shrink-0">${escHtml(w.roleTitle || 'Şoför')} • ${w.trips || 0} Sefer ›</span>
-                        </button>
-                        <div class="flex items-center justify-end gap-1.5 flex-wrap pt-1 border-t border-slate-100" data-wactions="${escHtml(w.name)}">
-                          <button type="button" data-ckick="${escHtml(w.name)}" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-rose-600 border-rose-200 shrink-0">Çıkar</button>
+                        <div class="flex items-center justify-between gap-2">
+                          <button type="button" data-cmem="${escHtml(w.name)}" class="min-w-0 flex-1 text-left">
+                            <div class="font-extrabold text-slate-900 break-words leading-snug">${escHtml(w.name)}</div>
+                            <div class="text-[9.5px] font-bold text-emerald-700">${escHtml(w.roleTitle || 'Şoför')} • ${w.trips || 0} Sefer</div>
+                          </button>
+                          <button type="button" data-cmanage="${escHtml(w.name)}" class="btn-soft px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0">Seçenekler ▾</button>
                         </div>
                       </div>`).join('')}
                     ${npcs.map(n => `
@@ -16090,6 +16243,44 @@
                 </div>`;
               body.appendChild(extra);
               extra.querySelectorAll('[data-cmem]').forEach(b => b.addEventListener('click', () => openRealPlayerProfile(b.dataset.cmem)));
+              extra.querySelectorAll('[data-cmanage]').forEach(b => b.addEventListener('click', () => {
+                const nm = b.dataset.cmanage;
+                const wObj = (state.company && state.company.workers || []).find(x => x.name === nm);
+                if (!wObj) return;
+                showModal(`Üye Yönetimi • ${nm}`, `
+                  <div class="space-y-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between">
+                      <span class="font-bold text-slate-600">Mevcut Ünvan</span>
+                      <b class="text-slate-900">${escHtml(wObj.roleTitle || 'Şoför')} (${wObj.trips || 0} Sefer)</b>
+                    </div>
+                    <button type="button" id="btnCmProf" class="btn-soft w-full py-2 rounded-xl font-extrabold">Profili Görüntüle</button>
+                    <button type="button" id="btnCmTitle" class="btn-soft w-full py-2 rounded-xl font-extrabold">Ünvan Değiştir (Kıdemli / Baş Şoför)</button>
+                    <button type="button" id="btnCmBonus" class="btn-brand w-full py-2 rounded-xl font-extrabold">₺10.000 Prim Gönder</button>
+                    <button type="button" id="btnCmKick" class="btn-soft w-full py-2 rounded-xl font-extrabold text-rose-600 border-rose-200">Şirketten Çıkar</button>
+                  </div>`);
+                if ($('btnCmProf')) $('btnCmProf').onclick = () => { hideModal(); openRealPlayerProfile(nm); };
+                if ($('btnCmTitle')) $('btnCmTitle').onclick = () => {
+                  const titles = ['Şoför', 'Kıdemli Şoför', 'Baş Şoför', 'Filo Sorumlusu'];
+                  const next = titles[(titles.indexOf(wObj.roleTitle || 'Şoför') + 1) % titles.length];
+                  wObj.roleTitle = next;
+                  saveAccounts(true); Cloud.upsertCompany(state.company).catch(() => {});
+                  hideModal(); openSub('company');
+                  toast(`${nm} yeni ünvanı: ${next}`, 'good');
+                };
+                if ($('btnCmBonus')) $('btnCmBonus').onclick = () => {
+                  if (state.cash < 10000) return toast('Prim için ₺10.000 gerekli!', 'bad');
+                  state.cash -= 10000;
+                  saveAccounts(true); renderHUD(); hideModal();
+                  toast(`${nm} hesabına ₺10.000 şirket primi gönderildi!`, 'good');
+                };
+                if ($('btnCmKick')) $('btnCmKick').onclick = async () => {
+                  state.company.workers = (state.company.workers || []).filter(w => String(w.name || '').toLowerCase() !== nm.toLowerCase());
+                  saveAccounts(true);
+                  if (Cloud.isOnline()) Cloud.upsertCompany(state.company).catch(() => {});
+                  hideModal(); openSub('company');
+                  toast(`${nm} şirketten çıkarıldı.`, 'info');
+                };
+              }));
               extra.querySelectorAll('[data-ckick]').forEach(b => b.addEventListener('click', async () => {
                 const targetName = b.dataset.ckick;
                 if (!targetName || !state.company) return;
@@ -16130,14 +16321,16 @@
             wrap.id = 'v123BankTabs';
             wrap.className = 'space-y-2.5';
             wrap.innerHTML = `
-              <div class="grid grid-cols-3 gap-1 bg-slate-200/80 p-1 rounded-xl text-[11px] font-extrabold">
+              <div class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-xl text-[10.5px] font-extrabold">
                 <button type="button" data-btab="credit" class="btab-btn py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">Kredi</button>
-                <button type="button" data-btab="fx" class="btab-btn py-1.5 rounded-lg text-slate-500">Yatırım & Kurlar</button>
+                <button type="button" data-btab="fx" class="btab-btn py-1.5 rounded-lg text-slate-500">Kurlar</button>
                 <button type="button" data-btab="borsa" class="btab-btn py-1.5 rounded-lg text-slate-500">Borsa</button>
+                <button type="button" data-btab="ops" class="btab-btn py-1.5 rounded-lg text-slate-500">İşlemler</button>
               </div>
               <div id="bankTabCredit" class="space-y-2.5"></div>
               <div id="bankTabFx" class="hidden space-y-2.5"></div>
-              <div id="bankTabBorsa" class="hidden space-y-2.5"></div>`;
+              <div id="bankTabBorsa" class="hidden space-y-2.5"></div>
+              <div id="bankTabOps" class="hidden space-y-2.5"></div>`;
             body.innerHTML = '';
             body.appendChild(wrap);
             const creditBox = $('bankTabCredit');
@@ -16316,14 +16509,73 @@
               }));
             };
 
+            const renderOpsTab = () => {
+              const opsBox = $('bankTabOps');
+              if (!opsBox) return;
+              const insActive = (state.insuranceUntil || 0) > Date.now();
+              const insRem = insActive ? Math.max(1, Math.ceil((state.insuranceUntil - Date.now()) / 86400000)) : 0;
+              const unpaidTaxes = state.company ? (state.company.taxes || []).reduce((a, x) => a + Number(x.taxAmt || 0), 0) : 0;
+              opsBox.innerHTML = `
+                <div class="card-solid rounded-2xl p-3 space-y-2.5 text-xs">
+                  <div class="font-black text-slate-900">Banka İşlemleri, Vergi & Sigorta</div>
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                      <div class="font-black text-slate-900">Kaptan IBAN & Havale</div>
+                      <div class="text-[10px] text-slate-500">TR-TNJ IBAN ile oyuncular arası anlık TL havalesi (%2 komisyon).</div>
+                    </div>
+                    <button type="button" id="btnOpsIban" class="btn-brand px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">IBAN Aç</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                      <div class="font-black text-slate-900">Haftalık Araç Kaskosu</div>
+                      <div class="text-[10px] text-slate-500">${insActive ? `Aktif (Kalan ~${insRem} gün • Arıza masraflarının %70'i karşılanır)` : "Yoldaki motor ve arıza tamir masraflarının %70'ini 7 gün boyunca karşılar."}</div>
+                    </div>
+                    <button type="button" id="btnOpsKasko" ${insActive ? 'disabled' : ''} class="${insActive ? 'btn-soft opacity-60' : 'btn-brand'} px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">${insActive ? 'Aktif ✓' : '₺125.000'}</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                      <div class="font-black text-slate-900">Noter Senetlerim</div>
+                      <div class="text-[10px] text-slate-500">Tırbenden senetli alım/satım taksitlerini görüntüle ve öde.</div>
+                    </div>
+                    <button type="button" id="btnOpsSenet" class="btn-soft px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">Senetler</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                      <div class="font-black text-slate-900">Vergi Dairesi</div>
+                      <div class="text-[10px] text-slate-500">${state.company ? (unpaidTaxes > 0 ? `Ödenmemiş şirket vergisi: ₺${fmt(unpaidTaxes)}` : 'Şirket vergi borcun bulunmuyor.') : 'Şirket kurduğunda Pazartesi vergileri burada görünür.'}</div>
+                    </div>
+                    <button type="button" id="btnOpsTax" ${!state.company || unpaidTaxes <= 0 ? 'disabled' : ''} class="${state.company && unpaidTaxes > 0 ? 'btn-brand' : 'btn-soft opacity-60'} px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">${unpaidTaxes > 0 ? 'Öde' : 'Temiz'}</button>
+                  </div>
+                </div>`;
+              if ($('btnOpsIban')) $('btnOpsIban').onclick = () => window.openKaptanIbanModal && window.openKaptanIbanModal();
+              if ($('btnOpsSenet')) $('btnOpsSenet').onclick = () => window.openNoterSenetModal ? window.openNoterSenetModal() : toast('Aktif noter senedin bulunmuyor.', 'info');
+              if ($('btnOpsKasko')) $('btnOpsKasko').onclick = () => {
+                if (state.cash < 125000) return toast('Haftalık kasko için ₺125.000 gerekli!', 'bad');
+                state.cash -= 125000;
+                state.insuranceUntil = Date.now() + 7 * 86400000;
+                logFinance('other', -125000, 'Haftalık Araç Kaskosu');
+                saveAccounts(true); renderHUD(); renderOpsTab();
+                toast('7 günlük Araç Kaskosu aktif edildi!', 'good');
+              };
+              if ($('btnOpsTax')) $('btnOpsTax').onclick = () => {
+                if (!state.company || unpaidTaxes <= 0) return;
+                if (state.cash < unpaidTaxes) return toast(`Vergi ödemesi için ₺${fmt(unpaidTaxes)} gerekli!`, 'bad');
+                state.cash -= unpaidTaxes; state.company.taxes = [];
+                Cloud.upsertCompany(state.company).catch(() => {});
+                saveAccounts(true); renderHUD(); renderOpsTab();
+                toast(`₺${fmt(unpaidTaxes)} şirket vergisi ödendi!`, 'good');
+              };
+            };
             wrap.querySelectorAll('.btab-btn').forEach(b => b.addEventListener('click', () => {
               const t = b.dataset.btab;
               wrap.querySelectorAll('.btab-btn').forEach(x => x.className = x.dataset.btab === t ? 'btab-btn py-1.5 rounded-lg bg-white text-slate-900 shadow-sm' : 'btab-btn py-1.5 rounded-lg text-slate-500');
               $('bankTabCredit').classList.toggle('hidden', t !== 'credit');
               $('bankTabFx').classList.toggle('hidden', t !== 'fx');
               $('bankTabBorsa').classList.toggle('hidden', t !== 'borsa');
+              if ($('bankTabOps')) $('bankTabOps').classList.toggle('hidden', t !== 'ops');
               if (t === 'fx') renderFxTab();
               if (t === 'borsa') renderBorsaTab();
+              if (t === 'ops') renderOpsTab();
             }));
           }
         };
@@ -20905,9 +21157,12 @@
                   return `<div class="card-light rounded-xl p-2 flex items-center justify-between gap-2 border border-amber-300/80">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                       <div class="studio-thumb-wrap w-16 h-10 p-0.5 shrink-0 border border-amber-300"><img src="${it.id && it.id.startsWith('ooo_') ? 'assets/veh_' + escHtml(it.id) + '.webp' : 'assets/veh_' + escHtml(it.img_key) + '_white.webp'}" onerror="this.src='${ASSETS.logo}'" class="studio-thumb-img" /></div>
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1 flex-wrap"><span class="text-[10.5px] font-black text-slate-900 truncate">${escHtml(it.brand)} ${escHtml(it.model)}</span><span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black">1/1 TEK ÖRNEK</span></div>
-                        <div class="text-[9.5px] font-bold text-emerald-700">${it.hp} BG • ${escHtml(it.buff_label)}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <span class="text-[10.5px] font-black text-slate-900 leading-snug break-words">${escHtml(it.brand)} ${escHtml(it.model)}</span>
+                          <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black shrink-0">1/1 TEK ÖRNEK</span>
+                        </div>
+                        <div class="text-[9.5px] font-bold text-emerald-700 leading-snug mt-0.5">${it.hp} BG • ${escHtml(String(it.buff_label || '').replace(/-\s*%(\d+)\s*Süre/gi, '%$1 Daha Hızlı'))}</div>
                       </div>
                     </div>
                     ${sold
@@ -20944,7 +21199,7 @@
                   hp: it.hp || 780,
                   color: 'gold',
                   mods: { motor: 0, aero: 0, bullbar: 0, lights: 0, wheels: 0 },
-                  fuel: 100, cond: 100, busy: false, isOneOfOne: true
+                  fuel: 100, cond: 100, busy: false, isOneOfOne: true, oneOfOneId: id
                 };
                 state.vehicles.push(nv);
                 state.selectedGarageUid = nv.uid;
@@ -20996,15 +21251,17 @@
               return;
             }
             body.innerHTML = auctions.map(a => {
-              const ended = new Date(a.ends_at).getTime() <= Date.now();
-              const minBid = a.highest_bid > 0 ? Number(a.highest_bid) + 25000 : Number(a.start_price);
+              const hasBids = Number(a.highest_bid || 0) > 0;
+              const ended = hasBids && (new Date(a.ends_at).getTime() <= Date.now());
+              const minBid = hasBids ? Number(a.highest_bid) + 25000 : Number(a.start_price);
               const isLeader = a.highest_bidder_key === getKey();
               const remHrs = Math.max(0, Math.ceil((new Date(a.ends_at).getTime() - Date.now()) / 3600000));
+              const statusTxt = !hasBids ? 'İLK TEKLİF BEKLENİYOR' : (ended ? 'SÜRE DOLDU' : `Kalan ~${remHrs} sa`);
               return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   ${renderTrPlateHtml(a.plate_code, false)}
                   <div class="text-right">
-                    <div class="text-[9px] font-black uppercase text-amber-700">${ended ? 'SÜRE DOLDU' : `Kalan ~${remHrs} sa`}</div>
+                    <div class="text-[9px] font-black uppercase text-amber-700">${statusTxt}</div>
                     <div class="text-xs font-black text-slate-900">${a.highest_bid > 0 ? `Teklif: ₺${fmt(a.highest_bid)}` : `Başlangıç: ₺${fmt(a.start_price)}`}</div>
                     ${a.highest_bidder_username ? `<div class="text-[9.5px] font-bold text-sky-700">Lider: @${escHtml(a.highest_bidder_username)}</div>` : ''}
                   </div>
@@ -21854,2150 +22111,171 @@
         // --------------------------------------------------------------------
         // 4A. KAPTAN IBAN & HAVALE (BANKA İÇİ)
         // --------------------------------------------------------------------
-        window.openKaptanIbanModal = async function() {
-          const c = getCreds();
-          let myIban = 'TR-TNJ-0000-0000';
-          let logs = [];
-          try {
-            if (Cloud && Cloud.client && c.token) {
-              const { data } = await Cloud.client.rpc('rpc_get_my_iban', { p_username_key: getKey(), p_session_token: c.token });
-              if (data && data.ok) {
-                myIban = data.iban || myIban;
-                logs = Array.isArray(data.logs) ? data.logs : [];
-              }
-            }
-          } catch (e) {}
-
-          showModal(`🏦 ${window.t('iban_title')}`, `
-            <div class="space-y-2.5 text-xs">
-              <div class="rounded-xl p-2.5 bg-slate-900 text-white flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-[9.5px] text-slate-400 font-bold uppercase">Senin Kaptan IBAN Numaran</div>
-                  <div id="myIbanCode" class="text-sm font-black tracking-wider text-amber-300">${escHtml(myIban)}</div>
-                </div>
-                <button type="button" id="btnCopyIban" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-extrabold">Kopyala</button>
-              </div>
-              <div class="card-solid rounded-xl p-2.5 space-y-2 border border-slate-200">
-                <div class="text-[10.5px] font-black text-slate-800">IBAN ile Havale (Günlük Limit: ₺2.500.000 • İşlem Ücreti: %2)</div>
-                <input id="ibanTarget" type="text" placeholder="Alıcı IBAN (ör. TR-TNJ-XXXX-XXXX)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs uppercase bg-white text-slate-900" />
-                <input id="ibanAmount" type="number" min="1000" max="2500000" step="1000" placeholder="Tutar (₺)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-900" />
-                <input id="ibanNote" type="text" maxlength="80" placeholder="Açıklama (opsiyonel)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-900" />
-                <button id="btnSendIban" type="button" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">${window.t('iban_send')}</button>
-              </div>
-              <div class="space-y-1 max-h-36 overflow-y-auto">
-                <div class="text-[10px] font-black text-slate-500 uppercase">Son Havale Kayıtları</div>
-                ${logs.length ? logs.map(l => `<div class="text-[10px] p-1.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between">
-                  <span>${escHtml(l.sender_iban)} → ${escHtml(l.receiver_iban)}</span>
-                  <b class="text-slate-900">${fmtTry(l.amount_tl)}</b>
-                </div>`).join('') : `<div class="text-[10px] text-slate-400">Henüz havale hareketi yok.</div>`}
-              </div>
-            </div>
-          `);
-          $('btnCopyIban').onclick = () => {
-            try { navigator.clipboard.writeText(myIban); toast('IBAN kopyalandı!', 'good'); } catch (e) { toast(myIban, 'good'); }
-          };
-          $('btnSendIban').onclick = async () => {
-            const target = ($('ibanTarget').value || '').trim().toUpperCase();
-            const amount = Number($('ibanAmount').value || 0);
-            const note = ($('ibanNote').value || '').trim();
-            if (!target || amount < 1000) return toast('Geçerli IBAN ve en az ₺1.000 tutar gir.', 'bad');
-            if (!Cloud || !Cloud.client) return toast('Sunucu bağlantısı gerekir.', 'bad');
-            $('btnSendIban').disabled = true;
-            const { data, error } = await Cloud.client.rpc('rpc_iban_transfer', {
-              p_username_key: getKey(),
-              p_session_token: c.token || '',
-              p_target_iban: target,
-              p_amount: Math.round(amount),
-              p_note: note
-            });
-            if (error || !data || !data.ok) {
-              toast((data && data.error) || 'Havale başarısız.', 'bad');
-              $('btnSendIban').disabled = false;
-              return;
-            }
-            state.cash = Number(data.new_cash);
-            saveAccounts(true); renderAll();
-            toast(`${data.receiver} hesabına ${fmtTry(amount)} gönderildi (Ücret: ${fmtTry(data.fee)}).`, 'good');
-            window.openKaptanIbanModal();
-          };
-        };
-
-        // --------------------------------------------------------------------
-        // 4B. NAKLİYE AMBARI (KOMİSYONLU TAŞERON İŞ HAVUZU)
-        // --------------------------------------------------------------------
-        window.openNakliyeAmbariModal = async function() {
-          const loadAmbar = async () => {
-            const box = $('v1224AmbarList');
-            if (box) box.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-bold">Ambar ilanları yükleniyor...</div>`;
-            let rows = [];
-            try {
-              if (Cloud && Cloud.client) {
-                const { data, error } = await Cloud.client.rpc('rpc_list_nakliye_ambari');
-                if (!error && Array.isArray(data)) rows = data;
-              }
-            } catch (e) {}
-            if (!box) return;
-            if (!rows.length) {
-              box.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Şu an açık ambar işi yok. Sv.5+ kaptanlar buradan taşeron iş bırakabilir.</div>`;
-              return;
-            }
-            box.innerHTML = rows.map(r => {
-              const isMine = r.broker_username_key === getKey();
-              const driverNet = Math.round(Number(r.gross_pay_tl) * (100 - Number(r.commission_pct)) / 100);
-              return `<div class="card-solid rounded-xl p-2.5 border border-indigo-200 space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="text-xs font-black text-slate-900">${escHtml(r.from_city)} → ${escHtml(r.to_city)}</div>
-                  <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-black">%${r.commission_pct} Komisyon</span>
-                </div>
-                <div class="text-[10px] text-slate-600 font-semibold">${escHtml(r.cargo_label)} • Aracı: <b>${escHtml(r.broker_username)}</b></div>
-                <div class="flex items-center justify-between pt-1">
-                  <span class="text-[11px] font-black text-emerald-700">Taşeron Net: ${fmtTry(driverNet)}</span>
-                  ${isMine
-                    ? `<span class="text-[10px] text-slate-400 font-bold">Senin İlanın</span>`
-                    : `<button type="button" data-takeambar="${escHtml(r.id)}" class="btn-brand px-2.5 py-1 rounded-lg text-[10px] font-extrabold">İşi Üstlen & Tamamla</button>`
-                  }
-                </div>
-              </div>`;
-            }).join('');
-
-            box.querySelectorAll('[data-takeambar]').forEach(btn => {
-              btn.onclick = async () => {
-                const c = getCreds();
-                if (!Cloud || !Cloud.client) return toast('Sunucu bağlantısı gerekir.', 'bad');
-                btn.disabled = true;
-                const { data, error } = await Cloud.client.rpc('rpc_complete_ambar_job', {
-                  p_username_key: getKey(),
-                  p_session_token: c.token || '',
-                  p_ambar_id: btn.getAttribute('data-takeambar')
-                });
-                if (error || !data || !data.ok) {
-                  toast((data && data.error) || 'İş alınamadı.', 'bad');
-                  btn.disabled = false;
-                  return;
-                }
-                state.cash = Number(data.new_cash);
-                saveAccounts(true); renderAll();
-                toast(`Ambar işi tamamlandı! Net kazanç: +${fmtTry(data.driver_net)}`, 'good');
-                loadAmbar();
-              };
-            });
-          };
-
-          const canBroker = Number((state && state.level) || 1) >= 5;
-          showModal('📦 Nakliye Ambarı', `
-            <div class="space-y-2.5 text-xs">
-              <div class="card-solid rounded-xl p-2.5 border border-slate-200 space-y-1.5">
-                <div class="text-[10.5px] font-black text-slate-900">Taşeron İş Bırak (Sv.5+ • %10–%15 Aracı Komisyonu)</div>
-                ${canBroker ? `
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <input id="ambFrom" type="text" value="İstanbul" placeholder="Çıkış" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white text-slate-900" />
-                    <input id="ambTo" type="text" value="Ankara" placeholder="Varış" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white text-slate-900" />
-                  </div>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <input id="ambCargo" type="text" value="Paletli Yük" placeholder="Yük" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white text-slate-900" />
-                    <input id="ambPay" type="number" value="65000" min="15000" step="5000" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white text-slate-900" />
-                    <select id="ambPct" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white text-slate-900">
-                      <option value="10">%10</option><option value="12" selected>%12</option><option value="15">%15</option>
-                    </select>
-                  </div>
-                  <button id="btnPostAmbar" type="button" class="btn-brand w-full py-1.5 rounded-lg text-[10.5px] font-extrabold">Ambara İlan Bırak</button>
-                ` : `<div class="text-[10px] text-amber-700 font-bold">Ambara iş bırakmak için en az Seviye 5 olmalısın. Mevcut işleri taşeron olarak alıp kazanabilirsin.</div>`}
-              </div>
-              <div id="v1224AmbarList" class="space-y-2  pr-0.5"></div>
-            </div>
-          `);
-          if ($('btnPostAmbar')) {
-            $('btnPostAmbar').onclick = async () => {
-              const c = getCreds();
-              if (!Cloud || !Cloud.client) return toast('Sunucu bağlantısı gerekir.', 'bad');
-              const { data, error } = await Cloud.client.rpc('rpc_post_ambar_job', {
-                p_username_key: getKey(),
-                p_session_token: c.token || '',
-                p_from_city: ($('ambFrom').value || 'İstanbul').trim(),
-                p_to_city: ($('ambTo').value || 'Ankara').trim(),
-                p_cargo_label: ($('ambCargo').value || 'Genel Kargo').trim(),
-                p_gross_pay: Number($('ambPay').value || 50000),
-                p_commission_pct: Number($('ambPct').value || 12)
-              });
-              if (error || !data || !data.ok) return toast((data && data.error) || 'İlan açılamadı.', 'bad');
-              toast('Nakliye Ambarı ilanın yayında! Taşeron tamamlayınca komisyonun hesabına geçecek.', 'good');
-              loadAmbar();
-            };
+        function normalizeIbanInput(raw) {
+          const clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (/^TRTNJ\d{8}$/.test(clean)) {
+            return `TR-TNJ-${clean.slice(5, 9)}-${clean.slice(9, 13)}`;
           }
-          loadAmbar();
-        };
-
-        // --------------------------------------------------------------------
-        // 5. TONAJ AŞIMI / EKSPRES GECE YÜKÜ & İTİBAR (SİCİL)
-        // --------------------------------------------------------------------
-        function ensureItibar() {
-          if (!state) return 100;
-          if (typeof state.itibar !== 'number' || Number.isNaN(state.itibar)) state.itibar = 100;
-          state.itibar = Math.max(0, Math.min(100, Math.round(state.itibar)));
-          return state.itibar;
-        }
-        function renderItibarBadge() {
-          const growth = $('view-growth');
-          if (!growth || !state) return;
-          const val = ensureItibar();
-          let el = $('v1224ItibarCard');
-          if (!el) {
-            el = document.createElement('div');
-            el.id = 'v1224ItibarCard';
-            el.className = 'card-solid rounded-2xl p-2.5 flex items-center justify-between gap-2 border border-slate-200';
-            growth.insertBefore(el, growth.firstChild);
-          }
-          const bad = val < 60;
-          el.innerHTML = `
-            <div>
-              <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">${window.t('itibar_label')}</div>
-              <div class="text-xs font-black ${bad ? 'text-rose-600' : 'text-emerald-700'}">${val} / 100 ${bad ? '• Kurumsal İhaleler Kilitli (<60)' : '• Temiz Sicil ✓'}</div>
-            </div>
-            <div class="w-24 h-2 rounded-full bg-slate-200 overflow-hidden">
-              <div class="h-full ${bad ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${val}%"></div>
-            </div>`;
-        }
-
-        // #contractModal içine Tonaj Aşımı (+%35) kartını #cdBody altına tam genişlikli satır olarak ekle
-        function injectOverloadToggle() {
-          const cdBody = $('cdBody');
-          if (!cdBody) return;
-          let wrap = $('v1224OverloadWrap');
-          if (!wrap) {
-            wrap = document.createElement('label');
-            wrap.id = 'v1224OverloadWrap';
-            wrap.className = 'w-full flex items-start gap-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer text-[10.5px] mt-2';
-            wrap.innerHTML = `<input id="chkTonajOverload" type="checkbox" class="tonaj-chk mt-0.5 shrink-0 w-4 h-4 accent-orange-500 rounded" />
-              <div class="min-w-0">
-                <div class="font-black text-amber-950 leading-snug">⚖️ ${window.t('overload_label')}</div>
-                <div class="text-[9.5px] text-amber-800 font-semibold leading-snug mt-0.5">Jandarma/Kantar denetimi riski: Yakalanırsan para cezası, kısa trafikten men ve -15 İtibar!</div>
-              </div>`;
-          }
-          if (wrap.parentElement !== cdBody) cdBody.appendChild(wrap);
-        }
-        injectOverloadToggle();
-        if (typeof openContractDetail === 'function') {
-          const _origOpenCD1224 = openContractDetail;
-          openContractDetail = function() {
-            const r = _origOpenCD1224.apply(this, arguments);
-            setTimeout(injectOverloadToggle, 10);
-            return r;
-          };
-        }
-
-        // --------------------------------------------------------------------
-        // 6. DİNAMİK HAVA DURUMU & KIŞ LASTİĞİ / KAR ZİNCİRİ
-        // --------------------------------------------------------------------
-        const WEATHER_STATES = [
-          { id: 'sunny', icon: '☀️', label: 'Güneşli', mult: 1.0, snow: false, cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-          { id: 'rain', icon: '🌧️', label: 'Yağmurlu', mult: 1.10, snow: false, cls: 'bg-sky-50 text-sky-800 border-sky-200' },
-          { id: 'fog', icon: '🌫️', label: 'Yoğun Sis', mult: 1.15, snow: false, cls: 'bg-slate-100 text-slate-800 border-slate-300' },
-          { id: 'snow', icon: '❄️', label: 'Kar & Buzlanma (+%35 Prim)', mult: 1.35, snow: true, cls: 'bg-cyan-50 text-cyan-900 border-cyan-300' }
-        ];
-        const WEATHER_REGIONS = ['Marmara', 'İç Anadolu', 'Karadeniz', 'Akdeniz', 'Doğu Anadolu', 'Avrupa'];
-        window.getRegionalWeather = function(regionIdx) {
-          const slot = Math.floor(Date.now() / (4 * 3600000)); // 4 saatlik deterministik döngü
-          const idx = (slot + (regionIdx || 0) * 3) % WEATHER_STATES.length;
-          return WEATHER_STATES[idx];
-        };
-        function renderDynamicWeatherStrip() {
-          const strip = $('dynamicWeatherStrip');
-          if (!strip) return;
-          const activeW = window.getRegionalWeather(2); // Karadeniz/Bolu koridoru
-          const snowRegions = WEATHER_REGIONS.filter((_, i) => window.getRegionalWeather(i).snow);
-          strip.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-lg shrink-0">${activeW.icon}</span>
-              <div class="min-w-0">
-                <div class="text-[10px] font-black text-slate-900 truncate">${window.t('weather_title')}: ${activeW.label}</div>
-                <div class="text-[9.5px] text-slate-500 font-semibold truncate">${snowRegions.length ? `❄️ Kar/Fırtına Primi (+%35): ${snowRegions.join(', ')}` : 'Tüm ana koridorlar açık'}</div>
-              </div>
-            </div>
-            <button type="button" id="btnWeatherDetail" class="btn-soft px-2 py-1 rounded-lg text-[9.5px] font-extrabold shrink-0">Bölgeler</button>`;
-          $('btnWeatherDetail').onclick = () => {
-            showModal('🌦️ Bölgesel Hava Durumu (4 Saatlik)', `
-              <div class="space-y-1.5 text-xs">
-                ${WEATHER_REGIONS.map((reg, i) => {
-                  const w = window.getRegionalWeather(i);
-                  return `<div class="p-2 rounded-xl border ${w.cls} flex items-center justify-between">
-                    <span class="font-black">${w.icon} ${reg}</span>
-                    <span class="text-[10.5px] font-extrabold">${w.label}</span>
-                  </div>`;
-                }).join('')}
-                <div class="text-[10px] text-slate-500 pt-1">❄️ Kar & Buzlanma rotalarında <b>Kış Lastiği & Kar Zinciri</b> takılı araçlar +%35 primi hasarsız alır; takılı değilse +%20 gecikme ve ekstra hasar riski oluşur.</div>
-              </div>
-            `);
-          };
-        }
-
-        function renderWinterKitGarageCard() {
-          const g = $('view-garage');
-          if (!g || !state || !Array.isArray(state.vehicles) || !state.vehicles.length) return;
-          const v = state.vehicles[state.activeVehicleIndex || 0] || state.vehicles[0];
-          if (!v) return;
-          let card = $('v1224WinterKitCard');
-          if (!card) {
-            card = document.createElement('div');
-            card.id = 'v1224WinterKitCard';
-            card.className = 'card-solid rounded-2xl p-2.5 flex items-center justify-between gap-2 border border-cyan-200';
-            const refBtn = $('btnRefuel');
-            const gridBox = refBtn ? refBtn.closest('.grid') : null;
-            if (gridBox && gridBox.parentElement) {
-              card.className = 'card-solid rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 border border-cyan-200 w-full';
-              gridBox.parentElement.insertBefore(card, gridBox.nextSibling);
-            } else {
-              g.appendChild(card);
-            }
-          }
-          const equipped = !!v.winterKit;
-          card.innerHTML = `
-            <div>
-              <div class="text-[11px] font-black text-slate-900">❄️ ${window.t('winter_kit')}</div>
-              <div class="text-[9.5px] text-slate-500 font-semibold">${equipped ? 'Karlı/buzlu rotalarda +%35 prim güvenli şekilde kazanılır.' : 'Kar & buzlanmada +%20 gecikme ve ekstra hasar riskini önler.'}</div>
-            </div>
-            ${equipped
-              ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[10px] font-black shrink-0">${window.t('winter_kit_equipped')}</span>`
-              : `<button type="button" id="btnBuyWinterKit" class="btn-brand px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0">${window.t('winter_kit_buy')}</button>`
-            }`;
-          if ($('btnBuyWinterKit')) {
-            $('btnBuyWinterKit').onclick = () => {
-              if ((state.cash || 0) < 85000) return toast('Kış Lastiği & Kar Zinciri için ₺85.000 gerekiyor.', 'bad');
-              state.cash -= 85000;
-              v.winterKit = true;
-              saveAccounts(true); renderAll();
-              toast(`${v.name || 'Aracına'} Kış Lastiği & Kar Zinciri takıldı!`, 'good');
-            };
-          }
-        }
-
-        // Hook startTripFromDetail & collectTrip for Overload + Weather + İtibar
-        if (typeof startTripFromDetail === 'function') {
-          const _origStartTrip1224 = startTripFromDetail;
-          startTripFromDetail = function() {
-            const v = state && state.vehicles && (state.vehicles[state.activeVehicleIndex || 0] || state.vehicles[0]);
-            if (v && v.trafficBanUntil && v.trafficBanUntil > Date.now()) {
-              const remMin = Math.ceil((v.trafficBanUntil - Date.now()) / 60000);
-              return toast(`Bu araç kantar cezası nedeniyle ${remMin} dk daha trafikten men!`, 'bad');
-            }
-            const overloadOn = !!($('chkTonajOverload') && $('chkTonajOverload').checked);
-            const snowActive = window.getRegionalWeather(2).snow;
-            const beforeLen = (state && state.activeTrips) ? state.activeTrips.length : 0;
-            const res = _origStartTrip1224.apply(this, arguments);
-            if (state && state.activeTrips && state.activeTrips.length > beforeLen) {
-              const trip = state.activeTrips[state.activeTrips.length - 1];
-              if (overloadOn) {
-                trip.isOverload = true;
-                trip.payout = Math.round((trip.payout || 0) * 1.35);
-              }
-              if (snowActive) {
-                trip.isSnowRoute = true;
-                trip.payout = Math.round((trip.payout || 0) * 1.35);
-                if (v && !v.winterKit && trip.endTime && trip.startTime) {
-                  const extraMs = Math.round((trip.endTime - trip.startTime) * 0.20);
-                  trip.endTime += extraMs;
-                  toast('❄️ Kış lastiği yok! Kar & buzlanma nedeniyle +%20 süre gecikmesi eklendi.', 'bad');
-                }
-              }
-              if ($('chkTonajOverload')) $('chkTonajOverload').checked = false;
-              saveAccounts(true);
-            }
-            return res;
-          };
-        }
-
-        if (typeof collectTrip === 'function') {
-          const _origCollect1224 = collectTrip;
-          collectTrip = function(id) {
-            const trip = (state && state.activeTrips) ? state.activeTrips.find(x => x.id === id) : null;
-            const wasOverload = !!(trip && trip.isOverload);
-            const wasSnowNoKit = !!(trip && trip.isSnowRoute);
-            const vUid = trip && trip.vehicleUid;
-            const res = _origCollect1224.apply(this, arguments);
-            if (!state) return res;
-            ensureItibar();
-            if (wasOverload && Math.random() < 0.28) {
-              const fine = 65000;
-              state.itibar = Math.max(0, state.itibar - 15);
-              const v = state.vehicles && state.vehicles.find(x => x.uid === vUid);
-              if (v) v.trafficBanUntil = Date.now() + 5 * 60000;
-              const c = getCreds();
-              if (Cloud && Cloud.client && c.token) {
-                Cloud.client.rpc('rpc_apply_tonaj_penalty', { p_username_key: getKey(), p_session_token: c.token || '', p_fine_amount: fine })
-                  .then(({ data }) => { if (data && data.ok) { state.cash = Number(data.new_cash); saveAccounts(true); renderAll(); } })
-                  .catch(() => {});
-              } else {
-                state.cash = Math.max(0, (state.cash || 0) - fine);
-              }
-              toast(`🚨 Kantar/Jandarma Denetimi! ${fmtTry(fine)} ceza, -15 İtibar ve araç 5 dk trafikten men!`, 'bad');
-            } else {
-              state.itibar = Math.min(100, state.itibar + 3);
-            }
-            if (wasSnowNoKit && vUid) {
-              const v = state.vehicles && state.vehicles.find(x => x.uid === vUid);
-              if (v && !v.winterKit && typeof v.cond === 'number') {
-                v.cond = Math.max(15, v.cond - 12);
-                toast('❄️ Kış lastiksiz kar sürüşü araca -%12 ek hasar verdi.', 'bad');
-              }
-            }
-            saveAccounts(true);
-            renderItibarBadge();
-            return res;
-          };
-        }
-
-        // --------------------------------------------------------------------
-        // 7. TELSİZDE ANLIK FLAŞ İHALE ALARMI
-        // --------------------------------------------------------------------
-        let _activeFlasList = [];
-        async function refreshFlasIhaleBanner() {
-          const banner = $('flasIhaleBanner');
-          if (!banner) return;
-          try {
-            if (Cloud && Cloud.client) {
-              const { data, error } = await Cloud.client.rpc('rpc_list_flas_ihaleler');
-              if (!error && Array.isArray(data)) _activeFlasList = data;
-            }
-          } catch (e) {}
-          const item = _activeFlasList.find(x => Number(x.remaining_slots || 0) > 0 && new Date(x.expires_at).getTime() > Date.now());
-          if (!item) {
-            banner.classList.add('hidden');
-            return;
-          }
-          const remSec = Math.max(0, Math.floor((new Date(item.expires_at).getTime() - Date.now()) / 1000));
-          const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
-          const ss = String(remSec % 60).padStart(2, '0');
-          banner.classList.remove('hidden');
-          banner.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[9.5px] font-black uppercase tracking-wider text-amber-200">⚡ ${window.t('flas_title')} • ⏱️ ${mm}:${ss}</div>
-                <div class="text-xs font-black truncate">${escHtml(item.title)} (${escHtml(item.from_city)} → ${escHtml(item.to_city)})</div>
-                <div class="text-[10px] text-orange-100 font-bold">Ödeme: ${fmtTry(item.payout_tl)} • Kalan Kontenjan: ${item.remaining_slots}/${item.total_slots}</div>
-              </div>
-              <button type="button" id="btnClaimFlasIhale" class="px-3 py-1.5 rounded-xl bg-white text-red-700 text-[10.5px] font-black shadow shrink-0">${window.t('flas_claim')}</button>
-            </div>`;
-          $('btnClaimFlasIhale').onclick = async () => {
-            const c = getCreds();
-            if (!Cloud || !Cloud.client || !c.token) return toast('Flaş ihale için sunucu bağlantısı gerekir.', 'bad');
-            $('btnClaimFlasIhale').disabled = true;
-            const { data, error } = await Cloud.client.rpc('rpc_claim_flas_ihale', {
-              p_username_key: getKey(),
-              p_session_token: c.token || '',
-              p_flas_id: item.id
-            });
-            if (error || !data || !data.ok) {
-              toast((data && data.error) || 'Kontenjan doldu veya zaten aldın.', 'bad');
-              refreshFlasIhaleBanner();
-              return;
-            }
-            state.cash = Number(data.new_cash);
-            saveAccounts(true); renderAll();
-            toast(`⚡ Flaş İhale Kapıldı! +${fmtTry(data.payout)} hesabına eklendi!`, 'good');
-            if (Cloud && typeof Cloud.sendNotification === 'function') {
-              Cloud.sendNotification('⚡ Flaş İhale', `${item.title} kontenjanı kapıldı!`).catch(() => {});
-            }
-            refreshFlasIhaleBanner();
-          };
-        }
-
-        // --------------------------------------------------------------------
-        // HOOKS: Kokpit Tiles, Banka IBAN, Kurumsal İhale İtibar Kilidi, Ayarlar Dil Seçici
-        // --------------------------------------------------------------------
-        if ($('tileYolPostasi')) $('tileYolPostasi').onclick = () => window.openYolPostasiModal('all');
-        if ($('tileTesisler')) $('tileTesisler').onclick = () => window.openTesislerModal();
-        if ($('tileKaptanGram')) $('tileKaptanGram').onclick = () => window.openKaptanGramModal();
-        if ($('tileNakliyeAmbari')) $('tileNakliyeAmbari').onclick = () => window.openNakliyeAmbariModal();
-
-        if (typeof openSub === 'function') {
-          const _origOpenSubFaz3 = openSub;
-          openSub = function(type) {
-            if (type === 'tenders' && ensureItibar() < 60) {
-              toast(`İtibar puanın ${ensureItibar()}/100! Kurumsal İhaleler 60 İtibar altında kilitlidir. Temiz seferlerle sicilini düzelt.`, 'bad');
-              return;
-            }
-            _origOpenSubFaz3.apply(this, arguments);
-            if (type === 'bank' && $('subBody') && !$('v1224BankIbanCard')) {
-              const card = document.createElement('div');
-              card.id = 'v1224BankIbanCard';
-              card.className = 'card-solid rounded-2xl p-3 flex items-center justify-between gap-2 border border-indigo-300 mt-2';
-              card.innerHTML = `<div>
-                  <div class="text-xs font-black text-slate-900">🏦 ${window.t('iban_title')}</div>
-                  <div class="text-[10px] text-slate-500 font-semibold">Benzersiz TR-TNJ IBAN ile oyuncular arası güvenli TL havalesi (%2 ücret).</div>
-                </div>
-                <button id="btnOpenBankIban" type="button" class="btn-brand px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold shrink-0">IBAN</button>`;
-              $('subBody').appendChild(card);
-              $('btnOpenBankIban').onclick = () => window.openKaptanIbanModal();
-            }
-            if (type === 'worldMap' && $('subBody') && !$('v1224MapWeatherPill')) {
-              const w = window.getRegionalWeather(2);
-              const pill = document.createElement('div');
-              pill.id = 'v1224MapWeatherPill';
-              pill.className = `mb-2 p-2 rounded-xl border text-[10.5px] font-black flex items-center justify-between ${w.cls}`;
-              pill.innerHTML = `<span>${w.icon} ${window.t('weather_title')}: ${w.label}</span><span class="text-[9.5px] opacity-80">4 Saatlik Koridor</span>`;
-              $('subBody').insertBefore(pill, $('subBody').firstChild);
-            }
-          };
-        }
-
-        if (typeof openSettingsModal === 'function') {
-          const _origSetFaz3 = openSettingsModal;
-          openSettingsModal = function() {
-            const res = _origSetFaz3.apply(this, arguments);
-            setTimeout(() => {
-              const body = $('mBody');
-              if (!body || $('v1224LangSettingsCard')) return;
-              const lang = window.getTonajLang();
-              const box = document.createElement('div');
-              box.id = 'v1224LangSettingsCard';
-              box.className = 'card-solid rounded-xl p-2.5 space-y-2 border border-slate-200 mt-2';
-              box.innerHTML = `
-                <div class="text-[11px] font-black text-slate-900">🌐 ${window.t('settings_lang')}</div>
-                <div class="grid grid-cols-3 gap-1.5">
-                  <button type="button" data-setlang="tr" class="tonaj-lang-btn py-1.5 rounded-lg text-[10.5px] font-extrabold">🇹🇷 Türkçe</button>
-                  <button type="button" data-setlang="en" class="tonaj-lang-btn py-1.5 rounded-lg text-[10.5px] font-extrabold">🇬🇧 English</button>
-                  <button type="button" data-setlang="de" class="tonaj-lang-btn py-1.5 rounded-lg text-[10.5px] font-extrabold">🇩🇪 Deutsch</button>
-                </div>`;
-              body.appendChild(box);
-              box.querySelectorAll('.tonaj-lang-btn').forEach(b => {
-                b.onclick = () => window.setTonajLang(b.getAttribute('data-setlang'));
-              });
-              window.applyTonajI18n();
-            }, 30);
-            return res;
-          };
-        }
-
-        if (typeof renderAll === 'function') {
-          const _origRenderAllFaz3 = renderAll;
-          renderAll = function() {
-            const res = _origRenderAllFaz3.apply(this, arguments);
-            try {
-              renderItibarBadge();
-              renderDynamicWeatherStrip();
-              renderWinterKitGarageCard();
-              injectOverloadToggle();
-            } catch (e) {}
-            return res;
-          };
-        }
-
-        // İlk açılış senkronizasyonu & Flaş İhale sayacı
-        setTimeout(() => {
-          window.applyTonajI18n();
-          renderDynamicWeatherStrip();
-          renderItibarBadge();
-          renderWinterKitGarageCard();
-          refreshFlasIhaleBanner();
-        }, 600);
-        setInterval(refreshFlasIhaleBanner, 30000);
-      })(); } catch (e) { console.error('[v1.2.24 initTonajV1224Faz3]', e); }
-
-
-      // ======================================================================
-      // TONAJ Online v1.2.24 — TIRBENDEN.COM (HİBRİT PORTAL) & KAPTANGRAM (YAZI AĞI)
-      // ======================================================================
-      try { (function initTonajTirbendenKaptangram() {
-        const getCreds = () => (Cloud && Cloud.getAuthCreds) ? Cloud.getAuthCreds() : { token: '', pwHash: '' };
-        const getKey = () => String((state && state.username) || 'kaptan').trim().toLowerCase();
-        const getUser = () => String((state && state.username) || 'Kaptan').trim();
-        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
-        const fmtTry = (n) => '₺' + Number(n || 0).toLocaleString('tr-TR');
-        const fmtShortTry = (n) => {
-          const v = Number(n || 0);
-          if (v >= 1000000) return '₺' + (v / 1000000).toFixed(2) + 'M';
-          if (v >= 1000) return '₺' + Math.round(v / 1000) + 'B';
-          return '₺' + v;
-        };
-
-        // Parodi markalar için mevcut stok görselleri
-        const STOCK_IMGS = {
-          atlas: 'assets/veh_atlas_imp_white.webp',
-          dolvo: 'assets/veh_dolvo_480_white.webp',
-          skaniya: 'assets/veh_skan_580_white.webp',
-          merseles: 'assets/veh_mers_530_white.webp',
-          iveko: 'assets/veh_iveko_ec_white.webp',
-          frod: 'assets/veh_frod_fmax_white.webp',
-          max: 'assets/veh_max_500_white.webp',
-          kartal: 'assets/veh_kartal_s1_white.webp'
-        };
-        const getVehicleStockImg = (v) => {
-          if (v && (v.img || v.image)) return v.img || v.image;
-          const nm = String((v && (v.name || v.brand)) || '').toLowerCase();
-          for (const k of Object.keys(STOCK_IMGS)) { if (nm.includes(k)) return STOCK_IMGS[k]; }
-          return (state && state.vehicles && state.vehicles[0] && (state.vehicles[0].img || state.vehicles[0].image)) || 'assets/icons/ic_truck.webp';
-        };
-        const extractRealUpgrades = (v) => {
-          if (!v) return [];
-          const out = [];
-          const up = v.upgrades || {};
-          if (Number(up.turbo || 0) > 0) out.push(`Sv.${up.turbo} Turbo`);
-          if (up.retarder) out.push('Retarder');
-          if (v.winterKit) out.push('Kış Lastiği & Kar Zinciri');
-          if (up.autopilot) out.push('Oto-Pilot PRO');
-          if (up.reserveTank) out.push('Yedek Yakıt Deposu');
-          if (up.adr) out.push('ADR Paketi');
-          if (Number(v.engineLv || 0) > 1) out.push(`Sv.${v.engineLv} Motor`);
-          return out;
-        };
-
-        // ====================================================================
-        // BÖLÜM 1: TIRBENDEN.COM (ORİJİNAL HİBRİT — MOBİL-İÇİ WEB PORTALI)
-        // ====================================================================
-        let _tbListings = [];
-        let _tbAds = [];
-        let _tbAdIdx = 0;
-        let _tbAdTimer = null;
-        let _tbFilter = { view: 'home', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: '' };
-
-        const DEFAULT_TB_LISTINGS = []; // Sadece gerçek oyuncu ilanları
-
-        async function loadTirbendenData() {
-          let dbListings = [];
-          let dbAds = [];
-          let fetchedFromDb = false;
-          try {
-            if (Cloud && Cloud.client) {
-              const rRpc = await Cloud.client.rpc('rpc_list_tirbenden_listings');
-              if (!rRpc.error && rRpc.data && rRpc.data.ok) {
-                fetchedFromDb = true;
-                if (Array.isArray(rRpc.data.listings)) dbListings = rRpc.data.listings;
-                if (Array.isArray(rRpc.data.ads)) dbAds = rRpc.data.ads;
-              } else {
-                const r1 = await Cloud.client.from('tirbenden_listings').select('*').eq('status', 'active').order('is_vitrin', { ascending: false }).order('created_at', { ascending: false }).limit(80);
-                if (!r1.error && Array.isArray(r1.data)) { dbListings = r1.data; fetchedFromDb = true; }
-                const r2 = await Cloud.client.from('tirbenden_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(15);
-                if (!r2.error && Array.isArray(r2.data)) dbAds = r2.data;
-              }
-            }
-          } catch (e) { console.error('loadTirbendenData error:', e); }
-          _tbListings = dbListings.length ? dbListings.slice() : [];
-          // Önceki sürümden listedInTirbenden=true kalıp DB'de aktif ilanı olmayan araçları garaja güvenle geri aç
-          if (fetchedFromDb && state && Array.isArray(state.vehicles)) {
-            const myKey = getKey();
-            const myActiveVehIds = new Set(_tbListings.filter(l => String(l.seller_id || '').toLowerCase() === myKey).map(l => String(l.vehicle_id || '')));
-            let unlocked = false;
-            state.vehicles.forEach(v => {
-              const vid = String(v.uid || v.id || '');
-              if (v.listedInTirbenden && !myActiveVehIds.has(vid)) {
-                v.listedInTirbenden = false;
-                if (v.busy && !v.activeTrip) v.busy = false;
-                unlocked = true;
-              }
-            });
-            if (unlocked && typeof saveAccounts === 'function') saveAccounts(true);
-          }
-          // Varsayılan "Reklam Ver" çağrısı her zaman slaytların son kartı olarak bulunur
-          const defaultAd = {
-            id: 'default-cta',
-            ad_type: 'system',
-            title: 'ŞİRKETİNİ VEYA BİRLİĞİNİ BURADA TANIT!',
-            subtitle: "Oyunculara özel şirket, filo ve birlik davet reklamı vermek için Canlı Destek'e ulaşabilirsiniz.",
-            cta_label: "Canlı Destek'e Ulaş ›",
-            target_type: 'support',
-            target_id: ''
-          };
-          _tbAds = dbAds.concat([defaultAd]);
-        }
-
-        function openLiveSupportFromAd() {
-          $('tirbendenPortalModal').classList.add('hidden');
-          if ($('tileBugReport')) { $('tileBugReport').click(); return; }
-          if (typeof toast === 'function') toast('Canlı Destek / Destek Talebi açıldı.', 'good');
-        }
-
-        function renderTbBannerHtml() {
-          const ad = _tbAds[_tbAdIdx % Math.max(1, _tbAds.length)] || {
-            title: 'ŞİRKETİNİ VEYA BİRLİĞİNİ BURADA TANIT!',
-            subtitle: "Oyunculara özel şirket, filo ve birlik davet reklamı vermek için Canlı Destek'e ulaşabilirsiniz.",
-            cta_label: "Canlı Destek'e Ulaş ›",
-            target_type: 'support'
-          };
-          return `<div id="tbSponsoredBanner" class="rounded-xl p-3 relative overflow-hidden" style="background:linear-gradient(135deg,#1E293B 0%,#334155 100%);border:1.5px solid #F59E0B;">
-            <span class="absolute top-1.5 right-2 px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase" style="background:#FFE800;color:#111827;">Reklam Ver</span>
-            <div class="pr-16 space-y-1">
-              <div class="text-[11.5px] font-black text-amber-300 leading-tight">${esc(ad.title)}</div>
-              <div class="text-[10px] text-slate-200 leading-snug">${esc(ad.subtitle)}</div>
-            </div>
-            <div class="mt-2 flex items-center justify-between">
-              <button type="button" id="btnTbBannerCta" class="tb-btn-3d-orange px-3 py-1 rounded-lg text-[10.5px] font-black">${esc(ad.cta_label || "Canlı Destek'e Ulaş ›")}</button>
-              <span class="text-[9px] text-slate-300 font-bold">${(_tbAdIdx % Math.max(1, _tbAds.length)) + 1}/${Math.max(1, _tbAds.length)}</span>
-            </div>
-          </div>`;
-        }
-
-        function bindTbBannerCta() {
-          const btn = $('btnTbBannerCta');
-          if (!btn) return;
-          btn.onclick = () => {
-            const ad = _tbAds[_tbAdIdx % Math.max(1, _tbAds.length)];
-            if (!ad || ad.target_type === 'support') return openLiveSupportFromAd();
-            if (ad.target_type === 'profile' && ad.target_id) {
-              $('tirbendenPortalModal').classList.add('hidden');
-              return window.openKaptanGramApp('profile', ad.target_id);
-            }
-            openLiveSupportFromAd();
-          };
-        }
-
-        function updateTbHeaderBar(urlPath) {
-          if ($('tbAddressBar')) $('tbAddressBar').textContent = urlPath || 'tırbenden.com';
-          if ($('tbLiveBalance')) $('tbLiveBalance').textContent = fmtShortTry(state && state.cash);
-        }
-
-        function renderTbHome() {
-          _tbFilter.view = 'home';
-          updateTbHeaderBar('tırbenden.com');
-          const body = $('tbPortalBody');
-          if (!body) return;
-          const urgentCnt = _tbListings.filter(x => x.is_urgent).length;
-          const last48Cnt = _tbListings.filter(x => (Date.now() - new Date(x.created_at || 0).getTime()) <= 48 * 3600000).length;
-          const inspCnt = _tbListings.filter(x => x.is_inspected).length;
-          const rareCnt = _tbListings.filter(x => x.is_one_of_one).length;
-          const countCat = (c) => c === 'senet' ? _tbListings.filter(x => x.allow_senet).length : _tbListings.filter(x => x.category === c).length;
-          const vitrinItems = (_tbListings.filter(x => x.is_vitrin).length ? _tbListings.filter(x => x.is_vitrin) : _tbListings).slice(0, 6);
-
-          body.innerHTML = `
-            <!-- 1.2.1 4'lü Hızlı Filtre Şeridi -->
-            <div class="grid grid-cols-4 gap-1.5">
-              <button type="button" data-tbquick="urgent" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #DC2626 !important;">
-                <div class="text-[9px] font-black" style="color:#DC2626;">ACİL ACİL</div>
-                <div class="text-[11px] font-black tb-dark">${urgentCnt} İlan</div>
-              </button>
-              <button type="button" data-tbquick="48h" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #2563EB !important;">
-                <div class="text-[9px] font-black" style="color:#2563EB;">SON 48 SAAT</div>
-                <div class="text-[11px] font-black tb-dark">${last48Cnt} İlan</div>
-              </button>
-              <button type="button" data-tbquick="inspected" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #16A34A !important;">
-                <div class="text-[9px] font-black" style="color:#16A34A;">TIR360</div>
-                <div class="text-[11px] font-black tb-dark">${inspCnt} Rapor</div>
-              </button>
-              <button type="button" data-tbquick="rare" class="tb-card rounded-lg p-1.5 text-left" style="border-left:4px solid #EA580C !important;">
-                <div class="text-[9px] font-black" style="color:#EA580C;">1/1 NADİR</div>
-                <div class="text-[11px] font-black tb-dark">${rareCnt} Özel</div>
-              </button>
-            </div>
-
-            <!-- 1.2.2 Sponsorlu Reklam Alanı -->
-            <div id="tbBannerHost">${renderTbBannerHtml()}</div>
-
-            <!-- 1.2.3 2 Sütunlu İkonlu Kategoriler -->
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-black tb-dark px-0.5">Kategoriler</div>
-              <div class="grid grid-cols-2 gap-1.5">
-                ${[
-                  { id: 'cekici', icon: '🚛', name: 'Çekici / Tırlar', cnt: countCat('cekici') },
-                  { id: 'kamyon', icon: '🚚', name: 'Kamyon & Kamyonet', cnt: countCat('kamyon') },
-                  { id: 'dorse', icon: '📦', name: 'Dorseler', cnt: countCat('dorse') },
-                  { id: 'eplaka', icon: '🏷️', name: 'Özel e-Plaka', cnt: countCat('eplaka') },
-                  { id: 'tesis', icon: '⛽', name: 'Tesis & Tapu', cnt: countCat('tesis') },
-                  { id: 'senet', icon: '📜', name: 'Noter360 Senet', cnt: countCat('senet') }
-                ].map(cat => `
-                  <button type="button" data-tbcat="${cat.id}" class="tb-card rounded-lg p-2 flex items-center justify-between gap-1.5 text-left">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="text-base shrink-0">${cat.icon}</span>
-                      <span class="text-[10.5px] font-extrabold tb-dark truncate">${cat.name}</span>
-                    </div>
-                    <span class="text-[9.5px] font-black tb-blue shrink-0">(${cat.cnt})</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- 1.2.4 Anasayfa Vitrini (2'li Grid) -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between px-0.5">
-                <span class="text-[11px] font-black tb-dark">⭐ Anasayfa Vitrini</span>
-                <button type="button" id="btnTbSeeAll" class="text-[10.5px] font-extrabold tb-blue">Tüm İlanları Gör ›</button>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                ${vitrinItems.length ? vitrinItems.map(item => `
-                  <button type="button" data-tbopen="${esc(item.id)}" class="tb-card rounded-xl overflow-hidden text-left flex flex-col" style="border:2px solid #FACC15 !important;">
-                    <div class="relative bg-slate-100 h-24 flex items-center justify-center p-1.5">
-                      <img src="${esc(getVehicleStockImg(item))}" class="max-h-20 object-contain" alt="" />
-                      <div class="absolute top-1 left-1 flex flex-wrap gap-0.5">
-                        <span class="px-1 py-0.5 rounded text-[8px] font-black" style="background:#FFE800;color:#111827;">VİTRİN</span>
-                        ${item.is_urgent ? `<span class="px-1 py-0.5 rounded text-[8px] font-black text-white" style="background:#DC2626;">ACİL!</span>` : ''}
-                        ${item.is_one_of_one ? `<span class="px-1 py-0.5 rounded text-[8px] font-black text-white" style="background:#EA580C;">1/1</span>` : ''}
-                        ${item.is_inspected ? `<span class="px-1 py-0.5 rounded text-[8px] font-black text-white" style="background:#16A34A;">EKSPR.</span>` : ''}
-                      </div>
-                    </div>
-                    <div class="p-2 space-y-0.5 flex-1 flex flex-col justify-between">
-                      <div class="text-[10px] font-extrabold tb-dark line-clamp-2 leading-snug">${esc(item.title)}</div>
-                      <div class="text-[9px] tb-muted">${item.year_model} • ${Number(item.km_total || 0).toLocaleString('tr-TR')} km</div>
-                      <div class="text-[11.5px] font-black tb-price pt-0.5">${fmtTry(item.price_tl)}</div>
-                    </div>
-                  </button>
-                `).join('') : `<div class="col-span-2 tb-card rounded-xl p-4 text-center text-xs tb-muted font-bold">Şu an yayında oyuncu ilanı yok, ilk ilanı sen ver!</div>`}
-              </div>
-            </div>
-          `;
-
-          bindTbBannerCta();
-          body.querySelectorAll('[data-tbquick]').forEach(b => {
-            b.onclick = () => {
-              const q = b.getAttribute('data-tbquick');
-              _tbFilter = { view: 'list', cat: 'all', tab: q === 'rare' ? 'rare' : 'all', chip: q === 'urgent' ? 'urgent' : q === 'inspected' ? 'inspected' : '', sort: 'new', query: '', seller: '' };
-              renderTbList();
-            };
-          });
-          body.querySelectorAll('[data-tbcat]').forEach(b => {
-            b.onclick = () => {
-              const c = b.getAttribute('data-tbcat');
-              if (c === 'eplaka') { $('tirbendenPortalModal').classList.add('hidden'); if ($('tileEPlaka')) $('tileEPlaka').click(); return; }
-              if (c === 'tesis') { $('tirbendenPortalModal').classList.add('hidden'); if ($('tileTesisler')) $('tileTesisler').click(); return; }
-              _tbFilter = { view: 'list', cat: c === 'senet' ? 'all' : c, tab: 'all', chip: c === 'senet' ? 'senet' : '', sort: 'new', query: '', seller: '' };
-              renderTbList();
-            };
-          });
-          if ($('btnTbSeeAll')) $('btnTbSeeAll').onclick = () => { _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: '' }; renderTbList(); };
-          body.querySelectorAll('[data-tbopen]').forEach(b => {
-            b.onclick = () => renderTbDetail(b.getAttribute('data-tbopen'));
-          });
-        }
-
-        function renderTbList() {
-          _tbFilter.view = 'list';
-          updateTbHeaderBar(_tbFilter.seller ? `tirbenden.com/kullanici/${_tbFilter.seller}` : 'tirbenden.com/ilanlar');
-          const body = $('tbPortalBody');
-          if (!body) return;
-          let items = _tbListings.slice();
-          if (_tbFilter.cat && _tbFilter.cat !== 'all') items = items.filter(x => x.category === _tbFilter.cat);
-          if (_tbFilter.tab === 'sahibinden') items = items.filter(x => x.seller_type === 'sahibinden');
-          if (_tbFilter.tab === 'galeri') items = items.filter(x => x.seller_type === 'galeri');
-          if (_tbFilter.tab === 'rare') items = items.filter(x => x.is_one_of_one);
-          if (_tbFilter.chip === 'inspected') items = items.filter(x => x.is_inspected);
-          if (_tbFilter.chip === 'senet') items = items.filter(x => x.allow_senet);
-          if (_tbFilter.chip === 'urgent') items = items.filter(x => x.is_urgent);
-          if (_tbFilter.seller) items = items.filter(x => String(x.seller_id || '').toLowerCase() === _tbFilter.seller.toLowerCase() || String(x.seller_username || '').toLowerCase() === _tbFilter.seller.toLowerCase());
-          if (_tbFilter.query) {
-            const q = _tbFilter.query.toLowerCase();
-            items = items.filter(x => `${x.title} ${x.brand} ${x.listing_no} ${x.city_name}`.toLowerCase().includes(q));
-          }
-          if (_tbFilter.sort === 'asc') items.sort((a, b) => Number(a.price_tl) - Number(b.price_tl));
-          else if (_tbFilter.sort === 'desc') items.sort((a, b) => Number(b.price_tl) - Number(a.price_tl));
-
-          body.innerHTML = `
-            <div class="flex items-center justify-between">
-              <button type="button" id="btnTbBackHome" class="text-[11px] font-extrabold tb-blue">‹ Ana Sayfa</button>
-              <span class="text-[10.5px] font-bold tb-muted">${items.length} ilan listeleniyor</span>
-            </div>
-            <!-- 1.3 Klasik Web Sekmeleri -->
-            <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-lg border border-slate-200 text-[10px] font-extrabold">
-              ${[['all','Tümü'],['sahibinden','Sahibinden'],['galeri','Galeriden'],['rare','1/1 Nadir']].map(([k, lbl]) => `
-                <button type="button" data-tbtab="${k}" class="py-1.5 rounded ${ _tbFilter.tab === k ? 'bg-slate-800 text-white' : 'tb-dark' }">${lbl}</button>
-              `).join('')}
-            </div>
-            <!-- Hızlı Filtre Çipleri -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[10px] font-extrabold">
-              <button type="button" data-tbchip="inspected" class="px-2.5 py-1 rounded-full shrink-0 border ${ _tbFilter.chip==='inspected' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white tb-dark border-slate-300' }">Ekspertizli ✓</button>
-              <button type="button" data-tbchip="senet" class="px-2.5 py-1 rounded-full shrink-0 border ${ _tbFilter.chip==='senet' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white tb-dark border-slate-300' }">Senetli</button>
-              <button type="button" data-tbchip="urgent" class="px-2.5 py-1 rounded-full shrink-0 border ${ _tbFilter.chip==='urgent' ? 'bg-red-600 text-white border-red-600' : 'bg-white tb-dark border-slate-300' }">Acil</button>
-              <button type="button" id="btnTbToggleSort" class="px-2.5 py-1 rounded-full shrink-0 border bg-white tb-dark border-slate-300">Sırala: Fiyat ${_tbFilter.sort==='asc'?'↑':_tbFilter.sort==='desc'?'↓':'↕'}</button>
-            </div>
-            <!-- İlan Satırları (Kart-Tablo Hibriti) -->
-            <div class="space-y-2">
-              ${items.length ? items.map(item => {
-                const ups = Array.isArray(item.auto_upgrades_json) ? item.auto_upgrades_json : [];
-                const rowCls = (item.is_vitrin || item.is_yellow_row) ? 'tb-vitrin-row' : 'tb-card';
-                return `<button type="button" data-tbopen="${esc(item.id)}" class="${rowCls} w-full rounded-xl p-2 flex gap-2.5 text-left">
-                  <div class="w-20 h-20 rounded-lg bg-slate-100 flex items-center justify-center p-1 shrink-0 relative">
-                    <img src="${esc(getVehicleStockImg(item))}" class="max-h-16 object-contain" alt="" />
-                    ${item.is_urgent ? `<span class="absolute top-0.5 left-0.5 px-1 rounded text-[7.5px] font-black text-white" style="background:#DC2626;">ACİL</span>` : ''}
-                  </div>
-                  <div class="flex-1 min-w-0 space-y-0.5">
-                    <div class="text-[11px] font-black tb-dark leading-snug line-clamp-2">${esc(item.title)}</div>
-                    <div class="text-[9.5px] tb-muted font-semibold">${item.year_model} • ${Number(item.km_total||0).toLocaleString('tr-TR')} km • ${item.hp_power||500} BG • ${esc(item.city_name||'İstanbul')}</div>
-                    <div class="flex flex-wrap gap-1 pt-0.5">
-                      ${item.is_inspected ? `<span class="px-1.5 py-0.5 rounded text-[8.5px] font-black bg-emerald-100 text-emerald-800">Ekspertizli ✓</span>` : ''}
-                      ${item.allow_senet ? `<span class="px-1.5 py-0.5 rounded text-[8.5px] font-black bg-blue-100 text-blue-800">Senetli</span>` : ''}
-                      ${ups.slice(0,2).map(u => `<span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold bg-amber-100 text-amber-900">${esc(u)}</span>`).join('')}
-                    </div>
-                    <div class="flex items-center justify-between pt-0.5">
-                      <span class="text-[9px] tb-muted">#${item.listing_no || '1048200'}</span>
-                      <span class="text-xs font-black tb-price">${fmtTry(item.price_tl)}</span>
-                    </div>
-                  </div>
-                </button>`;
-              }).join('') : `<div class="tb-card rounded-xl p-6 text-center text-xs tb-muted font-bold">Şu an yayında oyuncu ilanı yok, ilk ilanı sen ver!</div>`}
-            </div>
-          `;
-          $('btnTbBackHome').onclick = () => renderTbHome();
-          body.querySelectorAll('[data-tbtab]').forEach(b => { b.onclick = () => { _tbFilter.tab = b.getAttribute('data-tbtab'); renderTbList(); }; });
-          body.querySelectorAll('[data-tbchip]').forEach(b => {
-            b.onclick = () => {
-              const ch = b.getAttribute('data-tbchip');
-              _tbFilter.chip = _tbFilter.chip === ch ? '' : ch;
-              renderTbList();
-            };
-          });
-          $('btnTbToggleSort').onclick = () => {
-            _tbFilter.sort = _tbFilter.sort === 'asc' ? 'desc' : 'asc';
-            renderTbList();
-          };
-          body.querySelectorAll('[data-tbopen]').forEach(b => { b.onclick = () => renderTbDetail(b.getAttribute('data-tbopen')); });
-        }
-
-        function renderTbDetail(id) {
-          const item = _tbListings.find(x => String(x.id) === String(id));
-          if (!item) return renderTbHome();
-          _tbFilter.view = 'detail';
-          updateTbHeaderBar(`tirbenden.com/ilan/${item.listing_no || '1048291'}`);
-          const body = $('tbPortalBody');
-          const ups = Array.isArray(item.auto_upgrades_json) ? item.auto_upgrades_json : [];
-          const downTl = Math.round(Number(item.price_tl) * Number(item.senet_down_pct || 40) / 100);
-          const dailyTl = Math.ceil((Number(item.price_tl) - downTl) / Math.max(1, Number(item.senet_days || 5)));
-
-          body.innerHTML = `
-            <div class="flex items-center justify-between">
-              <button type="button" id="btnTbBackList" class="text-[11px] font-extrabold tb-blue">‹ Listeye Dön</button>
-              <span class="text-[10px] font-bold tb-muted">İlan No: #${item.listing_no || '1048291'}</span>
-            </div>
-
-            <!-- Stok Görsel (Otomatik — Fotoğraf yükleme yok) -->
-            <div class="tb-card rounded-xl overflow-hidden">
-              <div class="relative bg-slate-100 h-44 flex items-center justify-center p-3">
-                <img src="${esc(getVehicleStockImg(item))}" class="max-h-36 object-contain" alt="" />
-                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/80 text-white text-[9px] font-bold">Stok Görsel (Otomatik)</span>
-              </div>
-              <div class="p-3 space-y-1.5">
-                <div class="text-sm font-black tb-dark leading-snug">${esc(item.title)}</div>
-                <div class="text-lg font-black tb-price">${fmtTry(item.price_tl)}</div>
-                <div class="grid grid-cols-3 gap-1.5 text-center text-[10px] pt-1">
-                  <div class="p-1.5 rounded bg-slate-100"><div class="tb-muted text-[9px]">Model</div><div class="font-black tb-dark">${item.year_model}</div></div>
-                  <div class="p-1.5 rounded bg-slate-100"><div class="tb-muted text-[9px]">Kilometre</div><div class="font-black tb-dark">${Number(item.km_total||0).toLocaleString('tr-TR')}</div></div>
-                  <div class="p-1.5 rounded bg-slate-100"><div class="tb-muted text-[9px]">Güç / Kond.</div><div class="font-black tb-dark">${item.hp_power||500} BG • %${item.condition_pct||90}</div></div>
-                </div>
-                <p class="text-[11px] tb-muted leading-relaxed pt-1">${esc(item.description || '')}</p>
-              </div>
-            </div>
-
-            <!-- 1.3 Otomatik Çekilen Yükseltmeler (#FFFBEB kutu) -->
-            <div class="tb-upgrade-box rounded-xl p-3 space-y-1.5">
-              <div class="text-[11px] font-black tb-dark">🔧 Garajdan Otomatik Çekilen Yükseltmeler</div>
-              ${ups.length
-                ? `<div class="grid grid-cols-2 gap-1.5">${ups.map(u => `<div class="text-[10.5px] font-extrabold tb-green">✓ ${esc(u)}</div>`).join('')}</div>`
-                : `<div class="text-[11px] font-bold tb-muted">Standart Fabrika Çıkışı</div>`
-              }
-            </div>
-
-            <!-- Satıcı Kartı + Kaptangram Profil Geçişi -->
-            <div class="tb-card rounded-xl p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-black tb-dark flex items-center gap-1.5">
-                  <span>${esc(item.seller_username)}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-blue-100 text-blue-800">${esc(item.seller_badge || 'T-İDS ✓')}</span>
-                </div>
-                <div class="text-[10px] tb-muted font-semibold">Noter Devri: 14 Başarılı • İtibar: 98/100 • ${esc(item.city_name || 'İstanbul')}</div>
-                <button type="button" id="btnTbSellerKg" class="text-[10.5px] font-extrabold tb-blue mt-1">📸 @${esc(item.seller_id)} Kaptangram Profiline Git ›</button>
-              </div>
-              <button type="button" id="btnTbBargain" class="tb-btn-3d-slate px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0">Pazarlık Yap</button>
-            </div>
-
-            <!-- 1.3 Aksiyonlar: Satıcı için yalnızca yönetim butonları, alıcı için satın alma butonları -->
-            <div class="space-y-2 pb-4">
-              ${String(item.seller_id || '').toLowerCase() === getKey() ? `
-                <div class="p-2.5 rounded-xl text-center text-[11px] font-black" style="background:#DBEAFE;color:#1E40AF;">Bu İlan Sana Ait — Satıcı Yönetim Paneli</div>
-                <button type="button" id="btnTbEditMyPrice" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">İLAN FİYATINI GÜNCELLE</button>
-                <button type="button" id="btnTbDeleteMyListing" class="w-full py-2.5 rounded-xl text-[11px] font-black text-white" style="background:#DC2626;border-bottom:4px solid #991B1B;">İLANI SİL / KALDIR (ARACI GARAJA İADE ET)</button>
-              ` : `
-                <button type="button" id="btnTbEkspertiz" class="tb-btn-3d-amber w-full py-2.5 rounded-xl text-[11px] font-black">TIR360 SANAYİ EKSPERTİZ RAPORUNU AÇ (₺7.500)</button>
-                ${item.allow_senet ? `<button type="button" id="btnTbBuySenet" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-[11px] font-black">NOTERDE SENETLE SATIN AL (Peşinat: ${fmtTry(downTl)} • ${item.senet_days} Gün x ${fmtTry(dailyTl)})</button>` : ''}
-                <button type="button" id="btnTbBuyCash" class="tb-btn-3d-green w-full py-2.5 rounded-xl text-[11px] font-black">HEMEN NAKİT AL (${fmtTry(item.price_tl)})</button>
-                ${item.allow_trade ? `<button type="button" id="btnTbOfferTrade" class="tb-btn-3d-slate w-full py-2 rounded-xl text-[11px] font-black">TAKAS TEKLİF ET</button>` : ''}
-              `}
-            </div>
-          `;
-
-          $('btnTbBackList').onclick = () => renderTbList();
-          $('btnTbSellerKg').onclick = () => {
-            $('tirbendenPortalModal').classList.add('hidden');
-            window.openKaptanGramApp('profile', item.seller_id || item.seller_username);
-          };
-          if ($('btnTbEditMyPrice')) {
-            $('btnTbEditMyPrice').onclick = async () => {
-              const np = Number(prompt('Yeni satış fiyatı (TL):', item.price_tl));
-              if (!np || np < 50000) return;
-              const c = getCreds();
-              if (Cloud && Cloud.client && !String(item.id).startsWith('local-')) {
-                const { data, error } = await Cloud.client.rpc('update_tirbenden_listing_price', {
-                  p_username_key: getKey(), p_session_token: c.token || '', p_listing_id: item.id, p_new_price_tl: Math.round(np), p_pass_hash: c.pwHash || ''
-                });
-                if (error || !data || !data.ok) return toast((data && data.error) || (error && error.message) || 'Fiyat güncellenemedi.', 'bad');
-              }
-              item.price_tl = Math.round(np);
-              toast('İlan fiyatı kalıcı olarak güncellendi!', 'good');
-              renderTbDetail(item.id);
-            };
-          }
-          if ($('btnTbDeleteMyListing')) {
-            $('btnTbDeleteMyListing').onclick = async () => {
-              const c = getCreds();
-              if (Cloud && Cloud.client && !String(item.id).startsWith('local-')) {
-                const { data, error } = await Cloud.client.rpc('delete_tirbenden_listing', {
-                  p_username_key: getKey(), p_session_token: c.token || '', p_listing_id: item.id, p_pass_hash: c.pwHash || ''
-                });
-                if (error || !data || !data.ok) return toast((data && data.error) || (error && error.message) || 'İlan kaldırılamadı.', 'bad');
-              }
-              // Aracı garaja anında iade et
-              if (state && Array.isArray(state.vehicles)) {
-                const v = state.vehicles.find(x => String(x.uid || x.id) === String(item.vehicle_id));
-                if (v) { v.listedInTirbenden = false; v.busy = false; }
-              }
-              _tbListings = _tbListings.filter(x => String(x.id) !== String(item.id));
-              saveAccounts(true); renderAll();
-              toast('İlan kaldırıldı ve aracın anında garajına geri döndü!', 'good');
-              renderTbHome();
-            };
-          }
-          $('btnTbBargain').onclick = () => {
-            toast(`Telsiz üzerinden @${item.seller_username} kaptanına pazarlık talebi iletildi!`, 'good');
-          };
-          if ($('btnTbEkspertiz')) $('btnTbEkspertiz').onclick = () => {
-            if ((state.cash || 0) < 7500) return toast('Ekspertiz için ₺7.500 gerekiyor.', 'bad');
-            state.cash -= 7500;
-            saveAccounts(true); renderAll(); updateTbHeaderBar(`tirbenden.com/ilan/${item.listing_no}`);
-            showModal('🔍 TIR360 Sanayi Ekspertiz Raporu', `
-              <div class="space-y-2 text-xs">
-                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 font-black text-emerald-800 text-center">ONAYLI TIR360 EKSPERTİZ RAPORU</div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="p-2 rounded-lg bg-slate-100"><b>Motor Performansı:</b> %${Math.min(99, (item.condition_pct||90)+2)}</div>
-                  <div class="p-2 rounded-lg bg-slate-100"><b>Şanzıman & Retarder:</b> Sorunsuz ✓</div>
-                  <div class="p-2 rounded-lg bg-slate-100"><b>KM Orijinalliği:</b> ${Number(item.km_total||0).toLocaleString('tr-TR')} km (Orijinal)</div>
-                  <div class="p-2 rounded-lg bg-slate-100"><b>Tramer Kaydı:</b> Hasar Kayıtsız</div>
-                </div>
-              </div>
-            `);
-          };
-          const executeBuy = async (useSenet) => {
-            const c = getCreds();
-            const payNow = useSenet ? downTl : Number(item.price_tl);
-            if ((state.cash || 0) < payNow) return toast(`Bakiye yetersiz! Gereken: ${fmtTry(payNow)}`, 'bad');
-            if (!String(item.id).startsWith('demo-') && Cloud && Cloud.client) {
-              const { data, error } = await Cloud.client.rpc('buy_tirbenden_vehicle', {
-                p_username_key: getKey(), p_session_token: c.token || '', p_listing_id: item.id, p_use_senet: useSenet, p_pass_hash: c.pwHash || ''
-              });
-              if (error || !data || !data.ok) return toast((data && data.error) || 'Noter devri başarısız.', 'bad');
-              state.cash = Number(data.new_cash);
-            } else {
-              state.cash -= payNow;
-            }
-            if (Array.isArray(state.vehicles)) {
-              state.vehicles.push({
-                uid: 'tb_' + Date.now(), name: item.title.slice(0, 32), brand: item.brand || 'Atlas',
-                img: getVehicleStockImg(item), cond: item.condition_pct || 92, fuel: 100,
-                pledged: !!useSenet, km: item.km_total || 50000
-              });
-            }
-            _tbListings = _tbListings.filter(x => x.id !== item.id);
-            saveAccounts(true); renderAll();
-            toast(useSenet ? 'Noterde senetli devir tamamlandı! Araç garajında (Rehinli).' : 'Noter devri tamamlandı! Yeni aracın garajında.', 'good');
-            renderTbHome();
-          };
-          if ($('btnTbBuyCash')) $('btnTbBuyCash').onclick = () => executeBuy(false);
-          if ($('btnTbBuySenet')) $('btnTbBuySenet').onclick = () => executeBuy(true);
-          if ($('btnTbOfferTrade')) $('btnTbOfferTrade').onclick = () => toast('Takas teklifin satıcıya telsiz bildirimi olarak gönderildi!', 'good');
-        }
-
-        // 1.4 3 Adımlı "+ İlan Ver" Sihirbazı
-        function renderTbWizard(step, draft) {
-          _tbFilter.view = 'wizard';
-          updateTbHeaderBar('tirbenden.com/ilan-ver');
-          const body = $('tbPortalBody');
-          const idleVehicles = ((state && state.vehicles) || []).filter(v => !v.busy && !v.pledged && !v.listedInTirbenden);
-          const d = draft || {
-            vehicle: idleVehicles[0] || null,
-            title: '', price: 3850000, desc: '',
-            allowTrade: true, allowBargain: true, allowSenet: false, downPct: 40, senetDays: 5,
-            vitrin: false, urgent: false, yellow: false, inspect: false
-          };
-          if (step === 1) {
-            body.innerHTML = `
-              <div class="flex items-center justify-between">
-                <button type="button" id="btnWizCancel" class="text-[11px] font-extrabold tb-blue">‹ Vazgeç</button>
-                <span class="text-[10.5px] font-black tb-dark">Adım 1/3: Garajdan Varlık Seç</span>
-              </div>
-              <div class="space-y-2">
-                ${idleVehicles.length ? idleVehicles.map((v, idx) => {
-                  const ups = extractRealUpgrades(v);
-                  const sel = d.vehicle && d.vehicle.uid === v.uid;
-                  return `<button type="button" data-wizv="${idx}" class="tb-card w-full rounded-xl p-2.5 flex items-center gap-2.5 text-left" style="${sel ? 'border:2px solid #2563EB !important;background:#EFF6FF !important;' : ''}">
-                    <img src="${esc(getVehicleStockImg(v))}" class="w-16 h-12 object-contain shrink-0" alt="" />
-                    <div class="flex-1 min-w-0">
-                      <div class="text-xs font-black tb-dark truncate">${esc(v.name || 'Kaptan Aracı')}</div>
-                      <div class="text-[9.5px] tb-muted">Kondisyon: %${Math.round(v.cond || 90)} • Stok Görsel Kilitli ✓</div>
-                      <div class="text-[9.5px] tb-green font-bold truncate">${ups.length ? '✓ ' + ups.join(', ') : 'Standart Fabrika Çıkışı'}</div>
-                    </div>
-                  </button>`;
-                }).join('') : `<div class="tb-card rounded-xl p-4 text-center text-xs tb-muted font-bold">İlana koyulabilecek boşta ve rehinsiz aracın yok.</div>`}
-              </div>
-              ${idleVehicles.length ? `<button type="button" id="btnWizNext1" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-xs font-black">Devam Et (Adım 2/3) ›</button>` : ''}
-            `;
-            $('btnWizCancel').onclick = () => renderTbHome();
-            body.querySelectorAll('[data-wizv]').forEach(b => {
-              b.onclick = () => { d.vehicle = idleVehicles[Number(b.getAttribute('data-wizv'))]; renderTbWizard(1, d); };
-            });
-            if ($('btnWizNext1')) $('btnWizNext1').onclick = () => {
-              if (!d.title && d.vehicle) d.title = `Sahibinden Temiz ${d.vehicle.name || 'Çekici'}`;
-              renderTbWizard(2, d);
-            };
-          } else if (step === 2) {
-            body.innerHTML = `
-              <div class="flex items-center justify-between">
-                <button type="button" id="btnWizBack2" class="text-[11px] font-extrabold tb-blue">‹ Adım 1</button>
-                <span class="text-[10.5px] font-black tb-dark">Adım 2/3: Fiyat, Senet & Açıklama</span>
-              </div>
-              <div class="tb-card rounded-xl p-3 space-y-2.5 text-xs">
-                <div><label class="text-[10px] font-black tb-muted">İlan Başlığı</label>
-                  <input id="wizTitle" type="text" maxlength="85" value="${esc(d.title)}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold mt-0.5" /></div>
-                <div><label class="text-[10px] font-black tb-muted">Satış Fiyatı (TL)</label>
-                  <input id="wizPrice" type="number" min="50000" step="50000" value="${d.price}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-black mt-0.5" /></div>
-                <div class="flex gap-3 text-[11px] font-bold tb-dark">
-                  <label class="flex items-center gap-1.5"><input id="wizTrade" type="checkbox" ${d.allowTrade?'checked':''}/> Takasa Açık</label>
-                  <label class="flex items-center gap-1.5"><input id="wizBargain" type="checkbox" ${d.allowBargain?'checked':''}/> Pazarlık Var</label>
-                </div>
-                <div class="p-2.5 rounded-lg border border-blue-200 bg-blue-50 space-y-1.5">
-                  <label class="flex items-center gap-1.5 text-[11px] font-black tb-blue"><input id="wizSenet" type="checkbox" ${d.allowSenet?'checked':''}/> Noterde Senetli Satışa İzin Ver</label>
-                  <div class="grid grid-cols-2 gap-2">
-                    <select id="wizDown" class="tb-input px-2 py-1 rounded text-[11px] font-bold">
-                      <option value="30" ${d.downPct==30?'selected':''}>%30 Peşinat</option>
-                      <option value="40" ${d.downPct==40?'selected':''}>%40 Peşinat</option>
-                      <option value="50" ${d.downPct==50?'selected':''}>%50 Peşinat</option>
-                    </select>
-                    <select id="wizDays" class="tb-input px-2 py-1 rounded text-[11px] font-bold">
-                      <option value="3" ${d.senetDays==3?'selected':''}>3 Gün Vade</option>
-                      <option value="5" ${d.senetDays==5?'selected':''}>5 Gün Vade</option>
-                    </select>
-                  </div>
-                  <div class="text-[9.5px] font-bold" style="color:#B91C1C;">⚠️ 24 saat gecikmede otomatik haciz ve alıcıya -80 Kredi Puanı uygulanır.</div>
-                </div>
-                <div>
-                  <div class="flex items-center justify-between mb-1">
-                    <label class="text-[10px] font-black tb-muted">İlan Açıklaması</label>
-                    <button type="button" id="btnGaleriAgzi" class="px-2 py-0.5 rounded text-[10px] font-black" style="background:#FFE800;color:#111827;">★ Galeri Ağzı Doldur</button>
-                  </div>
-                  <textarea id="wizDesc" rows="3" maxlength="380" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-[11px]">${esc(d.desc)}</textarea>
-                </div>
-              </div>
-              <button type="button" id="btnWizNext2" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-xs font-black">Devam Et (Doping & Önizleme) ›</button>
-            `;
-            $('btnWizBack2').onclick = () => renderTbWizard(1, d);
-            $('btnGaleriAgzi').onclick = () => {
-              const samples = (window.GALERI_AGZI_100 && window.GALERI_AGZI_100.length) ? window.GALERI_AGZI_100 : ['HATASIZ BOYASIZ TEMİZ ÇEKİCİ!'];
-              $('wizDesc').value = samples[Math.floor(Math.random() * samples.length)];
-            };
-            $('btnWizNext2').onclick = () => {
-              d.title = ($('wizTitle').value || '').trim() || 'Sahibinden Temiz Tır';
-              d.price = Math.max(50000, Number($('wizPrice').value || 1000000));
-              d.allowTrade = $('wizTrade').checked;
-              d.allowBargain = $('wizBargain').checked;
-              d.allowSenet = $('wizSenet').checked;
-              d.downPct = Number($('wizDown').value || 40);
-              d.senetDays = Number($('wizDays').value || 5);
-              d.desc = ($('wizDesc').value || '').trim();
-              renderTbWizard(3, d);
-            };
-          } else {
-            const dCost = (d.vitrin?15:0) + (d.urgent?10:0) + (d.yellow?5:0);
-            const cCost = 500 + (d.inspect ? 7500 : 0);
-            body.innerHTML = `
-              <div class="flex items-center justify-between">
-                <button type="button" id="btnWizBack3" class="text-[11px] font-extrabold tb-blue">‹ Adım 2</button>
-                <span class="text-[10.5px] font-black tb-dark">Adım 3/3: Doping & Canlı Önizleme</span>
-              </div>
-              <div class="tb-card rounded-xl p-3 space-y-2 text-[11px] font-bold tb-dark">
-                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopVitrin" type="checkbox" ${d.vitrin?'checked':''}/> ⭐ Anasayfa Vitrini</span><span class="tb-blue">+15 💎</span></label>
-                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopUrgent" type="checkbox" ${d.urgent?'checked':''}/> 🚨 Acil Acil Rozeti</span><span class="tb-blue">+10 💎</span></label>
-                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopYellow" type="checkbox" ${d.yellow?'checked':''}/> 🟨 Sarı Kalın Satır</span><span class="tb-blue">+5 💎</span></label>
-                <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input id="dopInspect" type="checkbox" ${d.inspect?'checked':''}/> 🔍 Önceden Sanayi Ekspertizi</span><span class="tb-price">+₺7.500</span></label>
-              </div>
-              <div class="space-y-1">
-                <div class="text-[10px] font-black tb-muted">Canlı Liste Önizlemesi</div>
-                <div class="${(d.vitrin || d.yellow) ? 'tb-vitrin-row' : 'tb-card'} rounded-xl p-2 flex gap-2">
-                  <img src="${esc(getVehicleStockImg(d.vehicle))}" class="w-16 h-14 object-contain shrink-0" alt="" />
-                  <div class="flex-1 min-w-0">
-                    <div class="text-[11px] font-black tb-dark truncate">${esc(d.title)}</div>
-                    <div class="text-[9.5px] tb-muted">${d.urgent?'ACİL! • ':''}${d.inspect?'Ekspertizli ✓ • ':''}${d.allowSenet?'Senetli':''}</div>
-                    <div class="text-xs font-black tb-price">${fmtTry(d.price)}</div>
-                  </div>
-                </div>
-              </div>
-              <button type="button" id="btnWizPublish" class="tb-btn-3d-green w-full py-3 rounded-xl text-xs font-black">🚀 İLANI YAYINLA (İlan Ücreti: ₺500${d.inspect?' + ₺7.500 Ekspertiz':''}${dCost?' + '+dCost+' 💎':''})</button>
-            `;
-            $('btnWizBack3').onclick = () => renderTbWizard(2, d);
-            ['dopVitrin','dopUrgent','dopYellow','dopInspect'].forEach(id => {
-              $(id).onchange = () => {
-                d.vitrin = $('dopVitrin').checked; d.urgent = $('dopUrgent').checked;
-                d.yellow = $('dopYellow').checked; d.inspect = $('dopInspect').checked;
-                renderTbWizard(3, d);
-              };
-            });
-            $('btnWizPublish').onclick = async () => {
-              if ((state.cash || 0) < cCost) return toast(`Yetersiz bakiye! İlan ücreti ve seçili hizmetler için ${fmtTry(cCost)} gerekiyor.`, 'bad');
-              if (!Cloud || !Cloud.client) return toast('İlan yayınlamak için sunucu bağlantısı gerekiyor.', 'bad');
-              const c = getCreds();
-              const _pubBtn = $('btnTbWizPublish');
-              if (_pubBtn && _pubBtn.disabled) return;
-              if (_pubBtn) { _pubBtn.disabled = true; _pubBtn.textContent = 'Yayınlanıyor...'; }
-              try {
-                const { data, error } = await Cloud.client.rpc('publish_tirbenden_listing', {
-                  p_username_key: getKey(), p_session_token: c.token || '',
-                  p_vehicle_id: String((d.vehicle && (d.vehicle.uid || d.vehicle.id)) || 'veh'),
-                  p_title: d.title, p_description: d.desc, p_price_tl: d.price,
-                  p_allow_trade: d.allowTrade, p_allow_bargain: d.allowBargain,
-                  p_allow_senet: d.allowSenet, p_senet_down_pct: d.downPct, p_senet_days: d.senetDays,
-                  p_is_vitrin: d.vitrin, p_is_urgent: d.urgent, p_is_yellow_row: d.yellow, p_pre_inspect: d.inspect,
-                  p_category: 'cekici', p_brand: (d.vehicle && d.vehicle.brand) || 'Atlas',
-                  p_stock_image_key: getVehicleStockImg(d.vehicle),
-                  p_city_name: (typeof CITIES !== 'undefined' && CITIES[state.currentCityId] && CITIES[state.currentCityId].name) || 'İstanbul',
-                  p_pass_hash: c.pwHash || ''
-                });
-                if (error || !data || !data.ok) {
-                  if (_pubBtn) { _pubBtn.disabled = false; _pubBtn.textContent = 'İlanı Yayına Al'; }
-                  return toast((data && data.error) || (error && error.message) || 'İlan veritabanına kaydedilemedi.', 'bad');
-                }
-                state.cash = Number(data.new_cash);
-                state.diamonds = Number(data.new_diamonds);
-                if (data.listing) _tbListings.unshift(data.listing);
-              } catch (err) {
-                if (_pubBtn) { _pubBtn.disabled = false; _pubBtn.textContent = 'İlanı Yayına Al'; }
-                return toast('Bağlantı hatası: İlan yayınlanamadı.', 'bad');
-              }
-              if (d.vehicle) {
-                d.vehicle.listedInTirbenden = true;
-                d.vehicle.busy = true;
-              }
-              saveAccounts(true); renderAll();
-              toast('İlanın ₺500 ücretle tırbenden.com üzerinde yayına alındı! Araç satış süresince garajdan çekildi.', 'good');
-              renderTbHome();
-            };
-          }
-        }
-
-        window.openTirbendenPortal = async function(filterSeller) {
-          $('tirbendenPortalModal').classList.remove('hidden');
-          updateTbHeaderBar('tırbenden.com');
-          await loadTirbendenData();
-          if (filterSeller) {
-            _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: filterSeller };
-            renderTbList();
-          } else {
-            renderTbHome();
-          }
-          if (_tbAdTimer) clearInterval(_tbAdTimer);
-          _tbAdTimer = setInterval(() => {
-            if ($('tirbendenPortalModal').classList.contains('hidden') || _tbFilter.view !== 'home') return;
-            _tbAdIdx++;
-            const host = $('tbBannerHost');
-            if (host) { host.innerHTML = renderTbBannerHtml(); bindTbBannerCta(); }
-          }, 6000);
-        };
-
-        if ($('btnTbCloseToGame')) $('btnTbCloseToGame').onclick = () => { $('tirbendenPortalModal').classList.add('hidden'); if (_tbAdTimer) clearInterval(_tbAdTimer); };
-        if ($('btnTbHomeLogo')) $('btnTbHomeLogo').onclick = () => renderTbHome();
-        if ($('btnTbNavHome')) $('btnTbNavHome').onclick = () => renderTbHome();
-        if ($('btnTbNavMine')) $('btnTbNavMine').onclick = () => {
-          _tbFilter = { view: 'list', cat: 'all', tab: 'all', chip: '', sort: 'new', query: '', seller: getKey() };
-          renderTbList();
-        };
-        if ($('btnTbNavProfile')) $('btnTbNavProfile').onclick = () => {
-          updateTbHeaderBar('tirbenden.com/profilim');
-          const prof = (state && state.tbProfile) || { galleryName: getUser() + ' Lojistik', city: 'İstanbul', bio: 'Güvenilir 2. el çekici ve dorse ticareti.' };
-          const myCount = _tbListings.filter(x => String(x.seller_id || '').toLowerCase() === getKey()).length;
-          $('tbPortalBody').innerHTML = `
-            <div class="tb-card rounded-xl p-3 space-y-2.5 text-xs">
-              <div class="text-sm font-black tb-dark">Tırbenden Satıcı Profilim</div>
-              <div class="text-[10.5px] tb-muted font-bold">Aktif İlan Sayın: <b class="tb-blue">${myCount}</b> • İtibar: ${(state && state.itibar) || 100}/100</div>
-              <div><label class="text-[10px] font-black tb-muted">Galeri / Satıcı Adı</label>
-                <input id="tbProfName" type="text" maxlength="40" value="${esc(prof.galleryName)}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold mt-0.5" /></div>
-              <div><label class="text-[10px] font-black tb-muted">Şehir</label>
-                <input id="tbProfCity" type="text" maxlength="30" value="${esc(prof.city)}" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold mt-0.5" /></div>
-              <div><label class="text-[10px] font-black tb-muted">Satıcı Açıklaması</label>
-                <textarea id="tbProfBio" rows="3" maxlength="160" class="tb-input w-full px-2.5 py-1.5 rounded-lg text-xs mt-0.5">${esc(prof.bio)}</textarea></div>
-              <button type="button" id="btnSaveTbProf" class="tb-btn-3d-blue w-full py-2.5 rounded-xl text-xs font-black">Profili Kaydet</button>
-            </div>`;
-          $('btnSaveTbProf').onclick = () => {
-            state.tbProfile = {
-              galleryName: ($('tbProfName').value || '').trim() || getUser(),
-              city: ($('tbProfCity').value || '').trim() || 'İstanbul',
-              bio: ($('tbProfBio').value || '').trim()
-            };
-            saveAccounts(true);
-            toast('Tırbenden satıcı profilin kaydedildi!', 'good');
-          };
-        };
-        if ($('btnTbOpenWizard')) $('btnTbOpenWizard').onclick = () => renderTbWizard(1);
-        if ($('tbSearchInput')) $('tbSearchInput').oninput = (e) => {
-          _tbFilter.query = e.target.value.trim();
-          if (_tbFilter.query) renderTbList();
-        };
-        if ($('tileTirbendenPortal')) $('tileTirbendenPortal').onclick = () => window.openTirbendenPortal();
-
-        // ====================================================================
-        // BÖLÜM 2: KAPTANGRAM (INSTAGRAM TARZI — SADECE YAZI SOSYAL AĞI)
-        // ====================================================================
-        let _kgTab = 'feed';
-        let _kgProfileTarget = null;
-        let _kgPosts = [];
-        let _kgNotes = [];
-        let _kgBookmarks = new Set(JSON.parse(localStorage.getItem('kg_bookmarks') || '[]'));
-        let _kgLiked = new Set();
-        let _kgFollowing = new Set();
-
-        const DEFAULT_KG_NOTES = [];
-        const DEFAULT_KG_POSTS = [];
-
-        function linkifyKgText(text) {
-          return esc(text)
-            .replace(/(#[a-zA-Z0-9_ğüşöçıİĞÜŞÖÇ]+)/g, '<button type="button" data-kgtag="$1" class="kg-link font-bold">$1</button>')
-            .replace(/(@[a-zA-Z0-9_]+)/g, '<button type="button" data-kguser="$1" class="kg-link font-bold">$1</button>');
-        }
-
-        async function loadKgData() {
-          let dbPosts = [], dbNotes = [];
-          try {
-            if (Cloud && Cloud.client) {
-              const rRpc = await Cloud.client.rpc('rpc_list_kaptangram_feed');
-              if (!rRpc.error && rRpc.data && rRpc.data.ok) {
-                if (Array.isArray(rRpc.data.posts)) dbPosts = rRpc.data.posts;
-                if (Array.isArray(rRpc.data.notes)) dbNotes = rRpc.data.notes;
-              } else {
-                const r1 = await Cloud.client.from('kaptangram_posts').select('*').order('created_at', { ascending: false }).limit(60);
-                if (!r1.error && Array.isArray(r1.data)) dbPosts = r1.data;
-                const r2 = await Cloud.client.from('kaptangram_notes').select('*').gt('expires_at', new Date().toISOString()).order('updated_at', { ascending: false }).limit(25);
-                if (!r2.error && Array.isArray(r2.data)) dbNotes = r2.data;
-              }
-            }
-          } catch (e) { console.error('loadKgData error:', e); }
-          _kgPosts = dbPosts.length ? dbPosts.slice() : [];
-          _kgNotes = dbNotes.length ? dbNotes.slice() : [];
-        }
-
-        function setKgActiveNav(tab) {
-          document.querySelectorAll('#kaptangramAppModal .kg-nav-btn').forEach(b => {
-            const on = b.getAttribute('data-kgtab') === tab;
-            b.style.color = on ? '#E1306C' : '#374151';
-          });
-        }
-
-        function renderKgPostCard(p) {
-          const liked = _kgLiked.has(p.id);
-          const saved = _kgBookmarks.has(p.id);
-          const initials = String(p.author_username || 'K').slice(0, 2).toUpperCase();
-          return `<article class="kg-card p-3.5 space-y-2.5">
-            ${p.repost_by ? `<div class="text-[10.5px] font-extrabold text-emerald-600">↻ @${esc(p.repost_by)} tekrar paylaştı</div>` : ''}
-            <div class="flex items-center justify-between">
-              <button type="button" data-kgprof="${esc(p.author_id)}" class="flex items-center gap-2.5 text-left">
-                <div class="kg-note-ring w-9 h-9 shrink-0"><div class="w-full h-full rounded-full bg-slate-900 text-white text-[11px] font-black flex items-center justify-center">${initials}</div></div>
-                <div>
-                  <div class="text-xs font-black kg-dark flex items-center gap-1">
-                    <span>${esc(p.author_username)}</span>
-                    <span class="px-1 py-0.5 rounded text-[8.5px] font-black text-white" style="background:#0095F6;">✓ ${esc(p.author_badge || 'T-İDS')}</span>
-                  </div>
-                  <div class="text-[10px] kg-muted font-semibold">${esc(p.city_name || 'Türkiye')} • Şimdi</div>
-                </div>
-              </button>
-              ${String(p.author_id || '').toLowerCase() === getKey() ? `<button type="button" data-kgdel="${esc(p.id)}" class="px-2 py-1 rounded-lg text-[10px] font-black text-rose-500">Sil</button>` : ''}
-            </div>
-            <!-- Fotoğrafsız, ferah tipografik metin kartı (#F8F9FC) -->
-            <div data-kgdetail="${esc(p.id)}" class="kg-post-body rounded-2xl p-3.5 text-[13px] leading-relaxed font-medium cursor-pointer">
-              ${linkifyKgText(p.content)}
-            </div>
-            <!-- Aksiyon Barı -->
-            <div class="flex items-center justify-between pt-0.5">
-              <div class="flex items-center gap-4">
-                <button type="button" data-kglike="${esc(p.id)}" class="flex items-center gap-1 text-xs font-extrabold ${liked ? 'text-rose-600' : 'kg-dark'}">
-                  <span>${liked ? '❤️' : '🤍'}</span><span>${Number(p.like_count || 0)}</span>
-                </button>
-                <button type="button" data-kgdetail="${esc(p.id)}" class="flex items-center gap-1 text-xs font-extrabold kg-dark">
-                  <span>💬</span><span>${Number(p.comment_count || 0)}</span>
-                </button>
-                <button type="button" data-kgrepost="${esc(p.id)}" class="flex items-center gap-1 text-xs font-extrabold kg-dark">
-                  <span>↻</span><span>${Number(p.repost_count || 0)}</span>
-                </button>
-              </div>
-              <button type="button" data-kgsave="${esc(p.id)}" class="text-sm font-black">${saved ? '🔖' : '🏷️'}</button>
-            </div>
-            <div class="text-[11px] space-y-0.5">
-              <button type="button" data-kgdetail="${esc(p.id)}" class="kg-muted font-semibold">${Number(p.comment_count || 0) > 0 ? Number(p.comment_count) + ' yorumun tümünü gör' : 'İlk yorumu yaz'}</button>
-            </div>
-          </article>`;
-        }
-
-        function bindKgPostActions(container) {
-          container.querySelectorAll('[data-kgprof]').forEach(b => {
-            b.onclick = () => { _kgProfileTarget = b.getAttribute('data-kgprof'); renderKgProfile(_kgProfileTarget); };
-          });
-          container.querySelectorAll('[data-kguser]').forEach(b => {
-            b.onclick = (e) => { e.stopPropagation(); const u = b.getAttribute('data-kguser').replace(/^@/, ''); _kgProfileTarget = u; renderKgProfile(u); };
-          });
-          container.querySelectorAll('[data-kgtag]').forEach(b => {
-            b.onclick = (e) => { e.stopPropagation(); renderKgExplore(b.getAttribute('data-kgtag')); };
-          });
-          container.querySelectorAll('[data-kgdetail]').forEach(b => {
-            b.onclick = () => renderKgDetail(b.getAttribute('data-kgdetail'));
-          });
-          container.querySelectorAll('[data-kglike]').forEach(b => {
-            b.onclick = async () => {
-              const pid = b.getAttribute('data-kglike');
-              const post = _kgPosts.find(x => x.id === pid);
-              if (!post) return;
-              if (_kgLiked.has(pid)) { _kgLiked.delete(pid); post.like_count = Math.max(0, (post.like_count||1)-1); }
-              else { _kgLiked.add(pid); post.like_count = (post.like_count||0)+1; }
-              const c = getCreds();
-              if (!String(pid).startsWith('kg-demo-') && Cloud && Cloud.client) {
-                Cloud.client.rpc('toggle_kaptangram_like', { p_username_key: getKey(), p_session_token: c.token || '', p_post_id: pid, p_pass_hash: c.pwHash || '' }).catch(() => {});
-              }
-              renderKgCurrentView();
-            };
-          });
-          container.querySelectorAll('[data-kgrepost]').forEach(b => {
-            b.onclick = async () => {
-              const pid = b.getAttribute('data-kgrepost');
-              const post = _kgPosts.find(x => x.id === pid);
-              if (!post) return;
-              post.repost_count = (post.repost_count || 0) + 1;
-              const c = getCreds();
-              if (!String(pid).startsWith('kg-demo-') && Cloud && Cloud.client) {
-                Cloud.client.rpc('toggle_kaptangram_repost', { p_username_key: getKey(), p_session_token: c.token || '', p_post_id: pid, p_pass_hash: c.pwHash || '' }).catch(() => {});
-              }
-              toast('Yazı tekrar paylaşıldı!', 'good');
-              renderKgCurrentView();
-            };
-          });
-          container.querySelectorAll('[data-kgdel]').forEach(b => {
-            b.onclick = async (e) => {
-              e.stopPropagation();
-              const pid = b.getAttribute('data-kgdel');
-              const c = getCreds();
-              if (Cloud && Cloud.client && !String(pid).startsWith('kg-loc-')) {
-                await Cloud.client.rpc('delete_kaptangram_post', { p_username_key: getKey(), p_session_token: c.token || '', p_post_id: pid }).catch(() => {});
-              }
-              _kgPosts = _kgPosts.filter(x => String(x.id) !== String(pid));
-              toast('Gönderi silindi.', 'good');
-              renderKgCurrentView();
-            };
-          });
-          container.querySelectorAll('[data-kgsave]').forEach(b => {
-            b.onclick = () => {
-              const pid = b.getAttribute('data-kgsave');
-              if (_kgBookmarks.has(pid)) _kgBookmarks.delete(pid); else _kgBookmarks.add(pid);
-              localStorage.setItem('kg_bookmarks', JSON.stringify(Array.from(_kgBookmarks)));
-              renderKgCurrentView();
-            };
-          });
-        }
-
-        function renderKgFeed() {
-          _kgTab = 'feed'; setKgActiveNav('feed');
-          const body = $('kgAppBody');
-          body.innerHTML = `
-            <!-- 2.2 Üst Şerit: Instagram Notes Tarzı Kısa Yol Notları -->
-            <div class="px-3 py-3 border-b border-slate-100 flex items-end gap-3 overflow-x-auto bg-white">
-              <button type="button" id="btnKgAddNote" class="flex flex-col items-center shrink-0 w-24">
-                <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-bold mb-1 truncate max-w-[92px]">Not bırak...</div>
-                <div class="w-12 h-12 rounded-full bg-slate-100 border-2 border-dashed border-slate-400 flex items-center justify-center text-lg font-black kg-dark">+</div>
-                <span class="text-[9.5px] font-bold kg-muted mt-1 truncate max-w-[92px]">Notun</span>
-              </button>
-              ${_kgNotes.map(n => `
-                <button type="button" data-kgprof="${esc(n.user_id)}" class="flex flex-col items-center shrink-0 w-24">
-                  <div class="kg-note-bubble px-2 py-0.5 rounded-xl text-[9px] font-extrabold mb-1 truncate max-w-[96px]">${esc(n.note_text)}</div>
-                  <div class="kg-note-ring w-12 h-12"><div class="w-full h-full rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center">${esc(String(n.username||'K').slice(0,2).toUpperCase())}</div></div>
-                  <span class="text-[9.5px] font-bold kg-dark mt-1 truncate max-w-[92px]">${esc(n.username)}</span>
-                </button>
-              `).join('')}
-            </div>
-            <!-- Gönderi Akışı -->
-            <div id="kgFeedList">${_kgPosts.length ? _kgPosts.map(renderKgPostCard).join('') : `<div class="p-8 text-center text-xs kg-muted font-bold">Henüz paylaşım yok, yoldan ilk notu sen bırak!</div>`}</div>
-          `;
-          $('btnKgAddNote').onclick = () => openKgNoteModal();
-          bindKgPostActions(body);
-        }
-
-        function renderKgExplore(tagFilter) {
-          _kgTab = 'explore'; setKgActiveNav('explore');
-          const body = $('kgAppBody');
-          const tags = ['#BoluKoridoru', '#Tirbenden', '#TonajOnline', '#LojistikBaronu', '#Konvoy22'];
-          const list = tagFilter ? _kgPosts.filter(p => String(p.content||'').toLowerCase().includes(tagFilter.toLowerCase())) : _kgPosts;
-          body.innerHTML = `
-            <div class="p-3 space-y-2 border-b border-slate-100">
-              <div class="text-xs font-black kg-dark">🔥 Yol Gündemi & Etiketler</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-exptag="" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${!tagFilter ? 'text-white' : 'bg-slate-100 kg-dark'}" style="${!tagFilter?'background:#E1306C;':''}">Tümü</button>
-                ${tags.map(t => `<button type="button" data-exptag="${t}" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${tagFilter===t ? 'text-white' : 'bg-slate-100 kg-link'}" style="${tagFilter===t?'background:#E1306C;':''}">${t}</button>`).join('')}
-              </div>
-            </div>
-            <div>${list.map(renderKgPostCard).join('')}</div>
-          `;
-          body.querySelectorAll('[data-exptag]').forEach(b => { b.onclick = () => renderKgExplore(b.getAttribute('data-exptag')); });
-          bindKgPostActions(body);
-        }
-
-        function renderKgDetail(postId) {
-          const p = _kgPosts.find(x => x.id === postId);
-          if (!p) return renderKgFeed();
-          const cmts = Array.isArray(p.comments) ? p.comments : [];
-          const body = $('kgAppBody');
-          body.innerHTML = `
-            <div class="p-3 border-b border-slate-100 flex items-center justify-between">
-              <button type="button" id="btnKgBackFeed" class="text-xs font-black kg-link">‹ Akışa Dön</button>
-              <span class="text-xs font-black kg-dark">Gönderi Detayı</span>
-              <span class="w-10"></span>
-            </div>
-            ${renderKgPostCard(p)}
-            <div class="p-3.5 space-y-3 pb-16">
-              <div class="text-[11px] font-black kg-muted">Yorumlar (${cmts.length})</div>
-              ${cmts.length ? cmts.map((c, idx) => `
-                <div class="flex items-start justify-between gap-2 text-xs">
-                  <div class="space-y-0.5">
-                    <div><b class="kg-dark">${esc(c.author_username)}</b> <span class="kg-dark">${esc(c.content)}</span></div>
-                    <div class="flex items-center gap-3 text-[10px] kg-muted font-bold">
-                      <span>${Number(c.like_count||0)} beğeni</span>
-                      <button type="button" data-kgreply="${esc(c.author_username)}" class="kg-muted">Yanıtla</button>
-                    </div>
-                  </div>
-                  <button type="button" data-kgclike="${idx}" class="text-xs shrink-0">🤍</button>
-                </div>
-              `).join('') : `<div class="text-xs kg-muted">İlk yorumu sen bırak!</div>`}
-            </div>
-            <div class="sticky bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-2.5 flex items-center gap-2">
-              <input id="kgCommentIn" type="text" maxlength="200" placeholder="@${esc(p.author_username)} gönderisine yorum ekle..." class="kg-input flex-1 px-3 py-2 rounded-full text-xs" />
-              <button type="button" id="btnKgSendComment" class="font-black text-xs kg-link px-2">Paylaş</button>
-            </div>
-          `;
-          $('btnKgBackFeed').onclick = () => renderKgFeed();
-          body.querySelectorAll('[data-kgreply]').forEach(b => {
-            b.onclick = () => { $('kgCommentIn').value = `@${b.getAttribute('data-kgreply')} `; $('kgCommentIn').focus(); };
-          });
-          body.querySelectorAll('[data-kgclike]').forEach(b => {
-            b.onclick = () => {
-              const idx = Number(b.getAttribute('data-kgclike'));
-              if (p.comments && p.comments[idx]) {
-                p.comments[idx].like_count = Number(p.comments[idx].like_count || 0) + 1;
-                if (Cloud && Cloud.client && p.comments[idx].id) {
-                  Cloud.client.rpc('toggle_kaptangram_comment_like', { p_username_key: getKey(), p_session_token: (getCreds().token || ''), p_comment_id: p.comments[idx].id }).catch(() => {});
-                }
-                renderKgDetail(postId);
-              }
-            };
-          });
-          $('btnKgSendComment').onclick = async () => {
-            const txt = ($('kgCommentIn').value || '').trim();
-            if (!txt) return;
-            p.comments = Array.isArray(p.comments) ? p.comments : [];
-            p.comments.push({ author_username: getUser(), content: txt, like_count: 0 });
-            p.comment_count = (p.comment_count || 0) + 1;
-            const c = getCreds();
-            if (!String(p.id).startsWith('kg-demo-') && Cloud && Cloud.client) {
-              Cloud.client.rpc('add_kaptangram_comment', { p_username_key: getKey(), p_session_token: c.token || '', p_post_id: p.id, p_content: txt, p_pass_hash: c.pwHash || '' }).catch(() => {});
-            }
-            renderKgDetail(postId);
-          };
-          bindKgPostActions(body);
-        }
-
-        function renderKgProfile(targetId, subTab) {
-          _kgTab = 'profile'; setKgActiveNav('profile');
-          const key = String(targetId || getKey()).toLowerCase();
-          const isMe = key === getKey();
-          const displayName = isMe ? getUser() : (targetId || 'Kaptan');
-          const myPosts = _kgPosts.filter(p => String(p.author_id || '').toLowerCase() === key || String(p.author_username || '').toLowerCase() === key);
-          const activeAdsCnt = _tbListings.filter(l => String(l.seller_id || '').toLowerCase() === key || String(l.seller_username || '').toLowerCase() === key).length;
-          const isFol = _kgFollowing.has(key);
-          const tab = subTab || 'posts';
-          const body = $('kgAppBody');
-
-          body.innerHTML = `
-            <div class="p-4 space-y-3 border-b border-slate-100">
-              <div class="flex items-center gap-4">
-                <div class="kg-note-ring w-16 h-16 shrink-0"><div class="w-full h-full rounded-full bg-slate-900 text-white text-lg font-black flex items-center justify-center">${esc(displayName.slice(0,2).toUpperCase())}</div></div>
-                <div class="flex-1 grid grid-cols-3 text-center">
-                  <div><div class="text-sm font-black kg-dark">${myPosts.length}</div><div class="text-[10.5px] kg-muted">Gönderi</div></div>
-                  <div><div id="kgStatFollowers" class="text-sm font-black kg-dark">0</div><div class="text-[10.5px] kg-muted">Takipçi</div></div>
-                  <div><div id="kgStatFollowing" class="text-sm font-black kg-dark">0</div><div class="text-[10.5px] kg-muted">Takip</div></div>
-                </div>
-              </div>
-              <div class="space-y-0.5">
-                <div class="text-sm font-black kg-dark flex items-center gap-1.5">
-                  <span>${esc(displayName)}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black text-white" style="background:#0095F6;">✓ PRO Galeri</span>
-                </div>
-                <div class="text-[11px] kg-muted font-semibold">Filo: ${(state && state.vehicles && isMe) ? state.vehicles.length : 4} Araç • İtibar: ${(state && isMe) ? (state.itibar||100) : 98}/100</div>
-                <div class="flex items-center justify-between gap-2">
-                  <div id="kgProfBioText" class="text-xs kg-dark">${esc((isMe && state && state.kgBio) || 'Uzun yol kaptanı • Türkiye & Avrupa hattı lojistik notları.')}</div>
-                  ${isMe ? `<button type="button" id="btnKgEditBio" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-black shrink-0">Bio Düzenle</button>` : ''}
-                </div>
-                <button type="button" id="btnKgToTirbenden" class="text-[11.5px] font-extrabold kg-link pt-0.5">🚛 tirbenden.com/${esc(key)} • ${activeAdsCnt} Aktif İlan ›</button>
-              </div>
-              ${!isMe ? `
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                  <button type="button" id="btnKgFollow" class="kg-btn-follow py-2 rounded-xl text-xs font-black">${isFol ? 'Takip Ediliyor ✓' : 'Takip Et'}</button>
-                  <button type="button" id="btnKgTelsizMsg" class="kg-btn-gray py-2 rounded-xl text-xs font-black">Telsiz Mesaj</button>
-                </div>
-              ` : ''}
-            </div>
-            <div class="grid grid-cols-3 border-b border-slate-200 text-xs font-black text-center">
-              ${[['posts','Yazılar'],['reposts','Tekrar Payl.'],['likes','Beğeniler']].map(([k, lbl]) => `
-                <button type="button" data-kgptab="${k}" class="py-2.5 ${tab===k ? 'kg-dark border-b-2 border-slate-900' : 'kg-muted'}">${lbl}</button>
-              `).join('')}
-            </div>
-            <div>${(tab==='posts' ? myPosts : tab==='likes' ? _kgPosts.filter(p => _kgLiked.has(p.id)) : _kgPosts.filter(p => p.repost_by)).map(renderKgPostCard).join('') || `<div class="p-6 text-center text-xs kg-muted font-bold">Henüz yazı bulunmuyor.</div>`}</div>
-          `;
-          $('btnKgToTirbenden').onclick = () => {
-            $('kaptangramAppModal').classList.add('hidden');
-            window.openTirbendenPortal(key);
-          };
-          if ($('btnKgFollow')) $('btnKgFollow').onclick = () => {
-            if (_kgFollowing.has(key)) _kgFollowing.delete(key); else _kgFollowing.add(key);
-            const c = getCreds();
-            if (Cloud && Cloud.client) {
-              Cloud.client.rpc('toggle_kaptangram_follow', { p_username_key: getKey(), p_session_token: c.token || '', p_target_id: key, p_pass_hash: c.pwHash || '' }).catch(() => {});
-            }
-            renderKgProfile(targetId, tab);
-          };
-          if ($('btnKgTelsizMsg')) $('btnKgTelsizMsg').onclick = () => toast(`@${displayName} kaptanına telsiz mesaj penceresi hazır!`, 'good');
-          if ($('btnKgEditBio')) {
-            $('btnKgEditBio').onclick = () => {
-              showModal('Biyografini Düzenle', `
-                <div class="space-y-2.5 text-xs">
-                  <textarea id="kgBioIn" rows="3" maxlength="140" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">${esc((state && state.kgBio) || '')}</textarea>
-                  <button type="button" id="btnKgSaveBio" class="btn-brand w-full py-2 rounded-xl text-xs font-black">Kaydet</button>
-                </div>`);
-              $('btnKgSaveBio').onclick = async () => {
-                const nb = ($('kgBioIn').value || '').trim();
-                state.kgBio = nb; saveAccounts(true);
-                if (Cloud && Cloud.client) {
-                  await Cloud.client.rpc('update_kaptangram_bio', { p_username_key: getKey(), p_session_token: (getCreds().token || ''), p_bio: nb }).catch(() => {});
-                }
-                hideModal();
-                toast('Biyografin güncellendi!', 'good');
-                renderKgProfile(targetId, tab);
-              };
-            };
-          }
-          // Canlı takipçi / takip / biyografi istatistiklerini sunucudan çek
-          if (Cloud && Cloud.client) {
-            Cloud.client.rpc('get_kaptangram_profile_stats', { p_target_user_id: key }).then(({ data }) => {
-              if (data && data.ok) {
-                if ($('kgStatFollowers')) $('kgStatFollowers').textContent = String(data.followers || 0);
-                if ($('kgStatFollowing')) $('kgStatFollowing').textContent = String(data.following || 0);
-                if ($('kgProfBioText') && data.bio) $('kgProfBioText').textContent = data.bio;
-              }
-            }).catch(() => {});
-          }
-          body.querySelectorAll('[data-kgptab]').forEach(b => { b.onclick = () => renderKgProfile(targetId, b.getAttribute('data-kgptab')); });
-          bindKgPostActions(body);
-        }
-
-        function renderKgNotifs() {
-          _kgTab = 'notifs'; setKgActiveNav('notifs');
-          $('kgAppBody').innerHTML = `
-            <div class="p-3.5 space-y-2.5">
-              <div class="text-xs font-black kg-dark">Bildirimler</div>
-              <div class="p-6 text-center text-xs kg-muted font-bold">Henüz yeni bildirim yok.</div>
-            </div>`;
-        }
-
-        function openKgComposeModal() {
-          // Fotoğraf ekleme butonu KESİNLİKLE yok — sadece yazı (max 280 karakter)
-          showModal('✍️ Yeni Yazı Paylaş', `
-            <div class="space-y-2.5 text-xs">
-              <textarea id="kgNewPostText" rows="4" maxlength="280" placeholder="Yol durumu, filo haberi veya kısa bir kaptan notu yaz... (#etiket ve @kaptan desteklenir)" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
-              <div class="flex items-center justify-between text-[10.5px]">
-                <div class="flex flex-wrap gap-1">
-                  ${['#TonajOnline','#BoluKoridoru','#Tirbenden'].map(tg => `<button type="button" data-inskg="${tg}" class="px-2 py-0.5 rounded-full bg-slate-100 text-blue-600 font-bold">${tg}</button>`).join('')}
-                </div>
-                <span id="kgCharCnt" class="font-black text-slate-500">0/280</span>
-              </div>
-              <button type="button" id="btnKgPublishPost" class="btn-brand w-full py-2.5 rounded-xl text-xs font-black">Paylaş</button>
-            </div>
-          `);
-          $('kgNewPostText').oninput = () => { $('kgCharCnt').textContent = `${$('kgNewPostText').value.length}/280`; };
-          document.querySelectorAll('[data-inskg]').forEach(b => {
-            b.onclick = () => { $('kgNewPostText').value = ($('kgNewPostText').value + ' ' + b.getAttribute('data-inskg')).trim().slice(0,280); $('kgCharCnt').textContent = `${$('kgNewPostText').value.length}/280`; };
-          });
-          let _kgPosting = false;
-          $('btnKgPublishPost').onclick = async () => {
-            if (_kgPosting) return;
-            const txt = ($('kgNewPostText').value || '').trim();
-            if (!txt) return toast('Boş yazı paylaşılamaz.', 'bad');
-            _kgPosting = true;
-            $('btnKgPublishPost').disabled = true;
-            $('btnKgPublishPost').textContent = 'Paylaşılıyor...';
-            const city = (typeof CITIES !== 'undefined' && CITIES[state.currentCityId] && CITIES[state.currentCityId].name) || 'İstanbul';
-            const c = getCreds();
-            if (!Cloud || !Cloud.client) {
-              _kgPosting = false;
-              $('btnKgPublishPost').disabled = false;
-              $('btnKgPublishPost').textContent = 'Paylaş';
-              return toast('Paylaşmak için sunucu bağlantısı gerekiyor.', 'bad');
-            }
-            const { data, error } = await Cloud.client.rpc('publish_kaptangram_post', {
-              p_username_key: getKey(), p_session_token: c.token || '', p_content: txt, p_city_name: city, p_pass_hash: c.pwHash || ''
-            });
-            if (error || !data || !data.ok || !data.post) {
-              _kgPosting = false;
-              $('btnKgPublishPost').disabled = false;
-              $('btnKgPublishPost').textContent = 'Paylaş';
-              return toast((data && data.error) || (error && error.message) || 'Gönderi kaydedilemedi.', 'bad');
-            }
-            const newPost = Object.assign({ comments: [] }, data.post);
-            _kgPosts.unshift(newPost);
-            if (typeof hideModal === 'function') hideModal();
-            toast('Yazın KaptanGram akışına kalıcı olarak kaydedildi!', 'good');
-            renderKgFeed();
-          };
-        }
-
-        function openKgNoteModal() {
-          showModal('💬 24 Saatlik Kısa Yol Notu', `
-            <div class="space-y-2.5 text-xs">
-              <input id="kgNoteInput" type="text" maxlength="32" placeholder="Örn: Bolu sisli, Konvoy 22:00..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-              <div class="text-[10px] text-slate-500">Maksimum 32 karakter • 24 saat görünür kalır.</div>
-              <button type="button" id="btnKgSaveNote" class="btn-brand w-full py-2 rounded-xl text-xs font-black">Notu Paylaş</button>
-            </div>
-          `);
-          let _kgSavingNote = false;
-          $('btnKgSaveNote').onclick = async () => {
-            if (_kgSavingNote) return;
-            const txt = ($('kgNoteInput').value || '').trim();
-            if (!txt) return;
-            _kgSavingNote = true;
-            $('btnKgSaveNote').disabled = true;
-            const c = getCreds();
-            if (!Cloud || !Cloud.client) {
-              _kgSavingNote = false; $('btnKgSaveNote').disabled = false;
-              return toast('Sunucu bağlantısı gerekiyor.', 'bad');
-            }
-            const { data, error } = await Cloud.client.rpc('publish_kaptangram_note', {
-              p_username_key: getKey(), p_session_token: c.token || '', p_note_text: txt, p_pass_hash: c.pwHash || ''
-            });
-            if (error || !data || !data.ok) {
-              _kgSavingNote = false; $('btnKgSaveNote').disabled = false;
-              return toast((data && data.error) || (error && error.message) || 'Not kaydedilemedi.', 'bad');
-            }
-            _kgNotes = _kgNotes.filter(n => n.user_id !== getKey());
-            _kgNotes.unshift({ user_id: getKey(), username: getUser(), note_text: txt });
-            if (typeof hideModal === 'function') hideModal();
-            toast('24 saatlik yol notun yayında!', 'good');
-            renderKgFeed();
-          };
-        }
-
-        function renderKgCurrentView() {
-          if (_kgTab === 'explore') renderKgExplore();
-          else if (_kgTab === 'notifs') renderKgNotifs();
-          else if (_kgTab === 'profile') renderKgProfile(_kgProfileTarget);
-          else renderKgFeed();
-        }
-
-        window.openKaptanGramApp = async function(tab, targetUser) {
-          $('kaptangramAppModal').classList.remove('hidden');
-          if ($('kgTopHandle')) $('kgTopHandle').textContent = '@' + getKey();
-          await loadKgData();
-          if (tab === 'profile') { _kgProfileTarget = targetUser || getKey(); renderKgProfile(_kgProfileTarget); }
-          else renderKgFeed();
-        };
-        // Kokpit KaptanGram butonunu doğrudan yeni Instagram tarzı Kaptangram uygulamasına bağla
-        window.openKaptanGramModal = () => window.openKaptanGramApp('feed');
-        if ($('tileKaptanGram')) $('tileKaptanGram').onclick = () => window.openKaptanGramApp('feed');
-
-        if ($('btnKgCloseToGame')) $('btnKgCloseToGame').onclick = () => $('kaptangramAppModal').classList.add('hidden');
-        if ($('btnKgHeaderHome')) $('btnKgHeaderHome').onclick = () => renderKgFeed();
-        if ($('btnKgHeaderNotif')) $('btnKgHeaderNotif').onclick = () => renderKgNotifs();
-        if ($('btnKgHeaderCompose')) $('btnKgHeaderCompose').onclick = () => openKgComposeModal();
-        if ($('btnKgNavCompose')) $('btnKgNavCompose').onclick = () => openKgComposeModal();
-        document.querySelectorAll('#kaptangramAppModal .kg-nav-btn').forEach(b => {
-          b.onclick = () => {
-            const t = b.getAttribute('data-kgtab');
-            if (t === 'feed') renderKgFeed();
-            else if (t === 'explore') renderKgExplore();
-            else if (t === 'notifs') renderKgNotifs();
-            else if (t === 'profile') { _kgProfileTarget = getKey(); renderKgProfile(getKey()); }
-          };
-        });
-
-        // Pazar -> 2. El ekranına "Tırbenden.com Web Portalını Aç" 3D banner butonu ekle
-        const _origRenderMarketTK = (typeof renderMarketView === 'function') ? renderMarketView : null;
-        if (_origRenderMarketTK) {
-          renderMarketView = function() {
-            const r = _origRenderMarketTK.apply(this, arguments);
-            const mv = $('view-market');
-            if (mv && !$('btnLaunchTirbendenBanner')) {
-              const bar = document.createElement('button');
-              bar.id = 'btnLaunchTirbendenBanner';
-              bar.type = 'button';
-              bar.className = 'w-full rounded-xl p-2.5 flex items-center justify-between gap-2 text-left mb-2';
-              bar.style.cssText = 'background:#3F475F;color:#FFFFFF;border-bottom:4px solid #1E2436;';
-              bar.innerHTML = `<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded font-black text-[11px]" style="background:#FFE800;color:#111827;">tırbenden.com</span><span class="text-[11px] font-extrabold">2. El Tır & Noter Portalını Aç</span></div><span class="text-xs font-black text-amber-300">Aç ›</span>`;
-              bar.onclick = () => window.openTirbendenPortal();
-              mv.insertBefore(bar, mv.firstChild);
-            }
-            return r;
-          };
-        }
-      })(); } catch (e) { console.error('[v1.2.24 Tirbenden/Kaptangram]', e); }
-
-
-      // ======================================================================
-      // TONAJ Online v1.2.24 — MEGA FIX RUNTIME (19-POINT OVERHAUL)
-      // ======================================================================
-      try { (function initTonajV1224MegaFix() {
-        window.closeModal = function() { if (typeof hideModal === 'function') hideModal(); };
-        const getCreds = () => (Cloud && Cloud.getAuthCreds) ? Cloud.getAuthCreds() : { token: '', pwHash: '' };
-        const getKey = () => String((state && state.username) || 'kaptan').trim().toLowerCase();
-        const getUser = () => String((state && state.username) || 'Kaptan').trim();
-        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
-        const fmtTry = (n) => '₺' + Number(n || 0).toLocaleString('tr-TR');
-
-        // --------------------------------------------------------------------
-        // A) TÜM EMOJİLERİ KRİSP SVG İKONLARA ÇEVİR (OYUN + TIRBENDEN + KAPTANGRAM)
-        // --------------------------------------------------------------------
-        const nbIcon = (name, sz='w-4 h-4') => `<img src="assets/icons/${name}.webp" class="inline-block ${sz} object-contain align-[-3px] pointer-events-none select-none" alt="" />`;
-        const SVG_ICONS = {
-          truck: nbIcon('ic_semi'),
-          delivery: nbIcon('ic_truck'),
-          heart: nbIcon('ic_heart'),
-          heartO: nbIcon('ic_heart_empty'),
-          chat: nbIcon('ic_chat'),
-          search: nbIcon('ic_search'),
-          trash: nbIcon('ic_trash'),
-          lock: nbIcon('ic_lock'),
-          star: nbIcon('ic_star'),
-          fuel: nbIcon('ic_fuel'),
-          wrench: nbIcon('ic_wrench'),
-          snow: nbIcon('ic_snow'),
-          rain: nbIcon('ic_rain'),
-          fog: nbIcon('ic_fog'),
-          sun: nbIcon('ic_sun'),
-          bolt: nbIcon('ic_bolt'),
-          fire: nbIcon('ic_fire'),
-          bank: nbIcon('ic_banka'),
-          company: nbIcon('ic_sirket'),
-          tag: nbIcon('ic_tag'),
-          globe: nbIcon('ic_globe'),
-          map: nbIcon('ic_harita'),
-          compass: nbIcon('ic_compass'),
-          doc: nbIcon('ic_ihaleler'),
-          license: nbIcon('ic_ehliyet'),
-          chart: nbIcon('ic_finans'),
-          news: nbIcon('ic_yol_postasi'),
-          box: nbIcon('ic_box'),
-          cart: nbIcon('ic_market'),
-          alert: nbIcon('ic_warn'),
-          scale: nbIcon('ic_scale'),
-          trophy: nbIcon('ic_trophy'),
-          medal: nbIcon('ic_kursu'),
-          crown: nbIcon('ic_crown'),
-          gem: nbIcon('ic_diamond'),
-          user: nbIcon('ic_user'),
-          handshake: nbIcon('ic_handshake'),
-          cash: nbIcon('ic_money'),
-          gift: nbIcon('ic_davet'),
-          book: nbIcon('ic_seyir_defteri'),
-          guide: nbIcon('ic_rehber'),
-          edit: nbIcon('ic_edit'),
-          repeat: nbIcon('ic_repeat'),
-          bookmark: nbIcon('ic_bookmark'),
-          camera: nbIcon('ic_camera'),
-          coffee: nbIcon('ic_coffee'),
-          timer: nbIcon('ic_timer'),
-          pin: nbIcon('ic_pin'),
-          shield: nbIcon('ic_shield'),
-          sleep: nbIcon('ic_sleep'),
-          check: nbIcon('ic_check'),
-          cross: nbIcon('ic_cross'),
-          bell: nbIcon('ic_bell'),
-          settings: nbIcon('ic_settings'),
-          target: nbIcon('ic_gorevler'),
-          bug: nbIcon('ic_hata_bildir'),
-          support: nbIcon('ic_canli_destek'),
-          road: nbIcon('ic_road'),
-          thumb: nbIcon('ic_thumb'),
-          wave: nbIcon('ic_wave'),
-          cool: nbIcon('ic_cool'),
-          robot: nbIcon('ic_robot'),
-          tr: nbIcon('ic_tr'),
-          eu: nbIcon('ic_eu')
-        };
-        const EMOJI_MAP = {
-          '🚛': SVG_ICONS.truck, '🚚': SVG_ICONS.delivery, '❤️': SVG_ICONS.heart, '🤍': SVG_ICONS.heartO,
-          '💬': SVG_ICONS.chat, '🔍': SVG_ICONS.search, '🔎': SVG_ICONS.search, '🗑️': SVG_ICONS.trash, '🔒': SVG_ICONS.lock,
-          '⭐': SVG_ICONS.star, '★': SVG_ICONS.star, '⛽': SVG_ICONS.fuel, '🔧': SVG_ICONS.wrench, '🛠️': SVG_ICONS.wrench,
-          '❄️': SVG_ICONS.snow, '☀️': SVG_ICONS.sun, '🌧️': SVG_ICONS.rain, '🌫️': SVG_ICONS.fog,
-          '🌦️': SVG_ICONS.sun, '⚡': SVG_ICONS.bolt, '🏦': SVG_ICONS.bank, '🏷️': SVG_ICONS.tag,
-          '🌐': SVG_ICONS.globe, '📜': SVG_ICONS.doc, '📋': SVG_ICONS.license, '📰': SVG_ICONS.news,
-          '📦': SVG_ICONS.box, '⚠️': SVG_ICONS.alert, '🚨': SVG_ICONS.alert, '🏆': SVG_ICONS.trophy,
-          '👑': SVG_ICONS.crown, '💎': SVG_ICONS.gem, '👤': SVG_ICONS.user, '🤝': SVG_ICONS.handshake,
-          '💵': SVG_ICONS.cash, '💰': SVG_ICONS.cash, '🎁': SVG_ICONS.gift, '📖': SVG_ICONS.book, '📘': SVG_ICONS.guide,
-          '✍️': SVG_ICONS.edit, '✏️': SVG_ICONS.edit, '🔄': SVG_ICONS.repeat, '🔖': SVG_ICONS.bookmark,
-          '📸': SVG_ICONS.camera, '📷': SVG_ICONS.camera, '⚖️': SVG_ICONS.scale,
-          '🚀': SVG_ICONS.bolt, '🔥': SVG_ICONS.fire, '⏱️': SVG_ICONS.timer, '⏰': SVG_ICONS.timer, '🟨': SVG_ICONS.star,
-          '🇹🇷': SVG_ICONS.tr, '🇪🇺': SVG_ICONS.eu,
-          '🇬🇧': '<span class="px-1 py-0.5 rounded bg-blue-700 text-white text-[9px] font-black">EN</span>',
-          '🇩🇪': '<span class="px-1 py-0.5 rounded bg-amber-600 text-white text-[9px] font-black">DE</span>',
-          '🏢': SVG_ICONS.company, '🛒': SVG_ICONS.cart, '🏅': SVG_ICONS.medal, '🥇': SVG_ICONS.medal,
-          '🎯': SVG_ICONS.target, '🗺️': SVG_ICONS.map, '🧭': SVG_ICONS.compass, '✨': SVG_ICONS.star,
-          '☕': SVG_ICONS.coffee, '🐛': SVG_ICONS.bug, '🐞': SVG_ICONS.bug, '📊': SVG_ICONS.chart,
-          '📈': nbIcon('ic_siralama'), '🛟': SVG_ICONS.support, '📍': SVG_ICONS.pin, '🛡️': SVG_ICONS.shield,
-          '😴': SVG_ICONS.sleep, '🌙': SVG_ICONS.sleep, '✅': SVG_ICONS.check, '❌': SVG_ICONS.cross,
-          '🔔': SVG_ICONS.bell, '⚙️': SVG_ICONS.settings, '🛣️': SVG_ICONS.road, '👍': SVG_ICONS.thumb,
-          '👋': SVG_ICONS.wave, '😎': SVG_ICONS.cool, '🤖': SVG_ICONS.robot
-        };
-        const EMOJI_RE = new RegExp(Object.keys(EMOJI_MAP).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-
-        function replaceEmojisInNode(root) {
-          if (!root) return;
-          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-          const toFix = [];
-          let n;
-          while ((n = walker.nextNode())) {
-            const p = n.parentElement;
-            if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA' || p.tagName === 'INPUT') continue;
-            if (EMOJI_RE.test(n.nodeValue)) {
-              EMOJI_RE.lastIndex = 0;
-              toFix.push(n);
-            }
-          }
-          toFix.forEach(tn => {
-            const span = document.createElement('span');
-            span.innerHTML = esc(tn.nodeValue).replace(EMOJI_RE, m => EMOJI_MAP[m] || '');
-            tn.parentNode && tn.parentNode.replaceChild(span, tn);
-          });
-        }
-
-        // --------------------------------------------------------------------
-        // B) TAM KAPSAMLI CANLI ÇOKLU DİL ÇEVİRİ MOTORU (TR / EN / DE)
-        // --------------------------------------------------------------------
-        const FULL_DICT = {
-          en: {
-            'Garaj': 'Garage', 'Pazar': 'Market', 'Seferler': 'Jobs', 'Birlik': 'Guild', 'Gelişim': 'Career',
-            'İhaleler': 'Tenders', 'Banka': 'Bank', 'Seyir Defteri': 'Logbook', 'Yenile': 'Refresh',
-            'Çark': 'Wheel', 'Ayarlar': 'Settings', 'Nasıl Oynanır?': 'How to Play?', 'Kapat': 'Close',
-            'Vazgeç': 'Cancel', 'Şoför Modu': 'Driver Mode', 'Patron Modu': 'Owner Mode',
-            'Günlük Kokpit Özeti': 'Daily Cockpit Summary', 'Gizle': 'Hide', 'Göster': 'Show',
-            'Özel Sefer Modları': 'Special Job Modes', 'Bölgesel Hava Durumu': 'Regional Weather',
-            'Bölgeler': 'Regions', 'Mevcut Konum': 'Current Location', 'Boş Transfer': 'Empty Transfer',
-            'Şehir Değiştir': 'Change City', 'Saatlik Yüksek Primli Rotalar': 'Hourly High-Bonus Routes',
-            'Galeri': 'Showroom', 'Kiralama': 'Leasing', 'Mağaza': 'Store', 'Ehliyet': 'License',
-            'Şirket': 'Company', 'Finans': 'Finance', 'Market': 'Shop', 'Yol Postası': 'Road Post',
-            'Tesisler & Tapu': 'Rest Stops', 'Nakliye Ambarı': 'Freight Depot', 'Lig & Ödül': 'League & Rewards',
-            'Sıralama': 'Rankings', 'Kürsü': 'Podium', 'Görevler': 'Quests', 'Vitrin': 'Showcase',
-            'Harita': 'Map', 'Hazine': 'Treasure', 'Eğlence': 'Crates', 'Usta-Çırak': 'Mentor',
-            'Davet Et': 'Invite', 'Destek': 'Support', 'Doldur': 'Refuel', 'Yedek Depo': 'Reserve Tank',
-            'Bakım': 'Repair', 'Profilde Sergile': 'Showcase', 'Sat': 'Sell', 'Kış Lastiği & Kar Zinciri': 'Winter Tires & Snow Chains',
-            'Eşleş & Başla': 'Match & Start', 'Seferi Başlat': 'Start Trip', 'Giriş Yap': 'Sign In',
-            'Bekleme Listesi': 'Waitlist', 'İlanlarım': 'My Listings', 'Profilim': 'My Profile',
-            'Anasayfa Vitrini': 'Featured Showcase', 'Kategoriler': 'Categories', 'Paylaş': 'Post',
-            'Akış': 'Feed', 'Gündem': 'Explore', 'Bildirim': 'Alerts', 'Profil': 'Profile',
-            'Noter Senetlerim': 'My Promissory Notes', 'Kaptan IBAN & Havale': 'Captain IBAN & Wire'
-          },
-          de: {
-            'Garaj': 'Garage', 'Pazar': 'Markt', 'Seferler': 'Aufträge', 'Birlik': 'Gilde', 'Gelişim': 'Karriere',
-            'İhaleler': 'Ausschreib.', 'Banka': 'Bank', 'Seyir Defteri': 'Fahrtenbuch', 'Yenile': 'Aktualis.',
-            'Çark': 'Glücksrad', 'Ayarlar': 'Einstellungen', 'Nasıl Oynanır?': 'Spielanleitung', 'Kapat': 'Schließen',
-            'Vazgeç': 'Abbrechen', 'Şoför Modu': 'Fahrer-Modus', 'Patron Modu': 'Chef-Modus',
-            'Günlük Kokpit Özeti': 'Tägliche Cockpit-Übersicht', 'Gizle': 'Ausblenden', 'Göster': 'Anzeigen',
-            'Özel Sefer Modları': 'Spezial-Aufträge', 'Bölgesel Hava Durumu': 'Regionales Wetter',
-            'Bölgeler': 'Regionen', 'Mevcut Konum': 'Aktueller Standort', 'Boş Transfer': 'Leerfahrt',
-            'Şehir Değiştir': 'Stadt wechseln', 'Saatlik Yüksek Primli Rotalar': 'Stündliche Bonus-Routen',
-            'Galeri': 'Händler', 'Kiralama': 'Leasing', 'Mağaza': 'Shop', 'Ehliyet': 'Führerschein',
-            'Şirket': 'Firma', 'Finans': 'Finanzen', 'Market': 'Laden', 'Yol Postası': 'Straßenpost',
-            'Tesisler & Tapu': 'Raststätten', 'Nakliye Ambarı': 'Frachtlager', 'Lig & Ödül': 'Liga & Preise',
-            'Sıralama': 'Rangliste', 'Kürsü': 'Podium', 'Görevler': 'Aufgaben', 'Vitrin': 'Vitrine',
-            'Harita': 'Karte', 'Hazine': 'Schatz', 'Eğlence': 'Kisten', 'Usta-Çırak': 'Mentor',
-            'Davet Et': 'Einladen', 'Destek': 'Support', 'Doldur': 'Tanken', 'Yedek Depo': 'Reservetank',
-            'Bakım': 'Wartung', 'Profilde Sergile': 'Ausstellen', 'Sat': 'Verkaufen', 'Kış Lastiği & Kar Zinciri': 'Winterreifen & Ketten',
-            'Eşleş & Başla': 'Starten', 'Seferi Başlat': 'Fahrt starten', 'Giriş Yap': 'Anmelden',
-            'Bekleme Listesi': 'Warteliste', 'İlanlarım': 'Meine Anzeigen', 'Profilim': 'Mein Profil',
-            'Anasayfa Vitrini': 'Top-Vitrine', 'Kategoriler': 'Kategorien', 'Paylaş': 'Teilen',
-            'Akış': 'Feed', 'Gündem': 'Entdecken', 'Bildirim': 'Mitteil.', 'Profil': 'Profil',
-            'Noter Senetlerim': 'Meine Wechsel', 'Kaptan IBAN & Havale': 'Kapitän-IBAN & Überweisung'
-          }
-        };
-        const _origTextMap = new WeakMap();
-        function translateDomTree(root) {
-          const lang = (window.getTonajLang && window.getTonajLang()) || 'tr';
-          const dict = FULL_DICT[lang] || null;
-          const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null);
-          let n;
-          while ((n = walker.nextNode())) {
-            const p = n.parentElement;
-            if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'INPUT' || p.tagName === 'TEXTAREA') continue;
-            const raw = n.nodeValue;
-            if (!raw || !raw.trim()) continue;
-            if (!_origTextMap.has(n)) _origTextMap.set(n, raw);
-            const orig = _origTextMap.get(n);
-            const trimmed = orig.trim();
-            if (lang === 'tr') {
-              if (n.nodeValue !== orig) n.nodeValue = orig;
-            } else if (dict && dict[trimmed]) {
-              const target = orig.replace(trimmed, dict[trimmed]);
-              if (n.nodeValue !== target) n.nodeValue = target;
-            }
-          }
-        }
-        const _prevApplyI18n = window.applyTonajI18n;
-        window.applyTonajI18n = function() {
-          if (typeof _prevApplyI18n === 'function') _prevApplyI18n();
-          translateDomTree(document.body);
-          replaceEmojisInNode(document.body);
-        };
-
-        // --------------------------------------------------------------------
-        // C) 100 ADET GALERİCİ AĞZI + 100 ADET YOL POSTASI / PUSULASI İÇERİĞİ
-        // --------------------------------------------------------------------
-        const GALERI_OPENERS = [
-          'HATASIZ BOYASIZ TRAMERSİZ!', 'DOSTA GİDER TEMİZ MAKİNE!', 'İLK SAHİBİNDEN UZUN YOL PRENSESİ!',
-          'YETKİLİ SERVİS BAKIMLI EFSANE!', 'BOLU YOKUŞUNDA NEFES KESMEZ!', 'AVRUPA HATTINA HAZIR CANAVAR!',
-          'GARAJ ARACI — TİTİZ KAPTANDAN!', 'MASRAFSIZ KONTAK ÇEVİR ÇALIŞ!', 'FİLO YENİLEME NEDENİYLE SATILIK!',
-          'EMSALSİZ TEMİZLİKTE KOLEKSİYONLUK!'
-        ];
-        const GALERI_BODIES = [
-          'Bakımları günü gününe yapıldı, lastikler %95 ayarında, kabin içi sıfır kokuyor.',
-          'Retarder ve şanzıman saat gibi işliyor, ekspertizde tek kusur çıkmaz.',
-          'Sadece asfalt ve otoban gördü, ağır şantiye yüküne hiç girmedi.',
-          'Mazotunu koy Münih seferine çık, yolda bırakmaz yüz güldürür.',
-          'Yağ yakma duman atma kesinlikle yok, motor performansı %98 ölçülüyor.',
-          'Uzun yolda yakıt cimrisi, çekişi efsane, dorseyle mükemmel uyumlu.',
-          'İç döşeme tertemiz, gece sürüşlerinde LED aydınlatma gündüz gibi yapıyor.',
-          'Tüm ağır bakımları geçen hafta tamamlandı, faturaları mevcut.',
-          'Kantar ve muayeneden tek seferde geçer, alıcısını hiç üzmez.',
-          'Pazarlık araç başında sünnettir, ciddi alıcılara telsizden detaylı bilgi verilir.'
-        ];
-        window.GALERI_AGZI_100 = [];
-        for (let i = 0; i < 10; i++) {
-          for (let j = 0; j < 10; j++) {
-            window.GALERI_AGZI_100.push(`${GALERI_OPENERS[i]} ${GALERI_BODIES[j]}`);
-          }
-        }
-
-        const YP_CITIES = ['Bolu Dağı', 'Pozantı Geçidi', 'Susurluk', 'Afyon Kavşağı', 'Kapıkule', 'Münih Hattı', 'İzmir Limanı', 'Mersin Koridoru', 'Ankara Çevre Yolu', 'Trabzon Sahil'];
-        const YP_EVENTS = [
-          { cat: 'yol_hava', h: 'hattında yoğun sis ve yavaşlama', b: 'Görüş mesafesi düştü; LED aydınlatma ve dikkatli sürüş öneriliyor.' },
-          { cat: 'yol_hava', h: 'koridorunda kar ve buzlanma uyarısı', b: 'Kış lastiği takılı çekiciler +%35 navlun priminden hasarsız yararlanıyor.' },
-          { cat: 'piyasa', h: 'lojistik merkezinde navlun talebi patladı', b: 'Bölgeden çıkan acil paletli ve soğuk zincir yüklerinde fiyatlar tırmanıyor.' },
-          { cat: 'piyasa', h: '2. el çekici piyasasında hareketli saatler', b: 'Tırbenden üzerinde ekspertizli ve senetli ilanlara kaptan ilgisi yüksek.' },
-          { cat: 'rekorlar', h: 'rotasında yeni hız ve verimlilik rekoru', b: 'Zincirleme sefer bonusu yakalayan filolar günlük kârda zirveye çıktı.' },
-          { cat: 'yol_hava', h: 'kantar noktasında sıkı tonaj denetimi', b: 'Tonaj aşımı yapan araçlara ağır ceza ve kısa süreli trafikten men uygulanıyor.' },
-          { cat: 'piyasa', h: 'akaryakıt ve dinlenme tesislerinde yoğunluk', b: 'Tapu sahibi kaptanların pasif komisyon gelirleri bu saatlerde pik yaptı.' },
-          { cat: 'rekorlar', h: 'özel e-Plaka koleksiyoncuları yarışta', b: 'Nadir il plakaları açık artırmada yüksek tekliflerle el değiştiriyor.' },
-          { cat: 'piyasa', h: 'nakliye ambarında taşeron fırsatları', b: 'Yüksek seviye filolar ambara %10-%15 komisyonlu yeni seferler bıraktı.' },
-          { cat: 'yol_hava', h: 'otoyolunda gece ekspres trafiği açık', b: 'Gece sürüşü bonusundan faydalanmak isteyen şoförler için zemin kuru ve akıcı.' }
-        ];
-        window.YOL_POSTASI_100 = [];
-        for (let i = 0; i < 10; i++) {
-          for (let j = 0; j < 10; j++) {
-            window.YOL_POSTASI_100.push({
-              category: YP_EVENTS[j].cat,
-              headline: `${YP_CITIES[i]} ${YP_EVENTS[j].h}`,
-              body: YP_EVENTS[j].b,
-              actor_username: YP_EVENTS[j].cat === 'yol_hava' ? 'Yol Pusulası' : 'Piyasa Masası',
-              created_at: new Date(Date.now() - (i * 10 + j) * 600000).toISOString()
-            });
-          }
-        }
-        // Yol Postası boş kalırsa 100 maddelik havuzdan rastgele 12 haber çek
-        const _origYpModal = window.openYolPostasiModal;
-        window.openYolPostasiModal = async function(cat) {
-          if (typeof _origYpModal === 'function') await _origYpModal(cat);
-          setTimeout(() => {
-            const list = $('v1224YolPostasiList');
-            if (list && list.children.length <= 3) {
-              const pool = window.YOL_POSTASI_100.slice().sort(() => Math.random() - 0.5).slice(0, 12);
-              list.innerHTML = pool.map(r => `<article class="card-solid rounded-xl p-2.5 border border-slate-200 space-y-1">
-                <div class="flex items-center justify-between text-[9.5px] text-slate-400 font-bold">
-                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-black uppercase">${esc(r.category)}</span>
-                  <span>${esc(r.actor_username)}</span>
-                </div>
-                <h4 class="text-xs font-black text-slate-900 leading-snug">${esc(r.headline)}</h4>
-                <p class="text-[10.5px] text-slate-600 leading-relaxed">${esc(r.body)}</p>
-              </article>`).join('');
-            }
-            replaceEmojisInNode($('modalBox'));
-          }, 550);
-        };
-
-        // --------------------------------------------------------------------
-        // D) RASTGELE BENZERSİZ IBAN + KREDİ NOTUNA GÖRE GÜNLÜK HAVALE LİMİTİ
-        // --------------------------------------------------------------------
-        function getOrGenLocalIban() {
-          if (!state) return 'TR-TNJ-4821-9314';
-          if (!state.kaptanIban || state.kaptanIban.includes('0000-0000')) {
-            const a = Math.floor(1000 + Math.random() * 9000);
-            const b = Math.floor(1000 + Math.random() * 9000);
-            state.kaptanIban = `TR-TNJ-${a}-${b}`;
-            saveAccounts(true);
-          }
-          return state.kaptanIban;
-        }
-        function getIbanLimitByScore(sc) {
-          const s = Number(sc || 540);
-          if (s >= 850) return 5000000;
-          if (s >= 750) return 3000000;
-          if (s >= 650) return 1500000;
-          if (s >= 550) return 750000;
-          return 250000;
+          return String(raw || '').trim().toUpperCase();
         }
         window.openKaptanIbanModal = async function() {
           const c = getCreds();
           const score = Number((state && state.bank && state.bank.score) || 540);
-          let myIban = getOrGenLocalIban();
+          let myIban = normalizeIbanInput(getOrGenLocalIban());
           let dailyLimit = getIbanLimitByScore(score);
+          let remainingLimit = dailyLimit;
           let logs = [];
+          let loadErrMsg = '';
           try {
             if (Cloud && Cloud.client) {
-              const { data } = await Cloud.client.rpc('rpc_get_my_iban', { p_username_key: getKey(), p_session_token: c.token || '' });
-              if (data && data.ok && data.iban && !data.iban.includes('0000-0000')) {
-                myIban = data.iban;
+              const { data, error } = await Cloud.client.rpc('rpc_get_my_iban', { p_username_key: getKey(), p_session_token: c.token || '' });
+              if (error) {
+                console.error('[IBAN] rpc_get_my_iban error:', error);
+                loadErrMsg = `Sunucu hatası [${error.code || 'RPC'}]: ${error.message || 'Bilinmeyen hata'}`;
+              } else if (data && data.ok && data.iban && !data.iban.includes('0000-0000')) {
+                myIban = normalizeIbanInput(data.iban);
                 state.kaptanIban = myIban;
                 if (data.daily_limit) dailyLimit = Number(data.daily_limit);
+                if (typeof data.remaining_limit === 'number') remainingLimit = Number(data.remaining_limit);
                 logs = Array.isArray(data.logs) ? data.logs : [];
+              } else if (data && data.error) {
+                console.error('[IBAN] rpc_get_my_iban rejected:', data);
+                loadErrMsg = data.code ? `[${data.code}] ${data.error}` : data.error;
               }
             }
-          } catch (e) {}
+          } catch (e) {
+            console.error('[IBAN] rpc_get_my_iban exception:', e);
+            loadErrMsg = `Bağlantı hatası: ${e && e.message ? e.message : String(e)}`;
+          }
 
+          const myKey = getKey();
           showModal('Kaptan IBAN & Havale', `
             <div class="space-y-2.5 text-xs">
               <div class="rounded-xl p-3 bg-slate-900 text-white flex items-center justify-between gap-2">
                 <div>
                   <div class="text-[9.5px] text-slate-400 font-bold uppercase">Senin Benzersiz Kaptan IBAN Numaran</div>
                   <div id="myIbanCode" class="text-sm font-black tracking-wider text-amber-300">${esc(myIban)}</div>
-                  <div class="text-[9.5px] text-sky-300 font-bold mt-0.5">Kredi Notu: ${score} • Günlük Havale Limiti: ${fmtTry(dailyLimit)}</div>
+                  <div class="text-[9.5px] text-sky-300 font-bold mt-0.5">Kredi Notu: ${score} • Günlük Limit: ${fmtTry(dailyLimit)} (Kalan: ${fmtTry(remainingLimit)})</div>
                 </div>
                 <button type="button" id="btnCopyIban" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white text-[10px] font-extrabold">Kopyala</button>
               </div>
+              <div id="ibanErrBox" class="${loadErrMsg ? '' : 'hidden '}rounded-xl p-2 bg-rose-500/15 border border-rose-500/40 text-rose-500 text-[10.5px] font-bold">${esc(loadErrMsg)}</div>
               <div class="card-solid rounded-xl p-2.5 space-y-2 border border-slate-200">
                 <div class="text-[10.5px] font-black text-slate-800">IBAN ile Havale (%2 İşlem Ücreti)</div>
                 <input id="ibanTarget" type="text" placeholder="Alıcı IBAN (TR-TNJ-XXXX-XXXX)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs uppercase" />
-                <input id="ibanAmount" type="number" min="1000" max="${dailyLimit}" step="1000" placeholder="Tutar (Maks: ${fmtTry(dailyLimit)})" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                <input id="ibanAmount" type="number" min="1000" max="${dailyLimit}" step="100" placeholder="Tutar (Min: ₺1.000 • Maks: ${fmtTry(remainingLimit)})" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                <div id="ibanFeePreview" class="text-[10px] font-bold text-slate-500">En az ₺1.000 gir • Komisyon: %2</div>
                 <input id="ibanNote" type="text" maxlength="80" placeholder="Açıklama (opsiyonel)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
                 <button id="btnSendIban" type="button" class="btn-brand w-full py-2 rounded-xl text-xs font-extrabold">Havale Gönder</button>
               </div>
-              <div class="space-y-1 max-h-36 overflow-y-auto">
+              <div class="space-y-1 max-h-40 overflow-y-auto">
                 <div class="text-[10px] font-black text-slate-500 uppercase">Son Havale Kayıtları</div>
-                ${logs.length ? logs.map(l => `<div class="text-[10px] p-1.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between">
-                  <span>${esc(l.sender_iban)} → ${esc(l.receiver_iban)}</span>
-                  <b class="text-slate-900">${fmtTry(l.amount_tl)}</b>
-                </div>`).join('') : `<div class="text-[10px] text-slate-400">Henüz havale hareketi yok.</div>`}
+                ${logs.length ? logs.map(l => {
+                  const isOut = (l.sender_key && l.sender_key === myKey) || normalizeIbanInput(l.sender_iban) === myIban;
+                  const dt = l.created_at ? new Date(l.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+                  return `<div class="text-[10px] p-1.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${isOut ? '↗ ' + esc(l.receiver_iban) : '↙ ' + esc(l.sender_iban)}</div>
+                      <div class="text-[9px] text-slate-400 truncate">${esc(l.note || (isOut ? 'Giden Havale' : 'Gelen Havale'))}${dt ? ' • ' + dt : ''}</div>
+                    </div>
+                    <b class="${isOut ? 'text-rose-600' : 'text-emerald-600'} shrink-0">${isOut ? '-' : '+'}${fmtTry(Number(l.amount_tl || 0))}</b>
+                  </div>`;
+                }).join('') : `<div class="text-[10px] text-slate-400">Henüz havale hareketi yok.</div>`}
               </div>
             </div>
           `);
+
+          const showIbanErr = (msg) => {
+            const box = $('ibanErrBox');
+            if (box) { box.textContent = msg; box.classList.remove('hidden'); }
+            toast(msg, 'bad');
+          };
+          const clearIbanErr = () => {
+            const box = $('ibanErrBox');
+            if (box) { box.textContent = ''; box.classList.add('hidden'); }
+          };
+
           $('btnCopyIban').onclick = () => { try { navigator.clipboard.writeText(myIban); toast('IBAN kopyalandı!', 'good'); } catch (e) { toast(myIban, 'good'); } };
+          $('ibanAmount').oninput = () => {
+            const val = Math.floor(Number($('ibanAmount').value || 0));
+            const pv = $('ibanFeePreview');
+            if (!pv) return;
+            if (!Number.isFinite(val) || val < 1000) {
+              pv.textContent = 'En az ₺1.000 gir • Komisyon: %2';
+              return;
+            }
+            const fee = Math.max(1, Math.round(val * 0.02));
+            pv.textContent = `Tutar: ${fmtTry(val)} + %2 komisyon (${fmtTry(fee)}) = Toplam ${fmtTry(val + fee)}`;
+          };
+
           $('btnSendIban').onclick = async () => {
-            const target = ($('ibanTarget').value || '').trim().toUpperCase();
-            const amount = Number($('ibanAmount').value || 0);
+            clearIbanErr();
+            const rawTarget = ($('ibanTarget').value || '').trim();
+            const target = normalizeIbanInput(rawTarget);
+            const rawAmt = Number($('ibanAmount').value);
+            const amount = Number.isFinite(rawAmt) ? Math.floor(rawAmt) : 0;
             const note = ($('ibanNote').value || '').trim();
-            if (!target || amount < 1000) return toast('Geçerli IBAN ve en az ₺1.000 tutar gir.', 'bad');
-            if (amount > dailyLimit) return toast(`Kredi notuna (${score}) göre günlük limitin ${fmtTry(dailyLimit)}!`, 'bad');
-            if (!Cloud || !Cloud.client) return toast('Sunucu bağlantısı gerekir.', 'bad');
-            $('btnSendIban').disabled = true;
-            const { data, error } = await Cloud.client.rpc('rpc_iban_transfer', {
-              p_username_key: getKey(), p_session_token: c.token || '', p_target_iban: target, p_amount: Math.round(amount), p_note: note
-            });
-            if (error || !data || !data.ok) { toast((data && data.error) || 'Havale başarısız.', 'bad'); $('btnSendIban').disabled = false; return; }
-            state.cash = Number(data.new_cash); saveAccounts(true); renderAll();
-            toast(`${data.receiver} hesabına ${fmtTry(amount)} gönderildi.`, 'good');
-            window.openKaptanIbanModal();
+
+            if (!/^TR-TNJ-\d{4}-\d{4}$/.test(target)) {
+              return showIbanErr('Geçerli bir Kaptan IBAN gir (ör. TR-TNJ-8971-8400).');
+            }
+            if (target === myIban) {
+              return showIbanErr('Kendi IBAN hesabına havale yapamazsın.');
+            }
+            if (!Number.isInteger(amount) || amount < 1000) {
+              return showIbanErr('Minimum havale tutarı ₺1.000 olmalıdır (tam sayı gir).');
+            }
+            if (amount > remainingLimit) {
+              return showIbanErr(`Kredi notuna (${score}) göre günlük kalan havale limitin ${fmtTry(remainingLimit)}!`);
+            }
+            const feeEst = Math.max(1, Math.round(amount * 0.02));
+            const totalEst = amount + feeEst;
+            if (Number((state && state.cash) || 0) < totalEst) {
+              return showIbanErr(`Bakiye yetersiz (Tutar ${fmtTry(amount)} + %2 komisyon ${fmtTry(feeEst)} = ${fmtTry(totalEst)}).`);
+            }
+            if (!Cloud || !Cloud.client) {
+              return showIbanErr('Sunucu bağlantısı bulunamadı. İnternet bağlantını kontrol et.');
+            }
+
+            const btn = $('btnSendIban');
+            btn.disabled = true;
+            btn.textContent = 'Gönderiliyor...';
+            try {
+              const { data, error } = await Cloud.client.rpc('rpc_iban_transfer', {
+                p_username_key: getKey(),
+                p_session_token: c.token || '',
+                p_target_iban: target,
+                p_amount: amount,
+                p_note: note
+              });
+              if (error) {
+                console.error('[IBAN] rpc_iban_transfer DB error:', error);
+                const detail = `[${error.code || 'DB_ERR'}] ${error.message || 'Bilinmeyen veritabanı hatası'}${error.details ? ' — ' + error.details : ''}`;
+                showIbanErr(detail);
+                return;
+              }
+              if (!data || !data.ok) {
+                console.error('[IBAN] rpc_iban_transfer business error:', data);
+                const msg = (data && data.error)
+                  ? (data.code ? `[${data.code}] ${data.error}` : data.error)
+                  : 'Sunucudan geçersiz yanıt alındı.';
+                showIbanErr(msg);
+                return;
+              }
+              state.cash = Number(data.new_cash);
+              saveAccounts(true);
+              renderAll();
+              toast(`${data.receiver} (${target}) hesabına ${fmtTry(amount)} gönderildi (Komisyon: ${fmtTry(Number(data.fee || feeEst))}).`, 'good');
+              window.openKaptanIbanModal();
+            } catch (err) {
+              console.error('[IBAN] rpc_iban_transfer exception:', err);
+              showIbanErr(`İstemci/Ağ hatası: ${err && err.message ? err.message : String(err)}`);
+            } finally {
+              if ($('btnSendIban')) {
+                $('btnSendIban').disabled = false;
+                $('btnSendIban').textContent = 'Havale Gönder';
+              }
+            }
           };
         };
 
@@ -24182,10 +22460,15 @@
           function updateNextGoalStrip() {
             const txt = $('nextGoalTxt'), bar = $('nextGoalBar');
             if (!txt || !bar || !state) return;
-            const lvl = Number(state.level || 1);
-            const xp = Number(state.xp || 0);
-            const need = typeof xpForLevel === 'function' ? xpForLevel(lvl) : (lvl * 1500);
-            const pct = Math.max(4, Math.min(100, Math.round((xp / Math.max(1, need)) * 100)));
+            const li = typeof getLevelInfo === 'function'
+              ? getLevelInfo(state.xp || 0)
+              : { lvl: Number(state.level || 1), cur: Number(state.xp || 0), need: 1500, left: 0, pct: 0 };
+            if (Number(state.level || 1) !== li.lvl) {
+              state.level = li.lvl;
+              if (typeof saveAccounts === 'function') saveAccounts();
+            }
+            const lvl = li.lvl;
+            const pct = Math.max(4, Math.min(100, Number(li.pct || 0)));
             bar.style.width = pct + '%';
             if (lvl < 3) {
               txt.textContent = `Sonraki Hedef: Seviye 3 (Tırbenden & KaptanGram açılır) • %${pct}`;
@@ -24194,8 +22477,7 @@
             } else if (lvl < 8) {
               txt.textContent = `Sonraki Hedef: Seviye 8 (e-Plaka & Borsa açılır) • %${pct}`;
             } else {
-              const rem = Math.max(0, need - xp);
-              txt.textContent = `Seviye ${lvl + 1} hedefine ${rem.toLocaleString('tr-TR')} XP kaldı • %${pct}`;
+              txt.textContent = `Seviye ${lvl + 1} hedefine ${Math.max(0, li.left).toLocaleString('tr-TR')} XP kaldı • %${pct}`;
             }
             // Yorgunluk formatını "%X" yap
             const fat = $('hudFatigue');
@@ -24221,7 +22503,7 @@
                 obCard.innerHTML = `
                   <div class="flex items-center justify-between">
                     <div class="text-[11px] font-black text-amber-500 uppercase tracking-wide">Hızlı Başlangıç (3 Adım)</div>
-                    <button type="button" id="btnCloseOb3" class="text-[10px] font-bold text-slate-400 hover:text-slate-600">Gizle ✕</button>
+                    <button type="button" id="btnCloseOb3" class="text-[10px] font-bold text-slate-400 hover:text-slate-600 px-1.5 py-0.5 rounded">Gizle</button>
                   </div>
                   <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
                     <div class="p-2 rounded-xl bg-slate-500/10"><div class="font-black text-[#f97316]">1. Sefer Seç</div><div class="text-[9px] text-slate-400">En kârlı rotaya tıkla</div></div>
@@ -24394,6 +22676,112 @@
         })();
 
       })();
-</script>
+
+        // ====================================================================
+        // v1.2.24 MASTER REV RUNTIME: PATRON MODU ANLIK VURGU + TIRBENDEN SLIDER + FİLO KALICILIK
+        // ====================================================================
+        (function initV1224MasterRev() {
+          // 1) Patron Modu sekme vurgusu anlık güncelleme (gecikmesiz)
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('.role-sw-btn') : null;
+            if (!btn) return;
+            const targetRole = btn.dataset.setrole;
+            document.querySelectorAll('.role-sw-btn').forEach(b => {
+              const isDrv = b.dataset.setrole === 'driver';
+              const active = b.dataset.setrole === targetRole;
+              b.className = 'role-sw-btn py-1.5 rounded-lg transition-all ' + (active
+                ? (isDrv ? 'bg-[#f97316] text-white shadow-sm' : 'bg-sky-700 text-white shadow-sm')
+                : 'text-slate-600 hover:bg-slate-100');
+            });
+          }, true);
+
+          // 2) Tırbenden.com kaydırılabilir (swipeable) örnek görselli kampanya slider'ı
+          function injectTirbendenSlider() {
+            const tb = $('tbPortalBody');
+            if (!tb || $('tbPromoSlider')) return;
+            const slides = [
+              { img: 'assets/veh_atlas_imp_white.webp', tag: 'VİTRİN KAMPANYASI', title: 'Atlas İmparator V12 Fırsatları', sub: 'Ekspertizli ve senetli ağır çekiciler tek tıkla garajında.' },
+              { img: 'assets/veh_dolvo_480_white.webp', tag: 'SANAYİ EKSPERTİZİ', title: 'Tramersiz & Motor Garantili', sub: '₺7.500 ekspertiz raporuyla gizli hasar riskini sıfırla.' },
+              { img: 'assets/veh_skan_580_white.webp', tag: '1/1 KOLEKSİYON', title: 'Sunucuda Tek Örnek Efsaneler', sub: 'Nadir koleksiyon çekicileri ve özel e-Plaka vitrini.' }
+            ];
+            const wrap = document.createElement('div');
+            wrap.id = 'tbPromoSlider';
+            wrap.className = 'relative rounded-xl overflow-hidden border border-slate-300 bg-slate-900 text-white';
+            wrap.innerHTML = `
+              <div id="tbSliderTrack" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth" style="scrollbar-width:none;">
+                ${slides.map((s, idx) => `
+                  <div class="w-full shrink-0 snap-center p-2.5 flex items-center gap-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900" data-slide="${idx}">
+                    <img src="${s.img}" alt="" class="w-20 h-12 object-contain shrink-0 rounded-lg bg-white/10 p-1" />
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[8.5px] font-black text-amber-400 uppercase tracking-wider">${s.tag}</div>
+                      <div class="text-[11px] font-black text-white leading-tight">${s.title}</div>
+                      <div class="text-[9.5px] text-slate-300 leading-snug">${s.sub}</div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+              <button type="button" id="tbSlidePrev" aria-label="Önceki" class="absolute left-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/55 text-white text-xs font-black flex items-center justify-center">‹</button>
+              <button type="button" id="tbSlideNext" aria-label="Sonraki" class="absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/55 text-white text-xs font-black flex items-center justify-center">›</button>
+              <div class="flex justify-center gap-1 pb-1.5 bg-slate-900">
+                ${slides.map((_, idx) => `<span class="tb-sdot w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-amber-400' : 'bg-slate-600'}"></span>`).join('')}
+              </div>`;
+            tb.insertBefore(wrap, tb.firstChild);
+            const track = $('tbSliderTrack');
+            let cur = 0;
+            const go = (i) => {
+              cur = (i + slides.length) % slides.length;
+              if (track) track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' });
+              wrap.querySelectorAll('.tb-sdot').forEach((d, di) => {
+                d.className = 'tb-sdot w-1.5 h-1.5 rounded-full ' + (di === cur ? 'bg-amber-400' : 'bg-slate-600');
+              });
+            };
+            if ($('tbSlidePrev')) $('tbSlidePrev').onclick = () => go(cur - 1);
+            if ($('tbSlideNext')) $('tbSlideNext').onclick = () => go(cur + 1);
+            if (track) {
+              track.addEventListener('scroll', () => {
+                if (!track.clientWidth) return;
+                const idx = Math.round(track.scrollLeft / track.clientWidth);
+                if (idx !== cur) {
+                  cur = idx;
+                  wrap.querySelectorAll('.tb-sdot').forEach((d, di) => {
+                    d.className = 'tb-sdot w-1.5 h-1.5 rounded-full ' + (di === cur ? 'bg-amber-400' : 'bg-slate-600');
+                  });
+                }
+              }, { passive: true });
+            }
+          }
+
+          // 3) Şirket filo alımı F5 kalıcılığı: saveAccounts çağrısında araç sayısı artarsa Cloud'a hemen yaz
+          if (typeof saveAccounts === 'function' && !window._v1224FleetPersistHooked) {
+            window._v1224FleetPersistHooked = true;
+            let _lastVehCnt = -1;
+            const _origSave = saveAccounts;
+            saveAccounts = function(forceCloud) {
+              const curCnt = (state && Array.isArray(state.vehicles)) ? state.vehicles.length : 0;
+              const needCloud = !!forceCloud || (_lastVehCnt >= 0 && curCnt !== _lastVehCnt);
+              _lastVehCnt = curCnt;
+              const r = _origSave.call(this, needCloud);
+              if (needCloud && typeof Cloud !== 'undefined' && Cloud && Cloud.isOnline && Cloud.isOnline() && typeof Cloud.pushState === 'function') {
+                Cloud.pushState().catch(() => {});
+                if (state && state.company && typeof Cloud.upsertCompany === 'function') {
+                  Cloud.upsertCompany(state.company).catch(() => {});
+                }
+              }
+              return r;
+            };
+          }
+
+          // 4) Tüm Reklam İzle butonlarını görünür ama devre dışı tut + Tırbenden slider'ı canlı tut
+          setInterval(() => {
+            injectTirbendenSlider();
+            document.querySelectorAll('button').forEach(b => {
+              if (/Reklam\s*İzle/i.test(b.textContent || '') && !b.disabled) {
+                b.disabled = true;
+                b.classList.add('opacity-50', 'cursor-not-allowed');
+              }
+            });
+          }, 1200);
+        })();
+
+    </script>
 </body>
 </html>
