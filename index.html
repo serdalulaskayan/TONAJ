@@ -1660,9 +1660,45 @@
     html[data-theme="dark"] #appShell {
       border-color: #1E293B !important;
     }
-    /* Toast konumu: üst HUD para/yorgunluk barını örtmesin */
+    /* #6 Koyu mod üst HUD header kaydırmada kesinlikle koyu sabit kalsın */
+    html[data-theme="dark"] #appShell > header {
+      background-color: #0F172A !important;
+      background-image: none !important;
+      border-bottom-color: #1E293B !important;
+      backdrop-filter: none !important;
+    }
+    /* #8 Toast konumu: alt menünün hemen üstünde, üst bar ve kısayol butonlarını asla örtmez */
     body:not(.auth-active) #toastWrap {
-      top: 108px !important;
+      top: auto !important;
+      bottom: 84px !important;
+    }
+    /* #5 Elmas kasa fiyat etiketi yüksek kontrast (koyu altın zemin + krem yazı) */
+    .crate-price-dia {
+      background-color: #92400E !important;
+      color: #FEF3C7 !important;
+      border: 1px solid #F59E0B !important;
+    }
+    /* #7 Şoför / Patron Modu sekme vurgusu kesin öncelik */
+    .role-sw-btn.role-active-driver {
+      background-color: #f97316 !important;
+      background-image: none !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(249,115,22,0.35) !important;
+    }
+    .role-sw-btn.role-active-owner {
+      background-color: #0284c7 !important;
+      background-image: none !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(2,132,199,0.35) !important;
+    }
+    .role-sw-btn.role-inactive {
+      background-color: transparent !important;
+      background-image: none !important;
+      color: #64748b !important;
+      box-shadow: none !important;
+    }
+    html[data-theme="dark"] .role-sw-btn.role-inactive {
+      color: #94a3b8 !important;
     }
     /* Koyu mod Liderlik Tablosu ilk 3 sıra yüksek kontrast */
     html[data-theme="dark"] #rankListBox button[class*="from-amber-200"],
@@ -7745,11 +7781,12 @@
 
         state.tripsDone += 1; state.fatigue = Math.min(100, state.fatigue + t.fatigueGain);
         // FIX-07: NPC Şoför XP artışı doğrudan t.npcDriverId üzerinden uygulanır
-        if (t.npcDriverId && state.company && Array.isArray(state.company.npcDrivers)) {
-          const _nd = state.company.npcDrivers.find(x => x.id === t.npcDriverId);
+        if ((t.npcDriverId || t.assignedDriver) && state.company && Array.isArray(state.company.npcDrivers)) {
+            const _nd = state.company.npcDrivers.find(x => (t.npcDriverId && x.id === t.npcDriverId) || (t.assignedDriver && x.name === t.assignedDriver));
           if (_nd) {
             _nd.xp = Number(_nd.xp || 0) + 35;
             const _needNx = Number(_nd.level || 1) * 100;
+            if (typeof Cloud !== 'undefined' && Cloud && Cloud.upsertCompany && state.company) Cloud.upsertCompany(state.company).catch(() => {});
             if (_nd.xp >= _needNx) {
               _nd.xp -= _needNx; _nd.level = Number(_nd.level || 1) + 1; _nd.skillPoints = Number(_nd.skillPoints || 0) + 1;
               pushNotification('NPC Şoför Seviye Atladı!', `${_nd.name} Sv.${_nd.level} oldu (+1 Yetenek Puanı)!`, 'good');
@@ -8113,9 +8150,11 @@
           const isDrv = btn.dataset.setrole === 'driver';
           const active = (isDrv && state.role !== 'owner') || (!isDrv && state.role === 'owner');
           btn.className = 'role-sw-btn py-1.5 rounded-lg transition-all ' + (active
-            ? (isDrv ? 'bg-[#f97316] text-white shadow-sm' : 'bg-sky-700 text-white shadow-sm')
-            : 'text-slate-600 hover:bg-slate-100');
+            ? (isDrv ? 'role-active-driver' : 'role-active-owner')
+            : 'role-inactive');
         });
+        if (typeof window.updateNextGoalStrip === 'function') window.updateNextGoalStrip();
+        if (typeof window.applyProgressiveDisclosure === 'function') window.applyProgressiveDisclosure();
         const invCnt = Object.values(state.inventory || {}).reduce((a, b) => a + b, 0);
         $('invBadge').classList.toggle('hidden', invCnt <= 0);
         $('invBadge').textContent = invCnt;
@@ -10079,7 +10118,7 @@
             const lockTxt = alreadyHas ? 'Zaten Var' : (!hasLic ? 'Lisans mevcut değil' : `Sv.${reqLv} Gerekli`);
             const row = document.createElement('div');
             row.className = `card-light rounded-xl p-2.5 flex items-center justify-between gap-2 ${isRealMoney ? 'border-2 border-amber-400 bg-amber-50/40' : ''}`;
-            row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 flex-1"><div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/veh_${m.id}_white.webp" onerror="this.src='${m.realMoneyTL ? ASSETS.icons.icon_atlas_imp : (ASSETS.brands[m.brand] || ASSETS.logo)}'" class="studio-thumb-img" /></div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${m.brand} ${m.model} <span class="text-[10px] font-bold text-slate-500">• ${m.hp} BG • ${m.classId === 'semi' ? '24 Ton' : (m.classId === 'truck' ? '12 Ton' : '3 Ton')}</span></div><div class="flex items-center gap-1 mt-0.5 flex-nowrap"><span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black shrink-0">${VEHICLE_CLASSES[m.classId].name}</span>${reqLv > 1 && !isRealMoney ? `<span class="text-[9px] px-1.5 py-0.5 rounded ${lvlOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} font-black shrink-0">Sv.${reqLv}</span>` : ''}${isRealMoney ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black shrink-0">ÖZEL</span>' : ''}</div><div class="text-[10px] text-slate-500 font-semibold truncate mt-0.5">${m.hp} BG (-%${getHpSpeedBonusPct(m.hp)} Süre) • ${isRealMoney ? 'Özel Paket' : curCity.name}</div>${m.specialBuff ? `<div class="text-[9px] font-extrabold text-emerald-700 mt-0.5">${m.specialBuff.label}</div>` : ''}</div></div>
+            row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 flex-1"><div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/veh_${m.id}_${m.defaultColor || 'white'}.webp" onerror="this.src='${m.realMoneyTL ? ASSETS.icons.icon_atlas_imp : (ASSETS.brands[m.brand] || ASSETS.logo)}'" class="studio-thumb-img" /></div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${m.brand} ${m.model} <span class="text-[10px] font-bold text-slate-500">• ${m.hp} BG • ${m.classId === 'semi' ? '24 Ton' : (m.classId === 'truck' ? '12 Ton' : '3 Ton')}</span></div><div class="flex items-center gap-1 mt-0.5 flex-nowrap"><span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-black shrink-0">${VEHICLE_CLASSES[m.classId].name}</span>${reqLv > 1 && !isRealMoney ? `<span class="text-[9px] px-1.5 py-0.5 rounded ${lvlOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} font-black shrink-0">Sv.${reqLv}</span>` : ''}${isRealMoney ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black shrink-0">ÖZEL</span>' : ''}</div><div class="text-[10px] text-slate-500 font-semibold truncate mt-0.5">${m.hp} BG (-%${getHpSpeedBonusPct(m.hp)} Süre) • ${isRealMoney ? 'Özel Paket' : curCity.name}</div>${m.specialBuff ? `<div class="text-[9px] font-extrabold text-emerald-700 mt-0.5">${m.specialBuff.label}</div>` : ''}</div></div>
               <button data-buyn="${m.id}" data-price="${price}" class="${canPurchase ? 'btn-brand' : 'btn-soft opacity-50'} text-[11px] font-extrabold px-3 py-2 rounded-lg shrink-0">${canPurchase ? (isRealMoney ? 'Satın Al • ₺' + price.toFixed(2).replace('.', ',') : 'Satın Al • ₺' + fmt(price)) : lockTxt}</button>`;
             nd.appendChild(row);
           });
@@ -10137,7 +10176,7 @@
               const hasLic = hasClassLicenseForRole(m.classId);
               return `<div class="card-solid rounded-xl p-2.5 flex items-center justify-between gap-2 ${!hasLic ? 'opacity-65' : ''}">
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/veh_${m.id}_white.webp" class="studio-thumb-img" /></div>
+                  <div class="studio-thumb-wrap w-20 h-11 p-0.5 shrink-0"><img src="assets/veh_${m.id}_${m.defaultColor || 'white'}.webp" class="studio-thumb-img" /></div>
                   <div class="min-w-0">
                     <div class="text-xs font-black text-slate-900 truncate">${o.label}</div>
                     <div class="text-[10px] text-slate-500 font-semibold">${!hasLic ? `<span class="text-rose-600 font-bold">${VEHICLE_CLASSES[m.classId].name} Ehliyeti Gerekli</span>` : 'Modifiyesiz Stok • 24 Saat • Bakım Dahil'}</div>
@@ -10319,7 +10358,7 @@
                 <button type="button" data-opencrate="${cr.id}" class="crate-card-btn border-2 rounded-xl p-2 flex flex-col items-center text-center gap-1 transition active:scale-95 shadow-sm">
                   <img src="${cr.img}" alt="${cr.name}" class="w-14 h-14 object-contain drop-shadow-sm" />
                   <div class="crate-title text-[10px] font-black leading-tight line-clamp-2">${cr.name}</div>
-                  <div class="text-[10px] font-black px-2 py-0.5 rounded-lg w-full ${cr.cur === 'cash' ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-slate-950 border border-amber-500'}">${cr.cur === 'cash' ? '₺' + fmt(cr.price) : cr.price + ' Elmas'}</div>
+                  <div class="text-[10px] font-black px-2 py-0.5 rounded-lg w-full ${cr.cur === 'cash' ? 'bg-emerald-600 text-white' : 'crate-price-dia'}">${cr.cur === 'cash' ? '₺' + fmt(cr.price) : cr.price + ' Elmas'}</div>
                 </button>`).join('')}
             </div>
           </div>
@@ -11635,8 +11674,8 @@
               }
               state.cash += t.payout;
               grantXp(t.xp || 20);
-              if (state.company && t.npcDriverId) {
-                const _nd = (state.company.npcDrivers || []).find(x => x.id === t.npcDriverId);
+              if (state.company && (t.npcDriverId || t.assignedDriver)) {
+                const _nd = (state.company.npcDrivers || []).find(x => (t.npcDriverId && x.id === t.npcDriverId) || (t.assignedDriver && x.name === t.assignedDriver));
                 if (_nd) {
                   _nd.xp = Number(_nd.xp || 0) + 35;
                   const _need = (Number(_nd.level || 1)) * 100;
@@ -13384,7 +13423,16 @@
         });
         $('stLogout').addEventListener('click', () => {
           try { localStorage.removeItem(SESS_KEY); localStorage.removeItem(CLOUD_SESS_KEY); sessionStorage.removeItem(CLOUD_SESS_KEY); } catch (e) {}
-          currentKey = null; state = null; hideModal(); $('subScreen').classList.add('hidden'); renderSavedAccs(); $('authScreen').classList.remove('hidden');
+          window._modalQueue = [];
+          currentKey = null; state = null; hideModal(); $('subScreen').classList.add('hidden');
+          if ($('hudName')) $('hudName').textContent = 'Kaptan';
+          if ($('hudCash')) $('hudCash').textContent = '₺0';
+          if ($('hudEuro')) $('hudEuro').textContent = '0';
+          if ($('hudDiamonds')) $('hudDiamonds').textContent = '0';
+          if ($('hudLvlBadge')) $('hudLvlBadge').textContent = '1';
+          if ($('nextGoalTxt')) $('nextGoalTxt').textContent = 'Yükleniyor...';
+          if ($('nextGoalBar')) $('nextGoalBar').style.width = '0%';
+          renderSavedAccs(); $('authScreen').classList.remove('hidden');
         });
         $('stDone').addEventListener('click', hideModal);
       }
@@ -13560,7 +13608,7 @@
         window._kickedBySession = false;
         window._mySessionToken = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
         currentKey = key; state = accounts[key];
-        ensureStateFields(state);
+        ensureStateFields(state); (state.vehicles || []).forEach(v => { if (v.modelId === 'vulkan_tpro' && (!v.color || v.color === 'white' || v.color === 'blue')) v.color = 'red'; });
         state._activeSessionId = window._mySessionToken;
         if (!state.hotZones || state.hotZones.length === 0) generateHotZones();
         if (!state.contracts || state.contracts.length === 0) generateContracts();
@@ -22154,12 +22202,12 @@
               <div class="rounded-xl p-3 bg-slate-900 text-white flex items-center justify-between gap-2">
                 <div>
                   <div class="text-[9.5px] text-slate-400 font-bold uppercase">Senin Benzersiz Kaptan IBAN Numaran</div>
-                  <div id="myIbanCode" class="text-sm font-black tracking-wider text-amber-300">${esc(myIban)}</div>
+                  <div id="myIbanCode" class="text-sm font-black tracking-wider text-amber-300">${escHtml(myIban)}</div>
                   <div class="text-[9.5px] text-sky-300 font-bold mt-0.5">Kredi Notu: ${score} • Günlük Limit: ${fmtTry(dailyLimit)} (Kalan: ${fmtTry(remainingLimit)})</div>
                 </div>
                 <button type="button" id="btnCopyIban" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white text-[10px] font-extrabold">Kopyala</button>
               </div>
-              <div id="ibanErrBox" class="${loadErrMsg ? '' : 'hidden '}rounded-xl p-2 bg-rose-500/15 border border-rose-500/40 text-rose-500 text-[10.5px] font-bold">${esc(loadErrMsg)}</div>
+              <div id="ibanErrBox" class="${loadErrMsg ? '' : 'hidden '}rounded-xl p-2 bg-rose-500/15 border border-rose-500/40 text-rose-500 text-[10.5px] font-bold">${escHtml(loadErrMsg)}</div>
               <div class="card-solid rounded-xl p-2.5 space-y-2 border border-slate-200">
                 <div class="text-[10.5px] font-black text-slate-800">IBAN ile Havale (%2 İşlem Ücreti)</div>
                 <input id="ibanTarget" type="text" placeholder="Alıcı IBAN (TR-TNJ-XXXX-XXXX)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs uppercase" />
@@ -22175,8 +22223,8 @@
                   const dt = l.created_at ? new Date(l.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
                   return `<div class="text-[10px] p-1.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="font-bold truncate">${isOut ? '↗ ' + esc(l.receiver_iban) : '↙ ' + esc(l.sender_iban)}</div>
-                      <div class="text-[9px] text-slate-400 truncate">${esc(l.note || (isOut ? 'Giden Havale' : 'Gelen Havale'))}${dt ? ' • ' + dt : ''}</div>
+                      <div class="font-bold truncate">${isOut ? '↗ ' + escHtml(l.receiver_iban) : '↙ ' + escHtml(l.sender_iban)}</div>
+                      <div class="text-[9px] text-slate-400 truncate">${escHtml(l.note || (isOut ? 'Giden Havale' : 'Gelen Havale'))}${dt ? ' • ' + dt : ''}</div>
                     </div>
                     <b class="${isOut ? 'text-rose-600' : 'text-emerald-600'} shrink-0">${isOut ? '-' : '+'}${fmtTry(Number(l.amount_tl || 0))}</b>
                   </div>`;
@@ -22407,13 +22455,14 @@
             { id: 'tileKaptanGram',      lvl: 3, label: 'KaptanGram' },
             { id: 'tileNakliyeAmbari',   lvl: 5, label: 'Nakliye Ambarı' },
             { id: 'tileTesisler',        lvl: 5, label: 'Tesisler & Tapu' },
-            { id: 'tileEPlaka',          lvl: 8, label: 'e-Plaka Müzayedesi' }
+            { id: 'tileEPlaka',          lvl: 8, label: 'e-Plaka Müzayedesi' },
+            { selector: '[data-sub="tenders"]', lvl: 5, label: 'Kurumsal İhaleler' }
           ];
-          let _lastNotifiedLvl = Number(localStorage.getItem('tonaj_unlock_lvl') || 0);
-
           function applyProgressiveDisclosure() {
             if (!state) return;
-            const lvl = Number(state.level || 1);
+            const _uKey = 'tonaj_unlock_lvl_' + (currentKey || state.username || 'u');
+            let _lastNotifiedLvl = Number(localStorage.getItem(_uKey) || 0);
+            const lvl = typeof getPlayerLevel === 'function' ? getPlayerLevel() : Number(state.level || 1);
             if (_lastNotifiedLvl > 0 && lvl > _lastNotifiedLvl) {
               const newly = UNLOCK_RULES.filter(r => r.lvl > _lastNotifiedLvl && r.lvl <= lvl);
               if (newly.length && typeof toast === 'function') {
@@ -22421,12 +22470,11 @@
               }
             }
             if (lvl > _lastNotifiedLvl) {
-              _lastNotifiedLvl = lvl;
-              localStorage.setItem('tonaj_unlock_lvl', String(lvl));
+              localStorage.setItem(_uKey, String(lvl));
             }
             UNLOCK_RULES.forEach(r => {
-              const el = $(r.id);
-              if (!el) return;
+              const els = r.selector ? Array.from(document.querySelectorAll(r.selector)) : ($(r.id) ? [$(r.id)] : []);
+              els.forEach(el => {
               const locked = lvl < r.lvl;
               el.style.opacity = locked ? '0.58' : '1';
               let badge = el.querySelector('.tnj-lock-pill');
@@ -22443,6 +22491,7 @@
                 if (badge) badge.remove();
                 delete el.dataset.lockedLvl;
               }
+              });
             });
           }
 
@@ -22457,6 +22506,7 @@
           }, true);
 
           // 3. "Sonraki Hedef" İlerleme Çubuğu (Header altı ince tek satır)
+          window.applyProgressiveDisclosure = applyProgressiveDisclosure;
           function updateNextGoalStrip() {
             const txt = $('nextGoalTxt'), bar = $('nextGoalBar');
             if (!txt || !bar || !state) return;
@@ -22662,7 +22712,8 @@
           setInterval(() => {
             try {
               applyProgressiveDisclosure();
-              updateNextGoalStrip();
+              window.updateNextGoalStrip = updateNextGoalStrip;
+          updateNextGoalStrip();
               renderSmartDispatchAndOnboarding();
             } catch (e) {}
           }, 1500);
@@ -22690,10 +22741,34 @@
               const isDrv = b.dataset.setrole === 'driver';
               const active = b.dataset.setrole === targetRole;
               b.className = 'role-sw-btn py-1.5 rounded-lg transition-all ' + (active
-                ? (isDrv ? 'bg-[#f97316] text-white shadow-sm' : 'bg-sky-700 text-white shadow-sm')
-                : 'text-slate-600 hover:bg-slate-100');
+                ? (isDrv ? 'role-active-driver' : 'role-active-owner')
+                : 'role-inactive');
             });
           }, true);
+
+
+          // #3 Gelişim -> Tırbenden & KaptanGram kartları kesin tıklama bağlayıcısı (Sv.3+)
+          document.addEventListener('click', (ev) => {
+            const tbBtn = ev.target && ev.target.closest ? ev.target.closest('#tileTirbendenPortal') : null;
+            if (tbBtn && !tbBtn.dataset.lockedLvl) {
+              if (typeof window.openTirbendenPortal === 'function') {
+                window.openTirbendenPortal('home');
+              } else if ($('tirbendenPortalModal')) {
+                $('tirbendenPortalModal').classList.remove('hidden');
+              }
+              return;
+            }
+            const kgBtn = ev.target && ev.target.closest ? ev.target.closest('#tileKaptanGram') : null;
+            if (kgBtn && !kgBtn.dataset.lockedLvl) {
+              if (typeof window.openKaptanGramApp === 'function') {
+                window.openKaptanGramApp();
+              } else if (typeof window.openKaptanGramModal === 'function') {
+                window.openKaptanGramModal();
+              } else if ($('kaptangramAppModal')) {
+                $('kaptangramAppModal').classList.remove('hidden');
+              }
+            }
+          });
 
           // 2) Tırbenden.com kaydırılabilir (swipeable) örnek görselli kampanya slider'ı
           function injectTirbendenSlider() {
